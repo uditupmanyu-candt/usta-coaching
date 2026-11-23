@@ -12,11 +12,15 @@ Migrating **https://www.ustacoaching.com/** to **Adobe Edge Delivery Services** 
 functional parity across mobile, tablet, and desktop**. Source is an **AEM-classic** site
 (`/etc.clientlibs/coaching/…`) with a large **Vue** app clientlib and a **modern flexbox** layout.
 
-- **Repo / environments:** `main--coaching-usta--aemdemos`
-  - Preview: `https://main--coaching-usta--aemdemos.aem.page/`
-  - Live: `https://main--coaching-usta--aemdemos.aem.live/`
+- **Repo / environments (since 2026-11-23):** code repo `USTA-Digital/coaching-com`, org `usta-digital`,
+  **repoless** — one code base, two sites, each with its own DA content (`content.da.live/usta-digital/<site>/`):
+  - `coaching-dev` (DEV): `https://main--coaching-dev--usta-digital.aem.page/` · `.aem.live/`
+  - `coaching-com` (PROD): `https://main--coaching-com--usta-digital.aem.page/` · `.aem.live/`
   - Local dev: `http://localhost:3000`
-- **Setup note:** ensure the AEM Code Sync GitHub app is installed on `aemdemos/coaching-usta`.
+- **Setup note:** ensure the AEM Code Sync GitHub app is installed on `USTA-Digital/coaching-com`, and both sites'
+  code source points at that repo (config service; there is no `fstab.yaml`).
+- **Before 2026-11-23:** `aemdemos/coaching-usta` (`main--coaching-usta--aemdemos.aem.page|live`). Older log entries
+  below refer to that org/site — read them as history.
 
 ## 2. Design system (discovered up front)
 
@@ -5630,3 +5634,26 @@ on ANY block, not feature-only variants, with one sample page.
   `history`): `backups/news-listing/news`, `backups/news-listing/search-results`,
   `backups/news-article/all-news-pages-2026-11-23` (+ urls, news-columns-feature.js, feature-options.js),
   `backups/landing-page/coaching-community`. Older per-page backups left as they were (earlier snapshots; git history).
+
+### 2026-11-23 (later) — moved to org `usta-digital`, repoless sites `coaching-dev` + `coaching-com`
+- Code copied (full `main` history) to `USTA-Digital/coaching-com`. One code base, two sites: `coaching-dev` (DEV) and
+  `coaching-com` (PROD), each with its own DA content under `usta-digital`.
+- Codebase audit for the old org/site (`aemdemos` / `coaching-usta`):
+  - **Runtime code** (`scripts/`, `blocks/`, `styles/`, `templates/`, `themes/`, `widgets/`, `head.html`,
+    `helix-query.yaml`): no hard-coded org/site — all code URLs go through `window.hlx.codeBasePath` and data URLs are
+    host-relative, so it serves both sites unchanged. `course-filter` already picks the DEV sheet
+    (`course-catalog-dev.json`) on any site whose name contains `-dev` → `coaching-dev` reads it, `coaching-com` and
+    the production domain read `course-catalog.json`.
+  - **`tools/assets/fetch-docs.mjs`**: the absolute docs base was hard-coded to `main--coaching-usta--aemdemos.aem.live`.
+    Now `--site=coaching-dev|coaching-com` (default `coaching-com`) → `https://main--<site>--usta-digital.aem.live`.
+    It also re-points doc links already finalized on another EDS host (`*.aem.live|page/assets/docs/…`, e.g. the old
+    aemdemos site) to the chosen site, so pages copied from the old DA can be retargeted per site.
+  - **`.migration/project.json`**: both sites (`previewOrg` `usta-digital`, `contentHostUrl` per site). The STA
+    `libraryUrl` (`sta-boilerplate--aemdemos`) is a shared tool library, not this site — left as is.
+  - **README** environments filled in for both sites.
+  - Left as history (not code paths): importer `backups/`, `coaching-usta-*` transformer **file names** (identifiers
+    only), and older entries in this log.
+- **Content (not in git):** DA pages copied from `aemdemos/coaching-usta` still carry absolute
+  `https://main--coaching-usta--aemdemos.aem.live/assets/docs/…` PDF links (6 pages: women-coaching-cohort article,
+  courses, results college / ft-pro / pt-pro / volunteer-emerging coach). Re-point them per site
+  (`fetch-docs.mjs --site=…` on the local content, then upload) and copy `assets/docs/…` into each site's DA.

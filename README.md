@@ -2,8 +2,14 @@
 Your project's description...
 
 ## Environments
-- Preview: https://main--{repo}--{owner}.aem.page/
-- Live: https://main--{repo}--{owner}.aem.live/
+Repoless: this code repo (`USTA-Digital/coaching-com`) serves two sites in the `usta-digital` org, each with its own DA content.
+
+| Site | Preview | Live |
+|---|---|---|
+| `coaching-dev` (DEV) | https://main--coaching-dev--usta-digital.aem.page/ | https://main--coaching-dev--usta-digital.aem.live/ |
+| `coaching-com` (PROD) | https://main--coaching-com--usta-digital.aem.page/ | https://main--coaching-com--usta-digital.aem.live/ |
+
+Feature branches: `https://<branch>--<site>--usta-digital.aem.page/`.
 
 ## Documentation
 

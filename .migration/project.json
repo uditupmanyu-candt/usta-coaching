@@ -1,11 +1,17 @@
 {
   "type": "da",
   "sites": {
-    "coaching-usta": {
+    "coaching-dev": {
       "libraryUrl": "https://main--sta-boilerplate--aemdemos.aem.page/tools/sidekick/library.json",
-      "previewOrg": "aemdemos",
-      "previewSite": "coaching-usta",
-      "contentHostUrl": "https://content.da.live/aemdemos/coaching-usta/"
+      "previewOrg": "usta-digital",
+      "previewSite": "coaching-dev",
+      "contentHostUrl": "https://content.da.live/usta-digital/coaching-dev/"
+    },
+    "coaching-com": {
+      "libraryUrl": "https://main--sta-boilerplate--aemdemos.aem.page/tools/sidekick/library.json",
+      "previewOrg": "usta-digital",
+      "previewSite": "coaching-com",
+      "contentHostUrl": "https://content.da.live/usta-digital/coaching-com/"
     }
   }
 }

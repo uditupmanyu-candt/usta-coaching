@@ -7,9 +7,12 @@
  * For each given content page (`content/<path>.plain.html`): every link to a source-site
  * document (PDF / Office / zip under the AEM DAM, `/content/dam/…`, relative or absolute
  * www.ustacoaching.com) is downloaded to `content/assets/docs/<page path>/<name>.<ext>` and
- * its href rewritten to the ABSOLUTE published URL
- *   https://main--coaching-usta--aemdemos.aem.live/assets/docs/<page path>/<name>.<ext>
+ * its href rewritten to the ABSOLUTE published URL of the target site
+ *   https://main--<site>--usta-digital.aem.live/assets/docs/<page path>/<name>.<ext>
  * (absolute on purpose: DA strips the extension off relative internal links → 404).
+ * Repoless: one code base serves several sites (coaching-dev, coaching-com), each with its own
+ * DA content, so pick the site with --site (default coaching-com). Doc links already pointing at
+ * another EDS host (e.g. the previous aemdemos/coaching-usta site) are re-pointed to that site.
  *
  * A document linked from several pages is downloaded ONCE (under the first page that links
  * it); the others point at the same file. Every download is recorded in
@@ -19,7 +22,8 @@
  * Each /assets/docs file then needs DA upload → preview → publish on its own (a page
  * publish does not carry /assets binaries).
  *
- * Usage: node tools/assets/fetch-docs.mjs en/home/news/<slug> [en/home/courses …] [--dry-run]
+ * Usage: node tools/assets/fetch-docs.mjs en/home/news/<slug> [en/home/courses …]
+ *          [--site=coaching-dev|coaching-com] [--dry-run]
  */
 import {
   existsSync, mkdirSync, readFileSync, writeFileSync,
@@ -27,7 +31,8 @@ import {
 import { dirname, join } from 'node:path';
 
 const ROOT = process.cwd();
-const LIVE = 'https://main--coaching-usta--aemdemos.aem.live';
+const ORG = 'usta-digital';
+const SITES = ['coaching-dev', 'coaching-com'];
 const SOURCE = 'https://www.ustacoaching.com';
 const SOURCE_HOSTS = ['www.ustacoaching.com', 'ustacoaching.com'];
 const DOC_EXT = /\.(pdf|docx?|xlsx?|pptx?|zip)$/i;
@@ -37,10 +42,13 @@ const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const pages = args.filter((a) => !a.startsWith('--'));
-if (!pages.length) {
-  console.error('usage: node tools/assets/fetch-docs.mjs <content path> […] [--dry-run]');
+const site = (args.find((a) => a.startsWith('--site=')) || '--site=coaching-com').slice('--site='.length);
+const usage = `usage: node tools/assets/fetch-docs.mjs <content path> […] [--site=${SITES.join('|')}] [--dry-run]`;
+if (!pages.length || !SITES.includes(site)) {
+  console.error(usage);
   process.exit(1);
 }
+const LIVE = `https://main--${site}--${ORG}.aem.live`;
 
 /** EDS-safe name: lowercase, ASCII, single hyphens, real extension kept */
 function normalizedName(pathname) {
@@ -65,6 +73,14 @@ function sourceDocUrl(href) {
   return `${SOURCE}${u.pathname}`;
 }
 
+/** an already-finalized doc link on any EDS host → its served path, else null */
+function edsDocPath(href) {
+  let u;
+  try { u = new URL(href); } catch (e) { return null; }
+  if (!/\.aem\.(live|page)$/.test(u.hostname) || !u.pathname.startsWith('/assets/docs/')) return null;
+  return u.pathname;
+}
+
 const manifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : { assets: [] };
 const bySource = new Map(manifest.assets.filter((a) => !a.twinOf).map((a) => [a.sourceUrl, a]));
 let downloaded = 0; let reused = 0; let failed = 0; let rewritten = 0;
@@ -76,7 +92,15 @@ for (const page of pages) {
   const hrefs = [...new Set([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]))];
   for (const href of hrefs) {
     const src = sourceDocUrl(href);
-    if (!src) continue;
+    if (!src) {
+      const docPath = edsDocPath(href);
+      if (docPath && href !== `${LIVE}${docPath}`) {
+        html = html.split(`href="${href}"`).join(`href="${LIVE}${docPath}"`);
+        rewritten += 1;
+        console.log(`✓ ${page}: ${href} → ${LIVE}${docPath}`);
+      }
+      continue;
+    }
     let entry = bySource.get(src);
     if (entry) {
       reused += 1;
