@@ -5657,3 +5657,19 @@ on ANY block, not feature-only variants, with one sample page.
   `https://main--coaching-usta--aemdemos.aem.live/assets/docs/…` PDF links (6 pages: women-coaching-cohort article,
   courses, results college / ft-pro / pt-pro / volunteer-emerging coach). Re-point them per site
   (`fetch-docs.mjs --site=…` on the local content, then upload) and copy `assets/docs/…` into each site's DA.
+
+## 2026-11-24 — Web SDK via aem-martech plugin
+
+- Vendored `adobe-rnd/aem-martech` `src/` (index.js, alloy.min.js, acdl.min.js) into `plugins/martech/` (copied rather than `git subtree`, so update by re-downloading those files).
+- `scripts/scripts.js`: `initMartech` in `loadEager` (awaited with the first section via `martechEager`), `martechLazy` after footer, `martechDelayed` in the 3s delayed timer. Entire flow is skipped while `WEBSDK_CONFIG.datastreamId`/`orgId` are empty.
+- Consent: `consent.update` event from `scripts/consent-check.js` is mapped to `updateUserConsent` (all four flags follow `consented`). Replace with category mapping when a real CMP lands.
+- Deviation: the plugin README's preload hints in `head.html` were NOT added — `head.html` is untouchable per AGENTS.md.
+- TODO: set datastream/org ids, Launch URLs, and the `target` page metadata if personalization is wanted.
+
+## 2026-11-24 — Analytics + Target via Web SDK
+
+- Analytics: plugin `analytics: true`; page view sent in the lazy phase (`martechLazy`). `pageName` = `document.title` (xdm `web.webPageDetails.name` + `__adobe.analytics.pageName`) via `onBeforeEventSend` in `scripts.js`. Report suite is set in the datastream's Analytics service, not in code.
+- Target: `personalization` on only for pages whose `Target` metadata is set and not off/false/no (same rule as usta-foundation-site). No at.js / Launch for either; Launch is optional via `LAUNCH_URLS`.
+- Datastream needs Adobe Analytics + Adobe Target services enabled (id still a placeholder).
+- Perf: `martechLazy` moved from the lazy phase into the delayed timer (3s), then `martechDelayed`. Non-Target pages now load alloy.min.js + send the Analytics page view in delayed; Target pages still send it eagerly (plugin reports Target displays with the page view, so it can't be deferred without losing A4T/impressions).
+- Analytics page view: `trackPageView: false`; `sendPageView()` fires `web.webpagedetails.pageViews` in the delayed phase (after prerender activation) for all pages. On Target pages the eager phase now only sends the `decisioning.propositionDisplay` event. Check in Analytics that Target (A4T) activities still attribute — display and page view are now separate hits.
