@@ -61,7 +61,9 @@ const WEBSDK_CONFIG = {
 };
 
 /** Adobe Launch (Tags) script URLs, loaded in the delayed phase. Optional. */
-const LAUNCH_URLS = [];
+const LAUNCH_URLS = [
+  'https://assets.adobedtm.com/15c795eb812c/9e037e5cb138/launch-969a4d3cba82.min.js',
+];
 
 /**
  * Target runs only on pages with `Target` metadata (any value but off/false/no),

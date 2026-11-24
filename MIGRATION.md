@@ -5673,3 +5673,4 @@ on ANY block, not feature-only variants, with one sample page.
 - Datastream needs Adobe Analytics + Adobe Target services enabled (id still a placeholder).
 - Perf: `martechLazy` moved from the lazy phase into the delayed timer (3s), then `martechDelayed`. Non-Target pages now load alloy.min.js + send the Analytics page view in delayed; Target pages still send it eagerly (plugin reports Target displays with the page view, so it can't be deferred without losing A4T/impressions).
 - Analytics page view: `trackPageView: false`; `sendPageView()` fires `web.webpagedetails.pageViews` in the delayed phase (after prerender activation) for all pages. On Target pages the eager phase now only sends the `decisioning.propositionDisplay` event. Check in Analytics that Target (A4T) activities still attribute — display and page view are now separate hits.
+- Launch container added to `LAUNCH_URLS` (loaded in delayed phase by martechDelayed); not consent-gated yet.
