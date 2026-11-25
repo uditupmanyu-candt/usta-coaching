@@ -1,26 +1,18 @@
+import { publishConsentState } from './martech/onetrust.js';
+
 let consentedLoaded = false;
 
+/** Hosts where the `?consent=` testing override is honoured (never on production). */
+const PREVIEW_HOST = /^(localhost|127\.0\.0\.1|.+\.(aem|hlx)\.page)$/;
+
 /**
- * Dummy consent implementation.
- *
- * By default consent is declined, so consented scripts (analytics, martech, etc.)
- * are not loaded. This stands in for a real CMP (OneTrust, etc.) and can be
- * swapped out later.
- *
- * The default can be overridden with a query parameter for testing:
- *   ?consent=accept   grant consent (loads consented.js)
- *   ?consent=decline  decline consent (default behavior)
- *
- * @returns {boolean} true if the user has consented
+ * Consent comes from OneTrust (scripts/martech/onetrust.js publishes
+ * `window.hlx.consent` and fires `consent.update`). This file only
+ * - loads consented.js once the visitor has allowed a non-essential category, and
+ * - on preview hosts, lets you force the state for testing:
+ *     ?consent=accept   grant every category
+ *     ?consent=decline  grant none
  */
-function hasConsent() {
-  const consent = new URLSearchParams(window.location.search).get('consent');
-  if (consent !== null) {
-    return ['accept', 'true', '1', 'yes'].includes(consent.toLowerCase());
-  }
-  // default: decline
-  return false;
-}
 
 /**
  * Loads consented scripts once consent is available.
@@ -32,15 +24,23 @@ function loadConsented() {
 }
 
 /**
- * Notifies listeners of the current consent state and loads consented
- * scripts if consent has been granted.
+ * The `?consent=` override on preview hosts.
+ * @returns {boolean|null} true = accept, false = decline, null = no override
  */
-function onConsentUpdate() {
-  const consented = hasConsent();
-  window.dispatchEvent(new CustomEvent('consent.update', { detail: { consented } }));
-  if (consented) {
-    loadConsented();
-  }
+function previewOverride() {
+  if (!PREVIEW_HOST.test(window.location.hostname)) return null;
+  const consent = new URLSearchParams(window.location.search).get('consent');
+  if (consent === null) return null;
+  return ['accept', 'true', '1', 'yes'].includes(consent.toLowerCase());
 }
 
-onConsentUpdate();
+window.addEventListener('consent.update', (ev) => {
+  if (ev.detail?.consented) loadConsented();
+});
+
+const override = previewOverride();
+if (override !== null) {
+  publishConsentState({ grantAll: override });
+} else if (window.hlx?.consent?.consented) {
+  loadConsented();
+}

@@ -15,14 +15,7 @@ import {
   toCamelCase,
   toClassName,
 } from './aem.js';
-import {
-  initMartech,
-  updateUserConsent,
-  martechEager,
-  martechLazy,
-  martechDelayed,
-  sendAnalyticsEvent,
-} from '../plugins/martech/src/index.js';
+import { runPhase } from './martech/loader.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
@@ -48,76 +41,6 @@ if (window.trustedTypes && window.trustedTypes.createPolicy) {
     createScript: (input) => input,
   });
 }
-
-/**
- * Adobe Experience Platform Web SDK settings (aem-martech plugin).
- * Fill in the datastream + IMS org ids to enable martech; while either is empty
- * the plugin is skipped entirely. Both ids are public client-side identifiers.
- */
-const WEBSDK_CONFIG = {
-  // TODO: replace with the real datastream id once it is created
-  datastreamId: '00000000-0000-0000-0000-000000000000',
-  orgId: 'A6D83F7A5347FCE90A490D44@AdobeOrg',
-};
-
-/** Adobe Launch (Tags) script URLs, loaded in the delayed phase. Optional. */
-const LAUNCH_URLS = [
-  'https://assets.adobedtm.com/15c795eb812c/9e037e5cb138/launch-969a4d3cba82.min.js',
-];
-
-/**
- * Target runs only on pages with `Target` metadata (any value but off/false/no),
- * same rule as the USTA Foundation site.
- * @returns {boolean}
- */
-function isTargetPage() {
-  const value = (getMetadata('target') || '').trim().toLowerCase();
-  return !!value && !['off', 'false', 'no'].includes(value);
-}
-
-/**
- * Adobe Analytics + Target payload tweaks, sent with every Web SDK event.
- * Analytics report suite and Target are mapped in the datastream, not here.
- * @param {Object} payload Web SDK event payload
- */
-function onBeforeEventSend(payload) {
-  const name = document.title;
-  payload.xdm ||= {};
-  payload.xdm.web ||= {};
-  payload.xdm.web.webPageDetails = { ...payload.xdm.web.webPageDetails, name };
-  payload.data ||= {};
-  // eslint-disable-next-line no-underscore-dangle
-  const adobe = payload.data.__adobe || (payload.data.__adobe = {});
-  adobe.analytics ||= {};
-  adobe.analytics.pageName ||= name;
-}
-
-/**
- * Sends the Analytics page view once the page is actually shown (not while
- * speculatively prerendered). Called from the delayed phase.
- */
-function sendPageView() {
-  const send = () => sendAnalyticsEvent({ eventType: 'web.webpagedetails.pageViews' });
-  if (document.prerendering) {
-    document.addEventListener('prerenderingchange', send, { once: true });
-  } else {
-    send();
-  }
-}
-
-const martechEnabled = () => !!(WEBSDK_CONFIG.datastreamId && WEBSDK_CONFIG.orgId);
-
-// Bridge the site's consent signal (scripts/consent-check.js) to the Web SDK.
-window.addEventListener('consent.update', (ev) => {
-  if (!martechEnabled()) return;
-  const consented = !!ev.detail?.consented;
-  updateUserConsent({
-    collect: consented,
-    marketing: consented,
-    personalize: consented,
-    share: consented,
-  });
-});
 
 /**
  * load fonts.css and set a session storage flag
@@ -448,19 +371,10 @@ export function decorateMain(main) {
  */
 async function loadEager(doc) {
   document.documentElement.lang = 'en';
-  const martechLoadedPromise = martechEnabled()
-    ? initMartech(
-      { ...WEBSDK_CONFIG, onBeforeEventSend },
-      {
-        analytics: true,
-        personalization: isTargetPage(),
-        // the Analytics page view is sent in the delayed phase (sendPageView); on Target
-        // pages the eager phase only reports the displayed Target experiences
-        trackPageView: false,
-        launchUrls: LAUNCH_URLS,
-      },
-    )
-    : null;
+  // martech config comes from the site-config sheet (eager tab); started first so the
+  // sheet fetch runs in parallel with decoration. Holds the first section only on
+  // Target pages (see scripts/martech/websdk.js).
+  const martechEagerPromise = runPhase('eager');
   const main = doc.querySelector('main');
   if (main) applyInlineMetadata(main);
   decorateTemplateAndTheme();
@@ -470,7 +384,7 @@ async function loadEager(doc) {
     decorateMain(main);
     document.body.classList.add('appear');
     await Promise.all([
-      martechLoadedPromise ? martechLoadedPromise.then(martechEager) : null,
+      martechEagerPromise,
       loadSection(main.querySelector('.section'), waitForFirstImage),
     ]);
   }
@@ -504,6 +418,11 @@ async function loadLazy(doc) {
 
   loadCSS(`${window.hlx.codeBasePath}/styles/lazy-styles.css`);
   loadFonts();
+
+  // martech lazy tab, then the Web SDK's lazy step (Analytics page view, data layer)
+  runPhase('lazy')
+    .then(() => import('./martech/websdk.js'))
+    .then(({ websdkLazy }) => websdkLazy());
 }
 
 /**
@@ -514,14 +433,10 @@ function loadDelayed() {
   import('./consent-check.js');
   // load third-party martech (chat, etc.) well after LCP — see scripts/delayed.js
   window.setTimeout(() => {
-    // Analytics (alloy, data layer, page view) loads here, off the LCP path. Target pages
-    // only send the Target display event in the eager phase.
-    if (martechEnabled()) {
-      martechLazy().then(() => {
-        sendPageView();
-        return martechDelayed();
-      });
-    }
+    // martech delayed tab, then the Web SDK's delayed step (Tags / Launch)
+    runPhase('delayed')
+      .then(() => import('./martech/websdk.js'))
+      .then(({ websdkDelayed }) => websdkDelayed());
     import('./delayed.js');
   }, 3000);
   // load anything that can be postponed to the latest here
