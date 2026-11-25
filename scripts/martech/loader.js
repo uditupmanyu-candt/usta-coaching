@@ -4,9 +4,9 @@
  * ../site-config.js) and loads what the tab lists:
  *
  *   script.<name>     https URL of a third-party script (e.g. `script.launch`,
- *                     `script.hotjar`, `script.onetrust`). If <name> is in MODULES,
- *                     the module scripts/martech/<name>.js loads it; otherwise a
- *                     plain async script tag. Once per page.
+ *                     `script.hotjar`, `script.zendesk`, `script.onetrust`). If <name>
+ *                     is in MODULES, the module scripts/martech/<name>.js loads it;
+ *                     otherwise a plain async script tag. Once per page.
  *   script.onetrust   CMP stub URL — loaded **first**, never waits for consent
  *                     (special-cased). Needs `onetrust.domainScript`.
  *   OneTrust Consent Group  (column on the same `script.*` row) — pipe-separated
@@ -34,7 +34,7 @@ import { getSheet, getOneTrustConsentGroups, isConsentRequired } from '../site-c
  * never trigger a request for a file that does not exist. Add the name when
  * adding a module.
  */
-const MODULES = ['hotjar', 'onetrust', 'websdk'];
+const MODULES = ['hotjar', 'onetrust', 'websdk', 'zendesk'];
 
 const SCRIPT_PREFIX = 'script.';
 /** CMP: must load before gated scripts and must not wait for consent. */
