@@ -431,13 +431,12 @@ async function loadLazy(doc) {
  */
 function loadDelayed() {
   import('./consent-check.js');
-  // load third-party martech (chat, etc.) well after LCP — see scripts/delayed.js
+  // third-party martech (Hotjar, chat, etc.) is listed in the sheet's delayed tab
   window.setTimeout(() => {
     // martech delayed tab, then the Web SDK's delayed step (Tags / Launch)
     runPhase('delayed')
       .then(() => import('./martech/websdk.js'))
       .then(({ websdkDelayed }) => websdkDelayed());
-    import('./delayed.js');
   }, 3000);
   // load anything that can be postponed to the latest here
 }
