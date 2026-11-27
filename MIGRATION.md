@@ -5657,3 +5657,33 @@ on ANY block, not feature-only variants, with one sample page.
   `https://main--coaching-usta--aemdemos.aem.live/assets/docs/…` PDF links (6 pages: women-coaching-cohort article,
   courses, results college / ft-pro / pt-pro / volunteer-emerging coach). Re-point them per site
   (`fetch-docs.mjs --site=…` on the local content, then upload) and copy `assets/docs/…` into each site's DA.
+
+### 2026-11-27 — course-filter: signed-in states (locks, Start / Continue / Review)
+- **What:** `blocks/course-filter` now evaluates the authored rules against the signed-in user. New files:
+  `locks.js` (pure lock rules), `user-state.js` (read-only user calls),
+  `mock-users.js` (fake `?mockUser=` personas, localhost + `-dev` only), `tests/unit/course-filter-locks.test.mjs`
+  (`npm run test:unit`, Node's built-in runner, no dependency).
+- **Model:** read-only and recomputed on every load; nothing is written or cached. The source's front-end never
+  writes Safe Play or unlocks anything either (searched all 16 scripts the page loads) — a lock disappears only
+  because fresh API data no longer meets it. Signed out = no locks (the profile call is not OK).
+- **Source logic reproduced** (from `clientlib-vue.min.js`): Safe Play (`isSafePlayRequired && status && status !== APPROVED`,
+  under-18 exempt with `ignoreSafePlayForMinors`), Development badge (`USTA Development Coach Badge` in
+  `completedBadges`), package (`packageCode` empty or `BASELINE`), required courses (`||` = any, otherwise all; a failed
+  lookup stays locked), the 7-way lock-label precedence, the unlock-note rule (hidden for a Safe Play-only lock),
+  eyebrow wording, Start/Continue/Review.
+- **Gotcha (fixed):** the DA sheet stores authoring labels — `constraint` = `Development Badge Required` /
+  `Specific Course Required`, `logicalOperator` = `OR` / `AND` — not the source's `isDevelopmentBadgeRequired` /
+  `isSpecificCourseRequired` / `||`. `normalizeConstraint` / `normalizeOperator` accept both; without them every badge
+  and required-course rule would have been silently ignored.
+- **Not reproduced / open:** the membership modal for users without an active membership; completed-card dark style;
+  the language-pair preference (`analyseActiveCourse`); how the user endpoints authenticate from an EDS origin and the
+  profile API host (constants `API_BASE` / `PROFILE_BASE` in `user-state.js`). The sheet's `ignoreSafePlayForMinors`
+  is set on `ITC-B1002(S)` not `INC-B1002` — a consequence of the pilot export adopted earlier (see README), worth
+  confirming with the customer.
+- **Verified:** `npm run lint` (same result as before the change: 1 pre-existing error in
+  `tools/importer/backups/quiz-results-2026-11-18/accordion.js`, 8 warnings, none in these files), `breakpoint-check`,
+  `check:overflow` (360–1920) and `test:a11y` on a local draft with a mock persona, 15 unit tests.
+- **Update (same day): strings moved to a sheet tab, sheet only.** The signed-in labels are authored in a `labels`
+  tab (`key | English | Spanish`) of the catalog sheet and read only from there (`setLabels` / `uiLabel` in
+  `course-filter.js`); `labels.js` was removed, so there is no built-in fallback text — a missing tab, key or blank
+  cell gives an empty label. Both the DEV and the PROD sheet need the tab. The re-export script does not write it.

@@ -21,6 +21,8 @@
  * expands to a module timeline, and a "See More" pager.
  */
 import { localePrefix } from '../../scripts/scripts.js';
+import { evaluateLocks, normalizeConstraint, normalizeOperator } from './locks.js';
+import { loadUserState, loadCompleted, requiredCodes } from './user-state.js';
 
 // Live LMS API — the endpoint the source calls for signed-out visitors.
 // CORS-open; returns { courses: [...] }.
@@ -49,6 +51,31 @@ const DEFAULT_SETTINGS = {
   'show-more-button-title': 'See More',
   'empty-message': 'No courses were found',
 };
+
+// Signed-in card strings, authored ONLY in the sheet's `labels` tab (key | English | Spanish).
+// Nothing is built in: a missing tab, key or cell gives an empty string. The column is
+// chosen by the course's LMS `language` (unknown language -> English).
+let labelTable = {};
+
+function setLabels(rows) {
+  labelTable = {};
+  rows.forEach((row) => {
+    const key = String(row.key || '').trim();
+    if (!key) return;
+    ['English', 'Spanish'].forEach((lang) => {
+      const text = String(row[lang] || '').trim();
+      if (!text) return;
+      labelTable[lang] = labelTable[lang] || {};
+      labelTable[lang][key] = text;
+    });
+  });
+}
+
+/** Sheet text for a key in the course's language; `{name}` -> `name` or `lockerNameDefault`. */
+function uiLabel(key, language, name = '') {
+  const table = labelTable[language] || labelTable.English || {};
+  return (table[key] || '').replace('{name}', name || table.lockerNameDefault || '');
+}
 
 const CHEVRON = '<svg viewBox="0 0 18 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.98542 4.74346L2.62146 11.1074L0.500141 8.9861L8.98542 0.500819L17.4707 8.9861L15.3494 11.1074L8.98542 4.74346Z" fill="currentColor"/></svg>';
 
@@ -125,14 +152,16 @@ function toCourse(api, row = {}) {
     description: row.description || '',
     conditionalDescription: row.conditionalDescription || '',
     badge: row.logoPath || '',
-    // Authored access rules, kept for the signed-in states (Start / Continue /
-    // Locked / Review), which need the user-status API.
+    // Authored access rules; evaluated against the signed-in user in loadData
+    // (locks.js) — `lock` and `signedIn` are set there.
+    signedIn: false,
+    lock: evaluateLocks({ api, rules: {} }, null),
     rules: {
       isAdvancedMembershipRequired: isTrue(row.isAdvancedMembershipRequired),
       ignoreSafePlayForMinors: isTrue(row.ignoreSafePlayForMinors),
-      constraint: row.constraint || '',
+      constraint: normalizeConstraint(row.constraint),
       requiredCourseCodes: list(row.requiredCourseCode),
-      logicalOperator: row.logicalOperator || '',
+      logicalOperator: normalizeOperator(row.logicalOperator),
       courseNameForLocker: row.courseNameForLocker || '',
     },
   };
@@ -151,10 +180,16 @@ const sheetRows = (json, name) => {
  * nothing to show.
  */
 async function loadData() {
-  const [apiJson, catalog] = await Promise.all([
+  // test personas (?mockUser=) only on localhost and the -dev site, never production
+  const allowMock = isDevSite() || ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const [publicJson, catalog, userState] = await Promise.all([
     fetch(LMS_API).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     loadCatalog(),
+    loadUserState({ allowMock }),
   ]);
+  // signed in: the private list (adds deepLink, startDate, completionDate)
+  const apiJson = userState?.myCourses?.courses ? userState.myCourses : publicJson;
+  setLabels(sheetRows(catalog, 'labels')); // authored strings over the built-in text
   const settings = { ...DEFAULT_SETTINGS };
   sheetRows(catalog, 'settings').forEach((r) => { if (r.key && r.value !== '') settings[r.key] = r.value; });
 
@@ -173,6 +208,16 @@ async function loadData() {
       return course;
     })
     .sort((a, b) => a.sort - b.sort);
+
+  // Signed in: read the user's required-course statuses (one call per unique code),
+  // then evaluate the locks. Signed out: no locks (the default on each course).
+  if (userState) {
+    const completed = await loadCompleted(userState, requiredCodes(courses));
+    courses.forEach((c) => {
+      c.signedIn = true;
+      c.lock = evaluateLocks(c, userState.user, completed);
+    });
+  }
   const pageSize = Number.parseInt(settings['items-to-display'], 10);
   return {
     courses,
@@ -362,6 +407,58 @@ function clampDescription(card) {
   }
 }
 
+const LOCK_ICON = '<svg viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 6V5a4 4 0 118 0v1h1a2 2 0 012 2v10a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h1zm2 0h4V5a2 2 0 10-4 0v1z" fill="currentColor"/></svg>';
+
+/**
+ * Eyebrow: "N modules" signed out; signed in "Not started · N modules",
+ * "In progress · N modules" or "Course Completed" (source eyebrowText).
+ */
+function eyebrowText(course) {
+  const count = moduleLabel(course.moduleCount, course.language);
+  if (!course.signedIn) return count;
+  const { api, language } = course;
+  if (api.completionDate) return uiLabel('courseCompleted', language);
+  return `${uiLabel(api.startDate ? 'inProgress' : 'notStarted', language)} · ${count}`;
+}
+
+/**
+ * Signed-in action row. Locked: a non-interactive lock label built from the lock
+ * reasons. Otherwise a link to the course (the LMS deepLink): Review when completed,
+ * Continue when started, else Start. Signed out: none. (The source's membership
+ * modal for users without an active membership is not reproduced.)
+ */
+function buildAction(course) {
+  if (!course.signedIn) return null;
+  const {
+    api, language, lock, rules,
+  } = course;
+
+  if (lock.locked) {
+    // the required course's name when that lock applies, else the default (Development badge)
+    const name = lock.course ? rules.courseNameForLocker : '';
+    const locked = document.createElement('div');
+    locked.className = 'course-filter-card-action course-filter-card-locked';
+    const icon = document.createElement('span');
+    icon.className = 'course-filter-card-lock-icon';
+    icon.innerHTML = LOCK_ICON;
+    const text = document.createElement('span');
+    text.textContent = uiLabel(lock.labelKey, language, name);
+    locked.append(icon, text);
+    return locked;
+  }
+
+  const href = api.deepLink ? safeHref(api.deepLink) : '';
+  if (!href) return null;
+  let key = 'startCourse';
+  if (api.completionDate) key = 'reviewContent';
+  else if (api.startDate) key = 'continueCourse';
+  const link = document.createElement('a');
+  link.className = 'course-filter-card-action course-filter-card-start';
+  link.href = href;
+  link.textContent = uiLabel(key, language);
+  return link;
+}
+
 /** Builds one course card (collapsed; expands to its module timeline). */
 function buildCard(course) {
   const card = document.createElement('article');
@@ -379,7 +476,7 @@ function buildCard(course) {
   // avoids a skipped heading level under the page's single <h1>.
   const eyebrow = document.createElement('span');
   eyebrow.className = 'course-filter-card-eyebrow';
-  eyebrow.textContent = moduleLabel(course.moduleCount, course.language);
+  eyebrow.textContent = eyebrowText(course);
 
   const name = document.createElement('span');
   name.className = 'course-filter-card-name';
@@ -397,8 +494,11 @@ function buildCard(course) {
     const desc = document.createElement('div');
     desc.className = 'course-filter-card-description';
     appendAuthoredText(desc, course.description);
-    // the "To unlock this course…" note, one blank line below the description
-    appendAuthoredText(desc, course.conditionalDescription, 'course-filter-card-unlock');
+    // the "To unlock this course…" note, one blank line below the description —
+    // shown signed out, or while a badge / required-course / package lock applies
+    if (course.lock.showUnlockNote) {
+      appendAuthoredText(desc, course.conditionalDescription, 'course-filter-card-unlock');
+    }
     return desc;
   };
 
@@ -448,6 +548,10 @@ function buildCard(course) {
   content.append(toggle);
 
   card.append(content);
+
+  // Signed in: the lock label, or Start / Continue / Review (source: v-course__buttons)
+  const action = buildAction(course);
+  if (action) card.append(action);
 
   // Full-width (mobile) description copy — sits BELOW the content row, spanning
   // the whole card. Hidden at tablet+ (the inline copy shows there instead).

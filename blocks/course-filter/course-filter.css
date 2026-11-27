@@ -580,6 +580,57 @@ main > .section.course-filter-container > div {
   color: #000;
 }
 
+/* ---- Signed-in action row: lock label / Start / Continue / Review ----
+   Below the content row (source: v-course__buttons). Locked = a non-interactive
+   outlined label with a padlock; Start/Continue/Review = the lime outlined button. */
+.course-filter-card-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 2px solid #000;
+  border-radius: 12px;
+  background: #fff;
+  color: #000;
+  font-family: "Graphik Semibold", tahoma, sans-serif;
+  font-size: 16px;
+  line-height: 1.1;
+  letter-spacing: -0.48px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.course-filter-card-locked {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.course-filter-card-lock-icon {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+}
+
+.course-filter-card-lock-icon svg {
+  width: 100%;
+  height: auto;
+}
+
+.course-filter-card-start { background: var(--usta-lime); }
+
+.course-filter-card-start:hover {
+  background: #000;
+  color: var(--usta-lime);
+}
+
+.course-filter-card-start:focus-visible {
+  outline: 2px solid var(--usta-blue);
+  outline-offset: 2px;
+}
+
 /* ---- See More ---- */
 .course-filter-see-more-wrapper {
   display: flex;

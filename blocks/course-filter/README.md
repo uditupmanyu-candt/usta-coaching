@@ -145,14 +145,14 @@ Open items:
 | PROD links for the "Spanish." links of `ITC-B1001`, `ITC-B1002` (+ `-GC`) | unknown until the courses exist in production — kept as pilot links in the PROD sheet |
 | LMS API per environment | the block calls the production API `services.ustacoaching.com` on every site; a pilot API for DEV, if there is one, can be switched in like the sheet |
 | `general-elective-badge.png` (rasterized from the production DAM) | in the workspace; upload with the sheets |
-| Signed-in states (Start / Continue / Locked / Review) | need EDS sign-in + the user APIs — see *Prerequisites and locks* |
+| Signed-in states (Start / Continue / Locked / Review) | **built and tested with the `?mockUser=` personas**; the live user endpoints still need their authentication from an EDS origin confirmed (cookies / token / CORS) and the profile API host verified — see *Prerequisites and locks* |
 | Spanish site | out of scope (Smartling) — see *Spanish* |
 
 ---
 
 ## The sheet: `/en/course-catalog.json` (and `/es/…`)
 
-One DA spreadsheet with three tabs. Edit it in DA, then **preview** (and **publish**) it — the page
+One DA spreadsheet with four tabs (`courses`, `filters`, `settings`, `labels`). Edit it in DA, then **preview** (and **publish**) it — the page
 picks up the change on the next load; no code change, no page edit.
 
 ### Tab `courses` — one row per course (= one AEM Content Fragment)
@@ -174,10 +174,9 @@ picks up the change on the next load; no code change, no page edit.
 | `courseNameForLocker` | Course Name For Locker | stored* | the name put into the locked-button text |
 | `conditionalDescription` | Conditional Description | yes | the "To unlock this course…" note, shown under the description (plain text). |
 
-\* *stored* = read by the block and kept on each card (`course.rules`) for the **signed-in states**
-(Start / Continue / Locked / Review). Those need sign-in on EDS and the user-status APIs — see
-*Prerequisites and locks*. Signed-out visitors (everyone today) see what the source shows them:
-the description and the unlock note.
+\* *stored* = read by the block into each card's `course.rules` and evaluated against the signed-in
+user by `locks.js` (Start / Continue / Locked / Review) — see *Prerequisites and locks*. Signed-out
+visitors see what the source shows them: the description and the unlock note, never a lock.
 
 Rows whose code ends in `-GC` (grandfathered courses) are only returned by the signed-in API; they
 are kept for completeness and have no effect today.
@@ -213,6 +212,24 @@ on by itself once the API tags a course with that value.
 | `empty-message` | yes | shown when no course matches |
 | `use-response-order` | yes | `true` = API sort order; `false` = the row order of the `courses` tab |
 | `url-filter-parameter`, `hide-description`, `hide-badge-path`, `hide-eyebrow`, `hide-modules` | no | recorded from the AEM component; not wired yet |
+
+
+### Tab `labels` — the signed-in button and status text
+
+One row per string: columns `key`, `English`, `Spanish`. The block uses the column that matches the
+course's language (unknown language → English). **The sheet is the only source — nothing is built
+into the code:** a missing tab, key or blank cell shows an empty label (a locked card would show only
+the padlock). Keep the `{name}` placeholder where the course/badge name goes (it becomes the course's
+`courseNameForLocker`, or `lockerNameDefault`). Both the DEV and the PROD sheet need this tab.
+
+| key | Used for |
+|---|---|
+| `completeSafePlay`, `completeConstraint`, `upgradeToRallyPackage`, `completeSafePlayAndConstraint`, `completeConstraintAndRally`, `completeSafePlayAndRally`, `completeAll` | the lock label, by which locks apply |
+| `lockerNameDefault` | the `{name}` when the lock is the Development badge (no `courseNameForLocker`) |
+| `startCourse`, `continueCourse`, `reviewContent` | the button on an unlocked card |
+| `courseCompleted`, `inProgress`, `notStarted` | the card's eyebrow |
+
+The re-export script does not write this tab; it is authored in DA.
 
 ---
 
@@ -268,36 +285,58 @@ Every field of the AEM fragment's *Constraint* section is a column of the course
 So yes — authors set up a group course (or any locked course) entirely in the sheet. What each
 visitor sees:
 
-- **Signed out (today, everyone):** the card with its description and the unlock note — exactly what
-  the source shows a signed-out visitor.
-- **Signed in (source behaviour, not built on EDS yet):** the rules decide the card's button:
+- **Signed out:** the card with its description and the unlock note — exactly what the source shows
+  a signed-out visitor. No lock, no button.
+- **Signed in:** the rules decide the card's eyebrow and button. All of it is **read-only** — the block
+  never writes or stores anything; Safe Play, badges, packages and completions are changed by the
+  systems that own them and are re-read on every page load (do **not** cache them):
 
-```mermaid
-flowchart TD
-  U[Signed-in coach] --> P{isAdvancedMembershipRequired<br/>and package = Baseline?}
-  P -->|yes| LK[Locked:<br/>upgrade to a Rally package]
-  P -->|no| SP{API isSafePlayRequired and<br/>Safe Play not approved?<br/>unless under 18 and<br/>ignoreSafePlayForMinors}
-  SP -->|yes| LK2[Locked: complete Safe Play]
-  SP -->|no| C{constraint}
-  C -->|Development Badge Required| DB{Development Coach<br/>Badge completed?}
-  DB -->|no| LK3[Locked: complete the<br/>Development Coach Badge]
-  C -->|Specific Course Required| SC{requiredCourseCode<br/>+ logicalOperator}
-  SC -->|OR: none completed<br/>AND: any missing| LK4[Locked: Complete the<br/>courseNameForLocker …]
-  DB -->|yes| ST[Start / Continue / Review]
-  SC -->|satisfied| ST
-  C -->|empty| ST
-```
+| Lock | Condition |
+|---|---|
+| Safe Play | API `isSafePlayRequired`, the user's `safePlayStatus` is set and not `APPROVED`; a user under 18 is exempt when `ignoreSafePlayForMinors` is true. An empty status never locks. |
+| Development badge | `constraint` = `Development Badge Required` and the user's `completedBadges` lacks `USTA Development Coach Badge`. |
+| Package | `isAdvancedMembershipRequired` and the user's `membership.packageCode` is empty or `BASELINE`. |
+| Required course | `constraint` = `Specific Course Required`; `OR` = any one code `COMPLETED` unlocks, `AND` = all must be. A failed status lookup keeps the card locked. |
 
-(`OR` = completing **any one** of the codes unlocks; `AND` = **all** must be completed. The `-GC` code
-lets grandfathered completions count.) Building the signed-in states needs EDS sign-in plus the
-user APIs the source calls: `/profile/lightweight`, `/lms/courses/me/achievements`,
-`/lms/courses/me/{code}/status`, `/lms/courses/me/all`.
+The lock label combines whichever apply (same precedence and wording as the source, English and
+Spanish: *Complete Safe Play, the {courseNameForLocker} and upgrade to a Rally Package to Access*).
+A Safe Play-only lock shows no unlock note. A completed course is never shown locked. Unlocked cards
+show **Start / Continue / Review** (a link to the course's LMS `deepLink`) and the eyebrow reads
+*Not started · N modules*, *In progress · N modules* or *Course Completed*.
+
+Not reproduced: the source's membership modal for users without an active membership, the dark
+"completed" card style, and the English/Spanish language-pair preference (`analyseActiveCourse`).
+
+### Data the signed-in states read
+
+| Call | Gives |
+|---|---|
+| `GET /profile/lightweight` | `safePlayStatus`, `dateOfBirth`, `membership.packageCode`, `membership.status`. A non-OK answer means **signed out**. |
+| `GET /lms/courses/me/achievements` | `completedBadges[]` |
+| `GET /lms/courses/me/all` | replaces the public `/all`; adds `deepLink`, `startDate`, `completionDate` |
+| `GET /lms/courses/me/{code}/status` | `COMPLETED` or not — one call per unique `requiredCourseCode`, only for courses that have that rule |
+
+The hosts are two constants at the top of `user-state.js` (`API_BASE`, `PROFILE_BASE`). Open: how these
+authenticate from an EDS origin, and whether the profile endpoints live on the same host.
+
+### Testing without a login
+
+`?mockUser=<id>` loads a **fake** persona from `mock-users.js`. It is honoured only on `localhost` and
+the `-dev` site, never on production. Personas: `new-baseline`, `safeplay-baseline`, `rally-no-badge`,
+`rally-badge`, `pro-complete`, `pro-equivalency` (only the `-GC` codes), `minor`, `safeplay-expired`.
+Mock mode has no `deepLink`s (the public API has none), so no Start button appears there.
+
+Local recipe: a draft with an empty `<div class="course-filter"><div><div></div></div></div>` plus the
+`head.html` script/style tags, served with `aem up --html-folder drafts --url <the -dev site>`, then
+`/drafts/<page>?mockUser=rally-no-badge`. Unit tests of the rules: `npm run test:unit`.
 
 ---
 
 ## For developers
 
-- Files: `course-filter.js` (data load, join, filters, cards), `course-filter.css`.
+- Files: `course-filter.js` (data load, join, filters, cards), `course-filter.css`; `locks.js` (pure lock
+  rules), `user-state.js` (read-only user calls),
+  `mock-users.js` (fake test personas); tests in `tests/unit/`.
 - Catalog URL: `${localePrefix() || '/en'}/course-catalog[-dev].json` (multi-sheet JSON: `courses`,
   `filters`, `settings`); `-dev` on a `-dev` site, falling back to the PROD sheet (`loadCatalog()`).
   `/es/` pages use the `/es/` sheet and do not fall back to EN.
