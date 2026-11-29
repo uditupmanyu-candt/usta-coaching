@@ -2255,6 +2255,7 @@ var CustomImportScript = (() => {
   var MB = "membership-benefits";
   var AB = "about";
   var UN = "unsubscribe";
+  var IS = "usta-coaches-inclusion-summit";
   var SAMPLES = {
     image: {
       page: CO,
@@ -2453,6 +2454,18 @@ var CustomImportScript = (() => {
       title: "Unsubscribe",
       intro: "The email-lead unsubscribe page (<code>unsubscribe</code>; key | value rows, labels case-insensitive: <code>Unsubscribed title</code> / <code>subtitle</code> / <code>button</code> / <code>message</code>, <code>Subscribed title</code> / <code>subtitle</code> / <code>button</code> / <code>message</code>, <code>Error message</code>, <code>Service</code> = the leads API, https only). Opened from a subscription email with <code>?leadId=\u2026&amp;origin=\u2026</code> it unsubscribes the lead on load (POST <em>Service</em>/unsubscribe) and shows the <strong>Unsubscribed</strong> state (centred USTA Sans title, green panel with the subtitle and the button, the message below); the button resubscribes (PUT <em>Service</em>/resubscribe) and shows the <strong>Subscribed</strong> state, whose button unsubscribes again. Without a leadId, or when a request fails, only the <strong>Error message</strong> shows \u2014 as on this sample page. In the messages, <code>(leadId)</code> (text or link) is replaced by the leadId (e.g. the UPDATE MY INTERESTS link). Opening this page with a <code>leadId</code> calls the real service.",
       examples: [{ anchor: "Something went wrong, please try again.", pick: "Unsubscribe" }]
+    },
+    "hero-content-centered": {
+      page: IS,
+      title: "Hero (Content, Title, Centered)",
+      intro: `The content hero as a short title band with the H1 <strong>centred</strong> (<code>hero (content, title, centered)</code> or <code>hero (content, centered)</code>; same authoring as <code>hero (content)</code>: row 1 the background photo, row 2 the H1). The title sits 20 / 24 / 100 / 120px from the panel's top and bottom (375 / 768 / 1024 / 1280) and 12px (16px from 768) in from the sides; USTA Sans 32 \u2192 40 (1024) \u2192 56px (1280), line-height 1, words never broken. The landing importer sets <code>centered</code> when the source title text component is centre-aligned (<code>cmp-text--alignment-center</code>). Source: Inclusion Summit "Coach Inclusion Summit" (option from PR #54).`,
+      examples: [{ anchor: "Coach Inclusion Summit" }]
+    },
+    "video-split": {
+      page: IS,
+      title: "Video (Split)",
+      intro: 'The video with a text column beside it (<code>video (split)</code>): row 1 is the text column \u2014 any heading + paragraphs, kept as authored \u2014 instead of the centred title; then the optional video URL row and the consent message (the video URL can also be the "cookie preferences" link in it). The embed comes first: on top below 1024, the left half from 1024 with the copy in the right half. Like every Video, the consent message shows in a fixed 200px grey panel until the visitor accepts social-media cookies, then the player replaces it. The section has no gap below it (source container). Source: Inclusion Summit "Elevate Your Coaching" (option from PR #54).',
+      examples: [{ anchor: "Elevate Your Coaching" }]
     }
   };
   var hr = (document) => document.createElement("hr");

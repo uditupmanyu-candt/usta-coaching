@@ -2273,6 +2273,15 @@ var CustomImportScript = (() => {
       examples: [
         { anchor: "USTA Coaching\u2019s 44 Education Centers, located across the United States and Puerto Rico, provide high-quality, in-person workshops and certification programming led by the industry\u2019s most experienced professional coach developers.", label: "The education-center-locations intro" }
       ]
+    },
+    "heading-80": {
+      page: "learning-pathway",
+      title: "Section style: heading-80",
+      intro: `For a page title (or a section H2) on the source's largest display preset (<code>text--font-size--80px-32px</code>): the section's headings follow the GLOBAL h1 scale \u2014 USTA Sans <strong>32 \u2192 40 (768) \u2192 56 (1024) \u2192 80px (1280)</strong> \u2014 instead of the landing template's 56px-capped title. A section H2 under it stays an H2 (one H1 per page) at the same size; on phones a word wider than the column (e.g. "CERTIFICATIONS") stays whole. Authored as Section Metadata <code>Style: heading-80</code> (landing-page template), usually with <code>center</code> and a <code>narrow-N</code> width; the landing importer sets it from the source text preset. Used on learning-pathway, flag-profile (title + <code>narrow-12</code>) and the membership terms title. Below: the learning-pathway title as imported, then the same section without <code>heading-80</code>. (Style from PR #54.)`,
+      toggle: "heading-80",
+      examples: [
+        { anchor: "PATHWAY TO TENNIS COACHING", label: "The learning-pathway page title" }
+      ]
     }
   };
   var hr = (document) => document.createElement("hr");

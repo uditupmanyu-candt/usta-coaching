@@ -6891,3 +6891,19 @@ logged above). Reasoning, per the PR #54 review entries above (2026-11-27 … 20
   folder) = the edited page (compare-content ✓); baseline recorded; report copied. All 6 bundles rebuilt; regression
   28 pages (/tmp/reg/lp4-*) — only learning-pathway's badge line changed. Lint 0 errors. Backup updated
   (tools/importer/backups/landing-page/learning-pathway/, history kept). Local only — not pushed, not in DA.
+
+### 2026-11-29 — samples for the options adopted from PR #54 (user request: best practice)
+New in this iteration and now sampled (all from the sample importers, not hand-built):
+- **Block sample `drafts/block-samples/hero-content-centered`** — `Hero (Content, Title, Centered)` from the Inclusion
+  Summit hero (import-sample-landing-blocks.js `hero-content-centered`).
+- **Block sample `drafts/block-samples/video-split`** — `Video (Split)` from Inclusion Summit "Elevate Your Coaching"
+  (`video-split`).
+- **Section sample `drafts/section-samples/section-heading-80`** — `heading-80`, a toggle sample: the learning-pathway
+  title as imported (`center, heading-80`) and the same section without it (import-sample-landing-sections.js `heading-80`).
+URL lists `tools/importer/urls-sample-pr54-{blocks,sections}.txt`; backup `tools/importer/backups/landing-page/pr54-samples/`.
+Verified (pr54-review/samples-check.mjs): hero panel 138 / 242 / 298px, H1 32 / 40 / 56 centred; video frame 343 / 452 /
+644 × 200, beside the copy from 1024; heading-80 title 32 / 56 / 80px vs 32 / 40 / 56 without. Gate: lint 0 errors ·
+overflow ✓ · typography ✓ · a11y ✓ on the three; the existing coachtennis samples + section-statement-32 re-import unchanged.
+Not sampled (no authoring option): the `terms` theme (page-level CSS — the terms page is its example), the automatic
+accordion static headers / cards-icons titles, the flag-profile form styling and the Gallagher error modal (form
+behaviour). Local only — not in DA.

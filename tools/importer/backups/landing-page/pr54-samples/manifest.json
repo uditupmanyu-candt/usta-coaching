@@ -1,0 +1,20 @@
+{
+  "page": "samples for the PR #54 options",
+  "date": "2026-11-29",
+  "output": [
+    "content/drafts/block-samples/hero-content-centered.plain.html",
+    "content/drafts/block-samples/video-split.plain.html",
+    "content/drafts/section-samples/section-heading-80.plain.html"
+  ],
+  "importer": "import-sample-landing-blocks.js: samples hero-content-centered + video-split (page usta-coaches-inclusion-summit, anchors 'Coach Inclusion Summit' / 'Elevate Your Coaching'); import-sample-landing-sections.js: toggle sample heading-80 (learning-pathway title, with / without the style)",
+  "run": "run-bulk-import.js --import-script tools/importer/import-sample-landing-blocks.bundle.js --urls tools/importer/urls-sample-pr54-blocks.txt; \u2026 import-sample-landing-sections.bundle.js --urls tools/importer/urls-sample-pr54-sections.txt; node tools/assets/fetch-page-images.mjs drafts/block-samples/hero-content-centered",
+  "verified": "migration-work/pr54-review/samples-check.mjs: hero panel 138/242/298px, h1 32/40/56 centred; video split frame 343/452/644x200, side by side from 1024; heading-80 title 32/56/80 vs 32/40/56 without. Gate: overflow, typography, a11y pass on all three; existing samples (coachtennis 4 + statement-32) re-import unchanged",
+  "sha256": {
+    "urls-sample-pr54-sections.txt": "4196cefd87796c8b219a52301203b08b48ab8b2dcd44e94e996f8be8ada3be09",
+    "import-sample-landing-sections.js": "bddb3b591733dffca473b7228259692d752c837d9e2358cd0a304eabfcc18a95",
+    "import-sample-landing-sections.bundle.js": "2aa927a1ad21bee704a696f4376ce4d67486f97295826d6fce9913bb9f1bc00d",
+    "import-sample-landing-blocks.bundle.js": "e8b9093f51ce25279677573d1c02c534c01870ba0e88be7c69ec4e6cf7a5a503",
+    "import-sample-landing-blocks.js": "a2b856f0d0f18e342d6e99529041b64dff194cb07e2ca642356961d16e2012c2",
+    "urls-sample-pr54-blocks.txt": "5b3301cfa8d6f6d028809e60415e25e8098d4804afa7baa258c7fa46ca5c23ab"
+  }
+}
