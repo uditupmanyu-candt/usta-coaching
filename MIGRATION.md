@@ -6907,3 +6907,9 @@ overflow ✓ · typography ✓ · a11y ✓ on the three; the existing coachtenni
 Not sampled (no authoring option): the `terms` theme (page-level CSS — the terms page is its example), the automatic
 accordion static headers / cards-icons titles, the flag-profile form styling and the Gallagher error modal (form
 behaviour). Local only — not in DA.
+
+### 2026-11-30 — `reference/` removed from `USTA-Digital/coaching-com`
+- The 98 MB `reference/Final Report USTA Coaching.html.gz` (migration report, above GitHub's 50 MB recommendation) is
+  not needed in the usta-digital repo → deleted there. Nothing in code, tooling or ignore files referenced it. It still
+  exists in `aemdemos/coaching-usta` and in git history. Future syncs from aemdemos: if the source edits `reference/`,
+  resolve the modify/delete conflict by keeping it deleted.
