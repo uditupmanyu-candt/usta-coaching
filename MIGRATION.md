@@ -4489,7 +4489,8 @@ The analysis behind Phase 2 is the section "DYNAMIC & LOGIN-DEPENDENT CONTENT �
 |---|---|
 | ✅ Done + verified | home (`import-home`); news articles ×56 (`import-news-article-v1`) |
 | ✅ Re-imported + verified (`en/home` replaced 2026-11-17; old versions in `drafts/meet/backup/`) | coach-mentorship, coaching-community |
-| 🟡 First pass in `drafts/meet` — mapping still needed | coaching-community/{coaching-workshops, fellowship-in-coaching-and-leadership, usta-coaches-inclusion-summit}, courses, learning-pathway, membership terms (complete text), gallagher-disclaimer {pro, pro-plus, rally} (form sheet mapping), account/flag-profile (Formstack form) — gap list in the 2026-11-16 first-pass log entry |
+| 🟡 First pass in `drafts/meet` — mapping still needed | coaching-community/{coaching-workshops, fellowship-in-coaching-and-leadership, usta-coaches-inclusion-summit}, courses, learning-pathway, membership terms (complete text), account/flag-profile (Formstack form) — gap list in the 2026-11-16 first-pass log entry |
+| ✅ Verified vs live source (authored `Form` pages, not importer output) | gallagher-disclaimer {pro, pro-plus, rally} — see the 2026-11-18 Gallagher entries |
 | 🟠 In content but never imported / parity-checked (authored in DA) | results ×5 (college, ft-pro, pt-pro, school, volunteer-emerging), about/faqs, gallagher-disclaimer-baseline, settings/lead-interests, settings/unsubscribe |
 | ⬜ Not started | results/guardian-coach (+ the results set via an importer); listing-hub: news index, news search results, coachtennis, workshops, workshops/education-center-locations; about; learning-pathway/usta-coaching-equivalency-application; job-board; membership-benefits; maintenance-page |
 | ⛔ Not Phase 1 | account area (dashboard, my-*, edit-profile, coach-achievements, learning, myschools/* incl. renew/*) — client-rendered app screens; decision A/B in Phase 2. auth-error pages. |
@@ -4508,6 +4509,9 @@ The analysis behind Phase 2 is the section "DYNAMIC & LOGIN-DEPENDENT CONTENT �
 | results ×6 | Join / Get Started for Free `wizard`; Package Required pop-up (logged-in, no package); certification accordions (badges / progress?) | wizard; pop-up; verify personal data with a test login |
 | courses, learning-pathway | Package Required pop-up; course list → LMS; certification accordions | pop-up; verify personal data |
 | membership-benefits, coachtennis | "Start the Quiz" / "Take the Quiz" `quiz` | quiz |
+| settings/unsubscribe | the Unsubscribe block calls services.usta.com (POST …/leads/unsubscribe, PUT …/leads/resubscribe) from the browser | USTA must allow the EDS origins (CORS) — until then *.aem.page / *.aem.live show the error message; www.ustacoaching.com should work |
+| membership-benefits | the 4 tier "Select" buttons (`#` on the source — the Join wizard) | wizard / Join flow |
+| coachtennis | hero "Get started for free" (`wizard`) + the 4 package CTAs → /en/home/membership-benefits (plain links) | wizard / Join flow |
 | account area (12 gated + 3 personalised) | everything personal; Package Required v2–v7; Achievements modals | decision A (rebuild) / B (link to existing platform) |
 
 ### Phase 2 — dynamic & login-dependent features (after Phase 1)
@@ -4580,7 +4584,7 @@ Pages are grouped by importer / shared blocks so each person builds a mapping ON
 |---|---|---|---|
 | /en/home/coaching-community/coaching-workshops (events list, Tabs, Columns promo) — ✅ DONE 2026-11-17 (en/home, local) | H | /en/home/courses (Tabs, course filter, Cards comparison) | H |
 | /en/home/coaching-community/fellowship-in-coaching-and-leadership (feature cards, dates banner + rows, Video, Columns quote) — ✅ DONE 2026-11-18 (en/home, local) | M | /en/home/learning-pathway (Accordion pathway ×4, Cards comparison, Banner centered) | M |
-| /en/home/coaching-community/usta-coaches-inclusion-summit (video row, lime banner, Cards quote, Banner centered) | M | /en/home/membership-benefits/gallagher-disclaimer-pro (Form → DA sheet, `split, intro-text`) | L |
+| /en/home/coaching-community/usta-coaches-inclusion-summit (video row, lime banner, Cards quote, Banner centered) | M | /en/home/membership-benefits/gallagher-disclaimer-pro (Form → DA sheet, `split, intro-text`) — ✅ DONE 2026-11-18 (en/home, local; parity-checked) | L |
 | /en/home/membership-benefits/coaching-membership-terms-and-conditions (long text — imports complete; parity only) | L | /en/home/membership-benefits/gallagher-disclaimer-pro-plus | L |
 | /en/home/account/flag-profile (heading + intro + Form flag-form) | L | /en/home/membership-benefits/gallagher-disclaimer-rally | L |
 
@@ -4588,19 +4592,19 @@ Pages are grouped by importer / shared blocks so each person builds a mapping ON
 | Person A — results importer | Eff. | Person B — utility pages | Eff. |
 |---|---|---|---|
 | /en/home/results/college-coach (builds the importer: tiers, Accordion pathway, Cards media stacked, Columns media) — ✅ DONE 2026-11-18 (drafts/meet/results, local) | M | /en/home/results/volunteer-emerging-coach (reuses A's importer — after A's first page) — ✅ DONE 2026-11-18 (drafts/meet/results, local) | L |
-| /en/home/results/ft-pro-coach — ✅ DONE 2026-11-18 (drafts/meet/results, local) | L | /en/home/about/faqs (Accordion `faq` — option has no code yet) | M |
+| /en/home/results/ft-pro-coach — ✅ DONE 2026-11-18 (drafts/meet/results, local) | L | /en/home/about/faqs (plain `Accordion`, first item open — no `faq` option needed) — ✅ DONE 2026-11-25 (drafts/meet/about, local) | M |
 | /en/home/results/pt-pro-coach (Accordion timeline) — ✅ DONE 2026-11-18 (drafts/meet/results, local) | L | /en/home/membership-benefits/gallagher-disclaimer-baseline (same form as Day 1) | L |
 | /en/home/results/school-coach (headless Accordion timeline — not `courses`; Cards icons) — ✅ DONE 2026-11-18 (drafts/meet/results, local) | M | /en/home/settings/lead-interests (Form) | L |
-| /en/home/results/guardian-coach — ✅ DONE 2026-11-18 (drafts/meet/results, local) | L | /en/home/settings/unsubscribe (`unsubscribe` block does not exist yet) | M |
+| /en/home/results/guardian-coach — ✅ DONE 2026-11-18 (drafts/meet/results, local) | L | /en/home/settings/unsubscribe — ✅ DONE 2026-11-26 (new `unsubscribe` block; local) | M |
 
 ### Day 3 — listing hub (dynamic PUBLIC lists) + long-form / one-off pages
 | Person A — listing hub | Eff. | Person B — long-form + one-offs | Eff. |
 |---|---|---|---|
-| /en/home/news (news index: latest articles, featured, tags — list from the EDS query index) | H | /en/home/about (Cards text, Columns profile / Cards profile, Cards logos, Contact) | M |
+| /en/home/news (news index: latest articles, featured, tags — list from the EDS query index) | H | /en/home/about (Cards text, Columns profile / Cards profile, Cards logos, Contact) — ✅ DONE 2026-11-25 (en/home, local) | M |
 | /en/home/news/search-results (search bar + results → Columns list; client-side search on the query index) | H | /en/home/learning-pathway/usta-coaching-equivalency-application (Form application + Tabs application — built) | M |
-| /en/home/coachtennis (quiz CTAs → static links for now) | M | /en/home/job-board (tiers + job content) | L |
-| /en/home/workshops | M | /en/home/membership-benefits (Cards pricing, Banner centered, FAQ) | M |
-| /en/home/workshops/education-center-locations (location list + Google map — largest page, 245 instances) | H | /en/maintenance-page (standalone) | L |
+| /en/home/coachtennis (quiz CTAs → static links for now) — ✅ DONE 2026-11-25 (drafts/meet, local; 4 new block options) | M | /en/home/job-board (tiers + job content) | L |
+| /en/home/workshops — ✅ DONE 2026-11-25 (drafts/meet, local) | M | /en/home/membership-benefits (Cards pricing, Banner centered, FAQ) — ✅ DONE 2026-11-25 (en/home, local) | M |
+| /en/home/workshops/education-center-locations (location list + Google map — largest page, 245 instances) — ✅ DONE 2026-11-25 (en/home, local; no map on the live page) | H | /en/maintenance-page (standalone) — ✅ DONE 2026-11-25 (en, local) | L |
 
 ### Day 4 — buffer (half to full day, both)
 - /en/home/settings — confirm first whether it is public or a logged-in app screen (else → Phase 2).
@@ -5657,3 +5661,1215 @@ on ANY block, not feature-only variants, with one sample page.
   `https://main--coaching-usta--aemdemos.aem.live/assets/docs/…` PDF links (6 pages: women-coaching-cohort article,
   courses, results college / ft-pro / pt-pro / volunteer-emerging coach). Re-point them per site
   (`fetch-docs.mjs --site=…` on the local content, then upload) and copy `assets/docs/…` into each site's DA.
+
+### 2026-11-25 — FAQs page imported (drafts/meet) on the landing importer — 3 landing-template fixes
+Source https://www.ustacoaching.com/en/home/about/faqs.html → local `drafts/meet/about/faqs` (local only; NOT in DA,
+not previewed). Importer: `import-landing-page-v1.js`, unchanged (URLs `tools/importer/urls-faqs.txt`; backup
+`tools/importer/backups/landing-page/faqs/`). Template `landing-page`; no theme, no new block or option.
+- **Page = heading + one accordion.** h1 (source `56px-32px` USTA Sans, centred, 10 of 12 columns) → `Style: center,
+  narrow-10`; `Accordion` with 3 items (PE Teachers & School Coordinators · School Partner Coaches · General — All
+  Users), 23 Q&As. The source opens the FIRST item → plain `Accordion` (the block opens item 1 by default; the
+  importer writes `closed` only when the source opens none). No images or documents.
+- **The page previously in DA** (`/en/home/about/faqs`, authored in DA, never imported) uses `heading-56` and
+  `accordion faq`: neither has code (no CSS / JS / importer rule, not in git history) — they rendered as fallbacks
+  (80px 3-line title from the global h1 token, answers without the panel inset, no gaps between Q&As, lime links).
+  Not section styles or variants of this project. The import replaces both with existing styles.
+- **Template fixes (landing-page.css):**
+  1. Answer paragraphs one authored blank line apart (`.accordion-item-body p + p` 24px). Source: question + answer
+     touch (one paragraph with a line break after import) then `<p>&nbsp;</p>`; the text component's paragraphs
+     have no margin. Open first item was 216px short at 1440 (9 lost lines) → now = source. No other landing
+     accordion has multi-paragraph answers.
+  2. Page-title spacing decided by the section style (user's suggestion): the +12px title-section padding now
+     applies only to `spacing-36` title sections (fellowship — the importer sets it from the source's 36px margin
+     preset). Plain titles use the standard 24px first-section spacing. Measured title → header gap, source vs ours
+     (ours − 24px for our shorter header) @375/1440: FAQs, learning-pathway, terms, flag-profile, Gallagher pro were
+     all 12px low → now = source; fellowship unchanged (= source); news / search results own the rule in their themes.
+  3. Bold runs in accordion answers = "Graphik Regular Synth" (the source's `<b>` on a weight-normal Graphik face
+     is a synthesized bold — verified in the source @font-face). Was rendering regular.
+- **Kept (user decision 2026-11-25):** the shared +10px above every accordion item after the first (from
+  coach-mentorship, whose source item headers are h4 — the source CSS gives h3 headers 0, h4 10px). FAQs (h3) closed
+  items are 10px taller than the source each.
+- **Verified** (standards mode, `migration-work/faqs/compare.mjs`) vs source @375/768/1024/1280/1440/1728/1920: h1
+  box / size / line count, accordion box, label font, answer text inset (x / y), open-item height — identical;
+  accepted: +10px per closed item (above); 375 open item −24px (one answer line wraps differently — the content
+  pipeline turns the source's `&nbsp;` around links into spaces).
+- **Phase 2:** no dynamic hooks on this page (the "PE Program registration page" link goes to the account area
+  `/en/home/account/schools-journey`).
+- Gate: lint (only the known backups/quiz-results-2026-11-18/accordion.js error) · breakpoints ✓ · overflow ✓ ·
+  typography ✓ (faqs, fellowship, coach-mentorship, learning-pathway, terms) · a11y ✓ on faqs, fellowship,
+  coach-mentorship, terms; learning-pathway only the known cards-comparison contrast ("COMING 2026 / 2027").
+- **Placed at its real path (user, 2026-11-25):** the DA-authored page backed up to `drafts/meet/backup/about/faqs`
+  (byte-identical), then `drafts/meet/about/faqs` copied unchanged to `en/home/about/faqs`. Re-checked there:
+  overflow ✓ · typography ✓ · a11y ✓ · parity @375 / 1440 unchanged. LOCAL only — DA / aem.page still serve the
+  old `heading-56` / `accordion faq` version until the page is uploaded (on request) or synced.
+- Stale samples (user removes them from the CDN): section-inset, section-inset-small, section-heading-narrow,
+  section-bottom, accordion-courses, banner-grant, banner-default (all still in DA + local `content/`: a Sync
+  would re-upload them), and `accordion-base`, served from git `drafts/block-samples/` (repo code, not DA). Local
+  copies kept for now (user stopped the deletion).
+
+### 2026-11-25 — coachtennis imported (drafts/meet) — 4 new block options, landing importer kinds
+Source https://www.ustacoaching.com/en/home/coachtennis.html (paid-media landing page) → local
+`drafts/meet/coachtennis` (local only — not in DA, not previewed; the real `en/home/coachtennis` page gets created
+after review). Template `landing-page`, no theme. Importer `import-landing-page-v1.js` (URLs
+`tools/importer/urls-coachtennis.txt`; backup `tools/importer/backups/landing-page/coachtennis/`); images finalized
+(13, `media-da/drafts/meet/coachtennis/`).
+
+**Page → blocks:** `Hero (content, wide)` · `Banner (stats)` · "Why Join USTA Coaching?" h2 (`center, narrow-10`) ·
+Text Style (lead) + `Cards (icons, compact, landscape)` (`center`) · "Packages for Every Tennis Coach" h2 + intro
+(`center, narrow-10`) · `Cards (pricing, packages)` · "Find your perfect fit" h2 + intro (`center, narrow-10,
+inset-4`) · `Columns (photos)` + Take the Quiz CTA (`center, inset-4`). The "Get on the list" form is the site
+footer's (not imported). Decisions (user, 2026-11-25): hero = Hero (content) + an option; stats strip = a Banner
+option (no existing banner matches: Banner (info) is heading + label/body pairs); Why Join = Cards (icons, compact);
+packages = a new Cards (pricing) option (this design is on coachtennis only — home / membership-benefits /
+learning-pathway / courses / results still use the v-tiers design of Cards (pricing)).
+
+**New options (each with a block sample from `import-sample-landing-blocks.js`, urls-sample-coachtennis.txt):**
+- `Hero (content, wide)` (hero.css; sample `hero-content-wide`): copy on the full panel — 47px in on phones (title
+  11/12, intro 10/12 columns), 29 (768) / 37px (1024) from both edges; title → intro 108 (66 from 1024), intro → CTA
+  66; top 75/87/129/141; intro Graphik 16 → 18 → 24; ONE centred CTA, label 14 → 16 → 18 at normal tracking, 48 / 50 /
+  56 tall, 24px sides, 280 minimum on phones. The title doesn't break a long word (source: "COMMMUNITY" runs past its
+  293px box at 375 — the base hero's `overflow-wrap: anywhere` broke it into a 5th line).
+- `Banner (stats)` (banner.js `decorateStats` + banner.css; sample `banner-stats`): one row, one cell per figure
+  (figure paragraph + label). Grey gradient (360deg #202020 → rgb(72 72 72 / 90%)), no outline / radius, on the
+  HERO's width (8/28/36/52 gutters, not the cards grid); 4-up from 1280, stacked below; figure USTA Sans lime 28 →
+  32 → 40, label USTA Sans 14/18; 24 between, 38 above / below; 12/12/20/36 under the hero.
+- `Cards (icons, compact)` + photo tiles (cards.js `decorateIcons`: a row holding only a picture = `.cards-icons-photo`
+  tile, in ANY icon cards; cards.css; sample `cards-icons-compact`): compact = #1e1e1e cards, icon 1/12 of the card
+  (container units; 14px @768, 22 @1024), title Graphik Semibold 20/19.2 (21.6 from 1280), copy 16/19.2 −0.03em (14/16.8
+  at 768–1023), 62 / 36px under the copy; grid 12px in, rows 24 apart, cards share the row height from 768 (photos keep
+  their crop). Photos take the GLOBAL `landscape` crop option (importer `cropOptions()` of the source image preset).
+  Icons never take a block crop (`aspect-ratio: auto` on `.cards-icons-image img`).
+- `Cards (pricing, packages)` (cards.js `decoratePackages`, cards.css; sample `cards-pricing-packages`; 4 check icons
+  `icons/check-{white,blue,lime,green}.png` = the source PNGs, 20px): one row per tier — cell 1 [label] · icon · name
+  (h3) · price ("$49/yr", the block splits the period) · tagline (h4) · CTA link · feature list; cell 2 the accent
+  `blue` / `lime` / `green` (empty = white; the importer reads it from the CTA's author border colour). A tier with a
+  label = the highlighted #0d1522 card, filled CTA, 50px tagline → CTA (66 otherwise). 1-up below 1024, 4-up from 1024,
+  24 apart, 24px inside the cards grid; all paddings / gaps / type measured per breakpoint (see the CSS header).
+  Labels 14 → 16 → 18px at NORMAL tracking (the source's 1px letter-spacing sits on the button box; its label span
+  resets it — same as the 2026-10-19 finding), 120px minimum from 768, 280px on phones.
+
+**Importer (`import-landing-page-v1.js`):** new kinds `cards-packages`, `banner-stats` (onLoad stamps gradient panels
+`data-bg="gradient"`), `cards-icons-tiles`; `hero-content` adds `wide` when the copy sits < 48px from the panel edge;
+`columns-photos` also matches photos + CTA only (its heading + intro already split off); prepareSections no longer splits
+a container of package tiers into sections (each has a 56px USTA Sans price) and marks loose heading runs
+(`data-loose-text`, read later because emitting moves the nodes); a loose run that is all centred lead (heading + intro
+on one narrow span) right before a block section → ONE narrow heading section (the next section doesn't join it).
+**Regression:** 21 existing pages (13 landing, 6 results, news + search results) re-imported with the HEAD bundles and
+the new ones — byte-identical. All bundles that import the landing importer rebuilt.
+
+**Landing template (landing-page.css):** the "narrow heading section introduces the next section" rules now accept a
+text-style intro in the heading section (no other page has one); after the stats strip and after the compact icon grid
+the next section starts on the source's 96px separator preset (8 → 84 @1024 → 96 @1280) instead of the section rhythm.
+
+**Verified** (standards mode, `migration-work/coachtennis/compare.mjs`) vs source @375/768/1024/1280/1440: hero (panel,
+title box + line count, intro, CTA), stats panel + figure / label rows, every heading and intro, Why Join tiles (x / w /
+h, icon, title, copy), package card internals (icon, name, price, tagline, CTA, label, first features), photos = source
+(0–2px); from 1280 every anchor down to the package cards is identical.
+
+**Accepted deviations (standardised):**
+1. Package cards 35–48px shorter: the source author's blank lines after some features (and trailing spacers) are not
+   copied — features are 26px apart throughout. Everything below shifts up by that much.
+2. Stats below 1280: the source sets each figure in a 3-of-12 column at the LEFT while its label is centred (and "4
+   OPTIONS" wraps there) — here every figure is centred over its label (panel 28 / 32 / 40px shorter at 375 / 768 /
+   1024).
+3. Pro tier header (icon + name) left-aligned on phones / tablets like the other tiers (the source centres only Pro's).
+4. Baseline price 56px at every width like the other tiers (the source's "FREE" uses the 32/40 preset below 1280).
+5. "Take the Quiz" uses the landing lone-CTA standard (280px, as coaching-community's "Learn More" after its photos); the
+   source picked a label-width preset here (187px desktop).
+6. Rally name #167cf4 instead of #0373f3 (the source blue on the #131313 card is 4.2:1; AA needs 4.5) — outline, label
+   and checks keep #0373f3.
+7. Landing h2 28px on phones (source 32) — the template's existing scale.
+
+**Phase 2 hooks:** hero "Get started for free" (`wizard`) and the 4 package CTAs link to /en/home/membership-benefits;
+"Take the Quiz" (`quiz`) likewise (Phase 2 inventory updated).
+
+Gate (2026-11-25): lint (only the known backups/quiz-results-2026-11-18/accordion.js error) · breakpoints ✓ · svg ✓ ·
+overflow ✓ / typography ✓ / a11y ✓ on drafts/meet/coachtennis, the 4 new samples, en/home, en/home/coach-mentorship,
+en/home/coaching-community, drafts/meet inclusion-summit + results/school-coach, samples cards-icons / cards-pricing /
+hero-content / columns-photos / banner; en/home/courses a11y only the known cards-comparison contrast finding.
+Browser checks with PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers (a copy of the installed headless shell under the
+version the repo's Playwright expects).
+- **Placed at its real path (user, 2026-11-25):** `en/home/coachtennis` = the same import output (identical to
+  `drafts/meet/coachtennis` apart from the image folder), images finalized to `media-da/en/home/coachtennis/` (per-page
+  convention). The drafts/meet copy stays as the review copy. Gate at the real path: overflow ✓ · typography ✓ · a11y ✓;
+  parity @1440 unchanged. Package features keep the even 26px spacing (user decision 2026-11-25: deviation 1 stays).
+  LOCAL only — not uploaded to DA, not previewed / published.
+
+### 2026-11-25 — `compact` stays a Cards option (not site-wide) + block samples for the coachtennis options
+- Audit: `compact` exists only on the Cards block — `Cards (media, stacked, compact)` (fellowship) and
+  `Cards (icons, compact)` (coachtennis); no other block uses it (other "compact" hits are comment wording). Both come from
+  the source's `text--letter-spacing--narrow` preset, but only the copy style is shared (16/19.2 −0.03em, 14/16.8 at
+  768–1023); the rest is per variant → **user decision: keep `compact` scoped to Cards**, no site-wide option.
+- Tidy-up: the fellowship rule "compact media cards close the page-title container" (landing-page.css) now targets
+  `.cards.media.compact` (was any `.cards.compact`, which would also have caught the icon cards in a `spacing-36` section).
+- Block samples (drafts/block-samples, generated by `import-sample-landing-blocks.js` from coachtennis):
+  `hero-content-wide`, `banner-stats`, `cards-icons-compact` (with `landscape`), `cards-pricing-packages`; with the
+  existing `cards-media-stacked-compact` and `image-crop` (the crop options). Local only — not in DA.
+- Gate: stylelint ✓ · breakpoints ✓ · overflow ✓ / a11y ✓ on fellowship + the 5 compact / new samples.
+
+### 2026-11-25 — workshops imported (drafts/meet) — Hero (default) + Cards (course) mapped, phone-only Image
+Source https://www.ustacoaching.com/en/home/workshops.html → local `drafts/meet/workshops` (local only — not in DA, not
+previewed; `en/home/workshops` not created yet). Template `landing-page`. Importer `import-landing-page-v1.js` (URLs
+`tools/importer/urls-workshops.txt`; backup `tools/importer/backups/landing-page/workshops/`); 9 images finalized.
+
+**Page → blocks:** `Tabs` (sub-nav: Courses · Workshops · Education Centers) · `Hero` (default: photo | "Our Core
+<em>Workshops</em>" + Find a Workshop, phone-only Education Center logo in cell 2) · `Image` with only a `mobile` row (the
+phone-only pathway infographic) · intro h3 (`center`) · `Cards (course)` ×6. The "Get on the list" form is the footer's.
+The two blocks were built from this page (2026-09-15/16); the importer had no kinds for them.
+
+**Importer:** new kinds `hero-default` (background panel + centred USTA Sans title + CTA; before `hero-content`),
+`image-phone-only`, `cards-course` (white-outlined card = background-photo container + text container; title h3, copy
+with its blank lines, duration as plain text). A hero panel keeps its centred heading (the narrow-heading split was
+taking it out of the hero). `markPhoneOnlyImages()`: a desktop-hidden image with NO desktop twin, inside a background
+hero panel or alone in its container, is kept (`data-phone-only`) instead of being dropped with the responsive
+duplicates. Regression: 22 pages (14 landing incl. coachtennis, 6 results, news ×2) byte-identical.
+
+**Blocks:**
+- `Image`: a single `mobile` row (no desktop image) = PHONE-ONLY — hidden from 768 (a lazy image in a hidden block isn't
+  downloaded); a section holding only it is hidden too. Desktop + mobile (courses) unchanged.
+- `Hero` (default): section gutter now the header's 8 / 28 / 36 / 52 (re-measured live; was the 16/40/48/64 cards grid);
+  phone logo a fixed 143px (142 @390, 143 @375 — not viewport-relative).
+- `Cards (course)`: on the header's page box (8 / 28 / 36 / 52) — all 12 columns below 1280, 10 of 12 (offset 1) from 1280
+  = (min(100%, 1536) − 104) × 10/12 (replaces the old 960 → 1173 clamp ramp); duration label in the synthesized bold
+  (Graphik Regular Synth — the source's <b>); an authored blank line in the copy = one 24px line, no margin
+  (cards.js marks `.cards-course-blank`).
+- Landing template: Tabs sub-nav → hero 42px (source separator); the phone-only image section sits right under the hero
+  with 24px below.
+
+**Decision (user, 2026-11-25):** the intro ("We offer specialized training…", source bold Graphik 28 → 32px text
+component on 10/12 columns) stays a heading (h3, the template's Graphik Semibold 20 → 22 → 24) — not covered by the
+template (body 18/24 only; the importer maps 32px text to a heading); no new Text Style option.
+
+**Verified** (standards mode, `migration-work/workshops/compare.mjs`) vs source @375/768/1024/1280/1440: hero panel,
+CTA and phone logo identical; phone infographic 16,510 343×1563 = source; course cards x / width / image / title /
+description / label position identical. **Accepted:** intro h3 smaller + full width (cards start 50–214px higher);
+768: card 2's label 24px higher (source tablet copy carries an extra blank line; desktop copy kept); cards 5px shorter
+from 1280; the phone sub-nav strip is not pre-scrolled to the active tab (source scrolls it 25px). The active sub-nav
+tab only highlights at the real page path (the review copy's path differs).
+
+Gate: lint (only the known backups/quiz-results-2026-11-18/accordion.js error) · breakpoints ✓ · overflow ✓ /
+typography ✓ / a11y ✓ on drafts/meet/workshops, samples hero-default / cards-course / image / tabs, en/home/coachtennis;
+en/home/courses only the known cards-comparison contrast finding.
+- **Placed at its real path (user, 2026-11-25):** `en/home/workshops` = the same import output (identical to
+  `drafts/meet/workshops` apart from the image folder), images finalized to `media-da/en/home/workshops/`. The sub-nav's
+  "Workshops" tab is active there (aria-current="page", lime). Gate at the real path: overflow ✓ · typography ✓ · a11y ✓.
+  LOCAL only — not uploaded to DA, not previewed / published.
+
+### 2026-11-25 — maintenance-page imported + placed (en/maintenance-page) — `maintenance` theme
+Source https://www.ustacoaching.com/en/maintenance-page.html → `drafts/meet/maintenance-page` (review) and
+`en/maintenance-page` (real path, nothing existed there). Local only — not in DA, not previewed / published. Template
+`landing-page`; importer `import-landing-page-v1.js` (URLs `tools/importer/urls-maintenance-page.txt`; backup
+`tools/importer/backups/landing-page/maintenance-page/`); 3 images finalized.
+- **Page → blocks:** logo (default-content image) · `Columns (media)` (white card: h2 + copy | photo) · wordmark
+  (default-content image). The source status page has NO site header / footer.
+- **Importer:** new kind `columns-media-card` (a filled WHITE text container beside an image component, no CTA →
+  `Columns (media)`, cells in source order; the image's aspect preset → the global crop option); onLoad stamps every
+  container's computed background as `data-bg-color` (the existing `data-bg` values are unchanged); `PAGE_THEMES`
+  `/maintenance-page` → `maintenance`.
+- **Theme `maintenance`** (CSS only, registered in scripts.js THEMES): hides the site header + footer and the fixed-header
+  offset; logo 53 / 43 / 45 / 30% of the content box, 36px from the top (39 on phones); card | photo 48px under it, photo
+  5:6 at every width (not a source crop preset), phones photo first; card copy vertically centred, the heading opening with
+  one empty line under a 24px separator (the source heading starts with a <br>), heading USTA Sans black 20 / 24 / 32 /
+  42px, copy Graphik 16 → 18 → 24px; wordmark 60 / 60 / 68 / 84px under the card, 36px (32 on phones) in from the gutter;
+  56px of page below.
+- **Decided while the user was away — review:** (1) the site header and footer are hidden on this page (lift-and-shift of
+  the standalone status page; remove the two `display: none` rules to show them); (2) page CSS in a theme (the project
+  rule for page-specific CSS-only changes).
+- **Verified** (standards mode, `migration-work/maintenance/measure.mjs` + `compare.mjs`) @375/768/1024/1280/1440: logo,
+  card, photo, heading text, copy, wordmark and page height = source within 1–2px (1440 logo ±4). **Accepted:** at 1024
+  the heading wraps one line less (the source's two trailing `&nbsp;` after "SOON!" are dropped by the import).
+- Gate: lint (only the known backups/quiz-results-2026-11-18/accordion.js error) · breakpoints ✓ · svg ✓ · overflow ✓ /
+  typography ✓ / a11y ✓ (review copy + real path).
+
+### 2026-11-25 — about imported + placed (en/home/about) — 4 importer kinds, `about` theme, profile fixes
+Source https://www.ustacoaching.com/en/home/about.html → `drafts/meet/about` (review) and `en/home/about` (real path,
+nothing existed there). Local only — not in DA, not previewed / published. Template `landing-page`; importer
+`import-landing-page-v1.js` (URLs `tools/importer/urls-about.txt`; backup `tools/importer/backups/landing-page/about/`);
+19 images finalized.
+- **Page → blocks** (all existing blocks / samples built from about.html): hero `Columns (media, portrait-2)` (white
+  card: h1 + mission | photo, the source portrait-2 crop preset) · "OUR PURPOSE" h2 + `Cards (text)` ×6 · "OUR
+  LEADERSHIP" h2, "Executive Leadership" h3 + `Cards (profile)` ×2, "USTA Coaching Board Members" h3 + `Columns (profile)`
+  ×7 (one block per member — the block's one-row contract) · the Executive Board photo `Image (landscape)` in a
+  `narrow-6` section · "OUR PARTNERS & AFFILIATIONS" h2 + `Cards (logos)` ×8 · `Contact` (intro + 3 cards). The "Get on
+  the list" form is the site footer's.
+- **Importer (new kinds):** `about-profiles` (executive v-person-cards → Cards (profile): name, title, short bio, the
+  "Bio" label, full bio — the short `description` and the `long-description` are read from the RAW page HTML in onLoad,
+  because the rendered card swaps one for the other on hover, which made two imports differ; board rows → Columns
+  (profile): photo — a background-image container on desktop — | name, the lime role lines as one italic paragraph, bio,
+  tags list; rows the source nests inside the previous member's row container (Andrea Perez, Nancy Wilkins) are emitted
+  too; an empty headshot alt becomes "<name> headshot"); `cards-text-grid` (only the purpose structure: a 64px USTA Sans
+  heading over cards whose first text is a short Graphik Semibold title — a first, looser match caught coaching-community
+  quote cards, an inclusion-summit section and fellowship's date rows and was tightened until the regression was
+  byte-identical); `cards-logos` (linked image components); `contact` (white cards with a heading + an icon-only link →
+  link text "Email <heading>" for a mailto, as in the sample); `image-cropped` (a section that is one image with an aspect
+  preset on a centred span → `Image (<crop>)` + `narrow-N`; kinds can now return section styles via `styles()`).
+  `columns-media-card` adds the image's crop option. `PAGE_THEMES` `/home/about` → `about`.
+- **Block fixes:** `Columns (profile)` — (1) in a section that also holds `Cards (profile)` (one source section) the
+  wrapper gutter was added twice (both blocks pad for it) → a combined-section rule; (2) from 768 the photo is absolutely
+  positioned in its cell, so a tall portrait (Nancy Wilkins) no longer stretches the card (the source crops it).
+- **Theme `about`** (CSS only): hero card type (title USTA Sans black 32 → 40 → 64px, centred on 7 / 10 of 12 columns;
+  copy Graphik 16 → 18 → 24px; content at the card bottom; card = photo height via the portrait-2 crop; phones photo
+  first); the group headings as white 20px-radius bars (Graphik Semibold 24/32 black); the board photo on 10 of 12 columns
+  on phones; the section rhythm (measured gaps — see the CSS header); board members 40px apart.
+- **Decided while the user was away — review:** (1) board-member gaps standardised to 40px (the source's spacers vary
+  23–72px, total about the same); (2) page CSS in an `about` theme; (3) "<name> headshot" alt for the board photos (source
+  alt empty); (4) the source alt "GLTA World Tour Logo" on the Babolat logo is kept as authored — a content error to report
+  to the customer.
+- **Verified** (standards mode, `migration-work/about/compare.mjs` + `rows.mjs`) @375/768/1024/1280/1440: every section's
+  x / width = source; vertical positions within 4px down to the board rows; logos and contact identical. **Accepted:**
+  from the last board row down everything sits a constant 30–35px higher (Andrea Perez's card is 32px shorter — the source
+  stretches that nested row; at 1024 Alexis Glick's card is also 20px shorter → −54px); the partners heading wraps
+  narrower (same height); the purpose cards measure narrower only because the source box includes its column padding
+  (text identical).
+- **Phase 2:** none (Contact links are mailto).
+- Gate: lint (only the known backups/quiz-results-2026-11-18/accordion.js error) · breakpoints ✓ · svg ✓ · overflow ✓ /
+  typography ✓ / a11y ✓ on the review copy, the real path, samples columns-profile / cards-profile / cards-text /
+  cards-logos / contact / columns-media, en/home, en/home/coaching-community.
+- **Regression:** 23 earlier pages (15 landing incl. coachtennis + workshops, 6 results, news + search results) re-imported
+  with the final bundles — byte-identical (newest verified outputs: /tmp/reg/new6-l, /tmp/reg/new6-r, /tmp/reg/new6-n).
+
+### 2026-11-25 — membership-benefits imported + placed (en/home, local) — landing importer, `membership-benefits` theme
+Source https://www.ustacoaching.com/en/home/membership-benefits.html → `content/en/home/membership-benefits` (review copy
+`drafts/meet/membership-benefits`; nothing existed at the real path). Template `landing-page` (the catalog groups this
+page with news-article — it is not an article). Theme `membership-benefits` (CSS only). Importer
+`import-landing-page-v1.js` (URLs `tools/importer/urls-membership-benefits.txt`; backup
+`tools/importer/backups/landing-page/membership-benefits/`); 2 images finalized; no DAM documents. Local only — not in DA,
+not previewed / published.
+
+**Page → blocks:** `Columns (media, outlined)` ("Membership & Benefits" card | photo) · "CHOOSE YOUR COACHING PACKAGE" h2
+(`center, narrow-8, heading-64, spacing-36`) · `Cards (pricing)` (the v-tiers XF; `center, spacing-36`) · `Columns (media)`
+quiz model ("Not sure which package is right for you?" + Start the Quiz | photo) · "FREQUENTLY ASKED QUESTIONS" h2
+(`center, narrow-10, heading-64, spacing-36`) · `Accordion` (13 items, first open) · `Banner (centered, blue)` ("More
+questions? Visit Coach Care." → GET HELP). The "Get on the list" form is the footer's. No new block option, no new sample.
+
+**Importer:**
+- new kind `columns-media-card-cta`: a filled white card WITH one CTA beside a photo → `Columns (media)` with the title +
+  copy as PARAGRAPHS (the home quiz card model — the photo sets the row height: 2:3 at 768, its own shape from 1024; an h2
+  title would select the Safe Play model, where the card sets it). Placed before `columns-promo`, which took it before.
+- prepareSections: a colour band (plain rounded preset, data-bg, one CTA, no image) right after an accordion in the same
+  container becomes its own section, marked `data-faq-band`; `banner-centered` accepts that mark (it only took the
+  `-outer` rounded preset). A first attempt that relaxed `banner-centered` to every rounded preset also converted courses'
+  stacked band and inclusion-summit's grants band → reverted to the mark.
+- a kind never joins (joinPrevious) the narrow heading section split off ITS OWN section — the Cards (pricing) tiers were
+  joining "CHOOSE YOUR COACHING PACKAGE" and rendered on 8 columns.
+- PAGE_THEMES `/home/membership-benefits` → `membership-benefits`.
+- **Regression:** 25 pages (17 landing, 6 results, news ×2) vs the previous verified outputs — identical except
+  **learning-pathway**, which now keeps its source "More questions? Visit Coach Care." band (the same FAQ + band
+  container; it was dropped before). learning-pathway is still a first-pass page; its content/ copy is untouched (it gains
+  the band on its next import). **Decided while the user was away — review.**
+
+**Theme `membership-benefits` (themes/membership-benefits/membership-benefits.css; scripts.js THEMES):** the intro card's
+copy on the source's 24px-16px preset (16 → 18 @1024 → 24 @1280), 24px (48 from 1280) of card under it, its photo keeps the
+portrait preset at 1024 (0.689; the card stretches to it — coaching-workshops' card fills the photo to the card there),
+and its section closes on the 52px margin preset + the heading's 12px (24 / 32 / 48 / 64) instead of coaching-workshops'
+spacer margin; the packages heading stays on 8 of 12 columns from 768 (the results pages' "full width below 1280" rule
+doesn't apply); heading → tiers 36 / 52 / 84 / 116 (`--text-block-gap`) and 24px more under the tiers; the quiz section is
+shown on phones (home's quiz section is desktop-only) with its CTA 108px under the copy; no results-page 48px separator
+above the FAQ heading; FAQ heading → accordion 0 / 0 / 42 / 41; accordion → band 12px. **Decided while the user was away —
+review:** page-specific CSS in a theme (user rule), no block change.
+
+**Verified** (standards mode, `migration-work/membership-benefits/compare.mjs`) vs source @375/768/1024/1280/1440: from 768
+every measured part = source (intro card, photo, title, copy; packages heading; tier cards; quiz card, title, copy, CTA,
+photo; FAQ heading; first FAQ item; band panel / heading / CTA relative to the accordion).
+
+**Accepted deviations:**
+1. Closed FAQ items +10px each (the shared landing rule kept by the user 2026-11-25) → the band sits ~122–135px lower.
+2. Phones: the source has phone-only copies of the intro and quiz text with other wording ("Unlock your Coaching
+   Potential", "Not sure what tier is right for you?…"); the importer keeps the desktop copy (decision 2026-10-07) → intro
+   card 67px shorter, quiz title one line longer.
+3. 768: the band CTA is centred (the source's runs 37px off-centre — known banner-centered quirk).
+4. The tier "Select" buttons keep the source's `#` (they open the Join wizard) — Phase 2 inventory.
+
+Gate: lint (only the known backups/quiz-results-2026-11-18/accordion.js error) · breakpoints ✓ · overflow ✓ · typography ✓
+· a11y ✓ on drafts/meet/membership-benefits and en/home/membership-benefits. No block CSS changed (theme only), so no other
+page re-gated.
+
+### 2026-11-25 — education-center-locations imported + placed (local) — Hero (logo), Accordion (closed, locations), `education-centers` theme
+Source https://www.ustacoaching.com/en/home/workshops/education-center-locations.html → `en/home/workshops/education-center-locations`
+(review copy `drafts/meet/workshops/education-center-locations`; local only — not in DA, not previewed / published). Template
+`landing-page`, theme `education-centers`. Importer `import-landing-page-v1.js` (URLs `tools/importer/urls-education-center-locations.txt`;
+backup `tools/importer/backups/landing-page/education-center-locations/`); 47 images finalized. Migrated while the user was away.
+
+**Page → blocks:** `Tabs` (sub-nav; "Education Centers" active at the real path) · `Hero (logo)` — "Elevate your <em>Coaching</em>", no
+CTA, the Education Center logo · intro statement — two bold Graphik paragraphs with a lime run (<em>) and a blue run (<u>), the home
+intro's model (decorateIntroStatement adds `intro-statement`) · "select a section to view locations" h2 + `Accordion (closed,
+locations)` — 17 regions (all closed on the source), 44 location cards. The live page has NO map or other dynamic widget (the
+schedule's "Google map" note was from the catalog scan); the "245 instances" are the cards' separators / text components.
+
+**Importer:** `hero-default` also matches a CTA-less centred hero that carries a logo image (`isDefaultHero`; a CTA-less, image-less
+centred hero stays `Hero (content, title)` — inclusion summit, caught by the regression); a logo shown on desktop too → `Hero
+(logo)`. `textEls`: a bold Graphik statement with a lime run stays copy (not a heading by its 32px preset); lime → <em>, blue →
+<u>. `accordion`: panels of 2+ grey-bordered photo cards → `locations` (inline pin icons alt="" — the source alt is the
+placeholder "Description of image"). PAGE_THEMES entry. Regression: 26 pages byte-identical (outputs /tmp/reg/new13-*).
+
+**Blocks / theme:**
+- `Hero (logo)` (hero.css; sample `hero-logo`): the logo at every width — 143px directly above the title on phones, under the title
+  from 768 at 1/6 of the panel (container units: 118 @768 → 222 @1440), 16 / 15 / 13px under the glyphs; title-only: 78px under the
+  title on phones, the default 8 / 84 / 96px from 768.
+- Default hero phone padding 24 → 18px (the source title box is 321px at 375 — "ELEVATE YOUR" on one line); workshops re-verified =
+  source (hero panel / CTA / logo unchanged).
+- `Accordion (closed, locations)` (accordion.js `decorateLocations`, accordion.css; sample `accordion-locations`): per location in
+  the body cell — photo paragraph, copy (region + name, address lines), optional CTA link; a new card at every photo. Grid 1-up /
+  2-up from 768 (24 / 60px gaps), cards #262626 + 1px #a0a0a0 + radius 20, photo 2.2:1 cover, copy 18/24 (address 15/24) in white
+  on the lime open item, bold underlined name (Graphik Regular Synth), lime CTA half the copy width, 40px, radius 12.
+- Theme `themes/education-centers/education-centers.css` (registered in scripts.js THEMES): the intro statement at the source's
+  32px-28px preset (28 → 32 @1280, line-height 1, −0.03em — the landing body rule otherwise set 18/24), the two paragraphs 1em
+  apart, 10 of 12 columns from 1280; hero → intro +42; the locations section on the source's 96px separator (32 / 32 / 108 / 120
+  top) and its 24px container padding (wrapper 40 / 64 / 72 / 88), heading → accordion 47 (`--text-block-gap: 26px`).
+
+**Verified** (standards mode, `migration-work/education-center-locations/compare.mjs`) @375/768/1024/1280/1440: hero panel, title
+lines and logo, both intro paragraphs (box + line count), the locations heading, accordion box and first item = source (0–1px);
+opened region (Eastern): card x / width, photo, name, address, Website button 0–3px.
+
+**Decided while the user was away — review:**
+1. The intro follows the home intro-statement model (bold copy + lime <em> / blue <u>, user: "multi colours text just like at
+   home page") at the source's own 28 → 32px scale (theme) — not an h3 like the workshops intro (a different decision there).
+2. Phones: location cards 16px apart throughout (source 16px within a source row of two, 60px between rows).
+3. The default hero's phone side padding is 18px (was 24) for every default hero.
+4. Pin icons are decorative (alt="").
+
+**Accepted:** +10px per accordion item after the first (the shared landing rule, user 2026-11-25) — the opened region and
+everything below sit 10px lower per item; card heights +1–2px.
+
+**Phase 2:** none (static list; the "Website" links go to the centres' own sites). Content note for the customer: several
+"Website" / name links point at another centre's site (e.g. RiverWinds → acac Midlothian, Midtown Chicago name → hempfieldrec.com)
+— copied as authored.
+
+Gate: lint (only the known backups/quiz-results-2026-11-18/accordion.js error) · breakpoints ✓ · overflow ✓ / typography ✓ / a11y ✓
+on the page (real path + review copy), samples hero-logo / accordion-locations / hero-default / accordion-closed, en/home/workshops,
+en/home/about/faqs, en/home/coach-mentorship, en/home/membership-benefits, en/home.
+
+### 2026-11-26 — per-page themes folded in (user decision 2026-11-26)
+User: themes are only for a page clearly styled OFF from the rest; small per-page drift is not a theme. Decision
+"Fold in + standardise": the `about`, `membership-benefits` and `education-centers` themes are no longer used (theme
+files left unreferenced, to be deleted); `maintenance` (standalone status page), `course-catalog`, `news-listing`,
+`news-search` stay. Removed from scripts.js `THEMES` and the importer's `PAGE_THEMES`; typography.json had no records for
+them. The three pages were re-imported without `Theme` metadata (review copies + real paths, images re-pointed).
+
+**Moved (reusable looks → blocks / template):**
+- `Columns (media, outlined, lead)` — NEW option (columns.css; importer-set when the outlined card's copy is on the
+  source's `text--font-size--24px-16px` preset; membership-benefits only — coaching-workshops' outlined card unchanged):
+  copy 16 → 18 (1024) → 24px (1280); at 1024–1279 the photo keeps its portrait crop (0.689), the card stretches to it;
+  5:6 from 1280. Sample `drafts/block-samples/columns-media-outlined-lead`.
+- `Text Style (bar)` — NEW option (text-style.css; importer `about-profiles`: a white-background container holding one
+  text → `Text Style (bar)` around the h3): white bar, radius 20, 8px padding, 8 / 12px inside the column, Graphik
+  Semibold 24/32 black, −0.03em, centred (about "Executive Leadership" / "USTA Coaching Board Members"). Sample
+  `text-style-bar`.
+- `statement-32` — NEW section style (landing-page.css; importer-set on a section whose intro statement is on the
+  source's 32px-28px text preset): 28 → 32px (1280), line-height 1, −0.03em, paragraphs 1em apart, 10 of 12 columns from
+  1280 (education-center-locations intro; the home statement keeps 32 → 72). Sample `intro-statement-32`.
+- Columns (media) light card + an image crop option (columns.css, generic — only about uses it): the photo keeps the crop
+  at every width and sets the row; from 768 the card stretches to it with its copy at the bottom.
+- Landing template: a heading-less media card (quiz card) shows on phones on landing pages (home, no template, still hides
+  it); an image-only `narrow-6…9` section spans 10 of 12 columns on phones, its own span from 768 (about board photo).
+
+**Dropped (page-only spacing / tweaks — pages follow the shared landing rhythm):** about — hero section top padding,
+the hero card's extra 8 / 12px inset, title USTA Sans black centred on 7 / 10 columns (now the light card's Graphik
+Semibold title, left — standardised; a `display` option would also have changed maintenance-page), every section gap
+(purpose, leadership, bars, members 40px, board photo, partners, contact); membership-benefits — all gaps (heading →
+tiers, tiers → quiz, FAQ heading → accordion, accordion → band 12px), the outlined card's bottom spacing, the packages
+heading's 8 / 12 columns from 768 (now full width below 1280 like the results headings), the phone quiz CTA's 108px;
+education-center-locations — hero → intro / intro → heading / heading → accordion gaps, the locations section's extra
+24px container padding.
+
+**Remaining differences vs the source (standards mode, 375 / 768 / 1024 / 1280 / 1440):**
+- about: hero card 12px wider each side, ±12–24px in height (crop kept); hero title Graphik Semibold left instead of USTA
+  Sans centred (smaller line count: 55 vs 101px @375, 110 vs 203 @1280); the page above the purpose heading 92–156px
+  shorter, and the section gaps below follow the landing rhythm (cumulative −250 … −930px further down).
+- membership-benefits: intro card copy 41px higher (bottom spacing); packages heading full width below 1280 (2 vs 3
+  lines @768, wider @1024); sections below shift −22 … +77px; the Coach Care band 163–235px lower (the shared accordion
+  +10px item rule + the dropped 12px gap); phones: intro card 91px and quiz card 100px shorter (desktop copy, dropped
+  paddings).
+- education-center-locations: intro statement = source (box-for-box) from 1024; locations accordion and cards 24px wider
+  each side (no extra container padding), card heights ±12–23px from the wrap; heading → accordion 14–62px closer.
+
+**Regression:** all 6 landing-importer bundles rebuilt; the 26 other pages are byte-identical to `/tmp/reg/new13-*`
+(outputs `/tmp/reg/new14-l|r|n`); the three pages changed only by losing `Theme` + gaining `lead` / `Text Style (bar)` /
+`statement-32`. Importer backups refreshed (previous manifests under `history`).
+
+**Gate (2026-11-26):** lint (only the known backups/quiz-results-2026-11-18/accordion.js error) · breakpoints ✓ · svg ✓ ·
+overflow ✓ / typography ✓ / a11y ✓ on the three pages (real paths), the 3 new samples, en/home, coach-mentorship,
+coaching-community, coaching-workshops, workshops, coachtennis, faqs, maintenance-page, columns-media-outlined sample;
+en/home/courses a11y only the known cards-comparison contrast finding.
+- 2026-11-26: the three folded-in theme folders deleted from the workspace (`themes/about`, `themes/membership-benefits`,
+  `themes/education-centers`; user-approved). Remaining themes: course-catalog, news-listing, news-search, maintenance.
+  Re-checked after the deletion: lint (known backup error only) · breakpoints ✓ · overflow ✓ / a11y ✓ on the three pages.
+
+### 2026-11-26 — about theme restored for full parity — user decision 2026-11-26
+User: the about page is clearly styled off the rest ("lets apply theme and make 100% parity"; screenshots @~1728 of the
+hero title and the OUR LEADERSHIP → Executive Leadership bar). New `themes/about/about.css` (registered in scripts.js
+THEMES, importer PAGE_THEMES `/home/about`, typography.json `templates.about` kind theme: h1 USTA Sans 32/32/40/64).
+The folded-in pieces from earlier today stay (Text Style (bar), the Columns (media) crop rule, the landing rules).
+- **Theme holds** (all `body.about.landing-page main …`):
+  - Hero (Columns (media, portrait-2)): row 24px inside the page gutter (16 on phones); 60 / 60 / 68 / 84px under the header;
+    card padding 12px 16px → 12px (768) → 36px 12px (1280); title = the source 64px-32px USTA Sans text component, centred on
+    7/12 (phones) → 10/12 (768) columns, 32 → 40 (1024) → 64 (1280), line-height 1, long words run past the column (source);
+    copy 16 → 18 → 24 / 1.2, −0.03em; components inset 8 / 12; 54px phone separator, copy at the card bottom from 768.
+  - Section rhythm (source container margins / separators): purpose section top 96 / 96 / 112 / 144 and heading → cards
+    48 / 48 / 64 / 96; leadership top 121 / 60 / 60 / 60, bars 8 / 12px further in (aligned with the cards), heading → bar
+    36 / 36 / 44 / 60, bar → person cards 48 / 56, cards → board bar 48 / 48 / 64 / 96, board bar → first row 36 / 36 / 44 / 60;
+    board photo top 35 / 37 / 56 (1024–1279, see deviations) / 36; partners heading top 60 / 51 / 43, logos 12 / 12 / 20 / 36
+    under it; contact top 24 / 24 / 52 / 68. Heading → block gaps set through the template's `--text-block-gap`.
+  - Partners heading text box = the header page box (8 / 28 / 36 / 52 gutters, 1536 cap) on 8 of 12 centred columns from 768
+    (all 12 on phones) minus the 8 / 12px inset (the template's heading-64 full-width rule doesn't apply here).
+- **Board-row spacing — source cause reproduced as content (Columns (profile) options, columns.css, importer-set in
+  `about-profiles`):** rows are 24px apart (each source row container's 12px + 12px inset; new block rule between consecutive
+  Columns (profile) blocks); extras: `space-16` / `space-32` / `space-48` = the visible 16px separators authored before the row
+  (Jon 48, Neel 16, Alexis 32); `spacing-32` = the row container's top-margin-32 preset (Andrea: 23px on phones, 32px from 768).
+- **Parity** (`migration-work/about/parity.mjs`, 45 anchors × 6 widths 375 / 768 / 1024 / 1280 / 1440 / 1728, standards mode):
+  every anchor (hero card / photo / title / copy, purpose heading + cards, leadership heading, both bars, person cards, the 7
+  board rows' photo / card / name, board photo, partners heading, logos, contact panel + cards) within 0–2px of the source,
+  except the source content quirks below. Screenshots hero + leadership @1728 and @375: identical.
+- **Remaining differences (source content, not reproduced):**
+  1. Andrea Perez's card is 32px taller on the source (13px on phones): her source card carries two extra 16px gaps inside and
+     overflows into Nancy's row by 8px; Nancy's row (and everything after) is still at the source position.
+  2. 1024–1279: Alexis Glick's card is 20px shorter — her source bio ends in an authored `&nbsp;` that wraps to one more line
+     only at that width (the content pipeline drops it); the board photo section takes the 20px so the rest of the page stays
+     on the source positions.
+  3. The source hides two partner logos (MCDAVID, Dermasport) below 1024 — kept visible (looks like an authoring slip; the grid
+     keeps its height, nothing moves). Report to the customer.
+- Importer: `about-profiles` writes the row options; all 6 dependent bundles rebuilt. Regression: the 26 other pages byte-identical
+  to /tmp/reg/new14-* (new outputs /tmp/reg/new15-l / -r / -n); about = Theme metadata + the 4 row options only.
+- Gate: lint (only the known backups/quiz-results-2026-11-18/accordion.js error) · breakpoints ✓ · overflow ✓ / typography ✓ /
+  a11y ✓ on en/home/about, drafts/meet/about, maintenance-page, membership-benefits, education-center-locations, en/home,
+  samples columns-profile / columns-media. Backup refreshed: tools/importer/backups/landing-page/about/ (previous manifests under
+  `history`). Local only — nothing uploaded / previewed / published.
+
+### 2026-11-26 — block sample: Columns (profile) row spacing options
+`drafts/block-samples/columns-profile-spacing` (generated by `import-sample-landing-blocks.js?sample=columns-profile-spacing`
+from about; URL list `tools/importer/urls-sample-columns-profile-spacing.txt`; backup
+`tools/importer/backups/block-sample/columns-profile-spacing/`). The same board row six times back to back: none, none
+(default 24px), `space-16` (40), `space-32` (56), `space-48` (72), `spacing-32` (47 phones / 56 from 768) — the options
+act only between consecutive profile rows, so the explanation sits in the intro, not between the rows.
+- Sample importer: new `rows` mode (the first picked block cloned once per option set, its options replaced); other
+  samples unchanged (text-style-bar re-generated identical). Measured gaps = the CSS at 375 / 768 / 1280.
+- Gate: lint (known backup error only) · overflow ✓ · typography ✓ · a11y ✓ on the sample. Local only.
+
+### 2026-11-26 — Columns (profile): one consistent row gap — spacing options removed (user decision)
+User: "better to keep a consistent spacing across columns profile instead of adding another variant just because of
+irregular spacing". Removed the importer-set row options `space-16` / `space-32` / `space-48` / `spacing-32` (columns.css,
+importer `about-profiles`) and the `drafts/block-samples/columns-profile-spacing` sample (+ its media, URL list, backup and
+the sample importer's `rows` mode, now unused). Consecutive Columns (profile) rows are a consistent **24px** apart (the
+source's base rhythm: each row container's 12px inset above and below).
+- Effect on about (accepted deviation): the source author's extra separators / margin preset before four board rows are
+  not reproduced, so from the first such row down the page sits progressively higher — 123–129px by the partners section
+  (375 / 1440) = the removed 48 + 16 + 32 + 32px. Everything above the board rows unchanged (the about theme stays).
+- Regression: all 6 bundles rebuilt; 26 other pages byte-identical (/tmp/reg/new16-*); about changed only by the four
+  removed option classes. Both about copies re-written, images re-pointed.
+- Gate: lint (known backup error only) · breakpoints ✓ · overflow ✓ / typography ✓ / a11y ✓ on en/home/about,
+  drafts/meet/about, the columns-profile sample. Local only.
+
+### 2026-11-26 — `statement-32` moved from a block sample to a SECTION sample
+`statement-32` is a section style (Section Metadata), so its sample now lives with the other section samples:
+`drafts/section-samples/section-statement-32` (generated by `import-sample-landing-sections.js?sample=statement-32` from
+education-center-locations; URL list `tools/importer/urls-section-sample-statement-32.txt`; backup
+`tools/importer/backups/section-sample/statement-32/`). It shows the real intro twice: as imported (`center,
+statement-32`) and without the style (`center`). The block sample `drafts/block-samples/intro-statement-32` and its entry in
+`import-sample-landing-blocks.js` / `urls-sample-themes-folded.txt` were removed (user-approved deletion).
+- **How it differs from the home statement:** same content model (a fully bold paragraph with lime `<em>` / underlined
+  `<u>` runs → scripts.js `intro-statement`), different size: home (no template) 32 → 40 → 56 → 72px; `statement-32` =
+  the source's 32px-28px preset, 28 → 32px (1280), paragraphs one blank line apart, 10 of 12 columns from 1280. Finding:
+  on a landing-page page an intro statement WITHOUT a size style falls back to the template's 18px body copy (the
+  template's paragraph rule outranks styles.css `.intro-statement p`) — documented in the sample.
+- Section sample importer: new `toggle` mode (with / without one style); sections grouped with `prepareSections` for
+  toggle samples only. `section-inset-n` regenerates identical; `section-narrow-n` regenerates the same as with the HEAD
+  bundle (the stored copy predates `inset-4` — left as is).
+- Gate: lint 0 errors · overflow ✓ / typography ✓ / a11y ✓ on the section sample. Local only.
+
+### 2026-11-26 — `statement-32` is the SIZE only; the width comes from `narrow` (user)
+User: statement-32 should only change the font size — the section width belongs to the narrow logic.
+- `statement-32` (landing-page.css) now sets only the type: 28 → 32px (1280), line-height 1, −0.03em, paragraphs one
+  blank line apart. Its built-in 10/12-column rule is removed.
+- Width: the source intro spans 12 columns on phones / tablets / small desktop and 10 of 12 (offset 1) only at the
+  desktop default → that is exactly the existing plain **`narrow`** section style (the home intro's: 10/12 from 1280), not
+  `narrow-10` (which narrows at every width). The importer adds `narrow` next to `statement-32` when the statement's
+  source span is `default--10` + `offset--default--1` with 12 columns below. education-center-locations: Style
+  `center, statement-32, narrow`.
+- **Fix found on the way:** plain `narrow` never worked on landing-page pages — the template's
+  `.default-content-wrapper > * { margin: 24px 0 0 }` has the same specificity as styles.css's
+  `.section.narrow > div > *` side margins and comes later, so it cancelled them. landing-page.css now restores them
+  (≥1280). Only education-center-locations uses plain `narrow` on a landing page; home (no template) unaffected.
+- Parity (intro text box vs source): identical at 768 / 1024 / 1280 / 1440 (x, width, height, size); 1280 / 1440 now
+  x184 w913 / x187 w1066 = source (the old built-in rule was ~10px narrower each side). 375: same width / wrapping, the
+  source box sits 8px left of centre (its text component starts at x0, past the 8px gutter) — source quirk, ours centred.
+- Regression: 26 other pages byte-identical (/tmp/reg/new17-*); education-center-locations gained only `narrow`. Both
+  copies re-written. Section sample regenerated (`center, statement-32, narrow` vs `center, narrow`), its intro updated.
+- Gate: lint 0 errors · breakpoints ✓ · overflow ✓ / typography ✓ / a11y ✓ on both page copies, the section sample, en/home.
+
+### 2026-11-26 — settings/unsubscribe migrated — NEW `unsubscribe` block (email-lead unsubscribe / resubscribe)
+Source https://www.ustacoaching.com/en/home/settings/unsubscribe.html (Vue `v-lead-unsubscribe`). Opened directly the
+source only shows "Something went wrong, please try again." — the page is meant to be opened from a subscription email
+with `?leadId=…&origin=…`. Local only (not uploaded / previewed / published).
+- **Behaviour (read from the source Vue bundle, reproduced):** on load POST `{Service}/unsubscribe?leadId=&origin=` →
+  on HTTP 200 the UNSUBSCRIBED state (title "Unsubscribe", "You Have Successfully Unsubscribed!", button "resubscribe",
+  message); the button PUTs `{Service}/resubscribe?leadId=` → SUBSCRIBED state ("Subscribed", "Thank You! Welcome Back!",
+  button "Unsubscribe", the interests message) whose button unsubscribes again; any failure → only the error message;
+  nothing while a request runs. "(leadId)" in a message (text or link — e.g. UPDATE MY INTERESTS
+  `/en/home/settings/lead-interests?leadId=(leadId)`) is filled with the page's leadId (URL-encoded in links).
+- **Block `blocks/unsubscribe`** on the authoring contract that was already in DA (key | value rows, labels
+  case-insensitive: Unsubscribed title / subtitle / button / message, Subscribed title / subtitle / button / message, Error
+  message, Service). Service validated (https, URL-parsed); no leadId → the error state without a request (same visible
+  result as the source, whose request fails); fetch POST / PUT with a `{}` JSON body; messages built from the authored
+  cell DOM (no innerHTML); a real `<button>` that stays enabled while busy (`aria-busy`, repeats ignored) so keyboard
+  focus stays on it across states; a polite live region announces each state; the title is the page's h1; no hard-coded
+  strings.
+- **CSS = source** (measured with the API mocked, all three states, 375 / 768 / 1024 / 1280 / 1440): title USTA Sans
+  28 → 64 (768), line-height normal; green #a4ee90 panel, radius 20, padding 48 24, gap 32 — column with a full-width
+  button on phones, row from 768 (one-line subtitle centred against the button); subtitle Graphik Semibold 24/24 → 40/40;
+  button black, uppercase Graphik Semibold 13.33px (the source's unset browser default), 45px, padding 16 25, radius 12,
+  no hover change; message Graphik 16 / normal, links underlined, padding 32 16 → 32; 100px above the title / below the
+  message, 12px block padding, 96px to the page footer. Result: every element within 0–2px of the source in all states
+  and widths; screenshots @1440 / 375 match.
+- **Importer:** new landing kind `lead-unsubscribe` (onLoad re-reads the raw page HTML — only when the widget is on the
+  page — for the Vue props and the source `apiEndpoint`; Service = apiEndpoint + `/customers/subscriptions/leads`; site
+  links `/content/coaching/en/…html` → `/en/…`, query kept). Regression: 27 pages byte-identical (/tmp/reg/new18-*).
+- **Content vs the DA-authored page:** identical except (1) the UPDATE MY INTERESTS link now carries the source's
+  `?leadId=(leadId)` (the authored copy had lost it — without it the interests page can't know the lead), (2) `Template:
+  landing-page` metadata added. Previous version backed up to `drafts/meet/backup/settings/unsubscribe`; review copy
+  `drafts/meet/settings/unsubscribe`.
+- **Decided autonomously — review:** the site footer keeps its "Get on the list" subscribe form on this page (the source
+  unsubscribe page has no form above its footer logo; leaving it out per page would be a site-wide footer change).
+- **Block sample** `drafts/block-samples/unsubscribe` (`import-sample-landing-blocks.js?sample=unsubscribe`, URL list
+  `tools/importer/urls-sample-unsubscribe.txt`): the contract and the three states; the sample itself shows the error
+  state (no leadId — opening it with one would call the real service).
+- **Phase 2 / CORS:** the block calls services.usta.com from the browser; USTA must allow the EDS origins
+  (*.aem.page / *.aem.live) — until then those hosts show the error message; on www.ustacoaching.com it should work as
+  today. (Phase 2 inventory updated.)
+- Gate: lint 0 errors · breakpoints ✓ · overflow ✓ / typography ✓ / a11y ✓ on en/home/settings/unsubscribe,
+  drafts/meet/settings/unsubscribe and the sample (error state); axe on the mocked unsubscribed + subscribed states @375 /
+  1280: no serious / critical violations. Backup `tools/importer/backups/landing-page/unsubscribe/`.
+- 2026-11-26 (follow-up): the unsubscribe block's screen-reader live region is cleared 3s after each announcement, so
+  reading mode doesn't meet the same message twice (it duplicated the visible text). eslint ✓ · a11y ✓ on the page + sample.
+
+### 2026-11-27 — inclusion-summit with existing variants — PR #54 option review
+User: PR #54 (branch aem-20261126-1046, not merged) adds block options mainly for usta-coaches-inclusion-summit — hero
+(content, title, centered), columns (media-first, no-separator, landscape-3), video (split), text-style (narrow-6/8,
+phone-12, tracking-narrow), cards icons bold-title look, banner (stacked, lime), banner (spotlight, flush). Do we need them?
+Migrated the page with the EXISTING variants only into `drafts/meet/coaching-community/usta-coaches-inclusion-summit`
+(old first pass backed up to `drafts/meet/backup/coaching-community/`; the real `en/home` page — Rusmeen / the PR — not
+touched). No block CSS / new options; importer mapping only (backup `tools/importer/backups/landing-page/inclusion-summit/`).
+- **Importer:** video keeps the copy beside it ("Elevate Your Coaching" was dropped) as default content after the Video
+  block; `quoteCards()` also takes the grey-outlined quote cards (no inner-full-height class any more); `banner-centered`
+  also takes a blue rounded band of loose texts + one CTA (→ Banner (spotlight)); `banner-stacked-colour` also takes the
+  LIME grants panel (→ Banner (stacked), the default colour — there is no lime option); `columns-media-row` carries the
+  image's aspect preset as the GLOBAL crop option (→ `Columns (landscape-3)`). Regression: 26 other pages byte-identical
+  (/tmp/reg/new20-*).
+- **Blocks used:** Hero (content, title) · Columns (landscape-3) · Video + copy · Cards (icons) · Banner (stacked) ·
+  Cards (quote) · Banner (spotlight).
+- **Parity vs source (standards mode, `migration-work/inclusion-summit/compare.mjs`; the PR preview measured alongside —
+  it matches the source 0–1px nearly everywhere):**
+  | Section | PR option | Existing variant | Remaining difference (ours vs source) | Verdict |
+  |---|---|---|---|---|
+  | Hero | hero (content, title, **centered**) | Hero (content, title) | title LEFT at 8.3% instead of centred; content-hero h1 scale 80px (1280+) / 56 (1024) vs the source 56 / 40 → panel up to 154px taller | **needed** (or accept a different hero look) |
+  | Text + image row | columns (**media-first**, **no-separator**, landscape-3) | Columns (landscape-3) | image = source (crop is the existing global option); heading → copy 42px more (Columns' 66px separator vs the source 24) at every width; phones: image order differs (source shows it first) | landscape-3 not new; no-separator / media-first **optional** (42px + phone order) |
+  | Video + copy | video (**split**) | Video + default content | video full width with the copy BELOW (copy ~700px lower at ≥1024) instead of side by side | **needed** for the side-by-side layout |
+  | Icon cards | cards icons **bold-title** | Cards (icons) | cards / positions 0–2px; titles render regular weight (the source's `<b>` is a synthesized bold); intro on full width (1 line, cards 24–48px higher) | bold title = a **fix for all icon cards** (same source font), not a new option; intro width → text-style narrow **optional** |
+  | Grants band | banner (stacked, **lime**) | Banner (stacked) | colours inverted: black outlined panel + lime CTA vs a LIME panel + black CTA; Apply 100px narrower, height ±46px | **needed** for colour parity |
+  | Quote cards | text-style narrow-8 (intro) | Cards (quote) | cards 0–2px at 1280/1440 (−10 / +22 at 1024 / 768 from the intro wrap); intro on full width | Cards (quote) = parity; narrow intro **optional** |
+  | Closing band | banner (spotlight, **flush**) | Banner (spotlight) | panel 16px narrower, −30 / +58px height, heading −42, button −84 (the spotlight's copy gap with no copy) | **optional** (flush tightens a copy-less spotlight) |
+- Gate (draft): lint 0 errors · breakpoints ✓ · overflow ✓ · typography ✓ · a11y ✓. Local only.
+
+### 2026-11-27 — inclusion-summit: `Video (split)` adopted from PR #54 + consent finding (user review)
+User (screenshots): the video row must sit like the source — video beside the "Elevate Your Coaching" copy — and asked
+what the Video block is for if the video never shows.
+- **Layout:** `blocks/video/video.js` + `video.css` taken VERBATIM from PR #54 (`git show pr-54:…`; our files had no local
+  changes), so the branches stay merge-compatible: the `split` option (copy row first → embed 6/12 left + copy 6/12
+  right from 1024, vertically centred; stacked, embed first, below) and the source's fixed 200px consent panel (all
+  Video blocks — fellowship re-gated ✓). Importer `video` kind: copy beside the embed → `Video (split)` with that copy
+  as the first row (PR authoring) instead of default content after the block. Row vs the PR preview (source-measured):
+  identical x / width / height / relative offsets at 375–1440; vs source: copy x / width identical at 375, 1024–1440;
+  the row starts lower only because the hero above it is taller (the PR's `hero centered`, still not adopted here).
+- **The video URL is there:** the Video block reads the YouTube URL from the consent message's "cookie preferences" link
+  (`youtube.com/embed/XE8kKwPQfag`) and swaps the player in on a `consent.update` event with consent.
+- **Finding — the video can never play on EDS today:** `scripts/consent-check.js` is the boilerplate DUMMY consent
+  (always "declined"; `?consent=accept` only for testing). The source loads the customer's **OneTrust** CMP
+  (domain script `01981933-7e03-701d-9fbe-c1ab250a36cb`, OtAutoBlock + otSDKStub) and gates the embed on the **Social
+  Media** category **C0005**. **User decision 2026-11-27: layout only for now** — consent stays the placeholder until the
+  cookie-banner work is scheduled (Phase 2 / go-live: integrate OneTrust site-wide, drive `consent.update` from
+  `OnetrustActiveGroups` incl. C0005, "cookie preferences" opens the OneTrust panel; USTA adds the EDS hosts to that
+  OneTrust domain for testing). Until then the "cookie preferences" link opens the video on YouTube.
+- Regression: 26 other pages byte-identical (/tmp/reg/new21-*). Gate: lint 0 errors · breakpoints ✓ · overflow ✓ /
+  typography ✓ / a11y ✓ on the draft, fellowship, the video sample. Local only.
+
+| Phase 2 | Hook | Work |
+|---|---|---|
+| all pages with a Video block (fellowship, inclusion-summit) | consent placeholder never clears on EDS (dummy consent) | OneTrust CMP integration (C0005 Social Media) |
+
+### 2026-11-27 — inclusion-summit (drafts/meet): PAGE CHANGE NOTE — what is adopted from PR #54, what uses existing variants
+Draft `drafts/meet/coaching-community/usta-coaches-inclusion-summit` (real `en/home/…` page untouched — Rusmeen / PR #54).
+Importer `import-landing-page-v1.js`; backup `tools/importer/backups/landing-page/inclusion-summit/`.
+
+| Section | Block used in the draft | From | vs source |
+|---|---|---|---|
+| Hero "Coach Inclusion Summit" | `Hero (content, title, centered)` | **PR #54 `centered`** — its CSS block added verbatim to hero.css (our file has diverged, so not the whole file); importer sets it from the source H1's `cmp-text--alignment-center` | identical at 375 / 768 / 1024 / 1280 / 1440 (panel 138 / 130 / 242 / 298 / 298 tall, title box + 32/40/40/56/56px) |
+| "Build the game for everyone" text + photo | `Columns (landscape-3)` | existing (global crop option) | phones: source shows the PHOTO FIRST (heading 109px lower on the source); ≥1280 heading ~20px off; heading → copy +42px (Columns' separator) — PR `media-first` / `no-separator` NOT adopted |
+| Video + "Elevate your coaching" | `Video (split)` | **PR #54 `split`** — video.js / video.css taken verbatim | row = PR preview (source-measured); starts 38–78px lower on desktop only from the row above |
+| "Summit benefits" heading + intro + icon cards | h2 + text + `Cards (icons)` | existing | cards within 2px; titles regular (source synthesized bold — a general icon-card fix, not an option); intro full width (PR `text-style narrow-6, phone-12` not adopted — would be the section's `narrow-N`) |
+| "Education grants available" band | `Banner (stacked)` | existing | colours inverted (black outlined panel / lime CTA vs the source's LIME panel / black CTA); CTA ~100px narrower — PR `lime` NOT adopted |
+| "What past attendees say" | h2 + text + `Cards (quote)` | existing | cards within 2px at 1280/1440; intro full width (PR `narrow-8` not adopted) |
+| "Advance your coaching career" band | `Banner (spotlight)` | existing | keeps the empty copy gap: heading −42px, button −84px, panel −30/+58px — PR `flush` NOT adopted (could be an automatic no-copy rule instead) |
+
+Still open on this page if full parity is wanted: `banner lime` (colour), Columns `media-first` (phone photo order) + the
+heading → copy gap, the icon-card bold title fix, the spotlight no-copy spacing, intro widths via `narrow-N`. Video
+consent: dummy consent on EDS (Phase 2 OneTrust). Gate (2026-11-27): lint 0 errors · breakpoints ✓ · overflow ✓ /
+typography ✓ / a11y ✓ on the draft + hero samples. Regression: 26 other pages byte-identical (/tmp/reg/new22-*). Local only.
+
+### 2026-11-27 — coaching-membership-terms-and-conditions (drafts/meet): PAGE CHANGE NOTE — existing styles only vs PR #54 `heading-80` / `legal`
+> **Superseded (same day, user decision):** the page now uses the **`terms` theme** — see the entry "terms: theme instead of `legal` / `heading-80`" below. The open items listed here (80px title, number slot, link / `<u>` treatment) are solved by the theme; PR #54's `legal`, `heading-80` and `decorateLegalNumbers` are **not needed**.
+
+Draft `drafts/meet/membership-benefits/coaching-membership-terms-and-conditions` (real `en/home/…` page untouched — PR #54).
+Old first-pass draft kept in `drafts/meet/backup/membership-benefits/`. Importer `import-landing-page-v1.js`; backup
+`tools/importer/backups/landing-page/terms/`. Measured with `migration-work/terms/compare.mjs` (standards mode) at
+375 / 768 / 1024 / 1280 / 1440; screenshots `migration-work/terms/{src,ours}-top-{1440,375}.jpeg`.
+
+| Section | Block / style used | From | vs source |
+|---|---|---|---|
+| Title "USTA Coaching Program Terms and Conditions" (h1) | default content, section `center, narrow-8` | existing | y identical; size 32 / 40 / **40** / **56** / **56** vs source 32 / 40 / 56 / 80 / 80px (the source uses the 80px title preset; landing h1 stops at 56) → intro starts ~176px higher from 1280; at 375 the title wraps to 6 lines (5 on the source) — PR `heading-80` NOT adopted |
+| Legal body (intro, bold notice, 20+ numbered clauses) | default content, **no section style** | existing | x = source at every width (16 / 40 / 48 / 64 / 64), line counts identical; numbered titles sit right after "N." (source: 82px number slot, title x146 at 1280) — PR `legal` numbering NOT adopted |
+| Links + underlined defined terms in the body | global link / `<u>` rules | existing | links WHITE with no underline (indistinguishable from text — WCAG 1.4.1 risk, axe passes); `<u>` defined terms render BLUE (global "underline → blue" authoring convention) — source shows both white + underlined — PR `legal` link/underline rules NOT adopted |
+| Page height | — | — | 550–575px taller than the source from 1280 (paragraph margins); the PR preview is taller too (10724 vs 10010 at 1280) |
+
+Importer change (only terms changed — 26 other pages byte-identical, `/tmp/reg/new25-{l,r,n}`): onLoad stamps each
+`.text` component's computed `text-align` as `data-align`; `emitSection` no longer passes a centred narrow heading's
+`center` on to a following **loose run** (copy straight in the page grid, `data-loose-run`) whose own first text renders
+left. Before, the whole legal body imported as `center`. Two broader attempts ("own first text decides" / computed
+align for every section) changed 8 other pages (coach-mentorship, coaching-community lost `center`; 6 results) — dropped.
+
+Content issue (source too): the `coachcare@usta.com` link points to `file:///C:/Users/zachary.daniel/Desktop/coachcare@usta.com`
+— fix in authoring as `mailto:coachcare@usta.com`.
+
+Still open for parity: the 80px title scale (`heading-80` or a landing h1 "display" option), the legal number slot +
+link/`<u>` underline treatment (`legal` or a general landing default-content link rule). Gate (2026-11-27): lint 0 errors
+(8 pre-existing warnings) · breakpoints ✓ · overflow ✓ / typography ✓ / a11y ✓ on the draft. Local only.
+
+### 2026-11-27 — terms: theme instead of `legal` / `heading-80` — user decision
+User: "Instead of section legal - cant we have a theme rather to have all these changes. I do not think these changes
+are required on other page". So the terms page gets a page **theme** `terms` (CSS only, `themes/terms/terms.css`,
+`body.terms.landing-page main …`, allow-listed in scripts.js `THEMES`, set by the importer's `PAGE_THEMES`) — PR #54's
+`legal` section style, `heading-80` landing option and `decorateLegalNumbers` JS (scripts.js) are **NOT needed** and were
+not ported. No block / template / global CSS changed.
+
+| What | Theme rule | vs source (standards mode, 375 / 768 / 1024 / 1280 / 1440) |
+|---|---|---|
+| Title h1 | 32 → 40 (768) → 56 (1024) → 80px (1280), line-height 1 (source `text--font-size--80px-32px`); `--section-span: 12` on the title section's wrapper below 1280 (the section keeps `narrow-8`, in force from 1280) | line breaks, line x / width, y and intro y identical at every width; last line "CONDITIONS" sits 6 / 7 / 9 / 14 / 15px right — the source's second h1 ends in a trailing `&nbsp;` that shifts its centring |
+| Clause numbers | `p > strong:not(:has(u)):has(+ strong > u)` (an underlined bold run is never a number): inline-block, min-width 77px + the following space → title 82px after the number | title x = source for 1., 7., A., C., D. (98 / 122 / 130 / 146 / 146); others −4…+8px — the source pads each number with a hand-typed `&nbsp;` run (74–86px; clause 4 only 41px), one fixed slot here (consistent spacing) |
+| `<u>` defined terms, links | white (inherit) + underline; links lose the underline on hover (source) | identical (rest + hover) |
+
+Importer (`import-landing-page-v1.js`): `splitClauseNumbers(out)` runs for theme `terms` only, after `finalizeOutput` —
+a bold run (`strong`/`b`) that opens a line with "N." / "A." followed by an underlined title becomes
+`<strong>1.</strong> <strong><u>Title</u>…</strong>` (a `<br>` inside the run moves in front; 19 clauses: 1–11, A–H).
+The page's metadata gets `Theme: terms`. Regression: 28 pages (20 landing, 6 results, 2 news) re-imported to
+`/tmp/reg/new26-{l,r,n}` — 27 byte-identical to `/tmp/reg/new25-*`, only terms changed. Typography record
+`templates.terms` (`"kind": "theme"`, h1 32/40/56/80, p 18/24 Graphik). Backup `tools/importer/backups/landing-page/terms/`
+(prior manifest under `history`).
+
+Remaining differences (accepted): body text y = source to the last paragraph at 375 / 768 / 1024 / 1440 (375: −24px
+for one stretch of clause 4, back to 0 in clause 5); at 1280 −24px from §2 on (one line fewer in §1). Cause: the source's
+double spaces after sentences (`&nbsp;` + space) collapse in the import pipeline, so lines wrap a word earlier or later. Page height +650–860px is the **global footer** (ours 1145–1445px vs the source's empty 96px spacer fragment +
+330–483px footer — the same on en/home and every page), not this page. Screenshots `migration-work/terms/shots/side-{1440,375}.png`;
+probes `migration-work/terms/{compare,probe-title,probe-flow,probe-foot,probe-xf,probe-box,probe-src,probe-hover}.mjs`.
+Gate (2026-11-27): lint 0 errors (8 pre-existing warnings) · breakpoints ✓ · overflow ✓ / typography ✓ / a11y ✓ on the
+draft, en/home and en/home/about/faqs. Local only (no DA, preview or publish).
+
+### 2026-11-27 — PAGE CHANGE NOTE: flag-profile (PR #54 investigation)
+Source https://www.ustacoaching.com/en/home/account/flag-profile.html · before = main preview (title + intro + Form; the form
+repeated the title/intro rows, no Lato) · after = PR #54 preview. Draft: `content/drafts/meet/account/flag-profile.plain.html`
+(first-pass draft → `content/drafts/meet/backup/account/flag-profile.plain.html`; `en/home/account/flag-profile` not
+touched). Revised the same day (coordinator follow-up): width comes from the **section's narrow-N**, not per-block Text
+Style width options (user decision 2026-11-26, statement-32) — the `narrow-6/8/10` / `phone-12` Text Style rules and the
+`--text-style-outset` template vars that served them were reverted. Import = three sections:
+
+| Section / feature | Block / style used | From | vs source (standards mode, 375 / 768 / 1024 / 1280 / 1440) |
+|---|---|---|---|
+| 1 Title, 32 → 40 → 56 → 80px | h1, section `center, narrow-12, heading-80` (heading-only → the template joins it to the next section) | `heading-80` title rule = PR verbatim; narrow-12 + join = existing | box / size / y = source at every width |
+| 2 Intro, 8 of 12 cols, Graphik Semibold | Text Style (lead, center), section `center, narrow-8` (heading-only → joined to the form section); bold run → existing `semibold` marker; landing-page.css: normal tracking + Semibold face in the section after a `heading-80` title | existing narrow-N + join; one template rule | 768–1440 x / width / y = source ±1px; **375: 8 columns (x84 w207, 3 lines) vs the source's 12 on phones (`mobile--12`, x28 w320)** — open, see below |
+| 3 Form (Formstack embed) | `Form` → `/forms/flag-form.json`; importer kind `formstack-form` (FORMSTACK_SHEETS) | existing block + sheet; importer mapping new | frame x / width = source at every width; top +2px, height 673 vs 675 (= PR) |
+| Form look + hidden sheet title/intro rows + banner | `blocks/form/flag-profile.css` | PR verbatim + one rule: the form's section has no side padding (subscribe.css's 16 → 112px form-band gutters applied once the form was no longer the first section) | field / banner / button offsets = PR |
+| Default "Required field" | `form.js`: forms with an error-summary row validate their first required field on load | PR 7da0f22 hunk (only `/forms/flag-form.json` has the row) | = source after its autofocus + blur |
+| Lato | `fonts/lato-regular.woff2`, `lato-bold.woff2` (+ PR's Lato Fallback faces) | PR blobs (were 404) | Lato renders |
+
+Importer: `heading80()` (an 80px h1 with a narrower centred intro under it, un-themed page) → emitSection splits the title
+and intro into the two heading sections before the rest — learning-pathway (title-only) and terms (theme) don't match and
+are unchanged. typography-check skips `heading-80` like `heading-64` (PR line). Regression: 28 pages to
+`/tmp/reg/new31-{l,r,n}` — 27 byte-identical to `/tmp/reg/new26-*`, only flag-profile changed. Backup
+`tools/importer/backups/landing-page/flag-profile/` (previous manifest under `history`). Probes
+`migration-work/flag-profile/{compare,probe,shots,dom,below,gal-probe}.mjs`, `compare-out.txt`, `{src,ours}-{1440,375}.jpeg`
+(screenshots from the first pass).
+Open: (1) the intro needs 12 columns on phones and 8 from 768 — a responsive section span; not added (coordinator / user
+decision; e.g. a template rule like the image-container phone span, or a section style). Until then 375 has the rule and
+form 19px lower. (2) reCAPTCHA in `/forms/flag-form.json` is Google's TEST key. (3) The results pathway intros render Regular
+Synth instead of Semibold (the synthesized-bold `:is()` rule outranks `strong.semibold`; PR fixes with `strong:not(.semibold)`),
+outside this page. (4) Below the form the section now has the landing bottom padding (12/20/36/52px) before the global footer
+(the footer differs from the source on every page anyway).
+Gate (2026-11-27, after the revision): lint 0 errors (8 pre-existing warnings) · breakpoints ✓ · overflow ✓ / typography ✓
+/ a11y ✓ on the draft, the text-style-lead-subhead sample and coach-mentorship. Local only (no DA, preview or publish).
+- 2026-11-29 (flag-profile, user decision): the 375 difference is ACCEPTED — the source intro spans 12 columns below 768
+  and 8 from 768; we keep `narrow-8` at every width (intro narrower on phones, form 19px lower at 375). No phone-span rule.
+- 2026-11-29: the service restart cleared /tmp — regression baselines re-created from the current bundles as
+  /tmp/reg/base-{l,r,n} (URL lists /tmp/reg/landing.txt (20) · results.txt (6) · news.txt (2)); flag-profile baseline =
+  the verified draft byte for byte.
+
+### 2026-11-29 — PAGE CHANGE NOTE: learning-pathway (PR #54 review, drafts/meet)
+- **Output:** `content/drafts/meet/learning-pathway.plain.html` (en/home/learning-pathway not touched). Same blocks and section
+  styles as the published page: Accordion (timeline) · Text Style (lead, center) · Accordion (pathway) · Accordion (timeline) ×2 ·
+  Cards (comparison) · Cards (pricing) · Banner (blue) · Accordion (FAQ) · Banner (centered, blue). The GET ON THE LIST form is
+  the site footer's (source `aem-leads--modal`).
+- **Importer:** the certification-accordion code (certificationBlock / courseRow / footerRow + helpers) moved from
+  import-quiz-results-v1.js into import-landing-page-v1.js (quiz-results imports it), so the landing importer now emits the
+  existing Accordion (pathway / timeline) variants for learning-pathway — before, it dropped them. All 6 bundles rebuilt.
+  Regression (28 pages, /tmp/reg/lp3-* vs base-*): 27 byte-identical, only learning-pathway changed.
+- **User decision (2026-11-29): no other page may be impacted — existing variants only.** Two stopped runs had replaced
+  accordion.css/js and cards.css with the PR versions and edited banner.css and landing-page.css; the layout check showed home,
+  courses, membership-benefits (+ draft) and college-coach shifting. All five files are restored to their pre-step versions
+  (accordion / cards / banner = HEAD; landing-page.css = HEAD + the flag-profile heading-80 rules). The stopped runs' copies are kept
+  outside the repo only for reference.
+- **Remaining differences vs the source (not fixed — would need shared CSS):** the last two certification panels show a chevron
+  (source: static headers); certification panels touch (source 24px gap); costs heading 40px vs 44px (1440) / 28 vs 32px (375);
+  costs notes slightly wider; events heading wraps wider; page ~120px taller at 1440. PR #54 fixes these with shared accordion /
+  cards / banner / template changes.
+- **Gate:** lint 0 errors (8 pre-existing warnings) · breakpoints ✓ · overflow ✓ · typography ✓ · a11y: the known cards-comparison
+  colour-contrast finding (source colours, same as courses) only.
+- Backup: `tools/importer/backups/landing-page/learning-pathway/` (both importers + bundles, URL list, manifest).
+- 2026-11-29 (learning-pathway, user request): the draft is now PLACED at `content/en/home/learning-pathway.plain.html`
+  (same import, images finalized into media-da/en/home/learning-pathway, PDF links via fetch-docs → the published
+  courses copy). The previous local copy is kept in `content/drafts/meet/backup/learning-pathway.plain.html`. Differences
+  vs that previous copy: the four tier "Select" links are `#` (it had …/account/dashboard.html — the importer's logged-out
+  convention, as on membership-benefits); the What to expect / Package / Equivalent values on the 2026/2027 panels are no
+  longer bold (as on the other panels); "More questions? Visit Coach Care." is an h2 in its own `center, spacing-36`
+  section (it was a bold h3 in the FAQ section); one badge is the source SVG (was a PNG). Local only — not uploaded to DA,
+  not previewed or published.
+
+### 2026-11-29 — PR #54 review: gallagher-disclaimer-pro (no migration needed)
+- The real page `content/en/home/membership-benefits/gallagher-disclaimer-pro.plain.html` (same content on main and the PR
+  preview) = h1 + intro + `Form` → `/forms/gallagher-disclaimer-pro.json` (disclaimer fieldsets, opt-in checkbox,
+  eligibility copy, Submit) in a `split, intro-text` section — existing block + section styles only.
+- Measured (migration-work/gallagher-disclaimer-pro/measure.mjs → m1.txt, standards mode) at 375 / 1024 / 1440: every
+  anchor (h1, intro, the three disclaimer titles, opt-in, eligibility, activation, Submit) = source exactly (Submit 1px at
+  375); only the document height differs (the global footer, as on every page). No new variant, no CSS change.
+- PR #54 pieces for it are not visual: "Graphik Semibold Fallback" in gallagher-disclaimer.css (loading-shift only), the
+  "Oops! Something went wrong" error modal (error-modal.js/.css + submit.js) and the interim USTA sign-in redirect
+  (form.js, usta-account.js, header.js) — behaviour, not adopted here (user decision pending).
+- Caution: `content/drafts/meet/membership-benefits/gallagher-disclaimer-*.plain.html` come from the landing importer, which
+  turns these pages into static Text Style + Accordion (closed) — no checkbox / Submit. Never place those over the real
+  pages; the four Gallagher URLs in /tmp/reg/landing.txt are regression-only.
+- 2026-11-29 (Gallagher forms, user decision "Add PR behaviour"): PR #54's submit behaviour adopted VERBATIM —
+  blocks/form/form.js, submit.js, form.css (= pr-54 files; our copies differed only by these hunks),
+  blocks/form/error-modal.js + error-modal.css and scripts/usta-account.js (new, from the PR). Signed-out Submit → the
+  source's sign-in start page (www.ustacoaching.com/en/home/account/dashboard.html); coming back without signing in →
+  the "Oops! Something went wrong" dialog (copy from placeholders `Error Modal *`, source text as fallback); a failed
+  signed-in save → the same dialog. Only forms with a `gallagher-submit` row are affected. NOT adopted: the PR's
+  header.js nav-button change and the "Graphik Semibold Fallback" font lines (no such face here).
+  Tested (migration-work/gallagher-disclaimer-pro/submit-test.mjs) on baseline / rally / pro / pro-plus: redirect ✓,
+  dialog on return ✓, focus on OK ✓, Escape closes ✓, no dialog on a plain reload ✓, no script errors. When the dialog
+  opens on return, closing it leaves focus on the page (there was no Submit click on that page load).
+  Gate: lint 0 errors · breakpoints ✓ · overflow ✓ · a11y ✓ on the 4 Gallagher pages + the flag-profile draft.
+- 2026-11-29 (user request): the inclusion-summit, terms and flag-profile drafts are PLACED at their real pages
+  (`content/en/home/coaching-community/usta-coaches-inclusion-summit`, `…/membership-benefits/coaching-membership-terms-and-conditions`,
+  `…/account/flag-profile`) — same import as the drafts (images in media-da/en/home/…), each = its draft byte for byte
+  apart from the image folder. The PR #54 versions that were there are kept in `content/drafts/meet/backup/pr54/…`.
+  Checks on the three real pages: overflow ✓ · typography ✓ · a11y ✓. Local only — not uploaded to DA, not previewed.
+
+### 2026-11-29 — PR #54 review: the non-page changes (no new authoring variants in any of them)
+Measured with `migration-work/pr54-review/local-vs-pr.mjs` (same content; our local code vs the PR preview's code, each
+vs the source; text anchors: x / width / height + gap to the previous anchor; l1–l4.txt):
+- **Shared accordion / cards / banner (1073ab5 + 1f2eab1)** — all automatic (no author option): certification panels
+  without courses get static headers (`accordion-timeline-static`, added by JS), badge widths, comparison-table heading /
+  notes sizes, pricing tier-name −1px tracking, bold icon-card titles (`cards-icons-title`, JS), Banner (blue) copy above
+  the CTA below 1280, FAQ-heading spans. PR closer to the source on learning-pathway (11–15 anchors per width), courses
+  (7 @375, 24 @1440), membership-benefits FAQ (2), fellowship (1–2); identical on home, results (college, school),
+  coach-mentorship, coaching-community, coachtennis, workshops, about, faqs; OURS closer: 0 anywhere. (The earlier
+  "other pages shift" finding = those pages moving TOWARD the source.) The same files also carry the PR-only authoring
+  options (banner `lime` / `flush`, columns `media-first` / `no-separator`) — not needed.
+- **Loading-shift (CLS) 11c0fdb / 80a9afc / 804e797**: metric-matched fallback faces + the header offset in styles.css
+  at first paint, columns image ratio on phones, content-hero titles upper-cased. No visual change once fonts load.
+- **Favicon a7c35aa**: the source's tennis-ball icon (ours is still the boilerplate Adobe icon).
+- **Header sign-in 92faee3**: header.js keeps Join / Sign In (`.nav-button`) out of the external-link treatment. DA's
+  nav already links them to the source sign-in page (shared content) — without this line they open a new tab with the
+  external icon. Local content/nav.plain.html still has the old placeholder links.
+- Also found: the PR author uploaded + previewed (not published) inclusion-summit, flag-profile, courses,
+  learning-pathway and guardian-coach to DA on 2026-11-27 — DA holds the PR versions of those pages.
+- 2026-11-29 (user decision "bring them in without the PR-only option rules"): ADOPTED from PR #54 —
+  shared accordion / cards / banner parity fixes, the membership FAQ gap, the loading-shift (CLS) fixes, the favicon
+  and the header Join / Sign In change.
+  - Verbatim (pr-54 files): accordion.css/.js, cards.css/.js, columns.js, hero.css, header.css/.js, breadcrumb,
+    article-results, article-search, contact, course-filter, discussion-boards, footer.css, form components/accordion,
+    gallagher-disclaimer.css, subscribe.css, quote, social, tabs, tags, toc, news-article.css, course-catalog theme,
+    typography-check.mjs, favicon.ico.
+  - PR hunks MINUS the PR-only options: banner.css (no `lime` / `flush` / stacked+lime rules), columns.css (no
+    `media-first` / `no-separator`), text-style.css (fallback fonts only — no narrow-N / phone-12 / tracking-narrow /
+    outset model), styles.css (no `legal` section), landing-page.css (no text-style outset model, no `:not(.lime)`
+    stacked-banner padding, no media-first / spotlight `flush` spacing; the video-split section rule kept; our heading-80
+    semibold intro rule re-added; the results-intro semibold tracking (-0.03em) kept, since `tracking-narrow` is not
+    taken).
+  - Kept ours: scripts.js (no decorateLegalNumbers; `terms` theme), flag-profile.css (PR + our section-padding rule).
+  - content/nav.plain.html: Join / Sign In → https://www.ustacoaching.com/en/home/account/dashboard.html (= DA's nav;
+    local only, EN; es/nav not touched).
+  - Verified (pr54-review/l5.txt): our local code vs the PR preview's code vs the source on learning-pathway,
+    membership-benefits, home = identical (0 differences at 375 / 1440); courses 1 anchor = content (DA's courses has
+    `heading-80` on its Packages section, the local copy doesn't). Header: Join / Sign In same tab, no external marking;
+    body offset 90 / 116px at first paint; favicon = the source icon (32 KB).
+  - Gate: lint 0 errors (8 old warnings) · breakpoints ✓ · svg ✓ · overflow ✓ + typography ✓ on home, courses,
+    membership-benefits, learning-pathway, inclusion-summit, terms, flag-profile · a11y ✓ except the known Cards
+    (comparison) contrast on courses + learning-pathway. Full migrated-page check vs the source: later (user).
+### 2026-11-26 — Membership Terms and Conditions: design parity (`heading-80`, `legal`)
+Page `en/home/membership-benefits/coaching-membership-terms-and-conditions` (landing-page template). Content was already
+complete; the styling differed from the source. Measured source vs preview at 375 / 768 / 1024 / 1280 / 1440:
+- **Title**: the source text component is `text--font-size--80px-32px` (32 → 40 → 56 → 80px = the GLOBAL h1 token
+  `--heading-font-size-xxl`), on tablet--12 / desktop-small--12 and 8 of 12 columns (offset 2) only from 1280. Ours was
+  capped at the landing template's 56px title and narrow-8 at every width, with a 12px top margin.
+  → new section style **`heading-80`** (importer: a split-off narrow lead heading with font-size 80, like `heading-64`
+  for 64). landing-page.css: h1 = `var(--heading-font-size-xxl)` (it keeps the 12px top margin: with main's
+  2026-11-25 rule — plain titles get the standard 24px first-section spacing — that is the source position; an earlier
+  `margin-top: 0` + 36px padding was removed after merging main); the existing `heading-64`
+  "full width below 1280" rules now take `:is(.heading-64, .heading-80)`. Result: h1 x / width / size / top / bottom
+  = source at all 5 widths (e.g. 1440: 287 / 867 / 80px / 152 / 552).
+- **Body copy centred** (source: left). The importer let a narrow centred heading's section pass its `center` on to the
+  following copy. Fix: no inherited centring when the section's first text is its OWN plain, non-USTA-Sans, un-centred
+  text component (`ownLeftCopy`).
+- **Underlines blue / links not underlined.** The site convention `main u` = blue accent (styles.css) is wrong for legal
+  copy, where the source `<u>` is a real white underline and `.cmp-text a` links are underlined in the text colour (no
+  underline on hover). → new generic section style **`legal`** (styles.css, block-agnostic): `u` and in-copy links
+  (not `.button`) inherit the text colour and are underlined; hover drops the underline. Importer: a default-content
+  section whose source has a `<u>` outside a link → `legal` (checked before emitting; only the Terms pages have one).
+- **Section numbers** ("1." … "11.", "A." … "H."): the source sets each title ~82px in (78–86px; author-typed runs of
+  11–14 `&nbsp;`, only 5 after "4."). The nbsp can NOT be carried in content: helix-importer turns `&nbsp;` into spaces
+  (DOMUtils.reviewParagraphs / reviewInlineElement) and `MDUtils.cleanupMarkdown` replaces every U+00A0 — tried
+  marking the runs in onLoad and restoring them in transform: they still end up as collapsing plain spaces (reverted).
+  → scripts.js `decorateLegalNumbers` (in `legal` sections only): a bold run that starts a line with `N.` / `A.` and holds
+  an underlined title gets the number wrapped in `span.legal-num` (inline-block, min-width 82px, styles.css); also
+  handles the line break inside the bold run (source `<b><br>3. …`). Authors type "1. Title". All 19 titles now at 82px
+  ("4." too — the source's 41px there is the author's shorter run; accepted).
+- **PR scope (user decision):** only the styling / decoration (styles.css, landing-page.css, scripts.js) + this log go in
+  the branch PR; the importer changes (`heading-80` / `legal` / `ownLeftCopy` in import-landing-page-v1.js + bundle,
+  backup membership-terms-2026-11-26) stay LOCAL for now — re-importing the Terms pages with the committed importer would
+  drop the two section styles.
+- Note: the EDS preview (aem.page) still showed the OLD version (centred copy, blue `<u>` — read as "blue links") until
+  code + content are pushed / uploaded.
+- Body rhythm already matched (the importer's paragraph grouping: text block 8208px vs source 8220px at 1440).
+- **Regression:** all 26 landing-page URLs (EN + ES) imported with the old and new bundle into scratch output dirs:
+  24 byte-identical; only EN + ES Terms changed, and only their section metadata (`center, narrow-8` → `+ heading-80`;
+  `center` → `legal`). EN re-imported into content/ (`--force`; it was identical to the old importer's output, so no
+  local edits lost). **ES Terms in content/ NOT re-imported** — re-import it to pick up the same styles.
+- Backup: `tools/importer/backups/landing-page/membership-terms-2026-11-26/`.
+- **Rule deviation (justified) — typography gate:** `check:typography` reports 4 drifts on this page (h1 @1024 56 vs
+  40, @1280 80 vs 56). The landing-page template record holds the `56px-32px` title preset; this page's source title
+  uses the `80px-32px` preset and our h1 equals the live source (56 @1024, 80 @1280). False positives, like the
+  documented section-level opt-outs above.
+- Gotcha (again): Playwright wants chromium_headless_shell-1187, only 1254 is installed — overflow / typography were run
+  through a wrapper that sets `executablePath`, a11y through a temporary config extending tests/a11y/playwright.config.js
+  (removed afterwards).
+
+### 2026-11-26 — migration request for 4 landing pages: already migrated, kept as they are (user decision)
+Requested: en/home/coaching-community/usta-coaches-inclusion-summit, en/home/account/flag-profile, en/home/courses,
+en/home/learning-pathway (all template `landing-page`). All four already exist in content/ and are in DA
+(content-sync.json). Candidate re-import with the committed `import-landing-page-v1.bundle.js` into a scratch output dir
+(nothing in content/ touched), compared block by block against the existing pages:
+- **courses:** same blocks as the existing page (only DA serialisation differs: `<p>` in cells, `<picture><source>`, heading ids).
+- **inclusion-summit:** importer output LACKS `Banner (stacked, lime)`, `Cards (quote)`, `Banner (spotlight)` — those
+  sections come out as default content, although the live source still has the markers (`container--inner-full-height`
+  quote cards, `container--border--white`). The `cards-quote` / spotlight kinds exist in the importer but don't fire on
+  this page today — not diagnosed.
+- **flag-profile:** importer has NO form handling — the `Form` (`/forms/flag-form.json`; source = Formstack
+  `flag_coach_profile`) is in the content only (added outside the importer).
+- **learning-pathway:** importer has no `accordion (timeline)` / `accordion (pathway)` kinds — the 4 certification
+  accordions + the closing `Banner (centered, blue)` are in the content only.
+→ **User decision: keep the existing pages; no re-import.** Re-importing inclusion-summit / flag-profile / learning-pathway
+with the current importer would drop these blocks. Making the importer reproduce them is open follow-up work.
+- Rebuilding the bundle with today's aem-import-helper (1.6.4) only changes esbuild helper code (`__spreadValues`…) —
+  reverted to the committed bundle.
+- Gate (existing pages): lint ✓ (0 errors, 8 console warnings) · breakpoints ✓ · overflow ✓ (360/768/1024/1280/1920) ·
+  typography ✓ (390/768/1024/1280) on all 4 · a11y ✓ inclusion-summit + flag-profile; courses + learning-pathway only the
+  known `cards (comparison)` contrast finding (white on the source blue #0373F3 ≈ 4.3:1: PER YEAR, TOTAL WORKSHOP COSTS,
+  totals, COMING 2026 / 2027). All 30 blocks decorate (`data-block-status=loaded`), no page errors.
+- Browser gotcha: checks run with `node --import <preload>` that patches `chromium.launch({ executablePath })` to the
+  installed chromium_headless_shell-1254 (also works for the a11y runner via NODE_OPTIONS).
+
+### 2026-11-26 (later) — visual critique + fixes: inclusion-summit, flag-profile, courses, learning-pathway
+Page-mode critique (source vs local preview, 375/768/1024/1440; artifacts
+`migration-work/critique/site_1795701922/landing-page/<page>/` + `after/`). Similarity before → after:
+inclusion-summit 76.2 → ~96 (+ follow-up fixes) · flag-profile 79.4 → 99.5 · courses 97.4 → 99.9 · learning-pathway
+96.6 → 99.4. User decision: fix styling + content (content by direct local edits — no re-import, see the entry above).
+**Content edits (local only, NOT in DA; the importer doesn't produce them):**
+- inclusion-summit: `Hero (content, title, centered)`; `Columns (media-first, no-separator, landscape-3)`; `Video (split)`
+  with the source's text column (h2 "Elevate Your Coaching" + 2 paragraphs) in row 1; icon cards = `<p><picture></p>`
+  + `<p><strong>Title</strong></p>` + copy (source `<p><b>…</b></p>`); the two section intros → `Text Style (center,
+  narrow-6, phone-12)` / `Text Style (center, narrow-8)`; `Banner (spotlight, flush)`.
+- flag-profile: title section `center, heading-80`; intro → `Text Style (lead, center, narrow-8, phone-12)`, bold.
+- learning-pathway: title section and the certifications section → `+ heading-80`.
+- courses: PACKAGES section → `center, heading-80`.
+- results/guardian-coach: intro `+ tracking-narrow` (keeps parity after the semibold fix below).
+- drafts/block-samples/cards-comparison: labels upper case (the block now keeps authored case).
+**New options / code:**
+- banner: `lime` (lime panel, black Semibold copy, black button) — had no CSS; `spotlight.flush` (radius 20, full
+  content width, 66px heading → CTA). hero: `content.centered` (centred 32/40/40/56 title, 138/130/242/298 panel).
+- video: `split` (row 1 = text column; embed 6/12 with a 12px (8px phones) inset, stacks embed-first below 1024).
+- columns: `media-first`, `no-separator`; default columns show the image uncropped below 768 (crop option from 768);
+  heading→CTA without copy has no 24px margin; columns h2/h3 weight 700.
+- cards: `.cards-icons-title` (JS: a heading-less card whose title is one bold paragraph) — Synth bold title, icon
+  half its grid column, text aligned with the icon; comparison: 5 rounded skeleton bars, flame centred, labels Synth
+  bold in authored case, 24px checks, notes inset 8/12px.
+- accordion: timeline items without courses = static header (`.accordion-timeline-static`: no button / chevron /
+  aria-expanded); 24px between stacked accordion wrappers; equal-height course cards from 1024; source chevron glyph;
+  panel links not underlined.
+- course-filter: flush with the content box (the old "block inset 8/12px" audit note is SUPERSEDED — re-measured
+  2026-11-26: x 16/40/48/64 = the tabs pills); tabs → filter 100px from 1024; See More 50/53; chevron down when closed.
+- form (flag-profile.css): sheet `heading` / `intro` rows hidden (the page has its own h1 + intro — the sheet lives in
+  DA, unchanged); frame margins 16/40/48/64, narrow layout at 1024/1440; **Lato 400/700 woff2 added to fonts/**
+  (SIL OFL, Google Fonts v25 latin; were 404 since 2026-09-30).
+- text-style: options `narrow-6/8/10`, `phone-12`, `tracking-narrow`.
+- landing-page.css: **semibold bug** — the Synth `strong` rule (0,4,3 via `:is`) beat `.text-style strong.semibold`
+  (0,3,3), so bold lead intros rendered Regular Synth (learning-pathway, results intros) → fixed; `heading-80` also
+  sizes section h2s (32/40/56/80) and h2s grow to their longest word below 768 (source keeps "CERTIFICATIONS" whole);
+  costs-table heading 32/36/40/44 lh 1.2; See all benefits CTA label-width from 768; section gaps per source
+  (title → timeline, events banner → FAQ heading, pricing → events banner 36/44/60/76, quotes → spotlight, …).
+- course-catalog theme: intro links lime + underlined; columns-media photo hidden below 768; section gaps.
+- tools/quality/typography-check.mjs: `heading-80` sections and the costs-table section (`:has(> .cards-wrapper >
+  .cards.comparison)`) are skipped like `heading-64` (source display presets, verified per section). The terms page's
+  documented 4 drifts are gone with it.
+**Regressions:** each agent snapshotted the other pages using its block/template before/after (19 landing pages,
+results pages, samples). Intended side effects: membership-benefits FAQ heading narrow + no 48px separator; fellowship
+intro normal tracking; guardian + drafts/results intros Semibold; home Safe Play / maintenance columns h2 weight 700
+(no box change).
+**Left / accepted:** inclusion-summit phone-only "In 2026…" paragraph (one-copy policy) and the rows the source hides at
+768–1023 (shown); banner (blue) at 1024 copy column (one-banner standardisation, 2026-11-18); course badges from
+courses.json; cards (comparison) contrast; Profile URL `type=url` (form sheet); timeline descriptions not clamped to 6
+lines at 768 (would change every timeline page).
+Gate: lint ✓ (0 errors) · breakpoints ✓ · svg ✓ · overflow ✓ + typography ✓ on the 4 pages + guardian · a11y ✓
+inclusion-summit, flag-profile, guardian, coach-mentorship, coaching-community; courses + learning-pathway only the known
+cards (comparison) contrast. Local only — nothing uploaded, previewed or published; not committed.
+
+### 2026-11-27 — main merged into aem-20261126-1046 + post-merge fixes
+- `git pull` on main: already up to date (origin/main = 95d8be0); its 2 commits (f0ea6b1, 95d8be0) merged into the
+  branch (merge 2dbfe05). Conflicts: hero.css, landing-page.css, MIGRATION.md — both sides only APPENDED (our hero
+  `centered` + main's `logo`; our landing rules + main's tabs/statement-32/quiz/narrow-image rules; main's log entries
+  placed before ours by date) → kept both.
+- Main's updated landing importer still does not reproduce inclusion-summit (lime / quote / spotlight / video text),
+  flag-profile (form) or learning-pathway (timeline / pathway accordions) — candidate run to /tmp only; content/ keeps
+  the edited pages.
+- Re-verified after the merge (critique `after-merge/` folders): inclusion-summit 98.6, flag-profile 99.5, courses 100,
+  learning-pathway 99.7 — the merge moved nothing on them. Main's pages rendered with main's code vs the merged code
+  (`/tmp/lp-cand/regress.mjs`, CSS/JS served from `git show main:`): about, workshops, education-center-locations,
+  maintenance-page identical; membership-benefits FAQ heading changed → checked against the source (below).
+- **Post-merge fixes (user request):**
+  - landing-page.css: membership-benefits photo row → FAQ heading gap was 12px short (73/73/89/145 now = source);
+    the FAQ heading box (x46 w283 @375 …) and heading → first question (48/48/90/90) = source (an earlier "24px short"
+    reading measured the item box on ours vs the header text on the source). A `heading-64.narrow-10` heading followed
+    by the pricing tiers has no side inset (learning-pathway / guardian "PACKAGES…" x16 @375 = source).
+  - banner.css: standard `Banner (blue)` — copy above the CTA below 1280, 3-column row from 1280 (source: copy 422px /
+    2 lines at 1024; ours was a 124px / 7-line column). Affects every `banner blue` (courses, learning-pathway, en/home).
+  - accordion.css: certification badges span the header width below 768 (309×161 @375 = source; results pages too).
+  - cards.css: pricing tier names letter-spacing −1px (fixed source value) instead of −0.03em.
+  - Lime banner label: no change — the source's 1px tracking is reset on the label span (same as the 2026-10-19 finding).
+- Gate: lint ✓ (0 errors) · breakpoints ✓ · svg ✓ · overflow ✓ + typography ✓ on the 4 pages, membership-benefits,
+  guardian-coach, en/home · a11y ✓ except the known cards (comparison) contrast on courses + learning-pathway.
+
+### 2026-11-27 — 5 pages uploaded to DA + previewed (on request; NOT published)
+- Pages: en/home/coaching-community/usta-coaches-inclusion-summit, en/home/account/flag-profile, en/home/courses,
+  en/home/learning-pathway, en/home/results/guardian-coach. User decision: upload + preview now, publish live only after
+  branch aem-20261126-1046 is merged to main (main's code lacks the new options — video split, banner lime / flush,
+  hero centered, text-style narrow/phone/tracking, heading-80 h2s — so live would render them unstyled).
+- Upload docs built from content/<path>.plain.html; only `/media-da/<dir>/<page>/<file>` → DA's
+  `content.da.live/aemdemos/coaching-usta/<dir>/.<page>/<file>` rewritten (the local mirror convention); all 44 image
+  URLs already existed in the DA docs (exact match) — no media uploads. Previous DA versions backed up to
+  migration-work/da-backup-2026-11-27/. Uploads 200, read back byte-identical; preview 200 ×5.
+- Verified on https://aem-20261126-1046--coaching-usta--aemdemos.aem.page/…: all blocks load, no page errors; key boxes
+  (video split frame, lime banner, centred hero title, flag-profile h1 / intro / form, LP h1 / heading-80 h2 / blue banner)
+  identical to local @1440. main--…aem.page shows the new content with main's code until the merge.
+
+### 2026-11-27 — Gallagher submit + sign-in links: interim "sign in first" (user decision)
+**Reported:** Gallagher disclaimer pages (baseline / rally / pro / pro-plus, on main) error on Submit, and an error modal
+after going back; inclusion-summit / flag-profile / courses / learning-pathway "redirect to the login page".
+**Findings:**
+- Source Gallagher form = `v-form-container submit-endpoint="/profile/insurance/agreement" data-source-type="api"
+  is-redirect-to-stripe tier-code=…` → POST `services.ustacoaching.com/v1/profile/insurance/agreement` for the SIGNED-IN
+  user, then Stripe. Logged out (verified with every non-GET request aborted — nothing reached the customer's
+  systems) it shows the `generic-error-modal` "Oops! Something went wrong — Your changes were not saved." The
+  "error modal" = the source's; EDS has no modal component.
+- EDS (main): Submit → `forms.adobe.com/adobe/forms/af/submit/…` → **400** (the form sheets have no submission set up)
+  → inline "Something went wrong while submitting the form." Going back: no modal.
+- Login redirects: course / badge links → `ustacoaching.csod.com` (LMS) → USTA sign-in, SAME as the source (expected).
+  Not wired: pricing "Select" (source `data-button-action="wizard"` = Join wizard; ours `/` on courses, `#` on LP) and
+  header Join / Sign In (placeholder `/content/coaching/{en,es}/home/…`).
+- Source sign-in: `account.usta.com/authorize?…client_id=JpSsD7mUsRqlEkXw6aQ2MTmamjvd0msr&redirect_uri=
+  https://ustacoaching.com/{locale}/login.html&state=<generated>` — the `state` is generated + checked on
+  www.ustacoaching.com, so a static /authorize link from another origin can't complete. A secured source page
+  (`/{locale}/home/account/dashboard.html`, `isSecuredPage = true`) opened signed out goes straight to
+  `account.usta.com/u/login` (Sign In, with Sign up) and returns to the dashboard — verified. No URL opens the
+  Join wizard.
+**Interim (until Phase 2 USTA sign-in):**
+- `scripts/usta-account.js` (new): `signInUrl()` = source dashboard for the page locale, `isSignedIn()` = the source's
+  check (access + refresh token for the client id in localStorage; false on the EDS hosts).
+- (superseded the same day — see the next entry) form.js `requireSignInOnGallagherSubmit`: signed-out Gallagher
+  Submit → USTA sign-in, no submission (capture-phase listener before handleSubmit). Signed in → the existing submit (still the
+  Adobe Forms 400 until Phase 2 wires the agreement API + Stripe).
+- Content (local): courses + learning-pathway Select ×4 each, nav + es/nav Join / Sign In → the dashboard sign-in URL.
+  NOT changed (user scoped the pages; still the `/` placeholder): Select on membership-benefits and results ×6.
+  Also `Get Started for Free` on one results page links a captured `account.usta.com/u/signup?state=…` (expired).
+- header.js `decorateExternalLinks` skips `.nav-button` (Join / Sign In keep their look, same tab, no external icon).
+Gate: lint ✓ (0 errors) · breakpoints ✓ · a11y ✓ gallagher pro / baseline; courses + LP only the known comparison
+contrast. Verified locally: all 4 Gallagher tiers → dashboard sign-in, 0 form POSTs; header + Select hrefs EN / ES.
+
+### 2026-11-27 (later) — Gallagher: the source's "Oops! Something went wrong" modal (user decision: same as original)
+User: "I still don't see the error modal" → decision: behave like the source — a signed-out Submit shows the source's
+generic error modal; OK / X / Esc close it; the visitor stays on the page. **Replaces** the interim sign-in redirect
+on Submit from the entry above (the Select / Join / Sign In links to the USTA sign-in stay).
+- `blocks/form/error-modal.js` + `error-modal.css` (imported by form.css): native `<dialog>` (showModal — focus to OK,
+  Esc closes, focus back to Submit; aria-labelledby / describedby). Header bar = a clone of the page header's logo
+  (alt ""), 24px close X (inline SVG glyph). Copy from the placeholders sheet keys `Error Modal Title` / `Error Modal
+  Subtitle` / `Error Modal Button` / `Error Modal Close`, falling back to the source copy (keys NOT yet in the DA sheet).
+- form.js `errorModalOnSignedOutGallagherSubmit` (capture phase): signed out → modal, no request. submit.js
+  `submitFailure`: a Gallagher form's failed submit → the modal instead of the inline banner (other forms unchanged).
+- `scripts/usta-account.js` now only exports `isSignedIn()` (default); `signInUrl()` removed (unused).
+- Parity (source measured with every non-GET request aborted): panel / header / logo / close / title / subtitle / OK
+  boxes identical @1440 / 768 / 375 (e.g. 1440: panel 476,312 489×277, OK 660,514 120×53; 375: panel 1,290 373×319,
+  OK 128,539 120×50); backdrop rgb(66 66 66 / 90%). Screenshots migration-work/{source,ours}-oops-modal-{1440,375}.png.
+- Gate: lint ✓ · breakpoints ✓ · stylelint ✓ · axe on the OPEN modal: 0 violations · a11y ✓ gallagher pro / rally,
+  flag-profile, lead-interests (other forms load, no page errors). All 4 tiers: modal opens, 0 POSTs, no navigation.
+
+### 2026-11-27 (later) — Gallagher: Submit → USTA sign-in; Back without signing in → the "Oops!" modal (user correction)
+User: on the source, Submit REDIRECTS to the login page, and coming back (browser Back, not signed in) shows the modal —
+not the modal straight away. (My earlier source test aborted the agreement POST, which skipped the redirect and showed
+the modal immediately — a test artefact.) Now the same flow:
+- form.js `signInFirstOnGallagherSubmit` (replaces `errorModalOnSignedOutGallagherSubmit`): signed-out Submit stores
+  the page in sessionStorage (`form-sign-in-pending`) and goes to `signInUrl()` (source dashboard → account.usta.com
+  "Sign In"); on load / back-forward-cache restore of that page, still signed out → the modal, flag cleared (a reload
+  does not show it again). `scripts/usta-account.js` exports `signInUrl()` again.
+- Verified (all 4 tiers, locally; every non-GET to other hosts aborted): Submit → `account.usta.com/u/login`; ONE
+  Back → our page with the modal open (the dashboard hop is not in the back stack); reload → no modal.
+- submit.js: a failed Gallagher submit (signed in) still shows the modal. Gate: lint ✓ · breakpoints ✓ · a11y ✓
+  gallagher-pro, flag-profile.
+
+### 2026-11-27 (later) — CLS: header offset at first paint + size-matched fallback fonts (Terms page report)
+Reported: CLS on /en/home/membership-benefits/coaching-membership-terms-and-conditions (branch preview).
+**Causes (measured with a layout-shift observer, Playwright):**
+1. Font swap on the 80px `heading-80` title: the fallback (no metric-matched face) wrapped it 4 lines, USTA Sans 5 →
+   the whole legal section dropped 80px (CLS 0.59 @1440, 0.18 @375).
+2. Header offset: `--usta-header-height` + `body { padding-top }` lived in the LAZY header.css → main started at y 0 and
+   dropped 90 / 116px when it arrived (0.08–0.11, timing-dependent).
+3. Body copy re-wrapping when Graphik swaps in.
+**Fixes:**
+- styles/styles.css: `--usta-header-height` (90px; 116px from 768) in :root and `body { padding-top }` (moved out of
+  header.css) → in place at first paint.
+- styles/styles.css "fallback fonts": `USTA Sans Fallback` (Arial Bold 134.47%), `Graphik Regular Fallback` (Arial
+  106.14% + a 600–900 Arial Bold face 97.5% for bold / Synth runs), `Graphik Semibold Fallback` (Arial Bold 99.81%),
+  ascent / descent overrides; local() lists Arial, ArialMT, Arimo Regular / Bold (ChromeOS / Linux), Liberation Sans.
+  Ratios = content-weighted widths of the real text runs of 7 pages vs Arimo (Arial metrics), canvas measureText.
+  Every font stack naming USTA Sans / Graphik Regular / Synth / Semibold (27 CSS files + header `--usta-nav-font`)
+  got the matching fallback name inserted after the web font (fonts.css untouched).
+**Results** (Arimo installed as the system Arial stand-in, font files delayed 800ms), Terms before → after:
+1440 0.18 → 0.13 · 1024 0.35 → 0.08 · 768 0.41 → 0.25 · 375 0.14 → 0.001 (fast connection: 0.13 / 0.06 / 0.25 / 0.001).
+Remaining = the first legal paragraph's regular + bold runs re-distributing one line when Graphik swaps in; per-paragraph
+line matching depends on the platform's text rasteriser (this Linux headless Chrome hints small text; Windows / macOS
+use subpixel positioning) — not tuned further. User decision: keep (no `font-display: optional`).
+- Courses: separate, timing-dependent shift @1440 — the phone-only intro (`default-content-wrapper` "Courses and
+  Workshops…") shows briefly then hides (0.156 in one run) — open follow-up.
+- PageSpeed Insights API: daily quota exhausted (not run). Gate: lint ✓ · stylelint ✓ · breakpoints ✓ · typography ✓
+  (terms, courses, home). Committed locally, NOT pushed (user).
+
+### 2026-11-27 (later) — CLS: unsized columns image (Inclusion Summit; user's Lighthouse report)
+User's Lighthouse (branch preview, mobile): Inclusion Summit CLS 0.257 — the "Build the game" text div 0.208 + the video
+section 0.047, culprit "Unsized image element" (`columns-img-col img`, width 1024 height 682). Terms 0.624 = web fonts
+(usta-sans-bold.otf, Graphik) 0.537 + `<main>` 0.087 → the two fixes in the entry above (local commit).
+- Cause: columns.css (2026-11-26, "crop preset from 768 only") set `aspect-ratio: auto` on default-columns images
+  below 768 — that drops the width/height attribute ratio, so the lazy image's box was 0px until it loaded and the text
+  + next sections dropped 228px.
+- Fix: columns.js `decorateDefault` sets `--img-ratio: <width> / <height>` on the image from its attributes; columns.css
+  `aspect-ratio: auto var(--img-ratio)` (own shape, box reserved before load). Loaded sizes unchanged (Inclusion Summit
+  343×228 / 688×459 / 650×325, coaching-community 164×131 / 332×221 / 644×322 at 375 / 768 / 1440 — identical to before).
+- Verified with the delivered attributes injected (the local `.plain.html` images have no width / height; aem.page adds
+  them): @375 the 0.19 image shift → 0. Remaining on this page: the mixed-case hero title "Coach Inclusion Summit"
+  re-wrapping when USTA Sans swaps in (2 → 3 lines, 0.09 @375 / 0.06 @768) — open (an `uppercase` idea for USTA Sans
+  headings is parked in /tmp; a site-wide h1/h2 rule would recase 21 Graphik headings on 9 pages).
+- Gate: eslint ✓ · stylelint ✓. Committed locally, NOT pushed.
+
+### 2026-11-27 (later) — CLS: content-hero title wraps the same in the fallback (Inclusion Summit)
+- Cause: the hero title is authored in mixed case ("Coach Inclusion Summit"); USTA Sans draws lower case with its
+  capital glyphs (verified: identical advance widths and 0 differing pixels lower vs upper case), the Arial-based
+  `USTA Sans Fallback` does not → 2 lines in the fallback, 3 in USTA Sans; the hero grew 106 → 138px @375 (CLS 0.09
+  @375, 0.06 @768).
+- Fix (hero.css only — user asked for the hero title): `.hero.content .hero-content h1` / `h2` `text-transform:
+  uppercase` (was `none`). No-op on screen: hero element screenshots pixel-IDENTICAL before / after on
+  inclusion-summit, coach-mentorship, coaching-community, coachtennis and the hero-content / -title / -wide samples
+  @375 / 1440. A site-wide h1 / h2 rule was NOT used (it would recase 21 Graphik headings on 9 pages).
+- Inclusion Summit CLS (Arimo as Arial, delivered image attributes): @375 0.0000 · 768 0.0008 · 1024 0.0003 ·
+  1440 0.0003–0.011; with fonts delayed 800ms 0.0000 / 0.0056 / 0.0003 / 0.0003.
+- Gate: lint ✓ · stylelint ✓ · breakpoints ✓ · typography ✓ + a11y ✓ (inclusion-summit, coach-mentorship).
+
+### 2026-11-27 (later) — favicon: the source's tennis-ball icon (was the boilerplate Adobe "A")
+- `/favicon.ico` was still the aem-boilerplate Adobe icon (66 KB, malformed 128×125 entry). Source:
+  `https://www.ustacoaching.com/etc.clientlibs/coaching/clientlibs/clientlib-vue/resources/icons/favicon.ico` = a 64×64
+  RGBA PNG served under the .ico name (lime ball on a black rounded square).
+- New `favicon.ico` = a real ICO built from that artwork (ImageMagick `icon:auto-resize=64,48,32,16`), 32 KB; rendered
+  identical to the source at 64px. head.html is untouchable and needs no change (browsers request /favicon.ico).
+
+### 2026-11-27 (later) — content uploaded to DA + previewed (on request; NOT published)
+- Uploaded (built from content/*.plain.html, `/media-da/…` → DA `.page/` media URLs; all 39 image URLs already in the
+  DA docs) and previewed: en/home/courses + en/home/learning-pathway (Select ×4 → USTA sign-in), nav + es/nav (Join /
+  Sign In → USTA sign-in), drafts/block-samples/cards-comparison (labels upper case). Uploads 200, read back
+  byte-identical, preview 200 ×5. Previous DA versions: migration-work/da-backup-2026-11-27b/.
+- Fixed before upload: my earlier label upper-casing on the comparison sample also hit "Total Workshop Costs" (→ "Total
+  WORKSHOP COSTS") — restored locally.
+- Already identical in DA (not re-uploaded): inclusion-summit, flag-profile, results/guardian-coach.
+- Verified on the branch preview: header Join / Sign In (EN, ES) and the Select buttons point to the USTA sign-in.
+
+### 2026-11-27 (later) — 8 pages PUBLISHED live (on request, before PR #54 is merged — user decision)
+- Published (admin.hlx.page/live, 200 ×8): en/home/courses, en/home/learning-pathway, nav, es/nav,
+  drafts/block-samples/cards-comparison, en/home/coaching-community/usta-coaches-inclusion-summit,
+  en/home/account/flag-profile, en/home/results/guardian-coach. Live .plain.html verified (Select / header sign-in
+  links, video split, flag-profile intro options, guardian tracking-narrow, sample labels).
+- Known until PR #54 is merged (main = 95d8be0): live runs main's code — header Join / Sign In get main's external-link
+  arrow + new tab; Inclusion Summit's new options (video split, banner lime / spotlight flush, hero centered,
+  text-style narrow / phone, columns media-first / no-separator), the heading-80 h2s, the Gallagher sign-in + modal,
+  the CLS fixes and the favicon are NOT on live yet. Merge PR #54 → live picks the code up (no re-publish needed).
+
+### 2026-11-27 (later) — Flag Profile: the source's default "Required field" error, frame box, Lato fallback (user report)
+User: flag-profile "still not migrated perfectly — the error by default on the original, some CLS, form width differs".
+- Source (loaded as a normal visitor, never submitted): the Formstack form autofocuses + blurs its first field on load
+  → "Required field" banner (StyledErrorBanner) above Profile URL and the input red-bordered with a "!" icon. (An
+  earlier "ERR_NETWORK" modal was a test artefact: aborting the source's requests.)
+- form.js: forms with the authored error-summary row (only /forms/flag-form.json) validate their first required field
+  on load (same as the `application` variant); the message is the sheet's "Required Error Message". flag-profile.css:
+  banner #fae9e9 / 1px #ff3c3c / 7px 12px / 14px source icon / Lato 12px #15232b, invalid input red border + icon —
+  source values; every frame box (label 20, banner 49/31, input 87, button 505) = source.
+- Frame (the bordered box) = source at 375 / 768 / 1024 / 1280 / 1440: 16/343/675 · 40/688/650 · 206.7/610.7/675 ·
+  358/564/675 · 398/644/675; top below h1 211.6 / 168.4 / 189.2 / 307.6 / 227.6 (source 212 / 168 / 189 / 308 / 228).
+- CLS: "Lato Fallback" faces (Arial / Arimo, size-adjust 97.13% regular, 91.4% bold, metrics matched) in the form's
+  Lato stacks: 0.0142 / 0.0063 / 0.0059 / 0.0032 → 0.0052 / 0.0014 / 0.0013 / 0.0026 (375 / 768 / 1024 / 1440).
+- reCAPTCHA badge red text = "This reCAPTCHA is for testing purposes only…": the sheet's captcha row holds Google's
+  public TEST key. Needs the real site key (registered for aem.page / aem.live) in /forms/flag-form.json — open.
+- Other forms (lead-interests, gallagher-disclaimer-*) unchanged. Gate: eslint ✓ · stylelint ✓ · breakpoints ✓ ·
+  a11y ✓ flag-profile, lead-interests, gallagher-pro.
+
+### 2026-11-27 (later) — video cookie notice: the source's fixed 200px panel (Inclusion Summit report)
+User: "the cookie banner is not the same size as the original" (Inclusion Summit). Our site has no CMP banner (scripts/
+consent-check.js is a stand-in; the source's OneTrust banner — 700×278 bottom-left @1440, 375×535 @375 — is not
+migrated: CMP choice is open). The mismatch was the video's cookie notice (`.video-consent`, source
+`.usta-consent-placeholder`), measured with OneTrust "Reject All":
+- source: a fixed 200px panel at every width / layout (Inclusion Summit split 343 / 452 / 644 × 200; fellowship 343 /
+  569 / 769 / 1312 × 200); ours took the player height + 5 (205 / 395 / 655px).
+- video.css: `.video .video-consent { height: 200px }`; `.video-consent-message { width: 100% }` (fills its 400px max like
+  the source <p>). Now box + message = source (1440: 644×200, message 400×42 at +122,+79; 375: 343×200, 293×63 at
+  +25,+69); screenshots identical apart from the AA-darkened link (#3370ad vs source #418fde, documented).
+- Consented player unchanged (split 644×390 / fellowship 1312×650 @1440, 343×200 @375). Gate: stylelint ✓ · breakpoints
+  ✓ · overflow ✓ (inclusion-summit, fellowship).
+
+### 2026-11-29 — PR #54 branch `aem-20261126-1046` updated to the reviewed code (user request)
+One commit on top of 551c15c makes the branch's CODE identical to the reviewed + tested local tree (main 95d8be0 + the work
+logged above). Reasoning, per the PR #54 review entries above (2026-11-27 … 2026-11-29):
+- **Kept from the PR (verbatim):** Hero `centered`, Video `split` + its 200px consent panel, `heading-80`, the flag-profile
+  form styling + Lato fonts + Required-field banner, the Gallagher error modal + interim USTA sign-in (form.js, submit.js,
+  error-modal.*, usta-account.js), the shared accordion / cards / banner parity fixes, the membership FAQ gap, the CLS
+  fixes (fallback faces, header offset in styles.css, columns image ratio, hero upper-case), the favicon, header.js
+  Join / Sign In, course-filter / course-catalog changes, typography-check.mjs.
+- **Taken out (PR-only authoring options, not needed — the pages reach parity with existing options):** Banner `lime` /
+  `flush`, Columns `media-first` / `no-separator`, Text Style `narrow-6/8/10` / `phone-12` / `tracking-narrow` (+ its
+  outset width model), section style `legal` + `decorateLegalNumbers` (→ the `terms` theme).
+- **Added on our side:** the `terms` theme, the `unsubscribe` block, the landing importer's certification accordions
+  (learning-pathway), Formstack → Form and heading-80 importer mapping (flag-profile), hero-centered / video-split mapping
+  (inclusion-summit), the importer backups + URL lists.
+- **Content is NOT in git.** DA still holds the PR versions of inclusion-summit, flag-profile, courses, learning-pathway,
+  guardian-coach (uploaded 2026-11-27; inclusion-summit, flag-profile, guardian-coach, courses, learning-pathway also
+  PUBLISHED live). After this merges, the pages that use the dropped options (inclusion-summit: lime / flush /
+  media-first / no-separator / text-style narrow; flag-profile: text-style narrow-8 phone-12; terms: `legal`;
+  guardian-coach: text-style tracking-narrow) need the local versions uploaded to DA + previewed / published —
+  a separate, explicit step.

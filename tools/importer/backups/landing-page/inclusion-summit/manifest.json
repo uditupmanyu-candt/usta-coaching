@@ -1,0 +1,46 @@
+{
+  "page": "coaching-community/usta-coaches-inclusion-summit",
+  "date": "2026-11-27",
+  "source": "https://www.ustacoaching.com/en/home/coaching-community/usta-coaches-inclusion-summit.html",
+  "output": "content/drafts/meet/coaching-community/usta-coaches-inclusion-summit.plain.html (review copy, EXISTING variants only; the real en/home page = Rusmeen / PR #54, untouched)",
+  "importer": "import-landing-page-v1.js — video keeps the copy beside it (default content after the block); quoteCards() also takes grey-outlined quote cards; banner-centered also a blue rounded band of loose texts + one CTA; banner-stacked-colour also a LIME panel (→ Banner (stacked), no colour option); columns-media-row carries the image crop preset (global crop option)",
+  "sha256": {
+    "import-landing-page-v1.js": "c38621b7d09f88061c0e50a86ac74ee2f378b6dade67b6b2dba1f46906499329",
+    "import-landing-page-v1.bundle.js": "57695a13a4b0a6932441a5320ecba39b25ed8dd64662d2742675c627153ab483",
+    "output": "88190d5ae1d01ec76f9ae0aff3c83474731a29742e371209e1996b0fd61a2b62"
+  },
+  "regression": "26 other pages byte-identical to /tmp/reg/new18-* (new outputs /tmp/reg/new20-*)",
+  "compare": "migration-work/inclusion-summit/compare.mjs (src vs draft vs PR preview), output compare-out.txt",
+  "history": [
+    {
+      "page": "coaching-community/usta-coaches-inclusion-summit",
+      "date": "2026-11-27",
+      "source": "https://www.ustacoaching.com/en/home/coaching-community/usta-coaches-inclusion-summit.html",
+      "output": "content/drafts/meet/coaching-community/usta-coaches-inclusion-summit.plain.html (review copy, EXISTING variants only; the real en/home page = Rusmeen / PR #54, untouched)",
+      "importer": "import-landing-page-v1.js — video keeps the copy beside it (default content after the block); quoteCards() also takes grey-outlined quote cards; banner-centered also a blue rounded band of loose texts + one CTA; banner-stacked-colour also a LIME panel (→ Banner (stacked), no colour option); columns-media-row carries the image crop preset (global crop option)",
+      "sha256": {
+        "import-landing-page-v1.js": "71e6cf166f09eb779cbc02ffd85784aec98d659a8d4c304cf796d5c2bcb4cd26",
+        "import-landing-page-v1.bundle.js": "aad092b043e41a9b50c50d062bbaa7dbffc614016448f3f3fd6438a45aed4724",
+        "output": "457cee3407c765dc6cac0de87d839868f05c4a940b353396f75261df5ebead1d"
+      },
+      "regression": "26 other pages byte-identical to /tmp/reg/new18-* (new outputs /tmp/reg/new20-*)",
+      "compare": "migration-work/inclusion-summit/compare.mjs (src vs draft vs PR preview), output compare-out.txt"
+    },
+    {
+      "page": "coaching-community/usta-coaches-inclusion-summit",
+      "date": "2026-11-27",
+      "source": "https://www.ustacoaching.com/en/home/coaching-community/usta-coaches-inclusion-summit.html",
+      "output": "content/drafts/meet/coaching-community/usta-coaches-inclusion-summit.plain.html (review copy, EXISTING variants only; the real en/home page = Rusmeen / PR #54, untouched)",
+      "importer": "import-landing-page-v1.js — video keeps the copy beside it (default content after the block); quoteCards() also takes grey-outlined quote cards; banner-centered also a blue rounded band of loose texts + one CTA; banner-stacked-colour also a LIME panel (→ Banner (stacked), no colour option); columns-media-row carries the image crop preset (global crop option)",
+      "sha256": {
+        "import-landing-page-v1.js": "23372673f2239315c85df5848a11230db5df7a47133ece5ce237ad31e9bceaff",
+        "import-landing-page-v1.bundle.js": "c6738ec77fd52ed0b9c7146b3dd2edcdddb92d57580e98758c2ee8765fabd61b",
+        "output content/drafts/meet/coaching-community/usta-coaches-inclusion-summit.plain.html": "f84ab2d7992b4138d7138d2965cc32be499b62e278a238e84147037429254ebf"
+      },
+      "regression": "26 other pages byte-identical to /tmp/reg/new18-* (new outputs /tmp/reg/new20-*)",
+      "compare": "migration-work/inclusion-summit/compare.mjs (src vs draft vs PR preview), output compare-out.txt",
+      "note": "Video + copy row → Video (split) (PR #54 video.js/video.css taken verbatim; importer writes the copy as the first row). Regression 26 other pages byte-identical (/tmp/reg/new21-*)."
+    }
+  ],
+  "note": "+ Hero (content, title, centered) (PR #54 rules added verbatim to hero.css; importer sets centered from the source H1 text alignment). Regression 26 other pages byte-identical (/tmp/reg/new22-*)."
+}

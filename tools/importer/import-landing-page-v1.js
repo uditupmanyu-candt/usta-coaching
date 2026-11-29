@@ -21,7 +21,7 @@
  * Measurements the transform needs (column positions, background colours, alignment,
  * button style) only exist on the live page, so onLoad stamps them as data-* attributes.
  */
-import { featureOptions } from './parsers/feature-options.js';
+import { featureOptions, cropOptions } from './parsers/feature-options.js';
 import cleanupTransformer from './transformers/coaching-usta-cleanup.js';
 import parsePricing from './parsers/cards-pricing.js';
 import parseEventsBanner from './parsers/columns-cta.js';
@@ -31,7 +31,7 @@ const BASE = 'https://www.ustacoaching.com';
 
 /* page themes (CSS-only variations, themes/<name>/) by page path without the locale.
    course-catalog: the courses intro's own rhythm + type, and phone / wide image pairs */
-const PAGE_THEMES = { '/home/courses': 'course-catalog', '/home/news': 'news-listing', '/home/news/search-results': 'news-search' };
+const PAGE_THEMES = { '/home/courses': 'course-catalog', '/home/news': 'news-listing', '/home/news/search-results': 'news-search', '/maintenance-page': 'maintenance', '/home/about': 'about', '/home/membership-benefits/coaching-membership-terms-and-conditions': 'terms' };
 const themeOf = (pagePath) => PAGE_THEMES[pagePath.replace(/^\/(en|es)(?=\/)/, '')] || '';
 /* themes whose pages keep a phone-only image as the `Image` block's mobile row */
 const IMAGE_PAIR_THEMES = ['course-catalog'];
@@ -110,7 +110,7 @@ const fontSize = (c) => { const m = (c.className || '').match(/text--font-size--
 const isUstaSans = (c) => /text--font-family--usta-sans/.test(c.className || '');
 
 /* a text component → its elements (headings by size style, paragraphs, lists) */
-function textEls(c, document, { headingLevel, plain } = {}) {
+function textEls(c, document, { headingLevel, plain, titleIntro } = {}) {
   const cmp = c.querySelector('.cmp-text') || c;
   const out = [];
   const size = fontSize(c);
@@ -127,8 +127,15 @@ function textEls(c, document, { headingLevel, plain } = {}) {
   // a line break; a blank line between them is kept as a gap (separate paragraphs)
   // a lime-coloured run inside a heading ("Now <span lime>Live</span>") → <em> (the
   // blocks render an emphasised heading word in lime)
+  // a bold Graphik statement with brand-coloured runs (education-center-locations intro:
+  // lime + blue phrases, like the home intro statement) stays copy — lime → <em>, blue →
+  // <u> (the intro-statement accents) — and is not turned into a heading by its size
+  const isLimeRun = (sp) => /207,\s*255,\s*[58]\b|#cfff0[58]/i.test(sp.getAttribute('style'));
+  const statement = !headingLevel && !isUstaSans(c) && [...cmp.querySelectorAll('span[style]')].some(isLimeRun)
+    && [...cmp.querySelectorAll(':scope > p')].every((q) => !norm(q.textContent) || norm(q.textContent) === norm([...q.querySelectorAll(':scope > b, :scope > strong')].map((x) => x.textContent).join('')));
+  if (statement) c.setAttribute('data-statement', '');
   cmp.querySelectorAll('span[style]').forEach((sp) => {
-    if (/207,\s*255,\s*[58]\b|#cfff0[58]/i.test(sp.getAttribute('style'))) { const em = el(document, 'em'); em.append(...sp.childNodes); sp.replaceWith(em); }
+    if (isLimeRun(sp)) { const em = el(document, 'em'); em.append(...sp.childNodes); sp.replaceWith(em); } else if (statement && /3,\s*115,\s*243\b|#0373f3/i.test(sp.getAttribute('style'))) { const u = el(document, 'u'); u.append(...sp.childNodes); sp.replaceWith(u); }
   });
   let prevP = null;
   let prevH = null;
@@ -163,7 +170,7 @@ function textEls(c, document, { headingLevel, plain } = {}) {
     }
     prevH = /^H[1-6]$/.test(k.tagName) ? k : null;
     // USTA Sans text without a size class is a display section heading ("SET YOUR PATHWAY")
-    if (k.tagName === 'P' && (headingLevel || size >= 32 || (isUstaSans(c) && !size))) {
+    if (k.tagName === 'P' && !statement && (headingLevel || size >= 32 || (isUstaSans(c) && !size))) {
       const lvl = headingLevel || (size >= 40 || isUstaSans(c) ? 2 : 3);
       // a heading paragraph touching the previous heading paragraph (no blank line)
       // continues it on a new line — one heading, as on the source
@@ -190,6 +197,13 @@ function textEls(c, document, { headingLevel, plain } = {}) {
   // (`plain`: text inside a block cell stays plain paragraphs — a block can't nest a block)
   if (style && !plain && !isUstaSans(c) && !headingLevel && out.length && out.every((k) => k.tagName === 'P')) {
     const opts = [style, ...(/cmp-text--alignment-center/.test(c.className) ? ['center'] : [])];
+    // (an intro under a page title on the source's 80px-32px preset — flag-profile: the
+    // source's Graphik Semibold face (`text--font-family--graphic-semibold`) → one bold run
+    // per paragraph (landing-page.js marks a whole-paragraph run `semibold`))
+    if (titleIntro && /text--font-family--graphic-semibold/.test(c.className)) {
+      // (a kept blank line stays a plain blank paragraph)
+      out.forEach((k) => { if (!k.textContent.replace(/\u200b/g, '').trim()) return; const b = el(document, 'strong'); b.append(...k.childNodes); k.append(b); });
+    }
     return [block(document, `Text Style (${opts.join(', ')})`, [[out]])];
   }
   return out;
@@ -266,6 +280,50 @@ function listFrom(comps, document) {
 }
 const isListRow = (c) => isText(c) && !!c.querySelector('.cmp-text__image-and-paragraph');
 /* a container holding only text components (separators aside), at least two */
+/* a section whose own panel carries the background photo (the source container's
+   data-desktop-background-image on its first cmp-container): a hero */
+const isBgPanel = (s) => { const c = s.querySelector('.cmp-container'); return !!c && c.hasAttribute('data-desktop-background-image'); };
+/* the centred hero title (USTA Sans, centred) inside a background panel */
+const hasCentredTitle = (s) => deep(s).some((c) => isText(c) && isUstaSans(c) && cls(c, 'cmp-text--alignment-center') && norm(c.textContent));
+/* the default (centred) hero: a background panel with a centred title and a CTA or a logo
+   image (a CTA-less, image-less centred hero is Hero (content, title) — inclusion summit) */
+const isDefaultHero = (s) => isBgPanel(s) && hasCentredTitle(s) && deep(s).some((c) => isButton(c) || isImage(c));
+/* workshops course card: a white-outlined container holding a background-photo container
+   and a text container */
+const isCourseCard = (c) => isContainer(c) && /container--border--white/.test(c.className)
+  && !!c.querySelector('.cmp-container[data-desktop-background-image]') && deep(c).some((t) => isText(t) && norm(t.textContent));
+/* about page: an executive person card (Vue v-person-card) and a board-member row (an image
+   beside a white-outlined card with the name, role lines, bio and tags) */
+const isPersonCard = (c) => kind(c) === 'aem-person-card' && !!c.querySelector('.v-person-card');
+const isPhotoTile = (k) => isImage(k) || (isContainer(k) && !!k.querySelector('.cmp-container[data-desktop-background-image]') && !deep(k).some((t) => isText(t) && norm(t.textContent)));
+const isBoardRow = (c) => isContainer(c) && components(c).some(isPhotoTile)
+  && components(c).some((k) => isContainer(k) && /container--border--white/.test(k.className) && deep(k).some((t) => isText(t) && norm(t.textContent)));
+/* a partner logo: an image component that links out */
+const isLinkedLogo = (c) => isImage(c) && !!c.querySelector('a.cmp-image__link img');
+/* a contact card: a white container with a heading text and an (icon) link button */
+const isContactCard = (c) => isContainer(c) && c.getAttribute('data-bg-color') === 'rgb(255, 255, 255)'
+  && deep(c).some((t) => isText(t) && !!t.querySelector('h1, h2, h3, h4')) && deep(c).some(isButton);
+/* every container inside a section, at any depth */
+const allContainers = (s) => { const out = []; const walk = (e) => components(e).forEach((c) => { if (isContainer(c)) { out.push(c); walk(c); } }); walk(s); return out; };
+/* quote cards of a section: full-height cards (coaching-community) or grey-outlined cards
+   (inclusion summit) holding an italic quote */
+const quoteCards = (s) => {
+  const full = [...s.querySelectorAll('.container--inner-full-height')].filter((c) => c.querySelector('i, em'));
+  if (full.length >= 2) return full;
+  return [...s.querySelectorAll('.container--border--gray')].filter((c) => c.querySelector('i, em') && !c.querySelector('.container--border--gray'));
+};
+/* Formstack form name (source embed iframe) → the EDS form sheet in DA */
+const FORMSTACK_SHEETS = { flag_coach_profile: '/forms/flag-form.json' };
+/* coachtennis package tier: a white-outlined container with a 56px price text and a CTA */
+const isPackageTier = (c) => isContainer(c) && /container--border--white/.test(c.className)
+  && components(c).some((t) => isText(t) && fontSize(t) === 56) && components(c).some(isButton);
+/* the tier CTA's author border colour → the packages row's accent keyword */
+const PACKAGE_ACCENTS = { '#0373F3': 'blue', '#CFFF05': 'lime', '#A4EE90': 'green' };
+/* a stats-strip figure: a container of a USTA Sans figure + its label, nothing else */
+const isStat = (c) => isContainer(c) && components(c).filter((t) => isText(t) && norm(t.textContent)).length === 2
+  && isUstaSans(components(c).find(isText)) && !components(c).some((t) => isImage(t) || isButton(t));
+/* the section right after a run of loose heading / intro components (prepareSections) */
+const isLooseRunBefore = (s) => { const p = s.previousElementSibling; return !!p && p.hasAttribute('data-loose-text') && !p.hasAttribute('data-heading-only'); };
 const isTopicCard = (c) => { const k = components(c).filter((x) => kind(x) !== 'separator'); return k.length >= 2 && k.every(isText); };
 
 /* a parser-built block table, renamed to the current block name (the home parsers
@@ -290,6 +348,83 @@ function textP(document, source) {
 const para = (document, text) => { const p = el(document, 'p'); p.textContent = text; return p; };
 /* a URL-safe slug ("Recorded Webinars" → "recorded-webinars") */
 const slugOf = (t) => norm(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/* ------------------------------------------------- certification accordions -- */
+/* (shared with the quiz-results importer: the certification fragment (Vue
+   v-classification-accordion) and its course lists (v-course) → Accordion (pathway) /
+   Accordion (timeline) — learning-pathway, the results pages) */
+const COURSES_URL = '/en/home/courses';
+
+/* a live <img> → a clean <img> (absolute src, source alt) */
+const imgOf = (document, src) => {
+  if (!src) return null;
+  const img = el(document, 'img');
+  img.src = src.currentSrc || src.getAttribute('src') || src.getAttribute('data-src') || '';
+  img.alt = src.getAttribute('alt') || '';
+  return img;
+};
+const pWrap = (document, node) => { const p = el(document, 'p'); p.append(node); return p; };
+/* the paragraphs of a rich-text node, as fresh <p>s (blank ones dropped) */
+const parasOf = (document, root) => (root ? [...root.querySelectorAll('p')] : [])
+  .filter((p) => norm(p.textContent))
+  .map((p) => { const q = el(document, 'p'); q.innerHTML = p.innerHTML.replace(/&nbsp;/g, ' '); q.querySelectorAll('u').forEach((u) => u.replaceWith(...u.childNodes)); return q; });
+
+/* one source course card (.v-course) → an Accordion row: `pathway` = [badge] | [count, h3,
+   description, ul]; `timeline` = ["Title — N modules"] | [badge, description, ol] */
+function courseRow(c, document, fmt) {
+  const t = (sel) => norm((c.querySelector(sel) || {}).textContent);
+  const count = t('.v-course__eyebrow');
+  const title = t('.v-course__name');
+  const badge = imgOf(document, c.querySelector('.v-course__badge img'));
+  const desc = parasOf(document, c.querySelector('.v-course__additional-content .v-course__description') || c.querySelector('.v-course__description'));
+  const mods = [...c.querySelectorAll('.v-course__module-text')].map((m) => norm(m.textContent)).filter(Boolean);
+  const list = el(document, fmt === 'pathway' ? 'ul' : 'ol');
+  mods.forEach((m) => { const li = el(document, 'li'); li.textContent = m; list.append(li); });
+  const tail = mods.length ? [list] : [];
+  if (fmt === 'pathway') {
+    const h3 = el(document, 'h3'); h3.textContent = title;
+    return [[badge || ''], [...(count ? [para(document, count)] : []), h3, ...desc, ...tail]];
+  }
+  return [[para(document, count ? `${title} — ${count}` : title)], [...(badge ? [pWrap(document, badge)] : []), ...desc, ...tail]];
+}
+
+/* the "View All Courses" / "View Course Catalog" button of a course list → a footer link row */
+function footerRow(scope, document) {
+  const btn = [...scope.querySelectorAll('.v-course-list button, .v-course-list a')].find((b) => /^View /i.test(norm(b.textContent)));
+  if (!btn) return null;
+  const a = el(document, 'a'); a.href = btn.getAttribute('href') || COURSES_URL; a.textContent = norm(btn.textContent);
+  return [[a]];
+}
+
+/* one certification fragment (.v-classification-accordion) → Accordion (pathway) when its
+   course list is a 2-up grid, Accordion (timeline) when it is full-width or has no courses
+   (header row: logo + intro + the What to expect / Package / Equivalent columns) */
+function certificationBlock(acc, document) {
+  const grid = [...acc.querySelectorAll('.aem-course-list')].some((l) => !/courses--full-width/.test(l.className));
+  const fmt = grid ? 'pathway' : 'timeline';
+  const logo = imgOf(document, acc.querySelector('.v-classification-accordion-content__image img'));
+  const intro = parasOf(document, acc.querySelector('.v-classification-accordion-content__description'));
+  // meta columns: label (first paragraph, may be a link) + values
+  const meta = [...acc.querySelectorAll('.v-classification-accordion-content__info .text')].map((t) => parasOf(document, t)).filter((ps) => ps.length);
+  const rows = [];
+  if (fmt === 'pathway') {
+    rows.push([[logo || ''], intro]);
+    if (meta.length) rows.push(meta.map((ps) => ps));
+  } else {
+    const head = [...(logo ? [pWrap(document, logo)] : []), ...intro];
+    meta.forEach(([label, ...values]) => { const h4 = el(document, 'h4'); h4.innerHTML = label.innerHTML; head.push(h4, ...values); });
+    rows.push([head]);
+  }
+  // the modules area, in order: intro copy (pathway only) and course lists
+  const area = acc.querySelector('.v-classification-accordion__modules') || acc;
+  [...area.querySelectorAll('.text, .aem-course-list')].filter((n) => !n.closest('.v-course')).forEach((n) => {
+    if (n.classList.contains('aem-course-list')) n.querySelectorAll('.v-course').forEach((c) => rows.push(courseRow(c, document, fmt)));
+    else if (fmt === 'pathway' && norm(n.textContent)) rows.push([parasOf(document, n)]);
+  });
+  const foot = footerRow(acc, document);
+  if (foot) rows.push(foot);
+  return block(document, `Accordion (${fmt})`, rows);
+}
 
 /* a promo / event card: a white-outlined container with a title, a CTA and a details text,
    no image (coaching-workshops "IN-PERSON EVENTS" + the webinar cards in the tabs) */
@@ -371,6 +506,17 @@ function emitTabs(s, { document, pagePath }) {
   return out;
 }
 
+/* the section's page title (h1) on the source's 80px-32px display preset with its intro on a
+   narrower centred span right under it (flag-profile), on an un-themed page. (A title without
+   such an intro — learning-pathway — is a `heading-80` section of its own, see emitSection; the
+   terms theme sizes its title in the theme.) */
+const heading80 = (s, pagePath) => {
+  if (themeOf(pagePath)) return false;
+  const t = comps(s).filter((c) => isText(c) && norm(c.textContent));
+  const i = t.findIndex((c) => !!c.querySelector('h1') && fontSize(c) === 80);
+  return i >= 0 && !!t[i + 1] && !t[i + 1].querySelector('h1, h2, h3') && centredSpan(t[i + 1]) > 0;
+};
+
 /* ------------------------------------------------------------- section kinds -- */
 /* the column span N of a centred text component (`default--N` + `offset--default--(12−N)/2`) */
 function centredSpan(c) {
@@ -384,6 +530,19 @@ function centredSpan(c) {
 function emitSection(s, { document, pagePath }) {
   const out = [];
   const lead = [];
+  // a page title on the 80px-32px preset with its narrower intro (flag-profile) → two
+  // heading-only narrow sections before the rest: the title on all 12 columns (`center,
+  // narrow-12, heading-80`), then the intro on its span (`center, narrow-N`); the template
+  // joins each heading-only narrow section to the next (one source container, no gaps)
+  if (heading80(s, pagePath)) {
+    const t = comps(s).filter((c) => isText(c) && norm(c.textContent));
+    const i = t.findIndex((c) => !!c.querySelector('h1') && fontSize(c) === 80);
+    const [title, intro] = [t[i], t[i + 1]];
+    const titleNodes = textEls(title, document); title.remove();
+    const introNodes = textEls(intro, document, { titleIntro: true }); intro.remove();
+    out.push({ name: 'heading', nodes: titleNodes, styles: ['center', 'narrow-12', 'heading-80'] });
+    out.push({ name: 'heading', nodes: introNodes, styles: ['center', `narrow-${centredSpan(intro)}`] });
+  }
   // the SECTION's own padding (the section container or a lone wrapper container, not a
   // column inside it): `container--padding--<v>px-<N>px` (e.g. 12px-4px) sets the whole
   // section N px in each side → `inset-N` (12px-4px → inset-4; a padded column is the
@@ -410,9 +569,17 @@ function emitSection(s, { document, pagePath }) {
     return cls(c, 'cmp-text--alignment-center') && isUstaSans(c) && !!next && !cls(next, 'cmp-text--alignment-center');
   };
   // (an empty separator above the heading — results pages — doesn't end the lead)
-  for (const c of comps(s)) { if (!lead.length && kind(c) === 'separator') continue; if (isText(c) && centredLead(c)) lead.push(c); else break; }
+  // (a hero panel keeps its centred heading: the heading is the hero's own — workshops)
+  if (!(isBgPanel(s) && deep(s).some(isButton)) && !isDefaultHero(s)) {
+    for (const c of comps(s)) { if (!lead.length && kind(c) === 'separator') continue; if (isText(c) && centredLead(c)) lead.push(c); else break; }
+  }
   const rest = comps(s).filter((c) => !lead.includes(c) && kind(c) !== 'separator');
-  if (lead.length && rest.length) {
+  // a loose heading + intro run that is ALL centred lead (both on the same narrow span) right
+  // before a block section → one narrow heading section that introduces it (coachtennis
+  // "Packages for Every Tennis Coach"); the next section then doesn't join it
+  const headingOnly = lead.length && !rest.length && s.hasAttribute('data-loose-text') && !!s.nextElementSibling && isContainer(s.nextElementSibling);
+  if (headingOnly) s.setAttribute('data-heading-only', '');
+  if (lead.length && (rest.length || headingOnly)) {
     const n = centredSpan(lead[0]) || 12;
     const nodes = []; lead.forEach((c) => { nodes.push(...textEls(c, document)); c.remove(); });
     // the source's display heading size (`text--font-size--64px-28px`) → `heading-64`
@@ -429,16 +596,38 @@ function emitSection(s, { document, pagePath }) {
   const firstText = deepTexts.find((c) => !(isUstaSans(c) && !cls(c, 'cmp-text--alignment-center'))) || deepTexts[0];
   // (a narrow heading's section inherits its centring; a full-width centred heading split
   // off LEFT-aligned copy does not)
+  // (a section after a centred narrow heading inherits its centring — except loose copy
+  // straight in the page grid (no section container) whose own first text renders LEFT on
+  // the source (onLoad `data-align`): terms — the legal body under the centred title)
+  const ownLeft = s.hasAttribute('data-loose-run') && !!firstText && /^(left|start)$/.test(firstText.getAttribute('data-align') || '');
   const centred = (!!firstText && cls(firstText, 'cmp-text--alignment-center'))
-    || (out.length && out[0].styles.includes('center') && !out[0].styles.includes('narrow-12'));
+    || (!ownLeft && out.length && out[0].styles.includes('center') && !out[0].styles.includes('narrow-12'));
+  // (read before the kind's emit moves the copy out)
+  const firstCopy = comps(s).find((c) => isText(c) && norm(c.textContent));
   const nodes = k ? k.emit(s, { document, pagePath }) : defaultContent(s, document, pagePath);
   const styles = [];
   if (centred && !(k && /^(hero|banner|video)/.test(k.name))) styles.push('center');
+  // a kind may set section styles of its own (image-cropped: its column span → narrow-N)
+  if (k && typeof k.styles === 'function') styles.push(...k.styles(s));
   // a section that opens with the source's display heading size (USTA Sans
   // `text--font-size--64px-…`) and wasn't split → `heading-64` too (results pages)
   const leadText = comps(s).find((c) => isText(c) && norm(c.textContent));
   if (!out.length && leadText && isUstaSans(leadText) && fontSize(leadText) === 64 && !(k && /^(hero|banner)/.test(k.name))) styles.push('heading-64');
+  // … and one on the 80px-32px preset → `heading-80` (the global h1 scale, 32 → 80px:
+  // learning-pathway's page title and its "USTA COACHING CERTIFICATIONS" section; themed
+  // pages size their titles in the theme)
+  if (!out.length && !themeOf(pagePath) && firstCopy && isUstaSans(firstCopy) && fontSize(firstCopy) === 80 && !(k && /^(hero|banner)/.test(k.name))) styles.push('heading-80');
   styles.push(...inset);
+  // an intro statement (bold copy with brand-coloured runs) on the source's 32px-28px text
+  // preset (education-center-locations) → `statement-32` (the size only: 28 → 32px instead of
+  // the home statement's 32 → 72); its width comes from the section style for the source span —
+  // 10 of 12 columns (offset 1) only at the desktop default, all 12 below → plain `narrow`
+  const statement = deep(s).find((c) => c.hasAttribute('data-statement') && fontSize(c) === 32);
+  if (statement) {
+    styles.push('statement-32');
+    const span = [statement, statement.parentElement && statement.parentElement.closest('.aem-GridColumn')].filter(Boolean).map((e) => e.className).join(' ');
+    if (/aem-GridColumn--default--10\b/.test(span) && /aem-GridColumn--offset--default--1\b/.test(span) && !/aem-GridColumn--desktop-small--(?!12\b)\d+/.test(span)) styles.push('narrow');
+  }
   // a section container on the source's 36px margin preset (`container--top-margin--36` /
   // `--bottom-margin--36`, fellowship) → `spacing-36` (landing template: 12 / 12 / 20 / 36px
   // section padding instead of the 52px preset) — its split-off heading too
@@ -455,7 +644,9 @@ function emitSection(s, { document, pagePath }) {
     styles.push('inset-12');
     if (out.length && out[0].name === 'heading') out[0].styles.push('inset-12');
   }
-  const join = !!k && (typeof k.joinPrevious === 'function' ? k.joinPrevious(s) : !!k.joinPrevious);
+  // (a kind never joins the narrow heading section split off its own section above — that
+  // heading section introduces it instead: membership-benefits "CHOOSE YOUR COACHING PACKAGE")
+  const join = !!k && !out.length && (typeof k.joinPrevious === 'function' ? k.joinPrevious(s) : !!k.joinPrevious);
   out.push({ name: k ? k.name : 'default', nodes, styles, join });
   return out;
 }
@@ -485,6 +676,30 @@ const KINDS = [
     name: 'course-filter',
     match: (s) => !!s.querySelector('.v-course-list__top-filters-wrapper'),
     emit: (s, { document }) => [block(document, 'Course Filter', [['']])],
+  },
+  {
+    // certification fragments (learning-pathway: Development badge, Professional, Specialist,
+    // Master — collapsed course accordions) with the headings and intros between them, in
+    // source order: each fragment → Accordion (pathway / timeline, as on the results pages);
+    // the 80px section heading stays an h2 (the page title is the page's one h1); its
+    // Graphik Semibold intro → a bold Text Style run (as under a page title)
+    name: 'certifications',
+    match: (s) => !!s.querySelector('.v-classification-accordion'),
+    emit: (s, { document, pagePath }) => {
+      const out = [];
+      comps(s).forEach((c) => {
+        if (kind(c) === 'separator') return;
+        const acc = c.querySelector('.v-classification-accordion');
+        if (acc) { out.push(certificationBlock(acc, document)); return; }
+        if (isText(c)) {
+          textEls(c, document, { titleIntro: true }).forEach((k) => {
+            if (k.tagName !== 'H1') { out.push(k); return; }
+            const h2 = el(document, 'h2'); h2.append(...k.childNodes); out.push(h2);
+          });
+        } else if (isContainer(c)) out.push(...defaultContent(c, document, pagePath));
+      });
+      return out;
+    },
   },
   {
     // certification cost cards (Vue v-cost-card) → Cards (comparison): one row per tier
@@ -547,11 +762,354 @@ const KINDS = [
       ...reparse(s.querySelector('.v-tiers'), parsePricing, 'Cards (pricing)', document)],
   },
   {
+    // the package cards built from plain containers (coachtennis: 3+ white-outlined tier
+    // containers, each with a 56px USTA Sans price and a CTA) → Cards (pricing, packages):
+    // one row per tier — cell 1: [label] · icon · tier name (h3) · price · tagline (h4) · CTA ·
+    // feature list; cell 2: the tier accent (from the CTA's author colour: blue / lime / green,
+    // white = none). The section joins the heading + intro run before it (one section).
+    name: 'cards-packages',
+    joinPrevious: (s) => isLooseRunBefore(s),
+    match: (s) => comps(s).filter(isPackageTier).length >= 3,
+    emit: (s, { document, pagePath }) => {
+      const rows = comps(s).filter(isPackageTier).map((t) => {
+        const cell = []; const items = [];
+        let accent = '';
+        components(t).forEach((c) => {
+          if (isButton(c)) {
+            const a = c.querySelector('a, button');
+            if (!a || !a.getAttribute('href')) { if (norm(c.textContent)) cell.push(para(document, norm(c.textContent))); return; }
+            const color = ((a.getAttribute('style') || '').match(/border-color:\s*(#[0-9a-f]{6})/i) || [])[1] || '';
+            accent = PACKAGE_ACCENTS[color.toUpperCase()] || '';
+            const b = buttonEl(c, document, pagePath);
+            if (b) { const p = el(document, 'p'); p.append(b.querySelector('a')); cell.push(p); }
+            return;
+          }
+          if (!isText(c) || !norm(c.textContent)) return;
+          const img = c.querySelector('.cmp-text__image');
+          if (fontSize(c) === 56) cell.push(para(document, norm(c.textContent)));
+          else if (/text--style--uppercase/.test(c.className)) { const h = el(document, 'h4'); h.textContent = norm(c.textContent); cell.push(h); } else if (/graphic-semibold/.test(c.className)) {
+            if (img) { const p = el(document, 'p'); const i = el(document, 'img'); i.src = img.getAttribute('src'); i.alt = ''; p.append(i); cell.push(p); }
+            const h = el(document, 'h3'); h.textContent = norm(c.textContent); cell.push(h);
+          } else { const li = el(document, 'li'); li.textContent = norm(c.textContent); items.push(li); }
+        });
+        if (items.length) { const ul = el(document, 'ul'); ul.append(...items); cell.push(ul); }
+        return [cell, accent];
+      });
+      return [block(document, 'Cards (pricing, packages)', rows)];
+    },
+  },
+  {
+    // a grey-gradient strip of figures (coachtennis "16,700+ Community members" …): 2+
+    // containers, each a USTA Sans figure over a label → Banner (stats): one row, one cell per
+    // figure (figure paragraph + label paragraph)
+    name: 'banner-stats',
+    match: (s) => s.getAttribute('data-bg') === 'gradient' && comps(s).filter(isStat).length >= 2,
+    emit: (s, { document }) => {
+      const cells = comps(s).filter(isStat).map((c) => components(c).filter((t) => isText(t) && norm(t.textContent)).map((t) => para(document, norm(t.textContent))));
+      return [block(document, 'Banner (stats)', [cells])];
+    },
+  },
+  {
+    // icon cards with photo tiles between them, all on one equal-height grid (coachtennis
+    // "Why Join USTA Coaching?": card · photo · card / photo · card · photo) → Cards (icons):
+    // one row per tile in source order — a card row (icon paragraph, title, copy) or a
+    // photo row (the image alone); the source's narrow-text card preset → `compact`. Joins
+    // the heading + intro run before it.
+    name: 'cards-icons-tiles',
+    joinPrevious: (s) => isLooseRunBefore(s),
+    match: (s) => { const d = comps(s); return d.some(isImage) && d.filter((c) => isContainer(c) && /container--padding--24px/.test(c.className) && components(c).some(isImage) && components(c).some(isText)).length >= 2; },
+    emit: (s, { document }) => {
+      const rows = [];
+      comps(s).forEach((c) => {
+        if (isImage(c)) { const i = imageEl(c, document); if (i) rows.push([[i]]); return; }
+        if (!isContainer(c)) return;
+        const cc = components(c);
+        const icon = imageEl(cc.find(isImage), document);
+        const iconP = el(document, 'p'); if (icon) iconP.append(icon);
+        const texts = cc.filter((t) => isText(t) && norm(t.textContent));
+        const body = [iconP];
+        texts.forEach((t, i) => {
+          if (i === 0) { const h = el(document, 'h3'); h.textContent = norm(t.textContent); body.push(h); } else body.push(...textEls(t, document));
+        });
+        rows.push([body]);
+      });
+      const compact = comps(s).some((c) => isContainer(c) && components(c).some((t) => isText(t) && /text--letter-spacing--narrow/.test(t.className)));
+      // the photo tiles' aspect preset → the global image crop option (styles.css)
+      const opts = [...(compact ? ['compact'] : []), ...cropOptions(comps(s).find(isImage))];
+      return [block(document, opts.length ? `Cards (icons, ${opts.join(', ')})` : 'Cards (icons)', rows)];
+    },
+  },
+  {
+    // about "OUR LEADERSHIP": the section heading, then per group its heading + the executive
+    // person cards (→ Cards (profile): photo | name, title, short bio, "Bio", full bio — the
+    // source shows ONE description, clamped at rest and full when open, so it is written in
+    // both places) or the board-member rows (→ Columns (profile): photo | name, the role
+    // lines in italic (the lime subtitle), bio, tags list)
+    name: 'about-profiles',
+    match: (s) => !!s.querySelector('.aem-person-card .v-person-card') || allContainers(s).filter(isBoardRow).length >= 2,
+    emit: (s, { document }) => {
+      const out = [];
+      let group = null; // { name, rows }
+      const flush = () => { if (group && group.rows.length) out.push(block(document, group.name, group.rows)); group = null; };
+      const add = (name, row) => { if (!group || group.name !== name) { flush(); group = { name, rows: [] }; } group.rows.push(row); };
+      const p = (text) => para(document, text);
+      let walk = null;
+      const visit = (c) => {
+        if (isPersonCard(c)) {
+          const card = c.querySelector('.v-person-card');
+          const name = norm(card.querySelector('.v-person-card__name')?.textContent);
+          const url = ((card.querySelector('.v-person-card__image')?.getAttribute('style') || '').match(/url\(["']?([^"')]+)["']?\)/) || [])[1];
+          const img = el(document, 'img'); if (url) img.src = url; img.alt = name;
+          const h = el(document, 'h3'); h.textContent = name;
+          const body = [h];
+          const title = norm(card.querySelector('.v-person-card__title')?.textContent); if (title) body.push(p(title));
+          // short bio (rest) and full bio (open) from the component's props; else the rendered text
+          let props = {};
+          try { props = JSON.parse(c.getAttribute('data-person-props') || '{}'); } catch (e) { props = {}; }
+          const texts = (h) => [...el(document, 'div', h || '').querySelectorAll('p')].map((q) => norm(q.textContent)).filter(Boolean);
+          const rendered = [...card.querySelectorAll('.v-person-card__description p')].map((q) => norm(q.textContent)).filter(Boolean);
+          const short = texts(props.short).length ? texts(props.short) : rendered;
+          const long = texts(props.long).length ? texts(props.long) : short;
+          short.forEach((t) => body.push(p(t)));
+          const label = el(document, 'h4'); label.textContent = norm(card.querySelector('.v-person-card__subtitle')?.textContent) || 'Bio';
+          body.push(label);
+          long.forEach((t) => body.push(p(t)));
+          add('Cards (profile)', [url ? img : '', body]);
+        } else if (isBoardRow(c)) {
+          // the desktop photo: an image component, or a photo container's background image
+          const tile = components(c).find(isPhotoTile);
+          const cardC = components(c).find((k) => isContainer(k) && /container--border--white/.test(k.className));
+          const texts = deep(cardC).filter((t) => isText(t) && norm(t.textContent));
+          const name = norm(texts[0]?.textContent);
+          let img = null;
+          if (isImage(tile)) img = imageEl(tile, document);
+          else { img = el(document, 'img'); img.src = tile.querySelector('.cmp-container[data-desktop-background-image]').getAttribute('data-desktop-background-image'); img.alt = ''; }
+          if (img && !img.getAttribute('alt')) img.setAttribute('alt', `${name} headshot`);
+          const h = el(document, 'h3'); h.textContent = name;
+          const body = [h];
+          // the lime role line(s) (Graphik Semibold 18px text) → one italic paragraph
+          const role = texts.find((t, i) => i > 0 && /graphic-semibold/.test(t.className));
+          if (role) { const q = el(document, 'p'); const em = el(document, 'em'); [...role.querySelectorAll('p')].map((x) => norm(x.textContent)).filter(Boolean).forEach((t, i) => { if (i) em.append(el(document, 'br')); em.append(t); }); q.append(em); body.push(q); }
+          texts.filter((t, i) => i > 0 && t !== role).forEach((t) => body.push(...textEls(t, document, { plain: true })));
+          const tags = [...cardC.querySelectorAll('.aem-tags__tag')].map((x) => norm(x.textContent)).filter(Boolean);
+          if (tags.length) { const ul = el(document, 'ul'); tags.forEach((t) => { const li = el(document, 'li'); li.textContent = t; ul.append(li); }); body.push(ul); }
+          // one Columns (profile) block per member (the block's contract is one row); rows are
+          // a consistent 24px apart (block CSS) — the source author's extra separators / margin
+          // presets before some rows are not carried over (user decision 2026-11-26)
+          flush();
+          out.push(block(document, 'Columns (profile)', [[img || '', body]]));
+          // (the source nests some member rows inside the previous member's row container)
+          components(c).filter(isBoardRow).forEach(visit);
+        } else if (isContainer(c) && c.getAttribute('data-bg-color') === 'rgb(255, 255, 255)' && components(c).filter((t) => isText(t) && norm(t.textContent)).length === 1 && !deep(c).some((t) => isImage(t) || isButton(t))) {
+          // a group heading on a white bar ("Executive Leadership") → Text Style (bar)
+          flush();
+          const t = components(c).find((x) => isText(x) && norm(x.textContent));
+          out.push(block(document, 'Text Style (bar)', [[textEls(t, document, { headingLevel: 3 })]]));
+        } else if (isContainer(c)) walk(c);
+        else if (isText(c) && norm(c.textContent)) { flush(); out.push(...textEls(c, document)); }
+      };
+      walk = (e) => components(e).forEach(visit);
+      walk(s);
+      flush();
+      return out;
+    },
+  },
+  {
+    // about "OUR PURPOSE": a section heading over 3+ text-only cards (title + copy) → the
+    // heading, then Cards (text): one row per card, title (h3) + copy
+    name: 'cards-text-grid',
+    // (only the purpose structure: a 64px USTA Sans section heading over cards whose first
+    // text is a short Graphik Semibold title — quote cards and date rows stay theirs)
+    match: (s) => {
+      if (deep(s).some((c) => isImage(c) || isButton(c))) return false;
+      if (!deep(s).some((t) => isText(t) && isUstaSans(t) && fontSize(t) === 64)) return false;
+      const cards = allContainers(s).filter(isTopicCard);
+      return cards.length >= 3 && cards.every((c) => { const t = components(c).find((k) => isText(k) && norm(k.textContent)); return !!t && /graphic-semibold/.test(t.className) && norm(t.textContent).length < 80; });
+    },
+    emit: (s, { document }) => {
+      const cards = allContainers(s).filter(isTopicCard);
+      const out = [];
+      deep(s).filter((t) => isText(t) && norm(t.textContent) && !cards.some((c) => c.contains(t))).forEach((t) => out.push(...textEls(t, document)));
+      const rows = cards.map((c) => {
+        const texts = components(c).filter((t) => isText(t) && norm(t.textContent));
+        const body = [];
+        texts.forEach((t, i) => body.push(...textEls(t, document, i === 0 ? { headingLevel: 3 } : { plain: true })));
+        return [body];
+      });
+      return [...out, block(document, 'Cards (text)', rows)];
+    },
+  },
+  {
+    // a grid of linked partner logos (about "OUR PARTNERS & AFFILIATIONS") → Cards (logos):
+    // one row per logo, the image inside its link
+    name: 'cards-logos',
+    match: (s) => deep(s).filter(isLinkedLogo).length >= 4 && !deep(s).some(isButton),
+    emit: (s, { document }) => {
+      const out = [];
+      deep(s).filter((t) => isText(t) && norm(t.textContent)).forEach((t) => out.push(...textEls(t, document)));
+      const rows = deep(s).filter(isLinkedLogo).map((c) => {
+        const a = c.querySelector('a.cmp-image__link');
+        const link = el(document, 'a'); link.href = a.getAttribute('href');
+        const img = imageEl(c, document);
+        if (img) link.append(img);
+        return [link];
+      });
+      return [...out, block(document, 'Cards (logos)', rows)];
+    },
+  },
+  {
+    // the "Get in Touch" panel: an intro (title + subtitle) beside white cards, each a heading,
+    // copy and an icon-only link button → Contact: row 1 the intro paragraphs, then one row per
+    // card — heading | copy | the link (labelled "Email <heading>" for a mailto)
+    name: 'contact',
+    match: (s) => allContainers(s).filter(isContactCard).length >= 2,
+    emit: (s, { document, pagePath }) => {
+      const cards = allContainers(s).filter(isContactCard);
+      const intro = [];
+      deep(s).filter((t) => isText(t) && norm(t.textContent) && !cards.some((c) => c.contains(t))).forEach((t) => intro.push(...textEls(t, document, { plain: true })));
+      const rows = [[intro]];
+      cards.forEach((c) => {
+        const texts = deep(c).filter((t) => isText(t) && norm(t.textContent));
+        const head = texts.find((t) => t.querySelector('h1, h2, h3, h4'));
+        const h = el(document, 'h3'); h.textContent = norm(head?.textContent);
+        const copy = []; texts.filter((t) => t !== head).forEach((t) => copy.push(...textEls(t, document, { plain: true })));
+        const a = deep(c).find(isButton)?.querySelector('a');
+        const link = el(document, 'a');
+        if (a) {
+          const href = a.getAttribute('href') || '';
+          link.href = href;
+          link.textContent = norm(a.textContent) || (/^mailto:/.test(href) ? `Email ${h.textContent.toLowerCase()}` : h.textContent);
+        }
+        const lp = el(document, 'p'); if (a) lp.append(link);
+        rows.push([[h], copy, a ? [lp] : '']);
+      });
+      return [block(document, 'Contact', rows)];
+    },
+  },
+  {
     // the "Explore workshops & events" experience fragment → Banner (blue) (one banner: the
     // `events` variant was removed — see MIGRATION.md 2026-11-18 STANDARDIZED)
     name: 'banner-events',
     match: (s) => !!s.querySelector('.experiencefragment .container--display--flex.container--align-items--center'),
     emit: (s, { document }) => reparse(s.querySelector('.container--display--flex.container--align-items--center'), parseEventsBanner, 'Banner (blue)', document),
+  },
+  {
+    // the email-lead unsubscribe widget (Vue v-lead-unsubscribe, /settings/unsubscribe) →
+    // Unsubscribe: key | value rows (titles, subtitles, buttons, messages, error message, the
+    // leads Service URL). Vue replaces the element's props on mount, so onLoad copies them
+    // from the raw page HTML (data-unsubscribe-props / data-api-endpoint).
+    name: 'lead-unsubscribe',
+    match: (s) => cls(s, 'aem-lead-unsubscribe') || !!s.querySelector('.aem-lead-unsubscribe'),
+    emit: (s, { document }) => {
+      const host = cls(s, 'aem-lead-unsubscribe') ? s : s.querySelector('.aem-lead-unsubscribe');
+      let props = {};
+      try { props = JSON.parse(host.getAttribute('data-unsubscribe-props') || '{}'); } catch (e) { props = {}; }
+      const api = host.getAttribute('data-api-endpoint') || '';
+      // a source rich-text prop → its paragraphs, site links made root-relative (the AEM
+      // /content/coaching prefix and .html dropped; the query, e.g. ?leadId=(leadId), kept)
+      const rich = (html) => {
+        const box = el(document, 'div', html || '');
+        box.querySelectorAll('a[href]').forEach((a) => {
+          const m = a.getAttribute('href').match(/^(?:https?:\/\/(?:www\.)?ustacoaching\.com)?(?:\/content\/coaching)?(\/(?:en|es)\/[^?#]*?)\.html([?#].*)?$/);
+          if (m) a.setAttribute('href', m[1] + (m[2] || ''));
+          a.removeAttribute('target');
+        });
+        const ps = [...box.children].filter((c) => c.tagName === 'P' && norm(c.textContent));
+        return ps.length ? ps : [para(document, norm(box.textContent))];
+      };
+      const rows = [
+        ['Unsubscribed title', props['unsubscribed-title']],
+        ['Unsubscribed subtitle', props['unsubscribed-subtitle']],
+        ['Unsubscribed button', props['unsubscribed-button-label']],
+        ['Unsubscribed message', rich(props['unsubscribed-message'])],
+        ['Subscribed title', props['subscribed-title']],
+        ['Subscribed subtitle', props['subscribed-subtitle']],
+        ['Subscribed button', props['subscribed-button-label']],
+        ['Subscribed message', rich(props['subscribed-message'])],
+        ['Error message', norm(el(document, 'div', props['error-message'] || '').textContent)],
+        ['Service', api ? `${api.replace(/\/+$/, '')}/customers/subscriptions/leads` : ''],
+      ].filter(([, v]) => v && (!Array.isArray(v) || v.length));
+      return [block(document, 'Unsubscribe', rows)];
+    },
+  },
+  {
+    // the centred hero (workshops "Our Core Workshops"): background photo panel, a centred
+    // USTA Sans title (lime second line) and one CTA → Hero (default): row 1 the photo, row 2
+    // the title + CTA link | the phone-only logo (the source's mobile-only image, kept by
+    // markPhoneOnlyImages)
+    // (no CTA = a title-only hero; a logo that also shows on desktop — education-center-
+    // locations — → the `logo` option: the logo at every width)
+    name: 'hero-default',
+    match: (s) => isDefaultHero(s),
+    emit: (s, { document, pagePath }) => {
+      const bg = s.querySelector('.cmp-container[data-desktop-background-image]').getAttribute('data-desktop-background-image');
+      const img = el(document, 'img'); img.src = bg; img.alt = '';
+      const content = [];
+      let logo = '';
+      let desktopLogo = false;
+      deep(s).forEach((c) => {
+        if (isText(c) && norm(c.textContent)) content.push(...textEls(c, document));
+        else if (isButton(c)) {
+          const b = buttonEl(c, document, pagePath);
+          if (b) { const p = el(document, 'p'); p.append(b.querySelector('a')); content.push(p); }
+        } else if (isImage(c) && !c.hasAttribute('data-phone-only')) { desktopLogo = true; logo = imageEl(c, document) || logo; } else if (isImage(c) && !logo) logo = imageEl(c, document) || '';
+      });
+      return [block(document, desktopLogo ? 'Hero (logo)' : 'Hero', [[img], [content, logo]])];
+    },
+  },
+  {
+    // a section that is ONE image with the source's aspect-ratio preset on a centred span
+    // (about: the Executive Board photo, 6 of 12 columns, landscape crop) → Image with the
+    // global crop option, in a `narrow-N` section (N = the image's column span)
+    name: 'image-cropped',
+    match: (s) => { const d = comps(s).filter((c) => kind(c) !== 'separator'); return d.length === 1 && isImage(d[0]) && !d[0].hasAttribute('data-phone-only') && cropOptions(d[0]).length > 0 && centredSpan(d[0]) > 0; },
+    styles: (s) => [`narrow-${centredSpan(comps(s).find(isImage))}`],
+    emit: (s, { document }) => {
+      const c = comps(s).find(isImage);
+      const i = imageEl(c, document);
+      return i ? [block(document, `Image (${cropOptions(c).join(', ')})`, [[i]])] : [];
+    },
+  },
+  {
+    // an embedded Formstack form (flag-profile: `.cmp-embed .formstack` iframe) → the copy before
+    // it as default content + `Form` pointing at the form's DA sheet (the EDS form engine renders
+    // the sheet; the Formstack form name → sheet path below). Unknown forms stay unmatched.
+    name: 'formstack-form',
+    match: (s) => { const f = s.querySelector('.cmp-embed .formstack iframe[src*="formstack.com/forms/"]'); return !!f && !!FORMSTACK_SHEETS[(f.getAttribute('src').match(/\/forms\/([\w-]+)/) || [])[1]]; },
+    emit: (s, { document, pagePath }) => {
+      const name = s.querySelector('.cmp-embed .formstack iframe').getAttribute('src').match(/\/forms\/([\w-]+)/)[1];
+      const a = el(document, 'a'); a.href = FORMSTACK_SHEETS[name]; a.textContent = FORMSTACK_SHEETS[name];
+      return [...defaultContent(s, document, pagePath), block(document, 'Form', [[a]])];
+    },
+  },
+  {
+    // a section that is ONE phone-only image (workshops: the pathway infographic shown below
+    // 768 only, no desktop copy) → Image with just a `mobile` row (the block shows it on
+    // phones only)
+    name: 'image-phone-only',
+    match: (s) => { const d = comps(s); return d.length === 1 && isImage(d[0]) && d[0].hasAttribute('data-phone-only'); },
+    emit: (s, { document }) => { const i = imageEl(comps(s)[0], document); return i ? [block(document, 'Image', [['mobile', i]])] : []; },
+  },
+  {
+    // course cards (workshops): white-outlined cards, each a background photo + title, copy
+    // (its authored blank lines kept) and a duration line → Cards (course): one row per card,
+    // photo | title (h3), copy, duration (the last short line — the block's pill)
+    name: 'cards-course',
+    match: (s) => comps(s).filter(isCourseCard).length >= 2,
+    emit: (s, { document }) => {
+      const rows = comps(s).filter(isCourseCard).map((c) => {
+        const img = el(document, 'img');
+        img.src = c.querySelector('.cmp-container[data-desktop-background-image]').getAttribute('data-desktop-background-image');
+        img.alt = '';
+        const body = [];
+        deep(c).filter((t) => isText(t) && norm(t.textContent)).forEach((t, i) => body.push(...textEls(t, document, i === 0 ? { headingLevel: 3 } : {})));
+        // the duration line is plain text (the source sets it bold)
+        const last = body[body.length - 1];
+        if (last && last.tagName === 'P' && last.children.length === 1 && /^(STRONG|B)$/.test(last.firstElementChild.tagName) && norm(last.textContent) === norm(last.firstElementChild.textContent)) last.replaceChildren(...last.firstElementChild.childNodes);
+        return [img, body];
+      });
+      return [block(document, 'Cards (course)', rows)];
+    },
   },
   {
     // full-bleed rounded hero: background photo container + H1 (+ subhead, copy, CTA)
@@ -571,7 +1129,16 @@ const KINDS = [
       });
       // no CTA → the title-only hero (its own spacing)
       const title = !deep(s).some(isButton);
-      return [block(document, title ? 'Hero (content, title)' : 'Hero (content)', [[img], [content]])];
+      // copy at the panel's own padding (not indented on grid columns) with a centred CTA
+      // (coachtennis) → `wide`
+      const panelX = Number(s.querySelector('.cmp-container[data-desktop-background-image]').getAttribute('data-x') || 0);
+      const firstCopy = deep(s).find((c) => isText(c) && norm(c.textContent));
+      const wide = !title && !!firstCopy && Number(firstCopy.getAttribute('data-x') || 0) - panelX < 48;
+      // the H1 text component centred on the source (inclusion-summit "Coach Inclusion Summit")
+      // → `centered` (PR #54 option: a short centred title band)
+      const centered = deep(s).some((c) => isText(c) && !!c.querySelector('h1') && cls(c, 'cmp-text--alignment-center'));
+      const opts = [...(title ? ['title'] : []), ...(wide ? ['wide'] : []), ...(centered ? ['centered'] : [])];
+      return [block(document, opts.length ? `Hero (content, ${opts.join(', ')})` : 'Hero (content)', [[img], [content]])];
     },
   },
   {
@@ -589,7 +1156,10 @@ const KINDS = [
         const texts = []; deep(c).filter(isText).forEach((t) => texts.push(...textEls(t, document, { plain: true })));
         return texts;
       });
-      return [block(document, 'Columns (media, outlined)', [cells])];
+      // (the outlined card's own photo crops = the source portrait preset — no crop option)
+      // card copy on the source's 24px-16px lead preset (membership-benefits) → `lead`
+      const lead = comps(s).some((c) => isContainer(c) && deep(c).some((t) => isText(t) && /text--font-size--24px-16px/.test(t.className)));
+      return [block(document, lead ? 'Columns (media, outlined, lead)' : 'Columns (media, outlined)', [cells])];
     },
   },
   {
@@ -607,6 +1177,35 @@ const KINDS = [
         if (isText(c)) (isBefore ? before : after).push(...textEls(c, document));
       });
       return [...before, eventsBlock(list, viewMore, document, pagePath), ...after];
+    },
+  },
+  {
+    // a filled WHITE text card WITH a CTA beside an image (membership-benefits "Not sure which
+    // package is right for you?" + Start the Quiz) → Columns (media) — the home page's QUIZ
+    // card model: title + copy as paragraphs (the photo sets the row height), CTA link |
+    // photo, in source order
+    name: 'columns-media-card-cta',
+    match: (s) => {
+      const d = comps(s).filter((c) => kind(c) !== 'separator');
+      return d.length === 2 && d.some(isImage) && d.some((c) => isContainer(c) && c.getAttribute('data-bg-color') === 'rgb(255, 255, 255)' && deep(c).some(isText) && deep(c).filter(isButton).length === 1 && !deep(c).some(isImage));
+    },
+    emit: (s, { document, pagePath }) => {
+      const cells = comps(s).filter((c) => kind(c) !== 'separator').map((c) => {
+        if (isImage(c)) { const i = imageEl(c, document); return i ? [i] : ''; }
+        const cell = [];
+        deep(c).forEach((t) => {
+          if (isText(t) && norm(t.textContent)) {
+            // (headings → paragraphs: the quiz model takes its title as the first paragraph)
+            textEls(t, document, { plain: true }).forEach((n) => {
+              if (/^H[1-6]$/.test(n.tagName)) { const q = el(document, 'p'); q.append(...n.childNodes); cell.push(q); } else cell.push(n);
+            });
+          }
+          else if (isButton(t)) { const b = buttonEl(t, document, pagePath); if (b) { const q = el(document, 'p'); q.append(b.querySelector('a')); cell.push(q); } }
+        });
+        return cell;
+      });
+      const crop = cropOptions(comps(s).find(isImage));
+      return [block(document, crop.length ? `Columns (media, ${crop.join(', ')})` : 'Columns (media)', [cells])];
     },
   },
   {
@@ -675,6 +1274,12 @@ const KINDS = [
         });
       }
       if (!msg.length) { const p = el(document, 'p'); const a = el(document, 'a'); a.href = src; a.textContent = src; p.append(a); msg.push(p); }
+      // copy set BESIDE the video in its own text container (inclusion summit "Elevate Your
+      // Coaching") → `Video (split)`: that copy (heading + paragraphs, as authored) is the first
+      // row instead of the centred title (PR #54 authoring)
+      const beside = [];
+      comps(s).filter((c) => isContainer(c) && !c.querySelector('.embed')).forEach((c) => deep(c).filter((t) => isText(t) && norm(t.textContent)).forEach((t) => beside.push(...textEls(t, document))));
+      if (beside.length) return [block(document, 'Video (split)', [[beside], [msg]])];
       return [block(document, 'Video', [[title], [msg]])];
     },
   },
@@ -718,7 +1323,14 @@ const KINDS = [
       });
       // the source opens no item by default here → `closed` (the default opens the first)
       const anyOpen = !!acc.querySelector('.cmp-accordion__item[data-cmp-expanded], .cmp-accordion__button--expanded');
-      return [...lead, block(document, anyOpen ? 'Accordion' : 'Accordion (closed)', rows)];
+      // panels of grey-bordered photo cards (education-center-locations: one card per
+      // location — photo, region + name, address, Website) → `locations` (the block lays
+      // the body out as a grid of cards, one per photo); the source's inline pin icons are
+      // decorative (their alt is a placeholder)
+      const locations = [...acc.querySelectorAll('.cmp-accordion__panel .container--border--gray')].filter((c) => c.querySelector('.image img')).length >= 2;
+      if (locations) rows.forEach(([, body]) => { if (Array.isArray(body)) body.forEach((n) => n.querySelectorAll && n.querySelectorAll('img[src*="location-pin"]').forEach((i) => { i.alt = ''; })); });
+      const opts = [...(anyOpen ? [] : ['closed']), ...(locations ? ['locations'] : [])];
+      return [...lead, block(document, opts.length ? `Accordion (${opts.join(', ')})` : 'Accordion', rows)];
     },
   },
   {
@@ -770,7 +1382,10 @@ const KINDS = [
   {
     // a rounded colour panel holding only heading / copy / one CTA → centred banner
     name: 'banner-centered',
-    match: (s) => /border-radius--top-left-outer/.test(s.className) && !!s.getAttribute('data-bg') && !comps(s).some(isImage) && comps(s).filter(isButton).length === 1,
+    match: (s) => (/border-radius--top-left-outer/.test(s.className) || s.hasAttribute('data-faq-band')
+      // (or a blue rounded band whose texts + CTA sit loose in it — inclusion summit closing band)
+      || (s.getAttribute('data-bg') === 'blue' && /container--border-radius--top-left\b/.test(s.className) && comps(s).every((c) => isText(c) || isButton(c) || kind(c) === 'separator')))
+      && !!s.getAttribute('data-bg') && !comps(s).some(isImage) && comps(s).filter(isButton).length === 1, // (or the colour band split off after an FAQ accordion — prepareSections)
     emit: (s, { document, pagePath }) => {
       const list = comps(s);
       const text = [];
@@ -902,9 +1517,11 @@ const KINDS = [
     },
   },
   {
-    // heading + intro + two photos side by side + CTA ("USTA Coaching Network")
+    // heading + intro + two photos side by side + CTA ("USTA Coaching Network"); the heading
+    // + intro may already be split off as their own narrow section (coachtennis "Find your
+    // perfect fit": only the photos + the CTA are left)
     name: 'columns-photos',
-    match: (s) => { const d = comps(s); return d.filter(isImage).length === 2 && d.some(isText) && !d.some(isContainer); },
+    match: (s) => { const d = comps(s); return d.filter(isImage).length === 2 && d.some((c) => isText(c) || isButton(c)) && !d.some(isContainer); },
     emit: (s, { document, pagePath }) => {
       const before = []; const after = []; const imgs = [];
       comps(s).forEach((c) => {
@@ -934,9 +1551,10 @@ const KINDS = [
   {
     // testimonial cards (`container--inner-full-height`, italic quote + name + role)
     name: 'cards-quote',
-    match: (s) => [...s.querySelectorAll('.container--inner-full-height')].filter((c) => c.querySelector('i, em')).length >= 2,
+    // (quote cards: `container--inner-full-height` cards, or grey-outlined ones — inclusion summit)
+    match: (s) => quoteCards(s).length >= 2,
     emit: (s, { document }) => {
-      const quotes = [...s.querySelectorAll('.container--inner-full-height')].filter((c) => c.querySelector('i, em'));
+      const quotes = quoteCards(s);
       const lead = [];
       comps(s).forEach((c) => { if (isText(c) && !quotes.some((q) => q.contains(c))) lead.push(...textEls(c, document)); });
       const rows = quotes.map((q) => [[...q.querySelectorAll('.cmp-text p')].filter((x) => norm(x.textContent)).map((x) => { const p = el(document, 'p'); p.textContent = norm(x.textContent); return p; })]);
@@ -951,7 +1569,7 @@ const KINDS = [
     // one): heading + copy on the left, ONE CTA in its own column at the right ("Bring a USTA
     // Coaching Workshop to Your Facility") → Banner (stacked[, blue])
     name: 'banner-stacked-colour',
-    match: (s) => /container--border-radius--top-left\b/.test(s.className) && s.getAttribute('data-bg') === 'blue'
+    match: (s) => /container--border-radius--top-left\b/.test(s.className) && ['blue', 'lime'].includes(s.getAttribute('data-bg'))
       && !deep(s).some(isImage) && !deep(s).some(isListRow) && deep(s).filter(isButton).length === 1
       && comps(s).some((c) => isContainer(c) && components(c).some(isText) && !components(c).some(isButton)),
     emit: (s, { document, pagePath }) => {
@@ -962,7 +1580,28 @@ const KINDS = [
         cell.push(k);
       }));
       const b = buttonEl(deep(s).find(isButton), document, pagePath);
-      return [block(document, 'Banner (stacked, blue)', [[cell, b ? b.querySelector('a') : '']])];
+      // (a LIME panel — inclusion summit grants band — has no colour option: the default banner)
+      return [block(document, s.getAttribute('data-bg') === 'lime' ? 'Banner (stacked)' : 'Banner (stacked, blue)', [[cell, b ? b.querySelector('a') : '']])];
+    },
+  },
+  {
+    // a filled WHITE text card beside an image component, no CTA (maintenance page "We'll be
+    // back to serve you soon!") → Columns (media): cells in source order (card copy | image)
+    name: 'columns-media-card',
+    match: (s) => {
+      const d = comps(s).filter((c) => kind(c) !== 'separator');
+      return d.length === 2 && d.some(isImage) && d.some((c) => isContainer(c) && c.getAttribute('data-bg-color') === 'rgb(255, 255, 255)' && deep(c).some(isText) && !deep(c).some(isButton));
+    },
+    emit: (s, { document }) => {
+      const cells = comps(s).filter((c) => kind(c) !== 'separator').map((c) => {
+        if (isImage(c)) { const i = imageEl(c, document); return i ? [i] : ''; }
+        const cell = [];
+        deep(c).filter((t) => isText(t) && norm(t.textContent)).forEach((t) => cell.push(...textEls(t, document, { plain: true })));
+        return cell;
+      });
+      // the photo's aspect-ratio preset → the global image crop option (about: portrait-2)
+      const crop = cropOptions(comps(s).find(isImage));
+      return [block(document, crop.length ? `Columns (media, ${crop.join(', ')})` : 'Columns (media)', [cells])];
     },
   },
   {
@@ -1022,7 +1661,9 @@ const KINDS = [
       const img = imageEl(imgC, document);
       const imgFirst = Number(imgC.getAttribute('data-x') || 0) < Number((d.find((c) => c !== imgC) || imgC).getAttribute('data-x') || 0);
       const cells = imgFirst ? [img, textCell] : [textCell, img];
-      return [block(document, 'Columns', [cells])];
+      // the image's aspect preset → the GLOBAL image crop option (inclusion summit landscape-3)
+      const crop = cropOptions(imgC);
+      return [block(document, crop.length ? `Columns (${crop.join(', ')})` : 'Columns', [cells])];
     },
   },
 ];
@@ -1040,9 +1681,85 @@ function markPhoneImages(main) {
   });
 }
 
+/* phone-only images with no desktop twin, kept for the blocks that use them (Hero logo,
+   phone-only Image): inside a background hero panel, or the only component of their own
+   container. Marked `data-phone-only` and taken out of the desktop-hidden sweep. */
+function markPhoneOnlyImages(main) {
+  main.querySelectorAll('.image[class*="aem-GridColumn--default--hide"]').forEach((c) => {
+    const siblings = [...c.parentElement.children].filter((k) => k !== c && k.querySelector && (isImage(k) || k.querySelector('img')));
+    if (siblings.some((k) => !/aem-GridColumn--default--hide/.test(k.className))) return; // a responsive twin
+    const panel = c.closest('.cmp-container[data-desktop-background-image]');
+    const own = c.parentElement.closest('.container');
+    const alone = own && components(own).length === 1;
+    if (!panel && !alone) return;
+    c.setAttribute('data-phone-only', '');
+    c.className = c.className.replace(/aem-GridColumn--default--hide/g, 'aem-GridColumn--default--phone-only');
+  });
+}
+
+/* terms theme: a clause number that opens a bold line ("1. <u>Title</u>", "A. <u>Title</u>",
+   also right after a line break inside the run) becomes its OWN bold run before the title —
+   `<strong>1.</strong> <strong><u>Title</u>…</strong>` — so the theme gives it the source's
+   fixed number slot with CSS alone (the source's runs of non-breaking spaces don't survive the
+   content pipeline). Leading line breaks move out in front of the number. */
+function splitClauseNumbers(out, document) {
+  const blank = (n) => n.nodeType === 3 && !n.textContent.trim();
+  out.querySelectorAll('strong, b').forEach((strong) => {
+    const kids = [...strong.childNodes];
+    let i = 0;
+    while (i < kids.length && (kids[i].nodeName === 'BR' || blank(kids[i]))) i += 1;
+    const t = kids[i];
+    const next = kids.slice(i + 1).find((n) => !blank(n));
+    if (!t || t.nodeType !== 3 || !next || next.nodeName !== 'U') return;
+    const m = t.textContent.match(/^\s*(\d{1,2}|[A-Z])\.\s*$/);
+    if (!m) return;
+    // only at the start of a line: first in its paragraph, after a <br>, or with a <br> inside
+    let prev = strong.previousSibling;
+    while (prev && blank(prev)) prev = prev.previousSibling;
+    const brInside = kids.slice(0, i).some((n) => n.nodeName === 'BR');
+    if (prev && prev.nodeName !== 'BR' && !brInside) return;
+    kids.slice(0, i).forEach((n) => strong.before(n));
+    t.remove();
+    while (strong.firstChild && blank(strong.firstChild)) strong.firstChild.remove();
+    const num = el(document, strong.tagName.toLowerCase());
+    num.textContent = `${m[1]}.`;
+    strong.before(num, document.createTextNode(' '));
+  });
+}
+
 /* ------------------------------------------------------------------- import -- */
 export default {
   onLoad: ({ document }) => {
+    // the unsubscribe widget's Vue props (replaced on mount) + the source API endpoint, from the
+    // raw page HTML (same-origin GET) — only on a page that has the widget
+    const unsub = document.querySelector('.aem-lead-unsubscribe');
+    if (unsub) {
+      try {
+        const xhr = new (document.defaultView || window).XMLHttpRequest();
+        xhr.open('GET', document.location.href.split('#')[0], false);
+        xhr.send();
+        const raw = new DOMParser().parseFromString(xhr.responseText, 'text/html');
+        const v = raw.querySelector('v-lead-unsubscribe');
+        if (v) { const o = {}; [...v.attributes].forEach((x) => { o[x.name] = x.value; }); unsub.setAttribute('data-unsubscribe-props', JSON.stringify(o)); }
+        const api = (xhr.responseText.match(/"apiEndpoint"\s*:\s*"(https:\/\/[^"]+)"/) || [])[1];
+        if (api) unsub.setAttribute('data-api-endpoint', api);
+      } catch (e) { /* props stay empty */ }
+    }
+    // the person cards' Vue props (short `description` + `long-description`) from the raw page
+    // HTML — the rendered card swaps one text for the other on hover (about)
+    if (document.querySelector('.aem-person-card')) {
+      try {
+        const xhr = new (document.defaultView || window).XMLHttpRequest();
+        xhr.open('GET', document.location.href.split('#')[0], false);
+        xhr.send();
+        const raw = new DOMParser().parseFromString(xhr.responseText, 'text/html');
+        const live = [...document.querySelectorAll('.aem-person-card')];
+        [...raw.querySelectorAll('v-person-card')].forEach((v, i) => {
+          if (!live[i]) return;
+          live[i].setAttribute('data-person-props', JSON.stringify({ short: v.getAttribute('description') || '', long: v.getAttribute('long-description') || '' }));
+        });
+      } catch (e) { /* the rendered card text is used instead */ }
+    }
     // authored blank lines (<p>&nbsp;</p>) don't survive the importer's HTML cleanup —
     // mark them so textEls can still see the gap
     document.querySelectorAll('.cmp-text p').forEach((q) => {
@@ -1053,6 +1770,11 @@ export default {
       if (q.getBoundingClientRect().height === 0 && host && host.getBoundingClientRect().height > 0) q.setAttribute('data-collapsed', '');
       q.textContent = BLANK;
     });
+    // the computed text alignment of each text component (its first paragraph / heading)
+    document.querySelectorAll('.text').forEach((t) => {
+      const q = t.querySelector('.cmp-text > :not(.cmp-text__icon)');
+      if (q) t.setAttribute('data-align', getComputedStyle(q).textAlign);
+    });
     // stamp live-layout facts the transform needs (the transform DOM has no layout)
     document.querySelectorAll('.aem-GridColumn, .cmp-container, .container').forEach((e) => {
       const r = e.getBoundingClientRect();
@@ -1062,7 +1784,10 @@ export default {
     document.querySelectorAll('.container').forEach((c) => {
       const inner = c.querySelector(':scope > .cmp-container');
       const bg = inner ? getComputedStyle(inner).backgroundColor : '';
-      if (bg === 'rgb(3, 115, 243)') c.setAttribute('data-bg', 'blue');
+      if (bg) c.setAttribute('data-bg-color', bg);
+      // a gradient panel (coachtennis stats strip) is a panel of its own too
+      if (inner && /gradient\(/.test(getComputedStyle(inner).backgroundImage)) c.setAttribute('data-bg', 'gradient');
+      else if (bg === 'rgb(3, 115, 243)') c.setAttribute('data-bg', 'blue');
       else if (bg === 'rgb(207, 255, 5)') c.setAttribute('data-bg', 'lime');
       else if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'rgb(0, 0, 0)') c.setAttribute('data-bg', 'dark');
     });
@@ -1085,6 +1810,9 @@ export default {
     const theme = themeOf(pagePath);
     // phone-only image copies → the `Image` block's mobile row (themed pages only)
     if (IMAGE_PAIR_THEMES.includes(theme)) markPhoneImages(main);
+    // phone-only images that have NO desktop copy (not responsive duplicates): the hero's
+    // phone logo and a section that is just a phone image (workshops) are kept
+    markPhoneOnlyImages(main);
     // desktop-hidden responsive duplicates (the import viewport is desktop)
     main.querySelectorAll('[class*="aem-GridColumn--default--hide"]').forEach((e) => e.remove());
 
@@ -1123,6 +1851,7 @@ export default {
     });
 
     finalizeOutput(out, document);
+    if (theme === 'terms') splitClauseNumbers(out, document);
     // AEM DAM documents (PDFs) have no EDS path yet (no /assets/docs pipeline in this
     // repo): link them to the live source file instead of a broken root-relative path
     out.querySelectorAll('a[href^="/content/dam/"]').forEach((a) => { a.setAttribute('href', `${BASE}${a.getAttribute('href')}`); });
@@ -1162,7 +1891,23 @@ function prepareSections(root, document, skip) {
   [...root.children].forEach((k) => {
     if (!isContainer(k) || skip(k) || /container--(padding|border)--/.test(k.className) || k.getAttribute('data-bg')) return;
     const kids = components(k).filter((c) => kind(c) !== 'separator');
-    if (kids.length >= 2 && kids.every(headed)) k.replaceWith(...kids);
+    // (package tiers — each with a 56px price — are one cards section, not sections)
+    if (kids.length >= 2 && kids.every(headed) && !kids.every(isPackageTier)) k.replaceWith(...kids);
+  });
+
+  // a colour band right after an accordion in the same container (membership-benefits FAQ →
+  // "More questions? Visit Coach Care.") is its own section — the centred banner
+  const bannerKind = KINDS.find((kd) => kd.name === 'banner-centered');
+  [...root.children].forEach((k) => {
+    if (!isContainer(k) || skip(k)) return;
+    const list = comps(k);
+    const ai = list.findIndex((c) => kind(c) === 'accordion');
+    if (ai < 0) return;
+    // (the plain rounded preset, with a colour, one CTA and no image)
+    list.slice(ai + 1).filter((c) => isContainer(c) && /container--border-radius--top-left/.test(c.className)).reverse().forEach((c) => {
+      c.setAttribute('data-faq-band', '');
+      if (bannerKind.match(c)) k.after(c); else c.removeAttribute('data-faq-band');
+    });
   });
 
   const loose = (k) => !isContainer(k) && !skip(k) && /^(text|image|button|separator|embed|iframetext|accordion|tags|core-tabs|aem-events-list)\b/.test(k.className || '');
@@ -1175,6 +1920,8 @@ function prepareSections(root, document, skip) {
     k.replaceWith(run);
     run.append(k);
   });
+  // (marked now: emitting a run moves its nodes, so the next section can't read them later)
+  root.querySelectorAll(':scope > [data-loose-run]').forEach((r) => { if (norm(r.textContent)) r.setAttribute('data-loose-text', ''); });
   return [...root.children];
 }
 
@@ -1205,4 +1952,6 @@ export {
   // helpers shared with the quiz-results importer
   textEls, imageEl, buttonEl, components, comps, deep, kind, isText, isImage, isButton, isContainer,
   cls, para, fontSize, isUstaSans,
+  // the certification / course accordions (quiz-results importer)
+  COURSES_URL, imgOf, pWrap, parasOf, courseRow, footerRow, certificationBlock,
 };

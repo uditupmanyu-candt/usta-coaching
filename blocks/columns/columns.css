@@ -146,7 +146,7 @@ main > .section.columns-container:has(.columns.media) > div {
 .columns.media .columns-media-content h3,
 .columns.media .columns-media-content p:first-child {
   margin: 0 0 16px;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
   font-size: 32px;
   line-height: 1;
@@ -170,7 +170,7 @@ main > .section.columns-container:has(.columns.media) > div {
   border: 2px solid #000; /* source button has a 2px black border */
   border-radius: 12px;
   padding: 14px 22px;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 18px; /* source button text is a FLAT 18px at every breakpoint */
   font-weight: 400;
   line-height: 20px;
@@ -338,6 +338,19 @@ main > .section:has(> .columns-wrapper > .columns.media.columns-media-lead) {
 
 .columns.media:not(.dark, :has(.columns-media-content :is(h1, h2, h3))) .columns-media-content > p:not(:first-child, :last-child) {
   max-width: none;
+}
+
+/* a heading followed directly by the CTA (no copy — courses "Discover our learning
+   pathway"): the source has no copy component there, so heading → CTA is the CTA gap
+   alone (110 / 102 @768 / 110 @1024 / 120 @1280), not 24px + that gap. The source
+   heading is Graphik Semibold at weight 700 (home Safe Play too); our face spans
+   400–700, so this only aligns the computed weight — the rendering is unchanged. */
+.columns.media:not(.dark) .columns-media-content :is(h2, h3) {
+  font-weight: 700;
+}
+
+.columns.media:not(.dark) .columns-media-content :is(h1, h2, h3):has(+ p:last-child > a:only-child) {
+  margin-bottom: 0;
 }
 
 /* the CTA paragraph: Safe Play — a fixed gap under the copy; quiz — pinned bottom */
@@ -887,7 +900,7 @@ main > .section.columns-container:has(.columns.quote) > div {
 .columns.quote .columns-quote-text {
   flex: 1 0 auto; /* grows with the attribution — see below */
   margin: 0;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 28px;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -905,7 +918,7 @@ main > .section.columns-container:has(.columns.quote) > div {
 
 .columns.quote .columns-quote-attribution p {
   margin: 0;
-  font-family: "Graphik Regular", tahoma, arial, sans-serif;
+  font-family: "Graphik Regular", "Graphik Regular Fallback", tahoma, arial, sans-serif;
   font-size: 16px;
   line-height: 1.2;
   letter-spacing: normal; /* source attribution has no tracking */
@@ -915,7 +928,7 @@ main > .section.columns-container:has(.columns.quote) > div {
 /* the name is authored as <strong>, but the source renders it in the SAME
    Graphik Regular 400 as the role (NOT bold) — override the strong. */
 .columns.quote .columns-quote-attribution p strong {
-  font-family: "Graphik Regular", tahoma, arial, sans-serif;
+  font-family: "Graphik Regular", "Graphik Regular Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
 }
 
@@ -1146,7 +1159,7 @@ main > .section.columns-container:has(.columns.events) > div {
 
 .columns.events .columns-events-delivery,
 .columns.events .columns-events-place {
-  font-family: "Graphik Semibold", var(--body-font-family); /* source: Semibold face */
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", var(--body-font-family); /* source: Semibold face */
   font-size: 12px;
   line-height: 1.2;
   letter-spacing: -0.36px;
@@ -1165,7 +1178,7 @@ main > .section.columns-container:has(.columns.events) > div {
 
 .columns.events .columns-events-title {
   color: #fff;
-  font-family: "Graphik Semibold", var(--body-font-family);
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", var(--body-font-family);
   font-size: 24px;
   line-height: 24px;
   letter-spacing: -0.72px;
@@ -1224,7 +1237,7 @@ main > .section.columns-container:has(.columns.events) > div {
   padding: 14px;
   background-color: var(--usta-lime);
   color: #000;
-  font-family: "Graphik Semibold", var(--body-font-family);
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", var(--body-font-family);
   font-size: 16px; /* source: 16 → 18 (1024) → 24 (1280), as authored (no caps) */
   line-height: 20px;
   font-weight: 400;
@@ -1398,7 +1411,7 @@ main > .section.columns-container:has(.columns.events.dates) {
   width: auto;
   min-width: 0;
   padding: 12px 8px;
-  font-family: "Graphik Semibold", var(--body-font-family);
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", var(--body-font-family);
   font-size: 28px;
   font-weight: 700;
   line-height: 28px;
@@ -1410,7 +1423,7 @@ main > .section.columns-container:has(.columns.events.dates) {
 
 .columns.events.dates .columns-events-location-line {
   padding: 12px 8px;
-  font-family: "Graphik Regular Synth", var(--body-font-family); /* the source's faux bold */
+  font-family: "Graphik Regular Synth", "Graphik Regular Fallback", var(--body-font-family); /* the source's faux bold */
   font-size: 18px;
   font-weight: 700;
   line-height: 24px;
@@ -1519,6 +1532,21 @@ main > .section.columns-container:has(.columns.profile) > div {
   padding: 0 16px;
 }
 
+/* a section that also holds Cards (profile) (about "OUR LEADERSHIP": executive cards +
+   board rows in ONE source section) is already padded to the gutter by the cards rule —
+   don't add it again on the wrappers */
+main > .section.columns-container.cards-container:has(.columns.profile):has(.cards.profile) > div:not(.cards-wrapper) {
+  padding-inline: 0;
+}
+
+main > .section.columns-container.cards-container:has(.columns.profile):has(.cards.profile) > .cards-wrapper {
+  padding-inline: 8px; /* the cards' own inset (cards.css) — not the columns wrapper gutter */
+}
+
+@media (width >= 768px) {
+  main > .section.columns-container.cards-container:has(.columns.profile):has(.cards.profile) > .cards-wrapper { padding-inline: 12px; }
+}
+
 /* mobile-first: stack photo then card. The source puts photo and card in grid
    columns padded 8px (12px from 768) — that inset lives on the row. */
 .columns.profile > div {
@@ -1567,7 +1595,7 @@ main > .section.columns-container:has(.columns.profile) > div {
 
 .columns.profile .columns-profile-name {
   margin: 0 0 24px;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 32px;
   line-height: 1;
   font-weight: 400;
@@ -1590,7 +1618,7 @@ main > .section.columns-container:has(.columns.profile) > div {
    generic card-p rule so it wins the colour/family (equal element-less
    specificity would otherwise lose to `…-card p`). */
 .columns.profile p.columns-profile-role {
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   color: var(--usta-lime);
 }
 
@@ -1644,9 +1672,18 @@ main > .section.columns-container:has(.columns.profile) > div {
   /* photo = its grid span (5/12 tablet, 4/12 small desktop, 3/12 desktop of
      the row incl. the 12px insets) minus the 24px column gutter */
   .columns.profile .columns-profile-photo {
+    position: relative;
     flex: 0 0 calc((100% + 24px) * 5 / 12 - 24px);
     align-self: stretch;
     aspect-ratio: auto; /* stretch to the card's height instead of forcing 1:1 */
+  }
+
+  /* the photo fills its cell and never sets the row height (a tall portrait would stretch
+     the card — the source crops it to the card) */
+  .columns.profile .columns-profile-photo img {
+    position: absolute;
+    inset: 0;
+    object-fit: cover;
   }
 
   .columns.profile .columns-profile-card {
@@ -1790,7 +1827,7 @@ main > .section.columns-container:has(.columns.article):not(.bordered) > div {
 :is(.columns.article, .columns.grid) .columns-article-content p.columns-person-role,
 :is(.columns.article, .columns.grid) .columns-article-content p.columns-person-location {
   margin: 0;
-  font-family: "Graphik Regular Synth", "Graphik Regular", tahoma, arial, sans-serif;
+  font-family: "Graphik Regular Synth", "Graphik Regular", "Graphik Regular Fallback", tahoma, arial, sans-serif;
   line-height: 24px;
   letter-spacing: normal;
   color: var(--usta-lime);
@@ -1993,7 +2030,7 @@ main > .section.columns-container:has(.columns.article):not(.bordered) > div {
 :is(.columns.article, .columns.grid) .columns-article-content h2,
 :is(.columns.article, .columns.grid) .columns-article-content h3 {
   margin: 0 0 24px;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 28px;
   line-height: 1;
   font-weight: 700;
@@ -2004,7 +2041,7 @@ main > .section.columns-container:has(.columns.article):not(.bordered) > div {
 /* h3 = the source's smaller in-article heading (a `text--font-size--32px-28px`
    component: <p><b> in Graphik Regular, bold synthesized): 28 → 32 @1280 only */
 :is(.columns.article, .columns.grid) .columns-article-content h3 {
-  font-family: "Graphik Regular Synth", tahoma, arial, sans-serif;
+  font-family: "Graphik Regular Synth", "Graphik Regular Fallback", tahoma, arial, sans-serif;
 }
 
 /* tablet (>=768): larger gutter; STILL STACKED (source stacks the article at
@@ -2141,7 +2178,7 @@ main > .section.columns-container:has(.columns.list) > div {
    is the only space above the excerpt (matches source). */
 .columns.list .columns-list-title-wrapper {
   margin: 0;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 40px; /* = the title link: in standards mode (aem.page / aem.live) a 16px
                       Graphik Regular strut made each wrapped title line 53px, not 44 —
                       the local preview renders in quirks mode and hid it */
@@ -2151,7 +2188,7 @@ main > .section.columns-container:has(.columns.list) > div {
 .columns.list .columns-list-title,
 .columns.list .columns-list-title:any-link {
   margin: 0;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 40px;
   line-height: 44px;
   font-weight: 400;
@@ -2200,7 +2237,7 @@ main > .section.columns-container:has(.columns.list) > div {
   border-radius: 12px;
   background: var(--usta-lime);
   color: #000;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 16px;
   line-height: 14px;
   font-weight: 400;
@@ -2434,7 +2471,7 @@ main > .section.columns-container:has(.columns.text) > div {
    here the card's own centered heading is the section heading if present) */
 .columns.text .columns-text-heading {
   margin: 0 0 66px; /* source: heading column + a 42px separator + the next column's 12px */
-  font-family: "USTA Sans", tahoma, arial, sans-serif;
+  font-family: "USTA Sans", "USTA Sans Fallback", tahoma, arial, sans-serif;
   font-size: 28px;
   line-height: 1;
   font-weight: 700;
@@ -2457,7 +2494,7 @@ main > .section.columns-container:has(.columns.text) > div {
 /* small label above the big title (24px gap to title, per source) */
 .columns.text .columns-text-label {
   margin: 0 0 24px;
-  font-family: "USTA Sans", tahoma, arial, sans-serif;
+  font-family: "USTA Sans", "USTA Sans Fallback", tahoma, arial, sans-serif;
   font-size: 24px;
   line-height: 32px;
   font-weight: 700;
@@ -2469,7 +2506,7 @@ main > .section.columns-container:has(.columns.text) > div {
 /* big lime title (MENTOR / MENTEE) */
 .columns.text .columns-text-title {
   margin: 0 0 24px;
-  font-family: "USTA Sans", tahoma, arial, sans-serif;
+  font-family: "USTA Sans", "USTA Sans Fallback", tahoma, arial, sans-serif;
   font-size: 28px;
   line-height: 28px;
   font-weight: 700;
@@ -2538,7 +2575,7 @@ main > .section.columns-container:has(.columns.text) > div {
   border-radius: 12px;
   background: var(--usta-lime);
   color: #000;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 16px; /* source: 16 → 18 (1024) → 24 (1280) */
   line-height: 20px;
   font-weight: 400;
@@ -2651,7 +2688,7 @@ main > .section.columns-container:has(.columns.promo) > div {
 /* title — Graphik Semibold white, 28 → 32 (≥1280) */
 .columns.promo .columns-promo-title {
   margin: 0;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
   font-size: 28px;
   line-height: 1;
@@ -2677,7 +2714,7 @@ main > .section.columns-container:has(.columns.promo) > div {
   border-radius: 12px;
   background: var(--usta-lime);
   color: #000;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 14px;
   line-height: 20px;
   font-weight: 400;
@@ -2704,7 +2741,7 @@ main > .section.columns-container:has(.columns.promo) > div {
 
 .columns.promo .columns-promo-detail {
   margin: 0;
-  font-family: "Graphik Regular", tahoma, arial, sans-serif;
+  font-family: "Graphik Regular", "Graphik Regular Fallback", tahoma, arial, sans-serif;
   font-size: 16px;
   line-height: 1.2;
   letter-spacing: normal;
@@ -2933,7 +2970,7 @@ main > .section.columns-container:has(.columns.promo) > div {
 .columns.cta .columns-cta-cell > * { margin: 0; }
 
 .columns.cta .columns-cta-cell :is(h2, h3, h4) {
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
   font-size: 28px;
   line-height: 28px;
@@ -3054,7 +3091,7 @@ main > .section.columns-container:has(.columns.promo) > div {
   max-width: none;
   margin: 0;
   padding: 0;
-  font-family: "Graphik Regular", tahoma, arial, sans-serif;
+  font-family: "Graphik Regular", "Graphik Regular Fallback", tahoma, arial, sans-serif;
   font-size: 16px;
   line-height: 1.2;
   letter-spacing: normal;
@@ -3296,3 +3333,61 @@ main > .section.columns-container:has(.columns.promo) > div {
 @media (width >= 1280px) {
   .columns.media.outlined.block { margin-bottom: 140px; }
 }
+
+/* ---- media, outlined, `lead` option (membership-benefits "Membership & Benefits" card) — the
+   source's intro-card preset (copy on the 24px-16px lead text preset): copy Graphik 16/19.2 →
+   18/21.6 (1024) → 24/28.8 (1280) instead of 16 → 18 (1280); at 1024–1279 the photo keeps its
+   portrait crop (0.689) and the card stretches to it, instead of the photo filling the card.
+   Importer-set from the copy's text preset. */
+@media (width >= 1024px) {
+  .columns.media.outlined.lead:not(.dark):has(.columns-media-content) .columns-media-content p { font-size: 18px; }
+
+  .columns.media.outlined.lead:not(.dark):has(.columns-media-content) .columns-media-media {
+    position: static;
+    align-self: flex-start;
+  }
+
+  .columns.media.outlined.lead:not(.dark):has(.columns-media-content) .columns-media-media picture { position: static; }
+
+  .columns.media.outlined.lead:not(.dark):has(.columns-media-content) .columns-media-media img {
+    height: auto;
+    aspect-ratio: 689 / 1000;
+  }
+}
+
+@media (width >= 1280px) {
+  .columns.media.outlined.lead:not(.dark):has(.columns-media-content) .columns-media-content p { font-size: 24px; }
+
+  .columns.media.outlined.lead:not(.dark):has(.columns-media-content) .columns-media-media img { aspect-ratio: 5 / 6; }
+}
+
+/* ---- media (light card) with an image crop option (`landscape` … `portrait-2`, styles.css):
+   the photo keeps the crop at every width and sets the row — side by side from 768 the card
+   stretches to the photo's height with its copy at the bottom (about "Coaching the Coaches",
+   portrait-2). Without a crop option the card keeps its own model above. */
+.columns.media:not(.dark):is(.landscape, .landscape-2, .landscape-3, .portrait, .portrait-2):has(.columns-media-content) .columns-media-media img {
+  height: auto;
+  aspect-ratio: var(--image-crop);
+  object-fit: cover;
+  object-position: center top;
+}
+
+@media (width >= 768px) {
+  .columns.media:not(.dark):is(.landscape, .landscape-2, .landscape-3, .portrait, .portrait-2):has(.columns-media-content) .columns-media-media {
+    position: relative;
+    aspect-ratio: var(--image-crop);
+  }
+
+  .columns.media:not(.dark):is(.landscape, .landscape-2, .landscape-3, .portrait, .portrait-2):has(.columns-media-content) .columns-media-media img {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .columns.media:not(.dark):is(.landscape, .landscape-2, .landscape-3, .portrait, .portrait-2):has(.columns-media-content) .columns-media-content { justify-content: flex-end; }
+}
+
+/* ---- profile rows: the space between consecutive Columns (profile) blocks (about board) ----
+   Source: each member row is a container with a 12px inset above and below → rows 24px
+   apart. One consistent gap — the source author's extra separators before some rows are not
+   reproduced (user decision 2026-11-26: no spacing variants for irregular spacing). */
+.columns-wrapper:has(> .columns.profile) + .columns-wrapper:has(> .columns.profile) { margin-top: 24px; }

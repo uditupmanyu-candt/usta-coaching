@@ -1,0 +1,55 @@
+{
+  "page": "account/flag-profile",
+  "locales": [
+    "en"
+  ],
+  "date": "2026-11-27",
+  "source": "https://www.ustacoaching.com/en/home/account/flag-profile.html",
+  "output": "content/drafts/meet/account/flag-profile.plain.html (PR #54 review copy; en/home/account/flag-profile not touched; first-pass draft kept in content/drafts/meet/backup/account/flag-profile.plain.html)",
+  "importer": "import-landing-page-v1.js — kind `formstack-form`: a section with a Formstack embed (.cmp-embed .formstack iframe) → its copy as default content + `Form` linking the DA sheet from FORMSTACK_SHEETS (flag_coach_profile → /forms/flag-form.json). heading80(): a section whose h1 is on the source's text--font-size--80px-32px preset with its intro right under it on a narrower centred span, on an un-themed page → emitSection splits off two heading-only narrow sections: the title (`center, narrow-12, heading-80`) and the intro (`center, narrow-N` from its span; Text Style lead with one bold run per paragraph for text--font-family--graphic-semibold); the form follows in its own section. Only flag-profile matches (learning-pathway / terms unchanged)",
+  "code": "blocks/form/flag-profile.css = PR #54 verbatim + one rule: the form's section has no side padding (subscribe.css's form-band gutters otherwise apply now that the form is not the first section); blocks/form/form.js = PR 7da0f22 hunk; fonts/lato-*.woff2 = PR blobs; templates/landing-page/landing-page.css: `heading-80` title rule (PR verbatim) + Graphik Semibold normal-tracking intro in the section after a heading-80 title; tools/quality/typography-check.mjs skips heading-80 like heading-64 (PR line). No Text Style width options (reverted: section narrow-N carries the width, user decision 2026-11-26)",
+  "sha256": {
+    "import-landing-page-v1.js": "d16ddca3071948924c038a417239cdb97115f42df78e28b6e377b5b86a9cb737",
+    "import-landing-page-v1.bundle.js": "1e9493719798f290b3b37fe842305c5d8c4e32c52701f90a4a5a2970480e734c",
+    "output content/drafts/meet/account/flag-profile.plain.html": "407647979af5e932dae91c0326f8a362de95351d30a70a5378400de868943657",
+    "blocks/form/flag-profile.css": "a72b0ed15a63d7bc0745bbc7ecdae588af395e48d3d5d7f3cd2af7bb9e30b7f5",
+    "fonts/lato-regular.woff2": "918b7dc3e2e2d015c16ce08b57bcb64d2253bafc1707658f361e72865498e537",
+    "fonts/lato-bold.woff2": "c447dd7677b419db7b21dbdfc6277c7816a913ffda76fd2e52702df538de0e49"
+  },
+  "bundle": "npx esbuild tools/importer/import-landing-page-v1.js --bundle --format=iife --global-name=CustomImportScript --banner:js=\"/* eslint-disable */\" --outfile=tools/importer/import-landing-page-v1.bundle.js (and rebuild import-quiz-results-v1, import-news-listing-v1, import-sample-landing-blocks, import-sample-landing-sections, import-sample-results-blocks)",
+  "run": "run-bulk-import.js (excat-content-import skill) --import-script tools/importer/import-landing-page-v1.bundle.js --urls tools/importer/urls-flag-profile.txt --force with WORKSPACE_PATH set to a scratch folder; copy content/en/home/account/flag-profile.plain.html to the drafts path",
+  "finalize": "none (no images, no docs)",
+  "blocks": "section 1 (center, narrow-12, heading-80): h1 · section 2 (center, narrow-8): Text Style (lead, center) bold intro · section 3: Form → /forms/flag-form.json · metadata Template: landing-page",
+  "regression": "28 pages (20 landing incl. flag-profile, 6 results, 2 news) re-imported to /tmp/reg/new31-{l,r,n}: 27 byte-identical to /tmp/reg/new26-*; only flag-profile changed",
+  "verified": "migration-work/flag-profile/compare.mjs (standards mode) → compare-out.txt: 768 / 1024 / 1280 / 1440 title, intro, rule, frame and field offsets = PR preview exactly and = source within 0–2px (frame top +2, height 673 vs 675, 1024 intro 1px taller); 375: title and frame x/width = source, intro on 8 of 12 columns (x84 w207, 3 lines) vs source 12 on phones (x28 w320) → rule and frame 19px lower — needs a phone span for the intro section (reported, not added)",
+  "open": "375 intro span (source mobile--12, narrow-8 gives 8 on phones) — coordinator/user decision; reCAPTCHA TEST key in /forms/flag-form.json; gap below the form into the global footer now has the landing section bottom padding (12/20/36/52px) instead of 0 — the footer differs from the source globally anyway",
+  "history": [
+    {
+      "page": "account/flag-profile",
+      "locales": [
+        "en"
+      ],
+      "date": "2026-11-27",
+      "source": "https://www.ustacoaching.com/en/home/account/flag-profile.html",
+      "output": "content/drafts/meet/account/flag-profile.plain.html (PR #54 review copy; en/home/account/flag-profile not touched; previous first-pass draft kept in content/drafts/meet/backup/account/flag-profile.plain.html)",
+      "importer": "import-landing-page-v1.js — new kind `formstack-form`: a section with a Formstack embed (.cmp-embed .formstack iframe, src formstack.com/forms/<name>) → its copy as default content + `Form` linking the DA sheet from FORMSTACK_SHEETS (flag_coach_profile → /forms/flag-form.json; unknown forms stay unmatched). heading80(): a section whose h1 is on the source's text--font-size--80px-32px preset with its intro right under it on a narrower centred span, on an un-themed page → section style `heading-80` (decided before emitting); that intro (Text Style lead) gets `narrow-N` (+ `phone-12` from mobile--12) and, for the source's text--font-family--graphic-semibold, one bold run per paragraph (landing-page.js marks it `semibold`). Only flag-profile matches today (learning-pathway / terms unchanged)",
+      "code": "blocks/form/flag-profile.css = PR #54 verbatim (sheet heading/intro rows hidden, frame boxes, default Required-field banner + icon, Lato Fallback faces); blocks/form/form.js = PR 7da0f22 hunk (forms with an authored error-summary row validate their first required field on load — only /forms/flag-form.json has one); fonts/lato-regular.woff2 + lato-bold.woff2 = PR blobs (were 404); templates/landing-page/landing-page.css: `heading-80` title rule (PR verbatim: --heading-font-size-xxl), --text-style-outset beside the existing text-style margins, the page-title intro exception skips heading-80, heading-80 semibold intro = Graphik Semibold normal tracking; blocks/text-style/text-style.css: narrow-6/8/10 + phone-12 options (PR names; padding over the outset box — the PR's margin model needs its template refactor); tools/quality/typography-check.mjs skips heading-80 like heading-64 (PR line)",
+      "sha256": {
+        "import-landing-page-v1.js": "f232dd991df7dcbed48ca8512ba3ab6e6b17af65b744c03bdfb613a3e51fc74d",
+        "import-landing-page-v1.bundle.js": "413c0e9fd7a1d676ed02f74db878acd7fd630cd5c7927678c73d0e12e75aeeda",
+        "output content/drafts/meet/account/flag-profile.plain.html": "b2f5858e856f3158740b4a6d80c2aa86a7dc4ebf70bee599d9a25696085d35ba",
+        "blocks/form/flag-profile.css": "132142abceb3b9b03b9d0d43ad1e84fa6221162e9dcd91e4d00934f86b9872db",
+        "fonts/lato-regular.woff2": "918b7dc3e2e2d015c16ce08b57bcb64d2253bafc1707658f361e72865498e537",
+        "fonts/lato-bold.woff2": "c447dd7677b419db7b21dbdfc6277c7816a913ffda76fd2e52702df538de0e49"
+      },
+      "bundle": "npx esbuild tools/importer/import-landing-page-v1.js --bundle --format=iife --global-name=CustomImportScript --banner:js=\"/* eslint-disable */\" --outfile=tools/importer/import-landing-page-v1.bundle.js (and rebuild import-quiz-results-v1, import-news-listing-v1, import-sample-landing-blocks, import-sample-landing-sections, import-sample-results-blocks)",
+      "run": "run-bulk-import.js (excat-content-import skill) --import-script tools/importer/import-landing-page-v1.bundle.js --urls tools/importer/urls-flag-profile.txt --force with WORKSPACE_PATH set to a scratch folder; copy content/en/home/account/flag-profile.plain.html to the drafts path",
+      "finalize": "none (no images, no docs)",
+      "blocks": "one section (center, heading-80): h1 · Text Style (lead, center, narrow-8, phone-12) bold intro · Form → /forms/flag-form.json · metadata Template: landing-page",
+      "regression": "28 pages (20 landing incl. flag-profile, 6 results, 2 news) re-imported to /tmp/reg/new30-{l,r,n}: 27 byte-identical to /tmp/reg/new26-*; only flag-profile changed (Form block, heading-80, intro options + bold run)",
+      "verified": "migration-work/flag-profile/compare.mjs (standards mode) @375/768/1024/1280/1440 → compare-out.txt: title box / size = source; intro x / width / face / size = source (±1px, 1024 1px taller); rule y = source (1024 +2px); form frame x / width = source, top below h1 +2px and height 673 vs 675 (the frame's 2px border is drawn inside the field rows; same as the PR preview); label / banner / input / submit frame offsets = PR preview (source banner shows after the source's autofocus+blur — screenshots src/ours-1440/375.jpeg)",
+      "open": "reCAPTCHA in /forms/flag-form.json is Google's public TEST key (red 'for testing purposes only' badge text) — needs the real site key for aem.page/aem.live (sheet, not code)",
+      "superseded": "2026-11-27 coordinator follow-up: per-block Text Style width options replaced by section narrow-N"
+    }
+  ]
+}

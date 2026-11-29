@@ -1,0 +1,48 @@
+{
+  "page": "membership-benefits/coaching-membership-terms-and-conditions",
+  "locales": [
+    "en"
+  ],
+  "date": "2026-11-27",
+  "source": "https://www.ustacoaching.com/en/home/membership-benefits/coaching-membership-terms-and-conditions.html",
+  "output": "content/drafts/meet/membership-benefits/coaching-membership-terms-and-conditions.plain.html (review copy; en/home page not touched; previous first-pass draft kept in content/drafts/meet/backup/membership-benefits/)",
+  "importer": "import-landing-page-v1.js — PAGE_THEMES maps the page to theme `terms` (metadata Theme: terms); for that theme only, splitClauseNumbers writes each clause number that opens a bold line as its own bold run before the underlined title (<strong>1.</strong> <strong><u>Title</u>…</strong>, also A.–H.; a <br> inside the run moves in front). User decision 2026-11-27: a page theme instead of PR #54's `legal` section style, `heading-80` and decorateLegalNumbers JS",
+  "theme": "themes/terms/terms.css — title 32/40/56/80px line-height 1, 12 columns below 1280 and 8/12 from 1280; clause-number slot (inline-block, min-width 77px + the space = title 82px after the number); <u> defined terms and links white + underlined, links lose the underline on hover",
+  "sha256": {
+    "import-landing-page-v1.js": "61d8a38b7f1d5dfe8c58c04bd272dcd7a16f00b2d4d8ebcc972987a849a07fba",
+    "import-landing-page-v1.bundle.js": "a1db1824761bd60da2296636d6b4251c74e763c1231e39bedd2975e0fa45fc95",
+    "output content/drafts/meet/membership-benefits/coaching-membership-terms-and-conditions.plain.html": "2dad454e350523804a2f68282c6d457dbbfb5602bee711c51e35245b0699abe9",
+    "themes/terms/terms.css": "e1f9c81217b8bfbc424c514fc29d0c2edcc8ca255925d39e9e2809c6943e38b1"
+  },
+  "bundle": "npx esbuild tools/importer/import-landing-page-v1.js --bundle --format=iife --global-name=CustomImportScript --banner:js=\"/* eslint-disable */\" --outfile=tools/importer/import-landing-page-v1.bundle.js (and rebuild import-quiz-results-v1, import-news-listing-v1, import-sample-landing-blocks, import-sample-landing-sections, import-sample-results-blocks)",
+  "run": "run-bulk-import.js (excat-content-import skill) --import-script tools/importer/import-landing-page-v1.bundle.js --urls tools/importer/urls-terms.txt --force with WORKSPACE_PATH set to a scratch folder; copy content/en/home/membership-benefits/coaching-membership-terms-and-conditions.plain.html to the drafts path",
+  "finalize": "none (no images, no docs)",
+  "blocks": "default content only — title section (center, narrow-8) · legal body section (no style) · metadata Theme: terms",
+  "regression": "28 pages (20 landing incl. inclusion-summit + terms, 6 results, 2 news) re-imported to /tmp/reg/new26-{l,r,n}: 27 byte-identical to /tmp/reg/new25-*; only terms changed (split clause numbers + Theme: terms)",
+  "verified": "migration-work/terms/compare.mjs, probe-title.mjs, probe-flow.mjs (standards mode) @375/768/1024/1280/1440: title lines / size / y = source (last line 'CONDITIONS' 6–15px right: source trailing &nbsp; in the h1); clause title 82px after the number for all 19 clauses = source for 1./7./A./C./D. (fixed slot; source's per-clause &nbsp; runs give 74–86px, clause 4 41px); body x / text y = source to the last paragraph at 375 (one −24px stretch in clause 4) / 768 / 1024 / 1440, −24px from §2 at 1280 (source double spaces between sentences are collapsed by the import pipeline); links + terms white underlined; page-height difference is the global footer (ours 1145–1445px vs source 96px spacer + 330–483px footer, same on every page)",
+  "content-issue": "source coachcare@usta.com link points to file:///C:/Users/zachary.daniel/Desktop/coachcare@usta.com (broken on the source too) — fix in authoring as mailto:coachcare@usta.com",
+  "history": [
+    {
+      "page": "membership-benefits/coaching-membership-terms-and-conditions",
+      "locales": [
+        "en"
+      ],
+      "date": "2026-11-27",
+      "source": "https://www.ustacoaching.com/en/home/membership-benefits/coaching-membership-terms-and-conditions.html",
+      "output": "content/drafts/meet/membership-benefits/coaching-membership-terms-and-conditions.plain.html (PR #54 review copy; en/home page not touched; previous first-pass draft kept in content/drafts/meet/backup/membership-benefits/)",
+      "importer": "import-landing-page-v1.js — onLoad stamps each .text component's computed text-align as data-align; emitSection: a loose run (data-loose-run, copy straight in the page grid) whose own first text renders left does NOT inherit centring from a preceding centred narrow heading (the legal body under the centred title)",
+      "sha256": {
+        "import-landing-page-v1.js": "58a9a258ad0139b9579a5e399168edb7314e2210d8fea24e485e06a41cb7cd06",
+        "import-landing-page-v1.bundle.js": "a06c897f28b156adc631c96e53fb2b4ab271f67ad4e5a791ebe34e825a095f81",
+        "output content/drafts/meet/membership-benefits/coaching-membership-terms-and-conditions.plain.html": "ec47a125fc56c45f9f5243d1cbf975336fa1e8ea5ac08d7202c7b23ba8cfe58f"
+      },
+      "bundle": "npx esbuild tools/importer/import-landing-page-v1.js --bundle --format=iife --global-name=CustomImportScript --banner:js=\"/* eslint-disable */\" --outfile=tools/importer/import-landing-page-v1.bundle.js (and rebuild import-quiz-results-v1, import-news-listing-v1, import-sample-landing-blocks, import-sample-landing-sections, import-sample-results-blocks)",
+      "run": "run-bulk-import.js (excat-content-import skill) --import-script tools/importer/import-landing-page-v1.bundle.js --urls tools/importer/urls-terms.txt --force with WORKSPACE_PATH set to a scratch folder; copy content/en/home/membership-benefits/coaching-membership-terms-and-conditions.plain.html to the drafts path",
+      "finalize": "none (no images, no docs)",
+      "blocks": "default content only — title section (center, narrow-8) · legal body section (no style)",
+      "regression": "27 pages (landing incl. inclusion-summit + terms, 6 results, 2 news) re-imported to /tmp/reg/new25-{l,r,n}: 26 byte-identical to their previous outputs; only terms changed (body no longer center)",
+      "verified": "migration-work/terms/compare.mjs (standards mode) @375/768/1024/1280/1440: title y, body x and line counts = source. Open (PR #54 heading-80 / legal): title 40 vs 56px @1024, 56 vs 80px from 1280; numbered titles sit right after 'N.' (source 82px slot); links white without underline and <u> defined terms blue (source: both white underlined); page 550–575px taller from 1280",
+      "content-issue": "source coachcare@usta.com link points to file:///C:/Users/zachary.daniel/Desktop/coachcare@usta.com (broken on the source too) — fix in authoring as mailto:coachcare@usta.com"
+    }
+  ]
+}

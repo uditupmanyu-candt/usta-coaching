@@ -46,15 +46,14 @@
    blue (#0373F3) rounded "duration" pill (radius 20, 8px padding, 16px black).
    Card is a transparent tile with a 1px white border + 20px radius. Rhythm:
    image→title 30px, title→desc 24px, desc→pill 46px.
-   CONTENT WIDTH (source-measured): full-width w/ 16/40/48 gutters through 1024,
-   then a NARROW centered column at >=1280 — 75% of viewport, capped ~1173px
-   (measured: 1024→928 @48px gutter, 1280→960 =75%, 1440→~1080, 1920→1173 cap).
-   This is narrower than the 1536/64px container the other variants use. */
+   CONTENT WIDTH (re-measured on the live workshops page 2026-11-25): the header's page box
+   (gutters 8 / 28 / 36 / 52, 1536 cap) — all 12 columns below 1280, then 10 of 12 columns
+   (offset 1) from 1280; the cards sit 8px (12px from 768) inside it, 24px apart. */
 .cards-container:has(.cards.course) {
   box-sizing: border-box;
   max-width: 1536px;
   margin-inline: auto;
-  padding-inline: 16px;
+  padding-inline: 8px;
 }
 
 .cards-container:has(.cards.course) > .cards-wrapper {
@@ -110,7 +109,7 @@
 .cards.course .cards-course-body h5,
 .cards.course .cards-course-body h6 {
   margin: 6px 0 0; /* source: image→title 30px (24px card pad + 6px) */
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
   font-size: 28px; /* source: 28px through 1024, 32px at >=1280 */
   line-height: 1;
@@ -137,17 +136,23 @@
   border-radius: 20px;
   background-color: var(--usta-blue-aa); /* AA-safe blue for white text (see styles.css) */
   color: #fff; /* source: white pill text */
-  font-family: "Graphik Regular", tahoma, arial, sans-serif;
-  font-weight: 700; /* source pill text is bold (<b>) */
+  font-family: "Graphik Regular Synth", "Graphik Regular Fallback", tahoma, arial, sans-serif;
+  font-weight: 700; /* source pill text is <b> on a weight-normal face = a synthesized bold */
   font-size: 16px;
   line-height: 19.2px; /* source: 16/19.2 */
   letter-spacing: normal;
   text-align: center;
 }
 
+/* an authored blank line in the copy (source <p>&nbsp;</p>) is one 24px line, no margin */
+.cards.course .cards-course-body p.cards-course-blank {
+  height: 24px;
+  margin: 0;
+}
+
 /* tablet+ : 2-up grid, wider gutters */
 @media (width >= 768px) {
-  .cards-container:has(.cards.course) { padding-inline: 40px; }
+  .cards-container:has(.cards.course) { padding-inline: 28px; }
 
   .cards.course > ul {
     grid-template-columns: repeat(2, 1fr);
@@ -160,16 +165,13 @@
 }
 
 @media (width >= 1024px) {
-  .cards-container:has(.cards.course) { padding-inline: 48px; }
+  .cards-container:has(.cards.course) { padding-inline: 36px; }
 
   .cards.course .cards-course-image img { height: 278px; } /* source @1024 */
 }
 
-/* wide desktop (>=1280): the source narrows to a centered column (not the full
-   64px-gutter container). Its width is NOT a flat %: measured 960@1280 and
-   1093@1440, capping at 1173 (~1536+). Reproduce that exact ramp with a linear
-   calc — 960px at 1280 growing 0.831px per viewport px — clamped to 1173.
-   clamp(960, 960 + (100vw-1280)*0.831, 1173): exact at 1280/1440, caps at 1536. */
+/* wide desktop (>=1280): 10 of the page box's 12 columns, centred (source offset 1) —
+   (min(viewport, 1536) − 2 × 52) × 10 / 12: 980 @1280, 1113 @1440, 1193 from 1536 */
 @media (width >= 1280px) {
   .cards-container:has(.cards.course) {
     max-width: none;
@@ -178,7 +180,7 @@
 
   .cards-container:has(.cards.course) > .cards-wrapper {
     box-sizing: border-box;
-    width: clamp(960px, calc(960px + (100vw - 1280px) * 0.831), 1173px);
+    width: calc((min(100%, 1536px) - 104px) * 10 / 12);
     margin-inline: auto;
   }
 
@@ -249,7 +251,7 @@
 .cards.text .cards-text-card h6 {
   margin: 0 0 24px;
   min-height: 64px;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 700;
   font-size: 32px;
   line-height: 1;
@@ -501,7 +503,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   margin: 0 0 24px;
   min-height: 53px;
   padding-right: 24px; /* source: keeps the name clear of the + */
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
   font-size: 32px;
   line-height: 1;
@@ -520,7 +522,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   align-items: flex-end;
   min-height: 50px;
   margin: 0 0 8px;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
   font-size: 16px;
   line-height: 1.3;
@@ -536,7 +538,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 .cards.profile .cards-profile-bio-label {
   display: none;
   margin: 24px 0 16px;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
   font-size: 32px;
   line-height: 1;
@@ -548,7 +550,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 .cards.profile .cards-profile-desc-short,
 .cards.profile .cards-profile-desc-full {
   margin: 0;
-  font-family: "Graphik Regular", tahoma, arial, sans-serif;
+  font-family: "Graphik Regular", "Graphik Regular Fallback", tahoma, arial, sans-serif;
   font-size: 16px;
   line-height: normal;
   letter-spacing: normal; /* source: normal, not the global -0.03em body tracking */
@@ -761,7 +763,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 .cards.comparison .cards-comparison-body h5,
 .cards.comparison .cards-comparison-body h6 {
   margin: 16px 0 8px;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
   font-size: 16px;
   line-height: 1;
@@ -796,7 +798,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    line-height 14px (1.0), letter-spacing -0.64px, margin-bottom 21 */
 .cards.comparison .cards-comparison-body p.cards-comparison-subtitle {
   margin: 0 0 21px;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
   font-size: 14px;
   line-height: 1;
@@ -815,7 +817,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   border-radius: 20px;
   background-color: var(--usta-blue); /* source #0373F3 */
   color: #fff;
-  font-family: "Graphik Regular", tahoma, arial, sans-serif;
+  font-family: "Graphik Regular", "Graphik Regular Fallback", tahoma, arial, sans-serif;
   font-size: 12px;
   line-height: 1;
   letter-spacing: -0.36px;
@@ -826,26 +828,26 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    no margins */
 .cards.comparison .cards-comparison-body p.cards-comparison-price {
   margin: 0;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 28px;
   line-height: 1;
   letter-spacing: -1.12px;
   color: #fff;
 }
 
-/* section labels (INCLUDED ONLINE MODULES / WORKSHOP COSTS) — source:
-   14px Graphik Regular, weight 700, line-height 16.8px (1.2), letter-spacing
-   -0.42px, uppercase. NO margin/padding — the .cards-comparison-desc 6px flex
-   gap provides the uniform section rhythm. */
+/* section labels (INCLUDED ONLINE MODULES / WORKSHOP COSTS (Choose one)) — source:
+   14px Graphik Regular, weight 700 SYNTHESIZED (the source face is weight-normal only,
+   so use the Synth face), line-height 16.8px (1.2), letter-spacing -0.42px, the
+   authored case (no text-transform: "(Choose one)" stays mixed case). NO margin/padding
+   — the .cards-comparison-desc 6px flex gap provides the uniform section rhythm. */
 .cards.comparison .cards-comparison-body p strong {
   display: inline-block;
   margin: 8px 0; /* source: label <b> has 8px top+bottom → 32.8px label box */
-  font-family: "Graphik Regular", tahoma, arial, sans-serif;
+  font-family: "Graphik Regular Synth", "Graphik Regular Fallback", tahoma, arial, sans-serif;
   font-weight: 700;
   font-size: 14px;
   line-height: 1.2;
   letter-spacing: -0.42px;
-  text-transform: uppercase;
 }
 
 /* included-modules list — source: display block, NO row gap (each li's own 24px
@@ -856,12 +858,12 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   padding: 0;
 }
 
-/* included-modules items — source: flex, align-items center, column-gap 16px,
-   24px tall, a 16×16 blue check ::before, so the text ink lands at x=32. */
+/* included-modules items — source: flex, align-items center, column-gap 8px,
+   24px tall, a 24×24 blue check ::before, so the text ink lands at x=32. */
 .cards.comparison .cards-comparison-modules li {
   display: flex;
   align-items: center;
-  column-gap: 16px;
+  column-gap: 8px;
   min-height: 24px; /* source: a 24px row; a wrapped item grows it (24px lines) */
   padding: 0;
   font-size: 14px;
@@ -872,10 +874,10 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 
 .cards.comparison .cards-comparison-modules li::before {
   content: "";
-  flex: 0 0 16px;
-  width: 16px;
-  height: 16px;
-  background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none'%3e%3cpath d='M20.3637 7.74311L20.697 7.38985L20.3536 7.04645L18.9536 5.64645L18.59 5.28288L18.2367 5.65646L9.87802 14.4955L5.74116 10.6345L5.38802 10.3049L5.04645 10.6464L3.64645 12.0464L3.29289 12.4L3.64645 12.7535L9.52145 18.6285L9.88785 18.9949L10.2413 18.6165L20.3637 7.74311Z' fill='%230373F3' stroke='%230373F3'/%3e%3c/svg%3e") no-repeat center / contain;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3e%3cpath d='M20.3637 7.74311L20.697 7.38985L20.3536 7.04645L18.9536 5.64645L18.59 5.28288L18.2367 5.65646L9.87802 14.4955L5.74116 10.6345L5.38802 10.3049L5.04645 10.6464L3.64645 12.0464L3.28049 12.4124L3.65884 12.7655L9.65884 18.3655L10.0224 18.7049L10.3637 18.3431L20.3637 7.74311Z' fill='%230373F3' stroke='%230373F3'/%3e%3c/svg%3e") no-repeat center / contain;
 }
 
 /* highlighted blue TOTAL footer bar — source: 319.5×70 (min-height 70), NO
@@ -917,7 +919,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    letter-spacing -0.8px */
 .cards.comparison .cards-comparison-total p:last-child {
   margin: 0; /* gap handled by the flex gap:5px on the bar */
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 18px;
   line-height: 1;
   letter-spacing: -0.8px;
@@ -947,42 +949,36 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   letter-spacing: -0.42px;
 }
 
-/* skeleton loader bars — the source draws 5 grey pill bars (30%/full/full/full/30%)
-   BELOW the "COMING" heading and ABOVE the flame. Attach them as the flame
-   element's ::before so the flex order is heading → skeleton → flame (matching
-   source), rather than a body::before which would sit above the heading. */
+/* skeleton loader bars — the source draws 5 separate #484848 pill bars (16px tall,
+   radius 30 → fully rounded, 10px apart: bar 1 30% wide on the left, bars 2-4 full
+   width, bar 5 30% wide on the right) BELOW the "COMING" heading and ABOVE the flame.
+   Attach them as the flame element's ::before so the flex order is heading → skeleton
+   → flame (matching source). Drawn as one SVG of 5 rounded rects (percent x/width, so
+   the bars follow the card width). */
 .cards.comparison .cards-comparison-card.is-coming-soon .cards-comparison-flame::before {
   content: "";
   display: block;
   height: 120px; /* source: 5 bars × 16 + 4 × 10 gaps (26px pitch) */
-  background-image:
-    linear-gradient(#484848 16px, transparent 0),
-    linear-gradient(#484848 16px, transparent 0),
-    linear-gradient(#484848 16px, transparent 0),
-    linear-gradient(#484848 16px, transparent 0),
-    linear-gradient(#484848 16px, transparent 0);
-  background-repeat: no-repeat;
-
-  /* source: bars 1 & 5 are 30% wide (bar 1 left, bar 5 RIGHT-aligned), bars 2-4 full width */
-  background-size: 30% 16px, 100% 16px, 100% 16px, 100% 16px, 30% 16px;
-  background-position: left 0, left 26px, left 52px, left 78px, right 104px;
-  border-radius: 30px;
+  background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='120' fill='%23484848'%3e%3crect width='30%25' height='16' rx='8'/%3e%3crect y='26' width='100%25' height='16' rx='8'/%3e%3crect y='52' width='100%25' height='16' rx='8'/%3e%3crect y='78' width='100%25' height='16' rx='8'/%3e%3crect x='70%25' y='104' width='30%25' height='16' rx='8'/%3e%3c/svg%3e") no-repeat 0 0 / 100% 120px;
 }
 
-/* the flame graphic — source: bars 52px under the title (price row 22 + 30),
-   the flame straight under the bars and the band straight under the flame when
-   the card is stacked; in a row of taller cards the flame centres (both axes)
-   in the space between the bars and the band. Source dims the whole coming-soon
-   flame to ~0.2 opacity, so the lime reads as a muted olive. */
+/* the flame graphic — source: bars 52px under the title (price row 22 + 30), then
+   the overlay's 30px gap, the flame, and 30px above the band; in a row of taller
+   cards the flame centres (both axes, `margin: auto`) in the space between the bars
+   and the band. The flame is the p's direct child (an <img> built by cards.js, or an
+   authored <picture>). Source dims the whole coming-soon flame to ~0.2 opacity, so
+   the lime reads as a muted olive. */
 .cards.comparison .cards-comparison-body p.cards-comparison-flame {
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
+  gap: 30px;
   margin: 52px 0 0;
+  padding-bottom: 30px;
   line-height: 0;
 }
 
-.cards.comparison .cards-comparison-flame picture {
+.cards.comparison .cards-comparison-flame > :is(picture, img) {
   margin: auto;
 }
 
@@ -1049,15 +1045,17 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   text-decoration: underline;
 }
 
-/* the "Notes: 1. …" paragraph sits OUTSIDE and below the grey panel. */
+/* the "Notes: 1. …" paragraph sits OUTSIDE and below the grey panel, in the source
+   text column's 12px 8px inset (12px from 768); Graphik 18/24, normal tracking. */
 .cards-container:has(.cards.comparison) .cards-comparison-notes {
-  padding: 16px 0 0;
+  padding: 12px 8px 0;
 }
 
 .cards-container:has(.cards.comparison) .cards-comparison-notes p {
   margin: 0;
   font-size: 18px;
-  line-height: 1.3;
+  line-height: 24px;
+  letter-spacing: normal;
   color: #fff;
 }
 
@@ -1069,6 +1067,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   .cards.comparison { padding: 12px; }
 
   .cards.comparison .cards-comparison-equivalency { margin-inline: -12px; }
+
+  .cards-container:has(.cards.comparison) .cards-comparison-notes { padding-inline: 12px; }
 
   .cards.comparison > ul { grid-template-columns: repeat(2, 1fr); }
 }
@@ -1162,7 +1162,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    Graphik Semibold weight 400, line-height 1.0, letter-spacing -0.03em */
 .cards.news .cards-news-title {
   margin: 0;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
   font-size: 24px;
   line-height: 1;
@@ -1179,7 +1179,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    Source pulls the date up 8px so it sits 16px below the title (24 gap - 8) */
 .cards.news .cards-news-date {
   margin: -8px 0 0;
-  font-family: "Graphik Regular", tahoma, arial, sans-serif;
+  font-family: "Graphik Regular", "Graphik Regular Fallback", tahoma, arial, sans-serif;
   font-size: 16px;
   line-height: 1.2;
   letter-spacing: normal;
@@ -1189,7 +1189,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 /* excerpt — source: 16px Graphik Regular, line-height 19.2px (1.2), white */
 .cards.news .cards-news-excerpt {
   margin: 0;
-  font-family: "Graphik Regular", tahoma, arial, sans-serif;
+  font-family: "Graphik Regular", "Graphik Regular Fallback", tahoma, arial, sans-serif;
   font-size: 16px;
   line-height: 1.2;
   letter-spacing: normal;
@@ -1270,7 +1270,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 /* image -> heading 36px */
 .cards.media .cards-media-card h3 {
   margin: 36px 0 0;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
   font-size: 28px; /* mobile/tablet; 32px at desktop */
   line-height: 1;
@@ -1576,10 +1576,11 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 .cards.pricing .cards-pricing-card h5,
 .cards.pricing .cards-pricing-card h6 {
   margin: 0 0 8px; /* source: title has 8px bottom margin */
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
   font-size: 40px;
   line-height: normal; /* source: a 37px line box */
+  letter-spacing: -1px; /* source v-tiers title: a fixed −1px at every width */
   color: #fff;
 }
 
@@ -1593,7 +1594,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 }
 
 .cards.pricing .cards-pricing-card p strong {
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
 }
 
 /* the price line (Free / $49/year) — larger Graphik Semibold on a `normal` line
@@ -1602,7 +1603,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    `.cards-pricing-card p` (16px) rule. */
 .cards.pricing .cards-pricing-card p.cards-pricing-price {
   margin: 12px 0 24px;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 28px;
   line-height: normal;
 }
@@ -1656,7 +1657,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   padding: 14px 24px;
   border: 2px solid #000;
   border-radius: 12px;
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 16px;
   font-weight: 400;
   line-height: 18px;
@@ -1711,7 +1712,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 }
 
 .cards.pricing .cards-pricing-tab-price {
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 24px;
   line-height: normal;
   color: #fff;
@@ -1944,7 +1945,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    so the rendered text is italic) */
 .cards.quote .cards-quote-text p {
   margin: 0;
-  font-family: "Graphik Regular", tahoma, arial, sans-serif;
+  font-family: "Graphik Regular", "Graphik Regular Fallback", tahoma, arial, sans-serif;
   font-size: 16px;
   line-height: 24px;
   font-weight: 400;
@@ -1966,7 +1967,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 /* attribution: name (white) directly above role/org (light blue) — 16/24 */
 .cards.quote .cards-quote-attribution p {
   margin: 0;
-  font-family: "Graphik Regular", tahoma, arial, sans-serif;
+  font-family: "Graphik Regular", "Graphik Regular Fallback", tahoma, arial, sans-serif;
   font-size: 16px;
   line-height: 24px;
   font-weight: 400;
@@ -2080,7 +2081,7 @@ main > .section.cards-container > .default-content-wrapper {
 @media (width >= 1280px) {
   main > .section.cards-container:has(.cards.course) > .default-content-wrapper {
     box-sizing: border-box;
-    width: clamp(960px, calc(960px + (100vw - 1280px) * 0.831), 1173px);
+    width: calc((min(100%, 1536px) - 104px) * 10 / 12);
     margin-inline: auto;
   }
 }
@@ -2139,6 +2140,7 @@ main > .section.cards-container > .default-content-wrapper {
 .cards.icons .cards-icons-image img {
   width: 55px;
   height: auto;
+  aspect-ratio: auto; /* an icon never takes the block's image crop option */
 }
 
 .cards.icons .cards-icons-card :is(h2, h3, h4) {
@@ -2196,6 +2198,59 @@ main > .section.cards-container > .default-content-wrapper {
   .cards.icons .cards-icons-image img { width: 28px; }
 }
 
+/* bold-paragraph titles (Inclusion Summit "Summit Benefits & Highlights" — the title is
+   `<p><b>…</b></p>`, marked .cards-icons-title by cards.js). Source: the title sits in
+   the copy cell's 12px top inset (12px under the icon cell, not a 24px blank line), in
+   Graphik Regular synthesized bold (the face is weight-normal only), mixed case. The
+   icon is the source image at `width: 50%` of its grid column inside the card's 4-col
+   grid: 5/12 of the card on phones (column inset 8px), 3/4 at 768, 2/4 at 1024, 1/4
+   from 1280 (insets 12px) → 57 · 50 · 49 · 28 (1280) · 35 (1440). */
+.cards.icons .cards-icons-card:has(.cards-icons-title) { container-type: inline-size; }
+
+/* the copy cell's insets are margins here, so the title/copy boxes sit on the text
+   (aligned with the icon, title box = its 24px line) like the source <p>s */
+.cards.icons .cards-icons-card:has(.cards-icons-title) p:not(.cards-icons-image) {
+  margin: 24px 8px 0;
+  padding: 0;
+}
+
+.cards.icons .cards-icons-card:has(.cards-icons-title) p.cards-icons-title {
+  margin-top: 12px;
+}
+
+@media (width >= 768px) {
+  .cards.icons .cards-icons-card:has(.cards-icons-title) p:not(.cards-icons-image) {
+    margin-inline: 12px;
+  }
+}
+
+.cards.icons .cards-icons-title :is(strong, b) {
+  font-family: "Graphik Regular Synth", "Graphik Regular Fallback", var(--body-font-family);
+  font-weight: 700;
+}
+
+.cards.icons .cards-icons-card:has(.cards-icons-title) .cards-icons-image img {
+  width: calc((100cqw * 5 / 12 - 16px) / 2);
+}
+
+@media (width >= 768px) {
+  .cards.icons .cards-icons-card:has(.cards-icons-title) .cards-icons-image img {
+    width: calc((100cqw * 3 / 4 - 24px) / 2);
+  }
+}
+
+@media (width >= 1024px) {
+  .cards.icons .cards-icons-card:has(.cards-icons-title) .cards-icons-image img {
+    width: calc((100cqw / 2 - 24px) / 2);
+  }
+}
+
+@media (width >= 1280px) {
+  .cards.icons .cards-icons-card:has(.cards-icons-title) .cards-icons-image img {
+    width: calc((100cqw / 4 - 24px) / 2);
+  }
+}
+
 /* text-only icon cards (no icon row — School "Why Provide Tennis in Your School?"). Source:
    the same grey 20px cards, padded 8px, 1 / 2 (768) / 3 (1024) columns 24px apart; a USTA
    Sans 16/19.2 title (18/21.6 from 1280) whose line sits 54px into the card, the copy 26px
@@ -2248,4 +2303,318 @@ main > .section.cards-container > .default-content-wrapper {
    cards variants keep their own section padding (they need the same line to follow). */
 .cards-container.inset-px:has(.cards.quote, .cards.icons) {
   padding-inline: calc(var(--section-gutter) + var(--section-pad, 0px));
+}
+
+/* photo tiles in an icon-card grid (a row holding only a picture — coachtennis "Why Join":
+   card · photo · card / photo · card · photo). The photo fills its tile, 20px corners;
+   its shape comes from the block's image crop option (`landscape` = the source preset). */
+.cards.icons .cards-icons-photo {
+  margin: 0;
+  line-height: 0;
+}
+
+.cards.icons .cards-icons-photo :is(picture, img) {
+  display: block;
+  width: 100%;
+  border-radius: 20px;
+}
+
+
+/* compact: the source's narrow-text card preset (coachtennis "Why Join"). Cards #1e1e1e,
+   radius 20, padding 24, no top-margin quirk; 16px apart on phones (24 from 768, the
+   columns' 8 / 12px insets), on the content edges (no 8px overhang on phones). Icon = 1/12
+   of the card (28 phones · 14 @768 · 22 @1024 · 30 @1280 · 35 @1440) in its 12px 8px
+   (12px) cell; title Graphik Semibold 20 / 19.2 (21.6 from 1280) 24px under the icon;
+   copy Graphik 16/19.2 −0.03em (14/16.8 at 768–1023) 24px under the title; 62px under the
+   copy on phones (36 from 768). From 768 the cards in a row take the row's height (the
+   photos keep their crop); the grid sits 12px in from the copy above and the block after
+   it, rows 24px apart. */
+.cards.icons.compact > ul {
+  margin: 12px 0;
+  row-gap: 24px;
+}
+
+.cards.icons.compact .cards-icons-card {
+  container-type: inline-size;
+  margin: 0;
+  padding: 24px 24px 62px;
+  background: #1e1e1e;
+}
+
+.cards.icons.compact .cards-icons-image img { width: calc((100cqw + 48px) / 12); }
+
+.cards.icons.compact .cards-icons-card :is(h2, h3, h4) {
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 19.2px;
+}
+
+.cards.icons.compact .cards-icons-card p:not(.cards-icons-image) {
+  font-size: 16px;
+  line-height: 19.2px;
+  letter-spacing: -0.03em;
+}
+
+@media (width >= 768px) {
+  .cards.icons.compact .cards-icons-card { padding-bottom: 36px; }
+
+  /* (768–1023: the 14px icon sits in a taller line box on the source — 3px more above and
+     below it) */
+  .cards.icons.compact .cards-icons-image { padding-block: 15px; }
+
+  .cards.icons.compact .cards-icons-image img { width: 14px; }
+
+  .cards.icons.compact .cards-icons-card p:not(.cards-icons-image) {
+    font-size: 14px;
+    line-height: 16.8px;
+  }
+}
+
+@media (width >= 1024px) {
+  .cards.icons.compact .cards-icons-image { padding-block: 12px; }
+
+  .cards.icons.compact .cards-icons-image img { width: 22px; }
+
+  .cards.icons.compact .cards-icons-card p:not(.cards-icons-image) {
+    font-size: 16px;
+    line-height: 19.2px;
+  }
+}
+
+@media (width >= 1280px) {
+  .cards.icons.compact .cards-icons-image img { width: calc((100cqw + 48px) / 12); }
+
+  .cards.icons.compact .cards-icons-card :is(h2, h3, h4) { line-height: 21.6px; }
+}
+
+/* ---------------------------------------------------------- pricing packages --
+   The package cards (coachtennis "Packages for Every Tennis Coach"; `packages` option of
+   pricing — its own markup, no tab UI). Source (measured 375 / 768 / 1024 / 1280 / 1440):
+   one column below 1024, four from 1024, cards 24px apart, 8px (12px from 768) inside
+   the cards grid; card 1px white, radius 20, #131313 (the highlighted tier #0d1522),
+   content 8px (12px) in. Top to bottom: tier icon (40px) + name 62px down (the label pill
+   instead on the highlighted tier, 12px down, then 24px), price 24px under the icon, tagline
+   24px under the price, CTA 66px under the tagline (50 on the highlighted tier), features
+   66px under the CTA, 26px apart, 38px of card under the last one. Name Graphik Semibold
+   16/19.2 (18/21.6 from 1280) in the tier accent, 10px after the icon, 0.6em down; price
+   USTA Sans 56/56, period 14px #a8a8a8; tagline USTA Sans 14/14 (18/18 from 1280); CTA /
+   label Graphik Semibold 14 → 16 (768) → 18px (1280), line 20, 40px tall, 14px side padding (280px minimum
+   on phones), CTA 2px accent outline + accent text, radius 12 (filled on the highlighted
+   tier), 120px minimum from 768, label a lime pill (16px side padding); labels at normal
+   tracking (the source's 1px sits on the button box, its label resets it); features Graphik 14/18 with the accent check (20px) 30px in.
+   Equal heights per row from 1024. Standardised: the source's per-card blank lines between
+   some features and its trailing spacers (cards 0–16px apart in height) are not copied. */
+.cards.pricing.packages > ul {
+  grid-template-columns: 1fr;
+  padding: 24px 8px; /* the cards container's 12px + the tier column's 12px */
+}
+
+.cards.pricing.packages .cards-packages-card {
+  --packages-accent: #fff;
+  --packages-check: url("../../icons/check-white.png");
+
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 62px 8px 38px;
+  border: 1px solid #fff;
+  border-radius: 20px;
+  background: #131313;
+  color: #fff;
+}
+
+.cards.pricing.packages .cards-packages-blue {
+  --packages-accent: #0373f3;
+  --packages-check: url("../../icons/check-blue.png");
+}
+
+/* (the source blue on the #131313 card is 4.2:1 — the name text takes the nearest blue that
+   meets WCAG AA 4.5:1; the outline, label and checks keep #0373f3) */
+.cards.pricing.packages .cards-packages-blue .cards-packages-name { color: #167cf4; }
+
+.cards.pricing.packages .cards-packages-lime {
+  --packages-accent: var(--usta-lime);
+  --packages-check: url("../../icons/check-lime.png");
+}
+
+.cards.pricing.packages .cards-packages-green {
+  --packages-accent: #a4ee90;
+  --packages-check: url("../../icons/check-green.png");
+}
+
+.cards.pricing.packages .cards-packages-card.featured {
+  padding-top: 12px;
+  background: #0d1522;
+}
+
+.cards.pricing.packages .cards-packages-card :where(p, h1, h2, h3, h4, h5, h6, ul) { margin: 0; }
+
+.cards.pricing.packages .cards-packages-label {
+  align-self: center;
+  box-sizing: border-box;
+  min-width: 280px;
+  max-width: 100%;
+  margin-bottom: 24px;
+  padding: 10px 16px;
+  border-radius: 9999px;
+  background: var(--usta-lime);
+  color: #000;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: normal; /* the source's 1px sits on the button box; its label resets it */
+  text-align: center;
+}
+
+.cards.pricing.packages .cards-packages-tier {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.cards.pricing.packages .cards-packages-icon {
+  flex: 0 0 40px;
+  line-height: 0;
+}
+
+.cards.pricing.packages .cards-packages-icon :is(picture, img) {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+.cards.pricing.packages .cards-packages-name {
+  margin-top: 0.6em;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 19.2px;
+  letter-spacing: normal;
+  color: var(--packages-accent);
+}
+
+.cards.pricing.packages .cards-packages-price {
+  margin-top: 24px;
+  font-family: var(--heading-font-family);
+  font-weight: 700;
+  font-size: 56px;
+  line-height: 56px;
+  color: #fff;
+}
+
+.cards.pricing.packages .cards-packages-per {
+  font-size: 14px;
+  line-height: 14px;
+  color: #a8a8a8;
+}
+
+.cards.pricing.packages .cards-packages-tagline {
+  margin-top: 24px;
+  font-family: var(--heading-font-family);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 14px;
+  letter-spacing: normal;
+  color: #fff;
+}
+
+.cards.pricing.packages .cards-packages-cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 66px;
+}
+
+.cards.pricing.packages .featured .cards-packages-cta { margin-top: 50px; }
+
+.cards.pricing.packages a.cards-packages-button:any-link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 280px;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border: 2px solid var(--packages-accent);
+  border-radius: 12px;
+  background: #000;
+  color: var(--packages-accent);
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: normal;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cards.pricing.packages .featured a.cards-packages-button:any-link {
+  background: var(--packages-accent);
+  color: #000;
+}
+
+.cards.pricing.packages a.cards-packages-button:hover {
+  background: var(--packages-accent);
+  color: #000;
+}
+
+.cards.pricing.packages .featured a.cards-packages-button:hover {
+  border-color: #fff;
+  background: #fff;
+}
+
+.cards.pricing.packages a.cards-packages-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.cards.pricing.packages .cards-packages-features {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  margin-top: 66px;
+  padding: 0;
+  list-style: none;
+}
+
+.cards.pricing.packages .cards-packages-features li {
+  padding-left: 30px;
+  background: var(--packages-check) left -1px / 20px 20px no-repeat;
+  font-family: var(--body-font-family);
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: normal;
+  color: #fff;
+}
+
+@media (width >= 768px) {
+  .cards.pricing.packages > ul { padding-inline: 12px; }
+
+  .cards.pricing.packages .cards-packages-label,
+  .cards.pricing.packages a.cards-packages-button:any-link { font-size: 16px; }
+
+  .cards.pricing.packages .cards-packages-card { padding-inline: 12px; }
+
+  .cards.pricing.packages .cards-packages-label { min-width: 0; }
+
+  .cards.pricing.packages a.cards-packages-button:any-link { min-width: 120px; }
+}
+
+@media (width >= 1024px) {
+  .cards.pricing.packages > ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (width >= 1280px) {
+  .cards.pricing.packages .cards-packages-label,
+  .cards.pricing.packages a.cards-packages-button:any-link { font-size: 18px; }
+
+  .cards.pricing.packages .cards-packages-name {
+    font-size: 18px;
+    line-height: 21.6px;
+  }
+
+  .cards.pricing.packages .cards-packages-tagline {
+    font-size: 18px;
+    line-height: 18px;
+  }
 }

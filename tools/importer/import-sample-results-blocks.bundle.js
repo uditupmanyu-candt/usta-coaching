@@ -24,6 +24,23 @@ var CustomImportScript = (() => {
     default: () => import_sample_results_blocks_default
   });
 
+  // tools/importer/parsers/feature-options.js
+  function cropOptions(imgComp) {
+    if (!imgComp) return [];
+    const cls2 = imgComp.className || "";
+    const opts = [];
+    const crop = (cls2.match(/image--aspect-ration--((?:landscape|portrait)(?:-\d)?)(?=\s|$)/) || [])[1];
+    if (crop) opts.push(crop);
+    const pos = (cls2.match(/image--position--(center|bottom)(?=\s|$)/) || [])[1];
+    if (crop && pos) opts.push(`image-${pos}`);
+    return opts;
+  }
+  function featureOptions(imgComp) {
+    if (!imgComp) return [];
+    const span = ((imgComp.className || "").match(/aem-GridColumn--default--(\d+)/) || [])[1];
+    return [...span && span !== "6" && span !== "12" ? [`media-${span}`] : [], ...cropOptions(imgComp)];
+  }
+
   // tools/importer/transformers/coaching-usta-cleanup.js
   var TransformHook = {
     beforeTransform: "beforeTransform",
@@ -141,7 +158,7 @@ var CustomImportScript = (() => {
   // tools/importer/import-landing-page-v1.js
   var TEMPLATE = "landing-page";
   var BASE = "https://www.ustacoaching.com";
-  var PAGE_THEMES = { "/home/courses": "course-catalog" };
+  var PAGE_THEMES = { "/home/courses": "course-catalog", "/home/news": "news-listing", "/home/news/search-results": "news-search", "/maintenance-page": "maintenance", "/home/about": "about", "/home/membership-benefits/coaching-membership-terms-and-conditions": "terms" };
   var themeOf = (pagePath) => PAGE_THEMES[pagePath.replace(/^\/(en|es)(?=\/)/, "")] || "";
   var IMAGE_PAIR_THEMES = ["course-catalog"];
   var el = (document, tag, html) => {
@@ -221,7 +238,7 @@ var CustomImportScript = (() => {
     return m ? Number(m[1]) : 0;
   };
   var isUstaSans = (c) => /text--font-family--usta-sans/.test(c.className || "");
-  function textEls(c, document, { headingLevel, plain } = {}) {
+  function textEls(c, document, { headingLevel, plain, titleIntro } = {}) {
     const cmp = c.querySelector(".cmp-text") || c;
     const out = [];
     const size = fontSize(c);
@@ -235,11 +252,18 @@ var CustomImportScript = (() => {
       });
       return out;
     }
+    const isLimeRun = (sp) => /207,\s*255,\s*[58]\b|#cfff0[58]/i.test(sp.getAttribute("style"));
+    const statement = !headingLevel && !isUstaSans(c) && [...cmp.querySelectorAll("span[style]")].some(isLimeRun) && [...cmp.querySelectorAll(":scope > p")].every((q) => !norm(q.textContent) || norm(q.textContent) === norm([...q.querySelectorAll(":scope > b, :scope > strong")].map((x) => x.textContent).join("")));
+    if (statement) c.setAttribute("data-statement", "");
     cmp.querySelectorAll("span[style]").forEach((sp) => {
-      if (/207,\s*255,\s*[58]\b|#cfff0[58]/i.test(sp.getAttribute("style"))) {
+      if (isLimeRun(sp)) {
         const em = el(document, "em");
         em.append(...sp.childNodes);
         sp.replaceWith(em);
+      } else if (statement && /3,\s*115,\s*243\b|#0373f3/i.test(sp.getAttribute("style"))) {
+        const u = el(document, "u");
+        u.append(...sp.childNodes);
+        sp.replaceWith(u);
       }
     });
     let prevP = null;
@@ -284,7 +308,7 @@ var CustomImportScript = (() => {
         k = h2;
       }
       prevH = /^H[1-6]$/.test(k.tagName) ? k : null;
-      if (k.tagName === "P" && (headingLevel || size >= 32 || isUstaSans(c) && !size)) {
+      if (k.tagName === "P" && !statement && (headingLevel || size >= 32 || isUstaSans(c) && !size)) {
         const lvl = headingLevel || (size >= 40 || isUstaSans(c) ? 2 : 3);
         if (prevPH && prevPH.tagName === `H${lvl}`) {
           prevPH.append(el(document, "br"), ...k.childNodes);
@@ -311,6 +335,14 @@ var CustomImportScript = (() => {
     const style = { 24: "lead", 18: "subhead" }[size];
     if (style && !plain && !isUstaSans(c) && !headingLevel && out.length && out.every((k) => k.tagName === "P")) {
       const opts = [style, .../cmp-text--alignment-center/.test(c.className) ? ["center"] : []];
+      if (titleIntro && /text--font-family--graphic-semibold/.test(c.className)) {
+        out.forEach((k) => {
+          if (!k.textContent.replace(/\u200b/g, "").trim()) return;
+          const b = el(document, "strong");
+          b.append(...k.childNodes);
+          k.append(b);
+        });
+      }
       return [block(document, `Text Style (${opts.join(", ")})`, [[out]])];
     }
     return out;
@@ -378,6 +410,42 @@ var CustomImportScript = (() => {
     return ul;
   }
   var isListRow = (c) => isText(c) && !!c.querySelector(".cmp-text__image-and-paragraph");
+  var isBgPanel = (s) => {
+    const c = s.querySelector(".cmp-container");
+    return !!c && c.hasAttribute("data-desktop-background-image");
+  };
+  var hasCentredTitle = (s) => deep(s).some((c) => isText(c) && isUstaSans(c) && cls(c, "cmp-text--alignment-center") && norm(c.textContent));
+  var isDefaultHero = (s) => isBgPanel(s) && hasCentredTitle(s) && deep(s).some((c) => isButton(c) || isImage(c));
+  var isCourseCard = (c) => isContainer(c) && /container--border--white/.test(c.className) && !!c.querySelector(".cmp-container[data-desktop-background-image]") && deep(c).some((t) => isText(t) && norm(t.textContent));
+  var isPersonCard = (c) => kind(c) === "aem-person-card" && !!c.querySelector(".v-person-card");
+  var isPhotoTile = (k) => isImage(k) || isContainer(k) && !!k.querySelector(".cmp-container[data-desktop-background-image]") && !deep(k).some((t) => isText(t) && norm(t.textContent));
+  var isBoardRow = (c) => isContainer(c) && components(c).some(isPhotoTile) && components(c).some((k) => isContainer(k) && /container--border--white/.test(k.className) && deep(k).some((t) => isText(t) && norm(t.textContent)));
+  var isLinkedLogo = (c) => isImage(c) && !!c.querySelector("a.cmp-image__link img");
+  var isContactCard = (c) => isContainer(c) && c.getAttribute("data-bg-color") === "rgb(255, 255, 255)" && deep(c).some((t) => isText(t) && !!t.querySelector("h1, h2, h3, h4")) && deep(c).some(isButton);
+  var allContainers = (s) => {
+    const out = [];
+    const walk = (e) => components(e).forEach((c) => {
+      if (isContainer(c)) {
+        out.push(c);
+        walk(c);
+      }
+    });
+    walk(s);
+    return out;
+  };
+  var quoteCards = (s) => {
+    const full = [...s.querySelectorAll(".container--inner-full-height")].filter((c) => c.querySelector("i, em"));
+    if (full.length >= 2) return full;
+    return [...s.querySelectorAll(".container--border--gray")].filter((c) => c.querySelector("i, em") && !c.querySelector(".container--border--gray"));
+  };
+  var FORMSTACK_SHEETS = { flag_coach_profile: "/forms/flag-form.json" };
+  var isPackageTier = (c) => isContainer(c) && /container--border--white/.test(c.className) && components(c).some((t) => isText(t) && fontSize(t) === 56) && components(c).some(isButton);
+  var PACKAGE_ACCENTS = { "#0373F3": "blue", "#CFFF05": "lime", "#A4EE90": "green" };
+  var isStat = (c) => isContainer(c) && components(c).filter((t) => isText(t) && norm(t.textContent)).length === 2 && isUstaSans(components(c).find(isText)) && !components(c).some((t) => isImage(t) || isButton(t));
+  var isLooseRunBefore = (s) => {
+    const p = s.previousElementSibling;
+    return !!p && p.hasAttribute("data-loose-text") && !p.hasAttribute("data-heading-only");
+  };
   var isTopicCard = (c) => {
     const k = components(c).filter((x) => kind(x) !== "separator");
     return k.length >= 2 && k.every(isText);
@@ -401,6 +469,82 @@ var CustomImportScript = (() => {
     return p;
   };
   var slugOf = (t) => norm(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  var COURSES_URL = "/en/home/courses";
+  var imgOf = (document, src) => {
+    if (!src) return null;
+    const img = el(document, "img");
+    img.src = src.currentSrc || src.getAttribute("src") || src.getAttribute("data-src") || "";
+    img.alt = src.getAttribute("alt") || "";
+    return img;
+  };
+  var pWrap = (document, node) => {
+    const p = el(document, "p");
+    p.append(node);
+    return p;
+  };
+  var parasOf = (document, root) => (root ? [...root.querySelectorAll("p")] : []).filter((p) => norm(p.textContent)).map((p) => {
+    const q = el(document, "p");
+    q.innerHTML = p.innerHTML.replace(/&nbsp;/g, " ");
+    q.querySelectorAll("u").forEach((u) => u.replaceWith(...u.childNodes));
+    return q;
+  });
+  function courseRow(c, document, fmt) {
+    const t = (sel) => norm((c.querySelector(sel) || {}).textContent);
+    const count = t(".v-course__eyebrow");
+    const title = t(".v-course__name");
+    const badge = imgOf(document, c.querySelector(".v-course__badge img"));
+    const desc = parasOf(document, c.querySelector(".v-course__additional-content .v-course__description") || c.querySelector(".v-course__description"));
+    const mods = [...c.querySelectorAll(".v-course__module-text")].map((m) => norm(m.textContent)).filter(Boolean);
+    const list = el(document, fmt === "pathway" ? "ul" : "ol");
+    mods.forEach((m) => {
+      const li = el(document, "li");
+      li.textContent = m;
+      list.append(li);
+    });
+    const tail = mods.length ? [list] : [];
+    if (fmt === "pathway") {
+      const h3 = el(document, "h3");
+      h3.textContent = title;
+      return [[badge || ""], [...count ? [para(document, count)] : [], h3, ...desc, ...tail]];
+    }
+    return [[para(document, count ? `${title} \u2014 ${count}` : title)], [...badge ? [pWrap(document, badge)] : [], ...desc, ...tail]];
+  }
+  function footerRow(scope, document) {
+    const btn = [...scope.querySelectorAll(".v-course-list button, .v-course-list a")].find((b) => /^View /i.test(norm(b.textContent)));
+    if (!btn) return null;
+    const a = el(document, "a");
+    a.href = btn.getAttribute("href") || COURSES_URL;
+    a.textContent = norm(btn.textContent);
+    return [[a]];
+  }
+  function certificationBlock(acc, document) {
+    const grid = [...acc.querySelectorAll(".aem-course-list")].some((l) => !/courses--full-width/.test(l.className));
+    const fmt = grid ? "pathway" : "timeline";
+    const logo = imgOf(document, acc.querySelector(".v-classification-accordion-content__image img"));
+    const intro = parasOf(document, acc.querySelector(".v-classification-accordion-content__description"));
+    const meta = [...acc.querySelectorAll(".v-classification-accordion-content__info .text")].map((t) => parasOf(document, t)).filter((ps) => ps.length);
+    const rows = [];
+    if (fmt === "pathway") {
+      rows.push([[logo || ""], intro]);
+      if (meta.length) rows.push(meta.map((ps) => ps));
+    } else {
+      const head = [...logo ? [pWrap(document, logo)] : [], ...intro];
+      meta.forEach(([label, ...values]) => {
+        const h4 = el(document, "h4");
+        h4.innerHTML = label.innerHTML;
+        head.push(h4, ...values);
+      });
+      rows.push([head]);
+    }
+    const area = acc.querySelector(".v-classification-accordion__modules") || acc;
+    [...area.querySelectorAll(".text, .aem-course-list")].filter((n) => !n.closest(".v-course")).forEach((n) => {
+      if (n.classList.contains("aem-course-list")) n.querySelectorAll(".v-course").forEach((c) => rows.push(courseRow(c, document, fmt)));
+      else if (fmt === "pathway" && norm(n.textContent)) rows.push([parasOf(document, n)]);
+    });
+    const foot = footerRow(acc, document);
+    if (foot) rows.push(foot);
+    return block(document, `Accordion (${fmt})`, rows);
+  }
   var isPromoCard = (c) => isContainer(c) && /container--border--white/.test(c.className) && deep(c).some(isButton) && deep(c).filter(isText).length >= 2 && !deep(c).some(isImage);
   function promoBlock(cards, document, pagePath) {
     const rows = cards.map((card) => {
@@ -477,6 +621,12 @@ var CustomImportScript = (() => {
     }
     return out;
   }
+  var heading80 = (s, pagePath) => {
+    if (themeOf(pagePath)) return false;
+    const t = comps(s).filter((c) => isText(c) && norm(c.textContent));
+    const i = t.findIndex((c) => !!c.querySelector("h1") && fontSize(c) === 80);
+    return i >= 0 && !!t[i + 1] && !t[i + 1].querySelector("h1, h2, h3") && centredSpan(t[i + 1]) > 0;
+  };
   function centredSpan(c) {
     const n = Number(((c.className || "").match(/aem-GridColumn--default--(\d+)\b/) || [])[1]);
     const off = Number(((c.className || "").match(/aem-GridColumn--offset--default--(\d+)\b/) || [])[1]);
@@ -485,6 +635,17 @@ var CustomImportScript = (() => {
   function emitSection(s, { document, pagePath }) {
     const out = [];
     const lead = [];
+    if (heading80(s, pagePath)) {
+      const t = comps(s).filter((c) => isText(c) && norm(c.textContent));
+      const i = t.findIndex((c) => !!c.querySelector("h1") && fontSize(c) === 80);
+      const [title, intro] = [t[i], t[i + 1]];
+      const titleNodes = textEls(title, document);
+      title.remove();
+      const introNodes = textEls(intro, document, { titleIntro: true });
+      intro.remove();
+      out.push({ name: "heading", nodes: titleNodes, styles: ["center", "narrow-12", "heading-80"] });
+      out.push({ name: "heading", nodes: introNodes, styles: ["center", `narrow-${centredSpan(intro)}`] });
+    }
     let wrap = s;
     let padded = null;
     for (let guard = 0; guard < 6 && wrap; guard += 1) {
@@ -503,13 +664,17 @@ var CustomImportScript = (() => {
       const next = texts[texts.indexOf(c) + 1];
       return cls(c, "cmp-text--alignment-center") && isUstaSans(c) && !!next && !cls(next, "cmp-text--alignment-center");
     };
-    for (const c of comps(s)) {
-      if (!lead.length && kind(c) === "separator") continue;
-      if (isText(c) && centredLead(c)) lead.push(c);
-      else break;
+    if (!(isBgPanel(s) && deep(s).some(isButton)) && !isDefaultHero(s)) {
+      for (const c of comps(s)) {
+        if (!lead.length && kind(c) === "separator") continue;
+        if (isText(c) && centredLead(c)) lead.push(c);
+        else break;
+      }
     }
     const rest = comps(s).filter((c) => !lead.includes(c) && kind(c) !== "separator");
-    if (lead.length && rest.length) {
+    const headingOnly = lead.length && !rest.length && s.hasAttribute("data-loose-text") && !!s.nextElementSibling && isContainer(s.nextElementSibling);
+    if (headingOnly) s.setAttribute("data-heading-only", "");
+    if (lead.length && (rest.length || headingOnly)) {
       const n = centredSpan(lead[0]) || 12;
       const nodes2 = [];
       lead.forEach((c) => {
@@ -529,13 +694,23 @@ var CustomImportScript = (() => {
     });
     const deepTexts = deep(s).filter((c) => isText(c) && norm(c.textContent));
     const firstText = deepTexts.find((c) => !(isUstaSans(c) && !cls(c, "cmp-text--alignment-center"))) || deepTexts[0];
-    const centred = !!firstText && cls(firstText, "cmp-text--alignment-center") || out.length && out[0].styles.includes("center") && !out[0].styles.includes("narrow-12");
+    const ownLeft = s.hasAttribute("data-loose-run") && !!firstText && /^(left|start)$/.test(firstText.getAttribute("data-align") || "");
+    const centred = !!firstText && cls(firstText, "cmp-text--alignment-center") || !ownLeft && out.length && out[0].styles.includes("center") && !out[0].styles.includes("narrow-12");
+    const firstCopy = comps(s).find((c) => isText(c) && norm(c.textContent));
     const nodes = k ? k.emit(s, { document, pagePath }) : defaultContent(s, document, pagePath);
     const styles = [];
     if (centred && !(k && /^(hero|banner|video)/.test(k.name))) styles.push("center");
+    if (k && typeof k.styles === "function") styles.push(...k.styles(s));
     const leadText = comps(s).find((c) => isText(c) && norm(c.textContent));
     if (!out.length && leadText && isUstaSans(leadText) && fontSize(leadText) === 64 && !(k && /^(hero|banner)/.test(k.name))) styles.push("heading-64");
+    if (!out.length && !themeOf(pagePath) && firstCopy && isUstaSans(firstCopy) && fontSize(firstCopy) === 80 && !(k && /^(hero|banner)/.test(k.name))) styles.push("heading-80");
     styles.push(...inset);
+    const statement = deep(s).find((c) => c.hasAttribute("data-statement") && fontSize(c) === 32);
+    if (statement) {
+      styles.push("statement-32");
+      const span = [statement, statement.parentElement && statement.parentElement.closest(".aem-GridColumn")].filter(Boolean).map((e) => e.className).join(" ");
+      if (/aem-GridColumn--default--10\b/.test(span) && /aem-GridColumn--offset--default--1\b/.test(span) && !/aem-GridColumn--desktop-small--(?!12\b)\d+/.test(span)) styles.push("narrow");
+    }
     const m36 = (e) => !!e && (e.hasAttribute("data-margin-36") || /container--top-margin--36\b/.test(e.className || "") && !/container--border-radius--/.test(e.className) && !e.getAttribute("data-bg"));
     if (m36(s) || m36(padded) || [...s.children].some((c) => c.hasAttribute("data-margin-36"))) {
       styles.push("spacing-36");
@@ -545,7 +720,7 @@ var CustomImportScript = (() => {
       styles.push("inset-12");
       if (out.length && out[0].name === "heading") out[0].styles.push("inset-12");
     }
-    const join = !!k && (typeof k.joinPrevious === "function" ? k.joinPrevious(s) : !!k.joinPrevious);
+    const join = !!k && !out.length && (typeof k.joinPrevious === "function" ? k.joinPrevious(s) : !!k.joinPrevious);
     out.push({ name: k ? k.name : "default", nodes, styles, join });
     return out;
   }
@@ -573,6 +748,38 @@ var CustomImportScript = (() => {
       name: "course-filter",
       match: (s) => !!s.querySelector(".v-course-list__top-filters-wrapper"),
       emit: (s, { document }) => [block(document, "Course Filter", [[""]])]
+    },
+    {
+      // certification fragments (learning-pathway: Development badge, Professional, Specialist,
+      // Master — collapsed course accordions) with the headings and intros between them, in
+      // source order: each fragment → Accordion (pathway / timeline, as on the results pages);
+      // the 80px section heading stays an h2 (the page title is the page's one h1); its
+      // Graphik Semibold intro → a bold Text Style run (as under a page title)
+      name: "certifications",
+      match: (s) => !!s.querySelector(".v-classification-accordion"),
+      emit: (s, { document, pagePath }) => {
+        const out = [];
+        comps(s).forEach((c) => {
+          if (kind(c) === "separator") return;
+          const acc = c.querySelector(".v-classification-accordion");
+          if (acc) {
+            out.push(certificationBlock(acc, document));
+            return;
+          }
+          if (isText(c)) {
+            textEls(c, document, { titleIntro: true }).forEach((k) => {
+              if (k.tagName !== "H1") {
+                out.push(k);
+                return;
+              }
+              const h2 = el(document, "h2");
+              h2.append(...k.childNodes);
+              out.push(h2);
+            });
+          } else if (isContainer(c)) out.push(...defaultContent(c, document, pagePath));
+        });
+        return out;
+      }
     },
     {
       // certification cost cards (Vue v-cost-card) → Cards (comparison): one row per tier
@@ -655,11 +862,460 @@ var CustomImportScript = (() => {
       ]
     },
     {
+      // the package cards built from plain containers (coachtennis: 3+ white-outlined tier
+      // containers, each with a 56px USTA Sans price and a CTA) → Cards (pricing, packages):
+      // one row per tier — cell 1: [label] · icon · tier name (h3) · price · tagline (h4) · CTA ·
+      // feature list; cell 2: the tier accent (from the CTA's author colour: blue / lime / green,
+      // white = none). The section joins the heading + intro run before it (one section).
+      name: "cards-packages",
+      joinPrevious: (s) => isLooseRunBefore(s),
+      match: (s) => comps(s).filter(isPackageTier).length >= 3,
+      emit: (s, { document, pagePath }) => {
+        const rows = comps(s).filter(isPackageTier).map((t) => {
+          const cell = [];
+          const items = [];
+          let accent = "";
+          components(t).forEach((c) => {
+            if (isButton(c)) {
+              const a = c.querySelector("a, button");
+              if (!a || !a.getAttribute("href")) {
+                if (norm(c.textContent)) cell.push(para(document, norm(c.textContent)));
+                return;
+              }
+              const color = ((a.getAttribute("style") || "").match(/border-color:\s*(#[0-9a-f]{6})/i) || [])[1] || "";
+              accent = PACKAGE_ACCENTS[color.toUpperCase()] || "";
+              const b = buttonEl(c, document, pagePath);
+              if (b) {
+                const p = el(document, "p");
+                p.append(b.querySelector("a"));
+                cell.push(p);
+              }
+              return;
+            }
+            if (!isText(c) || !norm(c.textContent)) return;
+            const img = c.querySelector(".cmp-text__image");
+            if (fontSize(c) === 56) cell.push(para(document, norm(c.textContent)));
+            else if (/text--style--uppercase/.test(c.className)) {
+              const h = el(document, "h4");
+              h.textContent = norm(c.textContent);
+              cell.push(h);
+            } else if (/graphic-semibold/.test(c.className)) {
+              if (img) {
+                const p = el(document, "p");
+                const i = el(document, "img");
+                i.src = img.getAttribute("src");
+                i.alt = "";
+                p.append(i);
+                cell.push(p);
+              }
+              const h = el(document, "h3");
+              h.textContent = norm(c.textContent);
+              cell.push(h);
+            } else {
+              const li = el(document, "li");
+              li.textContent = norm(c.textContent);
+              items.push(li);
+            }
+          });
+          if (items.length) {
+            const ul = el(document, "ul");
+            ul.append(...items);
+            cell.push(ul);
+          }
+          return [cell, accent];
+        });
+        return [block(document, "Cards (pricing, packages)", rows)];
+      }
+    },
+    {
+      // a grey-gradient strip of figures (coachtennis "16,700+ Community members" …): 2+
+      // containers, each a USTA Sans figure over a label → Banner (stats): one row, one cell per
+      // figure (figure paragraph + label paragraph)
+      name: "banner-stats",
+      match: (s) => s.getAttribute("data-bg") === "gradient" && comps(s).filter(isStat).length >= 2,
+      emit: (s, { document }) => {
+        const cells = comps(s).filter(isStat).map((c) => components(c).filter((t) => isText(t) && norm(t.textContent)).map((t) => para(document, norm(t.textContent))));
+        return [block(document, "Banner (stats)", [cells])];
+      }
+    },
+    {
+      // icon cards with photo tiles between them, all on one equal-height grid (coachtennis
+      // "Why Join USTA Coaching?": card · photo · card / photo · card · photo) → Cards (icons):
+      // one row per tile in source order — a card row (icon paragraph, title, copy) or a
+      // photo row (the image alone); the source's narrow-text card preset → `compact`. Joins
+      // the heading + intro run before it.
+      name: "cards-icons-tiles",
+      joinPrevious: (s) => isLooseRunBefore(s),
+      match: (s) => {
+        const d = comps(s);
+        return d.some(isImage) && d.filter((c) => isContainer(c) && /container--padding--24px/.test(c.className) && components(c).some(isImage) && components(c).some(isText)).length >= 2;
+      },
+      emit: (s, { document }) => {
+        const rows = [];
+        comps(s).forEach((c) => {
+          if (isImage(c)) {
+            const i = imageEl(c, document);
+            if (i) rows.push([[i]]);
+            return;
+          }
+          if (!isContainer(c)) return;
+          const cc = components(c);
+          const icon = imageEl(cc.find(isImage), document);
+          const iconP = el(document, "p");
+          if (icon) iconP.append(icon);
+          const texts = cc.filter((t) => isText(t) && norm(t.textContent));
+          const body = [iconP];
+          texts.forEach((t, i) => {
+            if (i === 0) {
+              const h = el(document, "h3");
+              h.textContent = norm(t.textContent);
+              body.push(h);
+            } else body.push(...textEls(t, document));
+          });
+          rows.push([body]);
+        });
+        const compact = comps(s).some((c) => isContainer(c) && components(c).some((t) => isText(t) && /text--letter-spacing--narrow/.test(t.className)));
+        const opts = [...compact ? ["compact"] : [], ...cropOptions(comps(s).find(isImage))];
+        return [block(document, opts.length ? `Cards (icons, ${opts.join(", ")})` : "Cards (icons)", rows)];
+      }
+    },
+    {
+      // about "OUR LEADERSHIP": the section heading, then per group its heading + the executive
+      // person cards (→ Cards (profile): photo | name, title, short bio, "Bio", full bio — the
+      // source shows ONE description, clamped at rest and full when open, so it is written in
+      // both places) or the board-member rows (→ Columns (profile): photo | name, the role
+      // lines in italic (the lime subtitle), bio, tags list)
+      name: "about-profiles",
+      match: (s) => !!s.querySelector(".aem-person-card .v-person-card") || allContainers(s).filter(isBoardRow).length >= 2,
+      emit: (s, { document }) => {
+        const out = [];
+        let group = null;
+        const flush = () => {
+          if (group && group.rows.length) out.push(block(document, group.name, group.rows));
+          group = null;
+        };
+        const add = (name, row) => {
+          if (!group || group.name !== name) {
+            flush();
+            group = { name, rows: [] };
+          }
+          group.rows.push(row);
+        };
+        const p = (text) => para(document, text);
+        let walk = null;
+        const visit = (c) => {
+          if (isPersonCard(c)) {
+            const card = c.querySelector(".v-person-card");
+            const name = norm(card.querySelector(".v-person-card__name")?.textContent);
+            const url = ((card.querySelector(".v-person-card__image")?.getAttribute("style") || "").match(/url\(["']?([^"')]+)["']?\)/) || [])[1];
+            const img = el(document, "img");
+            if (url) img.src = url;
+            img.alt = name;
+            const h = el(document, "h3");
+            h.textContent = name;
+            const body = [h];
+            const title = norm(card.querySelector(".v-person-card__title")?.textContent);
+            if (title) body.push(p(title));
+            let props = {};
+            try {
+              props = JSON.parse(c.getAttribute("data-person-props") || "{}");
+            } catch (e) {
+              props = {};
+            }
+            const texts = (h2) => [...el(document, "div", h2 || "").querySelectorAll("p")].map((q) => norm(q.textContent)).filter(Boolean);
+            const rendered = [...card.querySelectorAll(".v-person-card__description p")].map((q) => norm(q.textContent)).filter(Boolean);
+            const short = texts(props.short).length ? texts(props.short) : rendered;
+            const long = texts(props.long).length ? texts(props.long) : short;
+            short.forEach((t) => body.push(p(t)));
+            const label = el(document, "h4");
+            label.textContent = norm(card.querySelector(".v-person-card__subtitle")?.textContent) || "Bio";
+            body.push(label);
+            long.forEach((t) => body.push(p(t)));
+            add("Cards (profile)", [url ? img : "", body]);
+          } else if (isBoardRow(c)) {
+            const tile = components(c).find(isPhotoTile);
+            const cardC = components(c).find((k) => isContainer(k) && /container--border--white/.test(k.className));
+            const texts = deep(cardC).filter((t) => isText(t) && norm(t.textContent));
+            const name = norm(texts[0]?.textContent);
+            let img = null;
+            if (isImage(tile)) img = imageEl(tile, document);
+            else {
+              img = el(document, "img");
+              img.src = tile.querySelector(".cmp-container[data-desktop-background-image]").getAttribute("data-desktop-background-image");
+              img.alt = "";
+            }
+            if (img && !img.getAttribute("alt")) img.setAttribute("alt", `${name} headshot`);
+            const h = el(document, "h3");
+            h.textContent = name;
+            const body = [h];
+            const role = texts.find((t, i) => i > 0 && /graphic-semibold/.test(t.className));
+            if (role) {
+              const q = el(document, "p");
+              const em = el(document, "em");
+              [...role.querySelectorAll("p")].map((x) => norm(x.textContent)).filter(Boolean).forEach((t, i) => {
+                if (i) em.append(el(document, "br"));
+                em.append(t);
+              });
+              q.append(em);
+              body.push(q);
+            }
+            texts.filter((t, i) => i > 0 && t !== role).forEach((t) => body.push(...textEls(t, document, { plain: true })));
+            const tags = [...cardC.querySelectorAll(".aem-tags__tag")].map((x) => norm(x.textContent)).filter(Boolean);
+            if (tags.length) {
+              const ul = el(document, "ul");
+              tags.forEach((t) => {
+                const li = el(document, "li");
+                li.textContent = t;
+                ul.append(li);
+              });
+              body.push(ul);
+            }
+            flush();
+            out.push(block(document, "Columns (profile)", [[img || "", body]]));
+            components(c).filter(isBoardRow).forEach(visit);
+          } else if (isContainer(c) && c.getAttribute("data-bg-color") === "rgb(255, 255, 255)" && components(c).filter((t) => isText(t) && norm(t.textContent)).length === 1 && !deep(c).some((t) => isImage(t) || isButton(t))) {
+            flush();
+            const t = components(c).find((x) => isText(x) && norm(x.textContent));
+            out.push(block(document, "Text Style (bar)", [[textEls(t, document, { headingLevel: 3 })]]));
+          } else if (isContainer(c)) walk(c);
+          else if (isText(c) && norm(c.textContent)) {
+            flush();
+            out.push(...textEls(c, document));
+          }
+        };
+        walk = (e) => components(e).forEach(visit);
+        walk(s);
+        flush();
+        return out;
+      }
+    },
+    {
+      // about "OUR PURPOSE": a section heading over 3+ text-only cards (title + copy) → the
+      // heading, then Cards (text): one row per card, title (h3) + copy
+      name: "cards-text-grid",
+      // (only the purpose structure: a 64px USTA Sans section heading over cards whose first
+      // text is a short Graphik Semibold title — quote cards and date rows stay theirs)
+      match: (s) => {
+        if (deep(s).some((c) => isImage(c) || isButton(c))) return false;
+        if (!deep(s).some((t) => isText(t) && isUstaSans(t) && fontSize(t) === 64)) return false;
+        const cards = allContainers(s).filter(isTopicCard);
+        return cards.length >= 3 && cards.every((c) => {
+          const t = components(c).find((k) => isText(k) && norm(k.textContent));
+          return !!t && /graphic-semibold/.test(t.className) && norm(t.textContent).length < 80;
+        });
+      },
+      emit: (s, { document }) => {
+        const cards = allContainers(s).filter(isTopicCard);
+        const out = [];
+        deep(s).filter((t) => isText(t) && norm(t.textContent) && !cards.some((c) => c.contains(t))).forEach((t) => out.push(...textEls(t, document)));
+        const rows = cards.map((c) => {
+          const texts = components(c).filter((t) => isText(t) && norm(t.textContent));
+          const body = [];
+          texts.forEach((t, i) => body.push(...textEls(t, document, i === 0 ? { headingLevel: 3 } : { plain: true })));
+          return [body];
+        });
+        return [...out, block(document, "Cards (text)", rows)];
+      }
+    },
+    {
+      // a grid of linked partner logos (about "OUR PARTNERS & AFFILIATIONS") → Cards (logos):
+      // one row per logo, the image inside its link
+      name: "cards-logos",
+      match: (s) => deep(s).filter(isLinkedLogo).length >= 4 && !deep(s).some(isButton),
+      emit: (s, { document }) => {
+        const out = [];
+        deep(s).filter((t) => isText(t) && norm(t.textContent)).forEach((t) => out.push(...textEls(t, document)));
+        const rows = deep(s).filter(isLinkedLogo).map((c) => {
+          const a = c.querySelector("a.cmp-image__link");
+          const link = el(document, "a");
+          link.href = a.getAttribute("href");
+          const img = imageEl(c, document);
+          if (img) link.append(img);
+          return [link];
+        });
+        return [...out, block(document, "Cards (logos)", rows)];
+      }
+    },
+    {
+      // the "Get in Touch" panel: an intro (title + subtitle) beside white cards, each a heading,
+      // copy and an icon-only link button → Contact: row 1 the intro paragraphs, then one row per
+      // card — heading | copy | the link (labelled "Email <heading>" for a mailto)
+      name: "contact",
+      match: (s) => allContainers(s).filter(isContactCard).length >= 2,
+      emit: (s, { document, pagePath }) => {
+        const cards = allContainers(s).filter(isContactCard);
+        const intro = [];
+        deep(s).filter((t) => isText(t) && norm(t.textContent) && !cards.some((c) => c.contains(t))).forEach((t) => intro.push(...textEls(t, document, { plain: true })));
+        const rows = [[intro]];
+        cards.forEach((c) => {
+          const texts = deep(c).filter((t) => isText(t) && norm(t.textContent));
+          const head = texts.find((t) => t.querySelector("h1, h2, h3, h4"));
+          const h = el(document, "h3");
+          h.textContent = norm(head?.textContent);
+          const copy = [];
+          texts.filter((t) => t !== head).forEach((t) => copy.push(...textEls(t, document, { plain: true })));
+          const a = deep(c).find(isButton)?.querySelector("a");
+          const link = el(document, "a");
+          if (a) {
+            const href = a.getAttribute("href") || "";
+            link.href = href;
+            link.textContent = norm(a.textContent) || (/^mailto:/.test(href) ? `Email ${h.textContent.toLowerCase()}` : h.textContent);
+          }
+          const lp = el(document, "p");
+          if (a) lp.append(link);
+          rows.push([[h], copy, a ? [lp] : ""]);
+        });
+        return [block(document, "Contact", rows)];
+      }
+    },
+    {
       // the "Explore workshops & events" experience fragment → Banner (blue) (one banner: the
       // `events` variant was removed — see MIGRATION.md 2026-11-18 STANDARDIZED)
       name: "banner-events",
       match: (s) => !!s.querySelector(".experiencefragment .container--display--flex.container--align-items--center"),
       emit: (s, { document }) => reparse(s.querySelector(".container--display--flex.container--align-items--center"), parse2, "Banner (blue)", document)
+    },
+    {
+      // the email-lead unsubscribe widget (Vue v-lead-unsubscribe, /settings/unsubscribe) →
+      // Unsubscribe: key | value rows (titles, subtitles, buttons, messages, error message, the
+      // leads Service URL). Vue replaces the element's props on mount, so onLoad copies them
+      // from the raw page HTML (data-unsubscribe-props / data-api-endpoint).
+      name: "lead-unsubscribe",
+      match: (s) => cls(s, "aem-lead-unsubscribe") || !!s.querySelector(".aem-lead-unsubscribe"),
+      emit: (s, { document }) => {
+        const host = cls(s, "aem-lead-unsubscribe") ? s : s.querySelector(".aem-lead-unsubscribe");
+        let props = {};
+        try {
+          props = JSON.parse(host.getAttribute("data-unsubscribe-props") || "{}");
+        } catch (e) {
+          props = {};
+        }
+        const api = host.getAttribute("data-api-endpoint") || "";
+        const rich = (html) => {
+          const box = el(document, "div", html || "");
+          box.querySelectorAll("a[href]").forEach((a) => {
+            const m = a.getAttribute("href").match(/^(?:https?:\/\/(?:www\.)?ustacoaching\.com)?(?:\/content\/coaching)?(\/(?:en|es)\/[^?#]*?)\.html([?#].*)?$/);
+            if (m) a.setAttribute("href", m[1] + (m[2] || ""));
+            a.removeAttribute("target");
+          });
+          const ps = [...box.children].filter((c) => c.tagName === "P" && norm(c.textContent));
+          return ps.length ? ps : [para(document, norm(box.textContent))];
+        };
+        const rows = [
+          ["Unsubscribed title", props["unsubscribed-title"]],
+          ["Unsubscribed subtitle", props["unsubscribed-subtitle"]],
+          ["Unsubscribed button", props["unsubscribed-button-label"]],
+          ["Unsubscribed message", rich(props["unsubscribed-message"])],
+          ["Subscribed title", props["subscribed-title"]],
+          ["Subscribed subtitle", props["subscribed-subtitle"]],
+          ["Subscribed button", props["subscribed-button-label"]],
+          ["Subscribed message", rich(props["subscribed-message"])],
+          ["Error message", norm(el(document, "div", props["error-message"] || "").textContent)],
+          ["Service", api ? `${api.replace(/\/+$/, "")}/customers/subscriptions/leads` : ""]
+        ].filter(([, v]) => v && (!Array.isArray(v) || v.length));
+        return [block(document, "Unsubscribe", rows)];
+      }
+    },
+    {
+      // the centred hero (workshops "Our Core Workshops"): background photo panel, a centred
+      // USTA Sans title (lime second line) and one CTA → Hero (default): row 1 the photo, row 2
+      // the title + CTA link | the phone-only logo (the source's mobile-only image, kept by
+      // markPhoneOnlyImages)
+      // (no CTA = a title-only hero; a logo that also shows on desktop — education-center-
+      // locations — → the `logo` option: the logo at every width)
+      name: "hero-default",
+      match: (s) => isDefaultHero(s),
+      emit: (s, { document, pagePath }) => {
+        const bg = s.querySelector(".cmp-container[data-desktop-background-image]").getAttribute("data-desktop-background-image");
+        const img = el(document, "img");
+        img.src = bg;
+        img.alt = "";
+        const content = [];
+        let logo = "";
+        let desktopLogo = false;
+        deep(s).forEach((c) => {
+          if (isText(c) && norm(c.textContent)) content.push(...textEls(c, document));
+          else if (isButton(c)) {
+            const b = buttonEl(c, document, pagePath);
+            if (b) {
+              const p = el(document, "p");
+              p.append(b.querySelector("a"));
+              content.push(p);
+            }
+          } else if (isImage(c) && !c.hasAttribute("data-phone-only")) {
+            desktopLogo = true;
+            logo = imageEl(c, document) || logo;
+          } else if (isImage(c) && !logo) logo = imageEl(c, document) || "";
+        });
+        return [block(document, desktopLogo ? "Hero (logo)" : "Hero", [[img], [content, logo]])];
+      }
+    },
+    {
+      // a section that is ONE image with the source's aspect-ratio preset on a centred span
+      // (about: the Executive Board photo, 6 of 12 columns, landscape crop) → Image with the
+      // global crop option, in a `narrow-N` section (N = the image's column span)
+      name: "image-cropped",
+      match: (s) => {
+        const d = comps(s).filter((c) => kind(c) !== "separator");
+        return d.length === 1 && isImage(d[0]) && !d[0].hasAttribute("data-phone-only") && cropOptions(d[0]).length > 0 && centredSpan(d[0]) > 0;
+      },
+      styles: (s) => [`narrow-${centredSpan(comps(s).find(isImage))}`],
+      emit: (s, { document }) => {
+        const c = comps(s).find(isImage);
+        const i = imageEl(c, document);
+        return i ? [block(document, `Image (${cropOptions(c).join(", ")})`, [[i]])] : [];
+      }
+    },
+    {
+      // an embedded Formstack form (flag-profile: `.cmp-embed .formstack` iframe) → the copy before
+      // it as default content + `Form` pointing at the form's DA sheet (the EDS form engine renders
+      // the sheet; the Formstack form name → sheet path below). Unknown forms stay unmatched.
+      name: "formstack-form",
+      match: (s) => {
+        const f = s.querySelector('.cmp-embed .formstack iframe[src*="formstack.com/forms/"]');
+        return !!f && !!FORMSTACK_SHEETS[(f.getAttribute("src").match(/\/forms\/([\w-]+)/) || [])[1]];
+      },
+      emit: (s, { document, pagePath }) => {
+        const name = s.querySelector(".cmp-embed .formstack iframe").getAttribute("src").match(/\/forms\/([\w-]+)/)[1];
+        const a = el(document, "a");
+        a.href = FORMSTACK_SHEETS[name];
+        a.textContent = FORMSTACK_SHEETS[name];
+        return [...defaultContent(s, document, pagePath), block(document, "Form", [[a]])];
+      }
+    },
+    {
+      // a section that is ONE phone-only image (workshops: the pathway infographic shown below
+      // 768 only, no desktop copy) → Image with just a `mobile` row (the block shows it on
+      // phones only)
+      name: "image-phone-only",
+      match: (s) => {
+        const d = comps(s);
+        return d.length === 1 && isImage(d[0]) && d[0].hasAttribute("data-phone-only");
+      },
+      emit: (s, { document }) => {
+        const i = imageEl(comps(s)[0], document);
+        return i ? [block(document, "Image", [["mobile", i]])] : [];
+      }
+    },
+    {
+      // course cards (workshops): white-outlined cards, each a background photo + title, copy
+      // (its authored blank lines kept) and a duration line → Cards (course): one row per card,
+      // photo | title (h3), copy, duration (the last short line — the block's pill)
+      name: "cards-course",
+      match: (s) => comps(s).filter(isCourseCard).length >= 2,
+      emit: (s, { document }) => {
+        const rows = comps(s).filter(isCourseCard).map((c) => {
+          const img = el(document, "img");
+          img.src = c.querySelector(".cmp-container[data-desktop-background-image]").getAttribute("data-desktop-background-image");
+          img.alt = "";
+          const body = [];
+          deep(c).filter((t) => isText(t) && norm(t.textContent)).forEach((t, i) => body.push(...textEls(t, document, i === 0 ? { headingLevel: 3 } : {})));
+          const last = body[body.length - 1];
+          if (last && last.tagName === "P" && last.children.length === 1 && /^(STRONG|B)$/.test(last.firstElementChild.tagName) && norm(last.textContent) === norm(last.firstElementChild.textContent)) last.replaceChildren(...last.firstElementChild.childNodes);
+          return [img, body];
+        });
+        return [block(document, "Cards (course)", rows)];
+      }
     },
     {
       // full-bleed rounded hero: background photo container + H1 (+ subhead, copy, CTA)
@@ -683,7 +1339,12 @@ var CustomImportScript = (() => {
           }
         });
         const title = !deep(s).some(isButton);
-        return [block(document, title ? "Hero (content, title)" : "Hero (content)", [[img], [content]])];
+        const panelX = Number(s.querySelector(".cmp-container[data-desktop-background-image]").getAttribute("data-x") || 0);
+        const firstCopy = deep(s).find((c) => isText(c) && norm(c.textContent));
+        const wide = !title && !!firstCopy && Number(firstCopy.getAttribute("data-x") || 0) - panelX < 48;
+        const centered = deep(s).some((c) => isText(c) && !!c.querySelector("h1") && cls(c, "cmp-text--alignment-center"));
+        const opts = [...title ? ["title"] : [], ...wide ? ["wide"] : [], ...centered ? ["centered"] : []];
+        return [block(document, opts.length ? `Hero (content, ${opts.join(", ")})` : "Hero (content)", [[img], [content]])];
       }
     },
     {
@@ -702,7 +1363,8 @@ var CustomImportScript = (() => {
           deep(c).filter(isText).forEach((t) => texts.push(...textEls(t, document, { plain: true })));
           return texts;
         });
-        return [block(document, "Columns (media, outlined)", [cells])];
+        const lead = comps(s).some((c) => isContainer(c) && deep(c).some((t) => isText(t) && /text--font-size--24px-16px/.test(t.className)));
+        return [block(document, lead ? "Columns (media, outlined, lead)" : "Columns (media, outlined)", [cells])];
       }
     },
     {
@@ -725,6 +1387,47 @@ var CustomImportScript = (() => {
           if (isText(c)) (isBefore ? before : after).push(...textEls(c, document));
         });
         return [...before, eventsBlock(list, viewMore, document, pagePath), ...after];
+      }
+    },
+    {
+      // a filled WHITE text card WITH a CTA beside an image (membership-benefits "Not sure which
+      // package is right for you?" + Start the Quiz) → Columns (media) — the home page's QUIZ
+      // card model: title + copy as paragraphs (the photo sets the row height), CTA link |
+      // photo, in source order
+      name: "columns-media-card-cta",
+      match: (s) => {
+        const d = comps(s).filter((c) => kind(c) !== "separator");
+        return d.length === 2 && d.some(isImage) && d.some((c) => isContainer(c) && c.getAttribute("data-bg-color") === "rgb(255, 255, 255)" && deep(c).some(isText) && deep(c).filter(isButton).length === 1 && !deep(c).some(isImage));
+      },
+      emit: (s, { document, pagePath }) => {
+        const cells = comps(s).filter((c) => kind(c) !== "separator").map((c) => {
+          if (isImage(c)) {
+            const i = imageEl(c, document);
+            return i ? [i] : "";
+          }
+          const cell = [];
+          deep(c).forEach((t) => {
+            if (isText(t) && norm(t.textContent)) {
+              textEls(t, document, { plain: true }).forEach((n) => {
+                if (/^H[1-6]$/.test(n.tagName)) {
+                  const q = el(document, "p");
+                  q.append(...n.childNodes);
+                  cell.push(q);
+                } else cell.push(n);
+              });
+            } else if (isButton(t)) {
+              const b = buttonEl(t, document, pagePath);
+              if (b) {
+                const q = el(document, "p");
+                q.append(b.querySelector("a"));
+                cell.push(q);
+              }
+            }
+          });
+          return cell;
+        });
+        const crop = cropOptions(comps(s).find(isImage));
+        return [block(document, crop.length ? `Columns (media, ${crop.join(", ")})` : "Columns (media)", [cells])];
       }
     },
     {
@@ -814,6 +1517,9 @@ var CustomImportScript = (() => {
           p.append(a);
           msg.push(p);
         }
+        const beside = [];
+        comps(s).filter((c) => isContainer(c) && !c.querySelector(".embed")).forEach((c) => deep(c).filter((t) => isText(t) && norm(t.textContent)).forEach((t) => beside.push(...textEls(t, document))));
+        if (beside.length) return [block(document, "Video (split)", [[beside], [msg]])];
         return [block(document, "Video", [[title], [msg]])];
       }
     },
@@ -869,7 +1575,14 @@ var CustomImportScript = (() => {
           return [title, body.length ? body : ""];
         });
         const anyOpen = !!acc.querySelector(".cmp-accordion__item[data-cmp-expanded], .cmp-accordion__button--expanded");
-        return [...lead, block(document, anyOpen ? "Accordion" : "Accordion (closed)", rows)];
+        const locations = [...acc.querySelectorAll(".cmp-accordion__panel .container--border--gray")].filter((c) => c.querySelector(".image img")).length >= 2;
+        if (locations) rows.forEach(([, body]) => {
+          if (Array.isArray(body)) body.forEach((n) => n.querySelectorAll && n.querySelectorAll('img[src*="location-pin"]').forEach((i) => {
+            i.alt = "";
+          }));
+        });
+        const opts = [...anyOpen ? [] : ["closed"], ...locations ? ["locations"] : []];
+        return [...lead, block(document, opts.length ? `Accordion (${opts.join(", ")})` : "Accordion", rows)];
       }
     },
     {
@@ -927,7 +1640,8 @@ var CustomImportScript = (() => {
     {
       // a rounded colour panel holding only heading / copy / one CTA → centred banner
       name: "banner-centered",
-      match: (s) => /border-radius--top-left-outer/.test(s.className) && !!s.getAttribute("data-bg") && !comps(s).some(isImage) && comps(s).filter(isButton).length === 1,
+      match: (s) => (/border-radius--top-left-outer/.test(s.className) || s.hasAttribute("data-faq-band") || s.getAttribute("data-bg") === "blue" && /container--border-radius--top-left\b/.test(s.className) && comps(s).every((c) => isText(c) || isButton(c) || kind(c) === "separator")) && !!s.getAttribute("data-bg") && !comps(s).some(isImage) && comps(s).filter(isButton).length === 1,
+      // (or the colour band split off after an FAQ accordion — prepareSections)
       emit: (s, { document, pagePath }) => {
         const list = comps(s);
         const text = [];
@@ -1063,15 +1777,18 @@ var CustomImportScript = (() => {
         const imgFirst = !!(img.compareDocumentPosition(card) & 4);
         const cells = imgFirst ? [[i], texts] : [texts, [i]];
         const framed = s.getAttribute("data-bg") === "dark";
-        return [block(document, framed ? "Columns (feature)" : "Columns (feature, unframed)", [cells])];
+        const opts = framed ? featureOptions(img) : ["unframed"];
+        return [block(document, opts.length ? `Columns (feature, ${opts.join(", ")})` : "Columns (feature)", [cells])];
       }
     },
     {
-      // heading + intro + two photos side by side + CTA ("USTA Coaching Network")
+      // heading + intro + two photos side by side + CTA ("USTA Coaching Network"); the heading
+      // + intro may already be split off as their own narrow section (coachtennis "Find your
+      // perfect fit": only the photos + the CTA are left)
       name: "columns-photos",
       match: (s) => {
         const d = comps(s);
-        return d.filter(isImage).length === 2 && d.some(isText) && !d.some(isContainer);
+        return d.filter(isImage).length === 2 && d.some((c) => isText(c) || isButton(c)) && !d.some(isContainer);
       },
       emit: (s, { document, pagePath }) => {
         const before = [];
@@ -1126,9 +1843,10 @@ var CustomImportScript = (() => {
     {
       // testimonial cards (`container--inner-full-height`, italic quote + name + role)
       name: "cards-quote",
-      match: (s) => [...s.querySelectorAll(".container--inner-full-height")].filter((c) => c.querySelector("i, em")).length >= 2,
+      // (quote cards: `container--inner-full-height` cards, or grey-outlined ones — inclusion summit)
+      match: (s) => quoteCards(s).length >= 2,
       emit: (s, { document }) => {
-        const quotes = [...s.querySelectorAll(".container--inner-full-height")].filter((c) => c.querySelector("i, em"));
+        const quotes = quoteCards(s);
         const lead = [];
         comps(s).forEach((c) => {
           if (isText(c) && !quotes.some((q) => q.contains(c))) lead.push(...textEls(c, document));
@@ -1147,7 +1865,7 @@ var CustomImportScript = (() => {
       // one): heading + copy on the left, ONE CTA in its own column at the right ("Bring a USTA
       // Coaching Workshop to Your Facility") → Banner (stacked[, blue])
       name: "banner-stacked-colour",
-      match: (s) => /container--border-radius--top-left\b/.test(s.className) && s.getAttribute("data-bg") === "blue" && !deep(s).some(isImage) && !deep(s).some(isListRow) && deep(s).filter(isButton).length === 1 && comps(s).some((c) => isContainer(c) && components(c).some(isText) && !components(c).some(isButton)),
+      match: (s) => /container--border-radius--top-left\b/.test(s.className) && ["blue", "lime"].includes(s.getAttribute("data-bg")) && !deep(s).some(isImage) && !deep(s).some(isListRow) && deep(s).filter(isButton).length === 1 && comps(s).some((c) => isContainer(c) && components(c).some(isText) && !components(c).some(isButton)),
       emit: (s, { document, pagePath }) => {
         const cell = [];
         deep(s).filter(isText).forEach((t, i) => textEls(t, document, { headingLevel: i === 0 ? 2 : 0 }).forEach((k) => {
@@ -1155,7 +1873,29 @@ var CustomImportScript = (() => {
           cell.push(k);
         }));
         const b = buttonEl(deep(s).find(isButton), document, pagePath);
-        return [block(document, "Banner (stacked, blue)", [[cell, b ? b.querySelector("a") : ""]])];
+        return [block(document, s.getAttribute("data-bg") === "lime" ? "Banner (stacked)" : "Banner (stacked, blue)", [[cell, b ? b.querySelector("a") : ""]])];
+      }
+    },
+    {
+      // a filled WHITE text card beside an image component, no CTA (maintenance page "We'll be
+      // back to serve you soon!") → Columns (media): cells in source order (card copy | image)
+      name: "columns-media-card",
+      match: (s) => {
+        const d = comps(s).filter((c) => kind(c) !== "separator");
+        return d.length === 2 && d.some(isImage) && d.some((c) => isContainer(c) && c.getAttribute("data-bg-color") === "rgb(255, 255, 255)" && deep(c).some(isText) && !deep(c).some(isButton));
+      },
+      emit: (s, { document }) => {
+        const cells = comps(s).filter((c) => kind(c) !== "separator").map((c) => {
+          if (isImage(c)) {
+            const i = imageEl(c, document);
+            return i ? [i] : "";
+          }
+          const cell = [];
+          deep(c).filter((t) => isText(t) && norm(t.textContent)).forEach((t) => cell.push(...textEls(t, document, { plain: true })));
+          return cell;
+        });
+        const crop = cropOptions(comps(s).find(isImage));
+        return [block(document, crop.length ? `Columns (media, ${crop.join(", ")})` : "Columns (media)", [cells])];
       }
     },
     {
@@ -1219,7 +1959,8 @@ var CustomImportScript = (() => {
         const img = imageEl(imgC, document);
         const imgFirst = Number(imgC.getAttribute("data-x") || 0) < Number((d.find((c) => c !== imgC) || imgC).getAttribute("data-x") || 0);
         const cells = imgFirst ? [img, textCell] : [textCell, img];
-        return [block(document, "Columns", [cells])];
+        const crop = cropOptions(imgC);
+        return [block(document, crop.length ? `Columns (${crop.join(", ")})` : "Columns", [cells])];
       }
     }
   ];
@@ -1232,13 +1973,86 @@ var CustomImportScript = (() => {
       next.setAttribute("data-phone-alt", img.getAttribute("alt") || "");
     });
   }
+  function markPhoneOnlyImages(main) {
+    main.querySelectorAll('.image[class*="aem-GridColumn--default--hide"]').forEach((c) => {
+      const siblings = [...c.parentElement.children].filter((k) => k !== c && k.querySelector && (isImage(k) || k.querySelector("img")));
+      if (siblings.some((k) => !/aem-GridColumn--default--hide/.test(k.className))) return;
+      const panel = c.closest(".cmp-container[data-desktop-background-image]");
+      const own = c.parentElement.closest(".container");
+      const alone = own && components(own).length === 1;
+      if (!panel && !alone) return;
+      c.setAttribute("data-phone-only", "");
+      c.className = c.className.replace(/aem-GridColumn--default--hide/g, "aem-GridColumn--default--phone-only");
+    });
+  }
+  function splitClauseNumbers(out, document) {
+    const blank = (n) => n.nodeType === 3 && !n.textContent.trim();
+    out.querySelectorAll("strong, b").forEach((strong) => {
+      const kids = [...strong.childNodes];
+      let i = 0;
+      while (i < kids.length && (kids[i].nodeName === "BR" || blank(kids[i]))) i += 1;
+      const t = kids[i];
+      const next = kids.slice(i + 1).find((n) => !blank(n));
+      if (!t || t.nodeType !== 3 || !next || next.nodeName !== "U") return;
+      const m = t.textContent.match(/^\s*(\d{1,2}|[A-Z])\.\s*$/);
+      if (!m) return;
+      let prev = strong.previousSibling;
+      while (prev && blank(prev)) prev = prev.previousSibling;
+      const brInside = kids.slice(0, i).some((n) => n.nodeName === "BR");
+      if (prev && prev.nodeName !== "BR" && !brInside) return;
+      kids.slice(0, i).forEach((n) => strong.before(n));
+      t.remove();
+      while (strong.firstChild && blank(strong.firstChild)) strong.firstChild.remove();
+      const num = el(document, strong.tagName.toLowerCase());
+      num.textContent = `${m[1]}.`;
+      strong.before(num, document.createTextNode(" "));
+    });
+  }
   var import_landing_page_v1_default = {
     onLoad: ({ document }) => {
+      const unsub = document.querySelector(".aem-lead-unsubscribe");
+      if (unsub) {
+        try {
+          const xhr = new (document.defaultView || window).XMLHttpRequest();
+          xhr.open("GET", document.location.href.split("#")[0], false);
+          xhr.send();
+          const raw = new DOMParser().parseFromString(xhr.responseText, "text/html");
+          const v = raw.querySelector("v-lead-unsubscribe");
+          if (v) {
+            const o = {};
+            [...v.attributes].forEach((x) => {
+              o[x.name] = x.value;
+            });
+            unsub.setAttribute("data-unsubscribe-props", JSON.stringify(o));
+          }
+          const api = (xhr.responseText.match(/"apiEndpoint"\s*:\s*"(https:\/\/[^"]+)"/) || [])[1];
+          if (api) unsub.setAttribute("data-api-endpoint", api);
+        } catch (e) {
+        }
+      }
+      if (document.querySelector(".aem-person-card")) {
+        try {
+          const xhr = new (document.defaultView || window).XMLHttpRequest();
+          xhr.open("GET", document.location.href.split("#")[0], false);
+          xhr.send();
+          const raw = new DOMParser().parseFromString(xhr.responseText, "text/html");
+          const live = [...document.querySelectorAll(".aem-person-card")];
+          [...raw.querySelectorAll("v-person-card")].forEach((v, i) => {
+            if (!live[i]) return;
+            live[i].setAttribute("data-person-props", JSON.stringify({ short: v.getAttribute("description") || "", long: v.getAttribute("long-description") || "" }));
+          });
+        } catch (e) {
+        }
+      }
       document.querySelectorAll(".cmp-text p").forEach((q) => {
         if (q.textContent.replace(/\s/g, "") || q.querySelector("img")) return;
         const host = q.closest(".text");
         if (q.getBoundingClientRect().height === 0 && host && host.getBoundingClientRect().height > 0) q.setAttribute("data-collapsed", "");
         q.textContent = BLANK;
+      });
+      document.querySelectorAll(".text").forEach((t) => {
+        const q = t.querySelector(".cmp-text > :not(.cmp-text__icon)");
+        if (q) t.setAttribute("data-align", getComputedStyle(q).textAlign);
       });
       document.querySelectorAll(".aem-GridColumn, .cmp-container, .container").forEach((e) => {
         const r = e.getBoundingClientRect();
@@ -1248,7 +2062,9 @@ var CustomImportScript = (() => {
       document.querySelectorAll(".container").forEach((c) => {
         const inner = c.querySelector(":scope > .cmp-container");
         const bg = inner ? getComputedStyle(inner).backgroundColor : "";
-        if (bg === "rgb(3, 115, 243)") c.setAttribute("data-bg", "blue");
+        if (bg) c.setAttribute("data-bg-color", bg);
+        if (inner && /gradient\(/.test(getComputedStyle(inner).backgroundImage)) c.setAttribute("data-bg", "gradient");
+        else if (bg === "rgb(3, 115, 243)") c.setAttribute("data-bg", "blue");
         else if (bg === "rgb(207, 255, 5)") c.setAttribute("data-bg", "lime");
         else if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "rgb(0, 0, 0)") c.setAttribute("data-bg", "dark");
       });
@@ -1267,6 +2083,7 @@ var CustomImportScript = (() => {
       transform("beforeTransform", main, payload);
       const theme = themeOf(pagePath);
       if (IMAGE_PAIR_THEMES.includes(theme)) markPhoneImages(main);
+      markPhoneOnlyImages(main);
       main.querySelectorAll('[class*="aem-GridColumn--default--hide"]').forEach((e) => e.remove());
       const { root, skip } = contentRoot(main);
       if (!root) throw new Error("landing-page content grid not found");
@@ -1295,6 +2112,7 @@ var CustomImportScript = (() => {
         });
       });
       finalizeOutput(out, document);
+      if (theme === "terms") splitClauseNumbers(out, document);
       out.querySelectorAll('a[href^="/content/dam/"]').forEach((a) => {
         a.setAttribute("href", `${BASE}${a.getAttribute("href")}`);
       });
@@ -1320,7 +2138,19 @@ var CustomImportScript = (() => {
     [...root.children].forEach((k) => {
       if (!isContainer(k) || skip(k) || /container--(padding|border)--/.test(k.className) || k.getAttribute("data-bg")) return;
       const kids = components(k).filter((c) => kind(c) !== "separator");
-      if (kids.length >= 2 && kids.every(headed)) k.replaceWith(...kids);
+      if (kids.length >= 2 && kids.every(headed) && !kids.every(isPackageTier)) k.replaceWith(...kids);
+    });
+    const bannerKind = KINDS.find((kd) => kd.name === "banner-centered");
+    [...root.children].forEach((k) => {
+      if (!isContainer(k) || skip(k)) return;
+      const list = comps(k);
+      const ai = list.findIndex((c) => kind(c) === "accordion");
+      if (ai < 0) return;
+      list.slice(ai + 1).filter((c) => isContainer(c) && /container--border-radius--top-left/.test(c.className)).reverse().forEach((c) => {
+        c.setAttribute("data-faq-band", "");
+        if (bannerKind.match(c)) k.after(c);
+        else c.removeAttribute("data-faq-band");
+      });
     });
     const loose = (k) => !isContainer(k) && !skip(k) && /^(text|image|button|separator|embed|iframetext|accordion|tags|core-tabs|aem-events-list)\b/.test(k.className || "");
     [...root.children].forEach((k) => {
@@ -1334,6 +2164,9 @@ var CustomImportScript = (() => {
       run.setAttribute("data-loose-run", "");
       k.replaceWith(run);
       run.append(k);
+    });
+    root.querySelectorAll(":scope > [data-loose-run]").forEach((r) => {
+      if (norm(r.textContent)) r.setAttribute("data-loose-text", "");
     });
     return [...root.children];
   }
@@ -1364,54 +2197,6 @@ var CustomImportScript = (() => {
   }
 
   // tools/importer/import-quiz-results-v1.js
-  var COURSES_URL = "/en/home/courses";
-  var imgOf = (document, src) => {
-    if (!src) return null;
-    const img = el(document, "img");
-    img.src = src.currentSrc || src.getAttribute("src") || src.getAttribute("data-src") || "";
-    img.alt = src.getAttribute("alt") || "";
-    return img;
-  };
-  var pWrap = (document, node) => {
-    const p = el(document, "p");
-    p.append(node);
-    return p;
-  };
-  var parasOf = (document, root) => (root ? [...root.querySelectorAll("p")] : []).filter((p) => norm(p.textContent)).map((p) => {
-    const q = el(document, "p");
-    q.innerHTML = p.innerHTML.replace(/&nbsp;/g, " ");
-    q.querySelectorAll("u").forEach((u) => u.replaceWith(...u.childNodes));
-    return q;
-  });
-  function courseRow(c, document, fmt) {
-    const t = (sel) => norm((c.querySelector(sel) || {}).textContent);
-    const count = t(".v-course__eyebrow");
-    const title = t(".v-course__name");
-    const badge = imgOf(document, c.querySelector(".v-course__badge img"));
-    const desc = parasOf(document, c.querySelector(".v-course__additional-content .v-course__description") || c.querySelector(".v-course__description"));
-    const mods = [...c.querySelectorAll(".v-course__module-text")].map((m) => norm(m.textContent)).filter(Boolean);
-    const list = el(document, fmt === "pathway" ? "ul" : "ol");
-    mods.forEach((m) => {
-      const li = el(document, "li");
-      li.textContent = m;
-      list.append(li);
-    });
-    const tail = mods.length ? [list] : [];
-    if (fmt === "pathway") {
-      const h3 = el(document, "h3");
-      h3.textContent = title;
-      return [[badge || ""], [...count ? [para(document, count)] : [], h3, ...desc, ...tail]];
-    }
-    return [[para(document, count ? `${title} \u2014 ${count}` : title)], [...badge ? [pWrap(document, badge)] : [], ...desc, ...tail]];
-  }
-  function footerRow(scope, document) {
-    const btn = [...scope.querySelectorAll(".v-course-list button, .v-course-list a")].find((b) => /^View /i.test(norm(b.textContent)));
-    if (!btn) return null;
-    const a = el(document, "a");
-    a.href = btn.getAttribute("href") || COURSES_URL;
-    a.textContent = norm(btn.textContent);
-    return [[a]];
-  }
   function textsBefore(s, target, document) {
     const out = [];
     comps(s).forEach((c) => {
@@ -1429,32 +2214,7 @@ var CustomImportScript = (() => {
       emit: (s, { document }) => {
         const acc = s.querySelector(".v-classification-accordion");
         const before = textsBefore(s, acc, document);
-        const grid = [...acc.querySelectorAll(".aem-course-list")].some((l) => !/courses--full-width/.test(l.className));
-        const fmt = grid ? "pathway" : "timeline";
-        const logo = imgOf(document, acc.querySelector(".v-classification-accordion-content__image img"));
-        const intro = parasOf(document, acc.querySelector(".v-classification-accordion-content__description"));
-        const meta = [...acc.querySelectorAll(".v-classification-accordion-content__info .text")].map((t) => parasOf(document, t)).filter((ps) => ps.length);
-        const rows = [];
-        if (fmt === "pathway") {
-          rows.push([[logo || ""], intro]);
-          if (meta.length) rows.push(meta.map((ps) => ps));
-        } else {
-          const head = [...logo ? [pWrap(document, logo)] : [], ...intro];
-          meta.forEach(([label, ...values]) => {
-            const h4 = el(document, "h4");
-            h4.innerHTML = label.innerHTML;
-            head.push(h4, ...values);
-          });
-          rows.push([head]);
-        }
-        const area = acc.querySelector(".v-classification-accordion__modules") || acc;
-        [...area.querySelectorAll(".text, .aem-course-list")].filter((n) => !n.closest(".v-course")).forEach((n) => {
-          if (n.classList.contains("aem-course-list")) n.querySelectorAll(".v-course").forEach((c) => rows.push(courseRow(c, document, fmt)));
-          else if (fmt === "pathway" && norm(n.textContent)) rows.push([parasOf(document, n)]);
-        });
-        const foot = footerRow(acc, document);
-        if (foot) rows.push(foot);
-        return [...before, block(document, `Accordion (${fmt})`, rows)];
+        return [...before, certificationBlock(acc, document)];
       }
     },
     {
@@ -1645,6 +2405,11 @@ var CustomImportScript = (() => {
   var CW = "coaching-workshops";
   var FEL = "fellowship-in-coaching-and-leadership";
   var CO = "courses";
+  var CT = "coachtennis";
+  var ECL = "education-center-locations";
+  var MB = "membership-benefits";
+  var AB = "about";
+  var UN = "unsubscribe";
   var SAMPLES = {
     image: {
       page: CO,
@@ -1789,6 +2554,60 @@ var CustomImportScript = (() => {
         { anchor: "Benefits of the usta coaching network", pick: "Text Style" },
         { anchor: "How the Program Works", pick: "Text Style" }
       ]
+    },
+    "hero-content-wide": {
+      page: CT,
+      title: "Hero (Content, Wide)",
+      intro: "The content hero with the <code>wide</code> option (same authoring as <code>hero (content)</code>: row 1 the image, row 2 the copy \u2014 H1, intro paragraph, one CTA link): the copy runs the full panel \u2014 47px in on phones (title on 11 of 12 columns, intro on 10), 29px (768), 37px from 1024 \u2014 and the lime CTA is centred. Title USTA Sans 32 \u2192 40 \u2192 56 \u2192 80; title \u2192 intro 108px (66 from 1024); intro Graphik 16 \u2192 18 (1024) \u2192 24px (1280); CTA 48 / 50 / 56px tall, label 14 \u2192 16 \u2192 18px, 280px minimum on phones. A long title word runs past its column instead of breaking (source).",
+      examples: [{ anchor: "JOIN THE USTA" }]
+    },
+    "banner-stats": {
+      page: CT,
+      title: "Banner (Stats)",
+      intro: "A strip of headline figures (<code>banner (stats)</code>; one row, one cell per figure: the figure paragraph, then its label): a grey gradient panel (no outline, square corners) on the hero's width, 4-up from 1280 and stacked below; figure USTA Sans lime 28 \u2192 32 (768) \u2192 40px (1024), label USTA Sans 14/18; 24px between figure and label, 38px above and below. Every figure is centred over its label (the source sets the stacked figures in a narrow left column \u2014 standardised).",
+      examples: [{ anchor: "16,700+" }]
+    },
+    "cards-icons-compact": {
+      page: CT,
+      title: "Cards (Icons, Compact, Landscape)",
+      intro: "Icon cards with the <code>compact</code> option and photo tiles (<code>cards (icons, compact, landscape)</code>; one row per tile in reading order: a card row = icon paragraph, title, copy; a photo row = the image alone). Compact = the source's narrow-text card: #1e1e1e, icon 1/12 of the card, title Graphik Semibold 20px, copy Graphik 16/19.2 \u22120.03em (14/16.8 at 768\u20131023). <code>landscape</code> is the global image crop option (any block): the photos crop to 1.247 / 0.955 / 1.14 / 1.42. 1-up on phones, 3-up from 768; the cards in a row share its height.",
+      examples: [{ anchor: "EDUCATION" }]
+    },
+    "cards-pricing-packages": {
+      page: CT,
+      title: "Cards (Pricing, Packages)",
+      intro: 'The package cards option of pricing (<code>cards (pricing, packages)</code>; one row per tier \u2014 cell 1: an optional label paragraph ("Most popular"), the tier icon, the tier name heading, the price ("$49/yr": the part from "/" is the period), the tagline heading, the CTA link and the feature list; cell 2: the accent \u2014 <code>blue</code>, <code>lime</code> or <code>green</code>, empty = white). The accent colours the name, the CTA outline and the feature checks; a tier with a label is the highlighted navy card with a filled CTA. 1-up below 1024, 4-up from 1024; no tab UI.',
+      examples: [{ anchor: "BASELINE" }]
+    },
+    "hero-logo": {
+      page: ECL,
+      title: "Hero (Logo)",
+      intro: "The default (centred) hero with the <code>logo</code> option (same authoring as <code>hero</code>: row 1 the background photo, row 2 the title (+ an optional CTA link) | the logo image): the Education Center logo shows at EVERY width \u2014 143px directly above the title on phones, under the title from 768 at 1/6 of the panel width (2 of 12 columns). Without a CTA the panel runs on 78px under the title on phones (8 / 84 / 96px under the logo from 768). The plain <code>hero</code> shows its logo on phones only.",
+      examples: [{ anchor: "Elevate your" }]
+    },
+    "accordion-locations": {
+      page: ECL,
+      title: "Accordion (Closed, Locations)",
+      intro: `The accordion with the <code>locations</code> option (with <code>closed</code>: every item starts closed): each item's body is a grid of location cards \u2014 per location, in the body cell: a paragraph with the photo, the copy (region + name, then the address lines, one blank line apart; inline pin icons are decorative) and an optional CTA link ("Website"). A new card starts at every photo. 1-up on phones, 2-up from 768; cards #262626 with a 1px #a0a0a0 outline, radius 20, photo \u22482.2:1 on top, the lime CTA half the copy width.`,
+      examples: [{ anchor: "select a section to view locations" }]
+    },
+    "columns-media-outlined-lead": {
+      page: MB,
+      title: "Columns (Media, Outlined, Lead)",
+      intro: "The outlined media card with the <code>lead</code> option \u2014 the source's intro-card preset (the copy on the 24px-16px lead text preset): copy Graphik 16 \u2192 18 (1024) \u2192 24px (1280), and at 1024\u20131279 the photo keeps its portrait crop with the card stretching to it (plain <code>outlined</code>: copy 16 \u2192 18 @1280, photo as tall as the card at 1024). Same authoring as <code>columns (media, outlined)</code>; the importer sets <code>lead</code> from the copy's text preset.",
+      examples: [{ anchor: "Membership & Benefits" }]
+    },
+    "text-style-bar": {
+      page: AB,
+      title: "Text Style (Bar)",
+      intro: 'A group heading on a white bar (<code>text style (bar)</code> around the heading): white, radius 20, 8px padding, 8px (12px from 768) inside the grid column; Graphik Semibold 24/32 black, \u22120.03em, centred. Source: about "Executive Leadership" / "USTA Coaching Board Members".',
+      examples: [{ anchor: "Executive Leadership", pick: "Text Style" }]
+    },
+    unsubscribe: {
+      page: UN,
+      title: "Unsubscribe",
+      intro: "The email-lead unsubscribe page (<code>unsubscribe</code>; key | value rows, labels case-insensitive: <code>Unsubscribed title</code> / <code>subtitle</code> / <code>button</code> / <code>message</code>, <code>Subscribed title</code> / <code>subtitle</code> / <code>button</code> / <code>message</code>, <code>Error message</code>, <code>Service</code> = the leads API, https only). Opened from a subscription email with <code>?leadId=\u2026&amp;origin=\u2026</code> it unsubscribes the lead on load (POST <em>Service</em>/unsubscribe) and shows the <strong>Unsubscribed</strong> state (centred USTA Sans title, green panel with the subtitle and the button, the message below); the button resubscribes (PUT <em>Service</em>/resubscribe) and shows the <strong>Subscribed</strong> state, whose button unsubscribes again. Without a leadId, or when a request fails, only the <strong>Error message</strong> shows \u2014 as on this sample page. In the messages, <code>(leadId)</code> (text or link) is replaced by the leadId (e.g. the UPDATE MY INTERESTS link). Opening this page with a <code>leadId</code> calls the real service.",
+      examples: [{ anchor: "Something went wrong, please try again.", pick: "Unsubscribe" }]
     }
   };
   var hr = (document) => document.createElement("hr");

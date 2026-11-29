@@ -127,7 +127,7 @@ body.landing-page main > .section.spacing-36:has(> .video-wrapper) { padding: 12
 
 /* the compact media cards close the page-title container (fellowship): only its 12px
    bottom padding follows the grid (the cards block's own margin), no section gap */
-body.landing-page main > .section.spacing-36:has(> .cards-wrapper > .cards.compact) {
+body.landing-page main > .section.spacing-36:has(> .cards-wrapper > .cards.media.compact) {
   padding-bottom: 0;
 }
 
@@ -156,8 +156,14 @@ body.landing-page main > .section:first-child:has(.columns.media.lime) {
 /* results pages: each section opens with the source's 48px (transparent) separator above its
    display heading — the 10-column `heading-64` headings and the course-list sections — and a
    closing course accordion keeps its component's 12px below */
-body.landing-page main > .section.heading-64:is(.narrow-10, :has(> .accordion-wrapper)) > :first-child {
+body.landing-page main > .section.heading-64:is(.narrow-10, :has(> .accordion-wrapper)):not(.spacing-36) > :first-child {
   margin-top: 48px;
+}
+
+/* (learning-pathway's "PACKAGES FOR EVERY KIND OF COACH", right after the costs table, and
+   the FAQ headings on the 36px preset — `spacing-36` — have no such separator) */
+body.landing-page main > .section:has(> .cards-wrapper > .cards.comparison) + .section.heading-64 > :first-child {
+  margin-top: 0;
 }
 
 body.landing-page main > .section.heading-64 > .accordion-wrapper:last-child {
@@ -197,17 +203,57 @@ body.landing-page main > .section.narrow-cols .default-content-wrapper > h2 + h2
   margin-top: 0;
 }
 
-/* a page-title section (default-content h1, fellowship) sits in the source's title
-   container: its 12px top padding comes on top of the hero spacing */
-body.landing-page main > .section:first-child:has(> .default-content-wrapper > h1) {
+/* a page-title section (default-content h1) on the source's 36px margin preset
+   (`spacing-36`, fellowship) sits 12px lower than a plain title (FAQs, learning-pathway,
+   terms, flag-profile, Gallagher: the standard 24px first-section spacing) — the section
+   style decides, set by the importer from the source container */
+body.landing-page main > .section.spacing-36:first-child:has(> .default-content-wrapper > h1) {
   padding-top: 36px;
 }
 
+/* a `heading-80` page-title section with nothing but the title, followed by a section that
+   opens with a block (learning-pathway → the Development accordion), shares the source's page
+   container with it: title component → the 42px separator → the block's component, 66px
+   from the title at every width (12 + 42 + 12), no section gap (a title followed by copy —
+   membership terms — keeps the standard spacing) */
+body.landing-page main > .section.heading-80:first-child:not(:has(> :not(.default-content-wrapper))) + .section:has(> :first-child:not(.default-content-wrapper, .text-style-wrapper)) {
+  padding-top: 0;
+}
+
+body.landing-page main > .section.heading-80:first-child:not(:has(> :not(.default-content-wrapper))) + .section > :first-child:not(.default-content-wrapper, .text-style-wrapper) {
+  margin-top: 54px;
+}
+
 /* a narrow `heading-64` heading section (results "What USTA Coaching Has To Offer", 10 of 12
-   columns) spans the full width below 1280 — the source sets these headings on tablet--12 /
-   desktop-small--12 and narrows them from 1280 only */
-body.landing-page main > .section.heading-64.narrow-cols > div:not(.full-width) {
+   columns) — and the `heading-80` page title (membership terms, 8 of 12) — spans the full
+   width below 1280: the source sets these headings on tablet--12 / desktop-small--12 and
+   narrows them from 1280 only */
+body.landing-page main > .section:is(.heading-64, .heading-80).narrow-cols > div:not(.full-width) {
   padding-inline: calc(var(--section-gutter) + var(--section-pad, 0px));
+}
+
+/* … but an FAQ heading (a narrow heading section introducing the FAQ accordion:
+   learning-pathway / membership-benefits "STILL HAVE QUESTIONS?" / "FREQUENTLY ASKED
+   QUESTIONS") keeps its span at every width (source `default--10` + offset, no tablet /
+   desktop-small override), the text on the column edges; it sits 24px above the first
+   question below 1024 and 66px from 1024 (the 42px separator between the heading and the
+   accordion components is hidden below 1024) */
+body.landing-page main > .section.heading-64.narrow-cols:has(+ .section > .accordion-wrapper:first-child > .accordion.accordion-default) > div:not(.full-width) {
+  padding-inline: calc(var(--section-gutter) + var(--section-pad, 0px) + (min(100%, 1536px) - 2 * var(--section-gutter) - 2 * var(--section-pad, 0px) + 2 * var(--section-inset)) * (12 - var(--section-span, 12)) / 24);
+}
+
+body.landing-page main > .section.heading-64.narrow-cols:has(+ .section > .accordion-wrapper:first-child > .accordion.accordion-default) > .default-content-wrapper > h2 {
+  margin-inline: 0;
+}
+
+body.landing-page main > .section.heading-64.narrow-cols + .section:has(> .accordion-wrapper:first-child > .accordion.accordion-default) {
+  --text-block-gap: 0px;
+}
+
+@media (width >= 1024px) {
+  body.landing-page main > .section.heading-64.narrow-cols + .section:has(> .accordion-wrapper:first-child > .accordion.accordion-default) {
+    --text-block-gap: 42px;
+  }
 }
 
 /* … and from 768 the results headings (`narrow-10`) span their whole column: no 12px text
@@ -218,8 +264,15 @@ body.landing-page main > .section.heading-64.narrow-cols > div:not(.full-width) 
   }
 }
 
+/* … a heading introducing the package tiers (learning-pathway "PACKAGES FOR EVERY KIND OF
+   COACH", results "Find a Package That's Right For You") is on 12 columns on phones too:
+   no text inset at any width (x16 w343 @375, as the source) */
+body.landing-page main > .section.heading-64.narrow-10:has(+ .section > .cards-wrapper > .cards.pricing) > .default-content-wrapper > h2 {
+  margin-inline: 0;
+}
+
 @media (width >= 1280px) {
-  body.landing-page main > .section.heading-64.narrow-cols > div:not(.full-width) {
+  body.landing-page main > .section:is(.heading-64, .heading-80).narrow-cols > div:not(.full-width) {
     padding-inline: calc(var(--section-gutter) + var(--section-pad, 0px) + (min(100%, 1536px) - 2 * var(--section-gutter) - 2 * var(--section-pad, 0px) + 2 * var(--section-inset)) * (12 - var(--section-span, 12)) / 24);
   }
 }
@@ -287,6 +340,13 @@ body.landing-page .accordion.accordion-default .accordion-item-body p {
   letter-spacing: normal;
 }
 
+/* separate paragraphs in an answer are one authored blank line apart (source FAQs page:
+   question + answer touch — one paragraph with a line break — then `<p>&nbsp;</p>`; the
+   text component's paragraphs have no margin, so the importer's paragraph gap = 1 line) */
+body.landing-page .accordion.accordion-default .accordion-item-body p + p {
+  margin-top: 24px;
+}
+
 body.landing-page .accordion.accordion-default .accordion-item-body a:any-link {
   color: inherit;
   text-decoration: underline;
@@ -296,25 +356,26 @@ body.landing-page .accordion.accordion-default .accordion-item-body a:any-link {
   body.landing-page .accordion.accordion-default .accordion-item-body { padding-inline: 12px; }
 }
 
-/* a narrow heading section (narrow-N, default content only) introduces the section
-   after it — on the source they are one section: no section gap between them, and the
-   usual 42px separator before the next block (not before a text-style intro or icon
-   cards, as within a section) */
-body.landing-page main > .section.narrow-cols:not(:has(> :not(.default-content-wrapper))):has(+ .section) {
+/* a narrow heading section (narrow-N, default content only — or a heading + its
+   text-style intro on the same narrow span, coachtennis "Packages for Every Tennis Coach")
+   introduces the section after it — on the source they are one section: no section gap
+   between them, and the usual 42px separator before the next block (not before a
+   text-style intro or icon cards, as within a section) */
+body.landing-page main > .section.narrow-cols:not(:has(> :not(.default-content-wrapper, .text-style-wrapper))):has(+ .section) {
   padding-bottom: 0;
 }
 
-body.landing-page main > .section.narrow-cols:not(:has(> :not(.default-content-wrapper))) + .section {
+body.landing-page main > .section.narrow-cols:not(:has(> :not(.default-content-wrapper, .text-style-wrapper))) + .section {
   padding-top: 0;
 }
 
-body.landing-page main > .section.narrow-cols:not(:has(> :not(.default-content-wrapper))) + .section > :first-child:not(.text-style-wrapper, .default-content-wrapper, .cards-wrapper:has(.cards.icons img)) {
+body.landing-page main > .section.narrow-cols:not(:has(> :not(.default-content-wrapper, .text-style-wrapper))) + .section > :first-child:not(.text-style-wrapper, .default-content-wrapper, .cards-wrapper:has(.cards.icons img)) {
   margin-top: var(--text-block-gap, 42px);
 }
 
 /* heading → copy: 24px = the heading component's 12px bottom (the heading section's
    wrapper padding) + the copy component's 12px top (source coaching-workshops) */
-body.landing-page main > .section.narrow-cols:not(:has(> :not(.default-content-wrapper))) + .section > .default-content-wrapper:first-child > :first-child {
+body.landing-page main > .section.narrow-cols:not(:has(> :not(.default-content-wrapper, .text-style-wrapper))) + .section > .default-content-wrapper:first-child > :first-child {
   margin-top: var(--heading-copy-gap, 12px);
 }
 
@@ -343,10 +404,25 @@ body.landing-page main > .section.heading-64.narrow-10 + .section {
   body.landing-page main > .section.heading-64.narrow-10 + .section { --text-block-gap: 64px; }
 }
 
+/* … learning-pathway's "See all benefits" (after the costs table) has a second 32px
+   separator (hidden on phones) between the CTA and the tiers fragment: 24 / 64 / 80 / 96px */
+@media (width >= 768px) {
+  body.landing-page main > .section:has(> .cards-wrapper > .cards.comparison) + .section.heading-64.narrow-10 + .section { --text-block-gap: 64px; }
+}
+
+@media (width >= 1024px) {
+  body.landing-page main > .section:has(> .cards-wrapper > .cards.comparison) + .section.heading-64.narrow-10 + .section { --text-block-gap: 80px; }
+}
+
+@media (width >= 1280px) {
+  body.landing-page main > .section:has(> .cards-wrapper > .cards.comparison) + .section.heading-64.narrow-10 + .section { --text-block-gap: 96px; }
+}
+
 /* … and its CTA ("See all benefits", source `button--width--padding-24
-   button--height--56-50-48-48`): 280px on phones, its label's width (24px sides) from 768;
-   48 → 50 (1024) → 56px (1280) tall; the site's 16 → 18 → 24px label */
-body.landing-page main > .section.heading-64.narrow-10 + .section .default-content-wrapper > p.button-wrapper a.button {
+   button--height--56-50-48-48` — also the courses pricing section's): 280px on phones, its
+   label's width (24px sides) from 768; 48 → 50 (1024) → 56px (1280) tall; the site's
+   16 → 18 → 24px label */
+body.landing-page main > :is(.section.heading-64.narrow-10 + .section, .section:has(> .cards-wrapper > .cards.pricing)) .default-content-wrapper > p.button-wrapper a.button {
   width: auto;
   min-width: 280px;
   height: 48px;
@@ -354,15 +430,15 @@ body.landing-page main > .section.heading-64.narrow-10 + .section .default-conte
 }
 
 @media (width >= 768px) {
-  body.landing-page main > .section.heading-64.narrow-10 + .section .default-content-wrapper > p.button-wrapper a.button { min-width: 0; }
+  body.landing-page main > :is(.section.heading-64.narrow-10 + .section, .section:has(> .cards-wrapper > .cards.pricing)) .default-content-wrapper > p.button-wrapper a.button { min-width: 0; }
 }
 
 @media (width >= 1024px) {
-  body.landing-page main > .section.heading-64.narrow-10 + .section .default-content-wrapper > p.button-wrapper a.button { height: 50px; }
+  body.landing-page main > :is(.section.heading-64.narrow-10 + .section, .section:has(> .cards-wrapper > .cards.pricing)) .default-content-wrapper > p.button-wrapper a.button { height: 50px; }
 }
 
 @media (width >= 1280px) {
-  body.landing-page main > .section.heading-64.narrow-10 + .section .default-content-wrapper > p.button-wrapper a.button { height: 56px; }
+  body.landing-page main > :is(.section.heading-64.narrow-10 + .section, .section:has(> .cards-wrapper > .cards.pricing)) .default-content-wrapper > p.button-wrapper a.button { height: 56px; }
 }
 
 /* results media cards (Cards (media), the home page's): the cards sit in a container padded
@@ -561,6 +637,40 @@ body.landing-page main .default-content-wrapper > h1 {
   body.landing-page main .default-content-wrapper > h1 { font-size: 56px; }
 }
 
+/* `heading-80`: headings in the source's `text--font-size--80px-32px` preset = the GLOBAL
+   h1 scale (32 → 40 → 56 → 80px via --heading-font-size-xxl): the page title (membership
+   terms, learning-pathway; not the 56px-capped title above — its 12px top margin + the
+   standard 24px first-section spacing = the source's title position) and section h2s
+   (learning-pathway "USTA COACHING CERTIFICATIONS", courses "PACKAGES FOR EVERY KIND OF
+   COACH"), which stay h2s (one h1 per page) */
+body.landing-page main > .section.heading-80 .default-content-wrapper > :is(h1, h2) {
+  font-size: var(--heading-font-size-xxl);
+}
+
+/* … on phones a word wider than the 343px text column ("CERTIFICATIONS" at 32px, 354px)
+   stays whole, as on the source (which lets it run past its box): the heading grows to that
+   word (fit-content, at least the column), centred on the column, and wraps the other words
+   as in the column; it never grows past the page (the source's word spills past a 360px
+   page; here it stays inside it, and a word wider than the page still wraps) */
+body.landing-page main > .section.heading-80 .default-content-wrapper > h2 {
+  position: relative;
+  left: 50%;
+  width: fit-content;
+  min-width: 100%;
+  max-width: 100vw;
+  translate: -50%;
+}
+
+@media (width >= 768px) {
+  body.landing-page main > .section.heading-80 .default-content-wrapper > h2 {
+    position: static;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    translate: none;
+  }
+}
+
 /* the title photo (a picture right after that h1, fellowship): an image component, 20px
    radius, padded 8px (12px from 768) on 12 → 10 (768, centred) → 8 (1024, centred) → 12
    columns (1280); 26px above (the source separator) and 42px below */
@@ -594,17 +704,27 @@ body.landing-page main .default-content-wrapper > h1 + p:has(> picture) img {
 }
 
 /* bold runs in landing copy = the source's synthesized bold of Graphik Regular (a <b> on a
-   weight-normal face; the "Synth" face in fonts.css reproduces it — fellowship intro) */
-body.landing-page main :is(.default-content-wrapper, .text-style) strong {
-  font-family: "Graphik Regular Synth", tahoma, arial, sans-serif;
+   weight-normal face; the "Synth" face in fonts.css reproduces it — fellowship intro, the
+   FAQs page's questions in the accordion answers) */
+body.landing-page main :is(.default-content-wrapper, .text-style, .accordion.accordion-default .accordion-item-body) strong {
+  font-family: "Graphik Regular Synth", "Graphik Regular Fallback", tahoma, arial, sans-serif;
 }
 
 /* … but a Text Style paragraph set entirely in bold (landing-page.js marks it) is the
    source's Graphik Semibold text component (results pathway intros) */
 body.landing-page main .text-style strong.semibold {
-  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
   letter-spacing: -0.03em; /* source `text--letter-spacing--narrow` */
+}
+
+/* (the Graphik Semibold intro section right under a `heading-80` title — flag-profile: the
+   source's `text--font-family--graphic-semibold` with normal tracking, no
+   `--letter-spacing--narrow`; the section classes also lift it over the synthesized-bold rule
+   above, whose :is() list outranks the plain `strong.semibold` rule) */
+body.landing-page main > .section.heading-80 + .section .text-style strong.semibold {
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
+  letter-spacing: normal;
 }
 
 /* links in a text-style intro are text-component links: the text colour, underlined */
@@ -642,4 +762,186 @@ body.landing-page main > .section:not(.toc-panel) .default-content-wrapper > p.b
   box-sizing: border-box;
   width: 280px;
   max-width: 100%;
+}
+
+/* the stats strip (Banner (stats)) and the compact icon / photo grid (Cards (icons,
+   compact)) on coachtennis are followed by the source's 96px separator preset (8 → 84
+   @1024 → 96 @1280) + the next heading's 12px inset, instead of the section rhythm */
+body.landing-page main > .section:has(.cards.icons.compact) { padding-bottom: 0; }
+
+body.landing-page main > .section:is(:has(.banner.stats), :has(.cards.icons.compact)) + .section { padding-top: 8px; }
+
+@media (width >= 1024px) {
+  body.landing-page main > .section:is(:has(.banner.stats), :has(.cards.icons.compact)) + .section { padding-top: 84px; }
+}
+
+@media (width >= 1280px) {
+  body.landing-page main > .section:is(:has(.banner.stats), :has(.cards.icons.compact)) + .section { padding-top: 96px; }
+}
+
+/* the costs table section (Cards (comparison): learning-pathway, courses) = the source's
+   `container--outer-gutter-paddings` container on the 52px preset: its own 12px padding
+   above the heading and, with the table component's 12px, 24px more below the table; the
+   heading is the USTA Sans text component without a size preset (32 → 36 → 40 → 44px,
+   line-height 1.2) with the text inset, and the table sits in an inner container on the
+   52px preset: heading → table 24 / 32 / 48 / 64px (the heading's 12px + 12 / 20 / 36 / 52) */
+body.landing-page main > .section:has(> .cards-wrapper > .cards.comparison) {
+  --text-block-gap: 12px;
+
+  padding-top: 24px;
+  padding-bottom: 36px;
+}
+
+body.landing-page main > .section:has(> .cards-wrapper > .cards.comparison) > .default-content-wrapper > h2:not([class]) {
+  margin-inline: 8px;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+@media (width >= 768px) {
+  body.landing-page main > .section:has(> .cards-wrapper > .cards.comparison) {
+    --text-block-gap: 20px;
+
+    padding-top: 32px;
+    padding-bottom: 44px;
+  }
+
+  body.landing-page main > .section:has(> .cards-wrapper > .cards.comparison) > .default-content-wrapper > h2:not([class]) {
+    margin-inline: 12px;
+    font-size: 36px;
+  }
+}
+
+@media (width >= 1024px) {
+  body.landing-page main > .section:has(> .cards-wrapper > .cards.comparison) {
+    --text-block-gap: 36px;
+
+    padding-top: 48px;
+    padding-bottom: 60px;
+  }
+
+  body.landing-page main > .section:has(> .cards-wrapper > .cards.comparison) > .default-content-wrapper > h2:not([class]) { font-size: 40px; }
+}
+
+@media (width >= 1280px) {
+  body.landing-page main > .section:has(> .cards-wrapper > .cards.comparison) {
+    --text-block-gap: 52px;
+
+    padding-top: 64px;
+    padding-bottom: 76px;
+  }
+
+  body.landing-page main > .section:has(> .cards-wrapper > .cards.comparison) > .default-content-wrapper > h2:not([class]) { font-size: 44px; }
+}
+
+/* a course accordion (timeline / pathway) closing its section keeps its component's 12px
+   below (learning-pathway certifications; the results sections, above) */
+body.landing-page main > .section > .accordion-wrapper:last-child:has(> .accordion:is(.timeline, .pathway)) {
+  padding-bottom: 12px;
+}
+
+/* a Text Style intro → the course accordion it introduces (learning-pathway "When you're
+   ready…" → Coaching Professional): the accordion fragment follows the text component
+   directly, no 42px separator (the results sections set their own gap, above) */
+body.landing-page main > .section:not(.heading-64) > .text-style-wrapper + .accordion-wrapper:has(> .accordion:is(.timeline, .pathway)) {
+  margin-top: 12px;
+}
+
+/* the events banner fragment before an FAQ heading (learning-pathway) sits in a container
+   without margins: only its own 12px inset below it, then the FAQ container's 36px preset */
+body.landing-page main > .section:has(> .banner-wrapper > .banner.blue):has(+ .section.heading-64.spacing-36) {
+  padding-bottom: 12px;
+}
+
+/* … while a media row (Columns (media)) before an FAQ heading on the 36px preset
+   (membership-benefits quiz row → "FREQUENTLY ASKED QUESTIONS") keeps its image
+   component's 12px inset below it: photo → heading 48 / 64 / 96px (768 / 1024 / 1280) */
+body.landing-page main > .section:has(> .columns-wrapper > .columns.media) + .section.heading-64.spacing-36:has(+ .section > .accordion-wrapper:first-child > .accordion.accordion-default) > :first-child {
+  margin-top: 12px;
+}
+
+/* Inclusion Summit: the split video row (Video (split)) sits in a container with only the
+   52px preset ABOVE it — no section gap below (PR #54; its Columns (media-first) and
+   spotlight `flush` rules are not taken — those options are not used) */
+body.landing-page main > .section:has(> .video-wrapper > .video.split) {
+  padding-bottom: 0;
+}
+
+/* the package tiers fragment → the events banner fragment (learning-pathway, courses): the
+   tiers' container ends with the tiers' 12px inset (no margin preset below them), and the
+   banner panel sits 12px inside its own fragment container: tiers → panel 36 / 44 / 60 / 76 */
+body.landing-page main > .section:has(> .cards-wrapper > .cards.pricing):has(+ .section > .banner-wrapper > .banner.blue) {
+  padding-bottom: 24px;
+}
+
+/* a `heading-80` section heading right after a course accordion (learning-pathway "USTA
+   COACHING CERTIFICATIONS" under the Development accordion): the source's 96px separator
+   preset (8 → 84 @1024 → 96 @1280) between the accordion's 12px inset and the heading's */
+body.landing-page main > .section.heading-80 > .accordion-wrapper + .default-content-wrapper {
+  margin-top: 20px;
+}
+
+@media (width >= 1024px) {
+  body.landing-page main > .section.heading-80 > .accordion-wrapper + .default-content-wrapper { margin-top: 96px; }
+}
+
+@media (width >= 1280px) {
+  body.landing-page main > .section.heading-80 > .accordion-wrapper + .default-content-wrapper { margin-top: 108px; }
+}
+
+/* heading / intro → quote cards (Inclusion Summit "WHAT PAST ATTENDEES SAY"): each card is a
+   container on the source's 36px preset (12 / 12 / 20 / 36px) with its 8px top padding —
+   20 / 20 / 28 / 44px instead of the 42px separator */
+body.landing-page main > .section > :is(.default-content-wrapper, .text-style-wrapper) + .cards-wrapper:has(> .cards.quote.block) {
+  margin-top: 20px;
+}
+
+@media (width >= 1024px) {
+  body.landing-page main > .section > :is(.default-content-wrapper, .text-style-wrapper) + .cards-wrapper:has(> .cards.quote.block) { margin-top: 28px; }
+}
+
+@media (width >= 1280px) {
+  body.landing-page main > .section > :is(.default-content-wrapper, .text-style-wrapper) + .cards-wrapper:has(> .cards.quote.block) { margin-top: 44px; }
+}
+
+/* the sub-nav strip (Tabs in navigation mode) is followed by the source's 42px separator
+   before a hero (workshops "Our Core Workshops") */
+body.landing-page main > .section:has(> .tabs-wrapper > .tabs > nav.tabs-list) + .section.hero-container { padding-top: 42px; }
+
+/* a phone-only image section (Image with only a `mobile` row — workshops pathway infographic)
+   sits right under the section before it (source: no gap under the hero) and keeps the
+   source's container margin below (24px + the next section's rhythm) */
+body.landing-page main > .section:has(> .image-wrapper > .image.mobile-only) { padding: 0 0 24px; }
+
+/* `statement-32` (importer-set): an intro statement on the source's 32px-28px text preset
+   (education-center-locations) — the SIZE only: 28 → 32px (1280), line-height 1, −0.03em, the
+   paragraphs one blank line apart (instead of the home statement's 32 → 72). The width is the
+   section's own style (education-center-locations: plain `narrow`, 10 of 12 columns from 1280). */
+body.landing-page main > .section.intro-statement.statement-32 p {
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+body.landing-page main > .section.intro-statement.statement-32 p + p { margin-top: 1em; }
+
+@media (width >= 1280px) {
+  body.landing-page main > .section.intro-statement.statement-32 p { font-size: 32px; }
+
+  /* plain `narrow` (10 of 12 columns from 1280, styles.css) on a landing page: the template's
+     default-content margin shorthand above has the same specificity and comes later, so it
+     would cancel the side margins — restore them */
+  body.landing-page main > .section.narrow > .default-content-wrapper > * { margin-inline: calc(100% / 12 + 12px); }
+}
+
+/* a heading-less media card (the quiz card) shows on phones on landing pages — the home page
+   (no template) hides its quiz section there (source) */
+body.landing-page main > .section:has(> .columns-wrapper > .columns.media.columns-media-lead) { display: block; }
+
+/* an image-only narrow section (about Executive Board photo, narrow-6) spans 10 of 12 columns
+   on phones (source mobile span); its own span from 768 */
+body.landing-page main > .section.narrow-cols.image-container:is(.narrow-6, .narrow-7, .narrow-8, .narrow-9):not(:has(> :not(.image-wrapper, .section-metadata))) > div { --section-span: 10; }
+
+@media (width >= 768px) {
+  body.landing-page main > .section.narrow-cols.image-container:is(.narrow-6, .narrow-7, .narrow-8, .narrow-9):not(:has(> :not(.image-wrapper, .section-metadata))) > div { --section-span: inherit; }
 }
