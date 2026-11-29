@@ -85,6 +85,51 @@ var CustomImportScript = (() => {
     return [...span && span !== "6" && span !== "12" ? [`media-${span}`] : [], ...cropOptions(imgComp)];
   }
 
+  // tools/importer/transformers/coaching-usta-page-corrections.js
+  var CORRECTIONS = {
+    // '<page URL: origin and path, no trailing slash, query or hash>': [(main, document) => { ... }],
+    "https://www.ustacoaching.com/en/home/learning-pathway.html": [
+      // The "Delivering Competition" course badge: the source SVG is 91 KB (DA preview rejects
+      // SVGs over 40 KB) → its 2x PNG raster (svg-assets converter, 300×300, 27 KB), already in
+      // content/media-da/en/home/learning-pathway/ (2026-11-29).
+      (main) => main.querySelectorAll('img[src$="/delivering-competition.svg"]').forEach((img) => {
+        img.setAttribute("src", "/media-da/en/home/learning-pathway/delivering-competition-683260c0.png");
+      })
+    ]
+  };
+  var FRAGMENT_CORRECTIONS = {
+    // '<fragment document path, e.g. fragments/authors/jane-doe>': [(fragment, document) => { ... }],
+  };
+  var pageKey = (u) => {
+    try {
+      const { origin, pathname } = new URL(u);
+      return `${origin}${pathname.replace(/\/$/, "")}`;
+    } catch {
+      return u;
+    }
+  };
+  var fragmentKey = (p) => String(p).replace(/\\/g, "/").replace(/\.plain\.html$/, "").split("/").reduce((parts, part) => {
+    if (part === "..") parts.pop();
+    else if (part && part !== ".") parts.push(part);
+    return parts;
+  }, []).join("/");
+  function applyCorrections(element, payload, pageCorrections, fragmentCorrections) {
+    const { document, params } = payload || {};
+    if (!document || !params) return;
+    if (element === document.body) {
+      if (!params.originalURL) return;
+      (pageCorrections[pageKey(params.originalURL)] || []).forEach((fix) => fix(element, document));
+      return;
+    }
+    const fragment = (params.fragments || []).find((f) => f.element === element);
+    if (!fragment || typeof fragment.path !== "string") return;
+    (fragmentCorrections[fragmentKey(fragment.path)] || []).forEach((fix) => fix(element, document));
+  }
+  function transform2(hookName, element, payload) {
+    if (hookName !== "afterTransform") return;
+    applyCorrections(element, payload, CORRECTIONS, FRAGMENT_CORRECTIONS);
+  }
+
   // tools/importer/parsers/cards-pricing.js
   function parse(element, { document }) {
     const cards = [...element.querySelectorAll(".v-tiers-card")];
@@ -2119,6 +2164,8 @@ var CustomImportScript = (() => {
       out.append(document.createElement("hr"), metadata(document, theme));
       transform("afterTransform", out, payload);
       WebImporter.rules.adjustImageUrls(out, url, params.originalURL);
+      document.body.replaceChildren(out);
+      transform2("afterTransform", document.body, payload);
       return [{ element: out, path: pagePath, report: { title: document.title, template: TEMPLATE, sections: report.join(" | ") } }];
     }
   };

@@ -3,24 +3,54 @@
   "locales": [
     "en"
   ],
-  "date": "2026-11-29",
+  "date": "2026-11-29 (later)",
   "source": "https://www.ustacoaching.com/en/home/learning-pathway.html",
   "output": "content/drafts/meet/learning-pathway.plain.html (PR #54 review copy; en/home/learning-pathway not touched; no earlier draft backup existed); 2026-11-29 placed at content/en/home/learning-pathway.plain.html (previous copy in content/drafts/meet/backup/learning-pathway.plain.html)",
-  "importer": "import-landing-page-v1.js \u2014 the certification-accordion code (COURSES_URL, imgOf, pWrap, parasOf, courseRow, footerRow, certificationBlock) moved here from import-quiz-results-v1.js (which now imports it): a source certification fragment (.v-classification-accordion) \u2192 Accordion (pathway) for a 2-up course grid, Accordion (timeline) for a full-width list / no courses. A kept blank line in a bold intro stays a plain blank paragraph. Only learning-pathway's output changes (results pages byte-identical)",
+  "importer": "import-landing-page-v1.js \u2014 the certification-accordion code (COURSES_URL, imgOf, pWrap, parasOf, courseRow, footerRow, certificationBlock) moved here from import-quiz-results-v1.js (which now imports it): a source certification fragment (.v-classification-accordion) \u2192 Accordion (pathway) for a 2-up course grid, Accordion (timeline) for a full-width list / no courses. A kept blank line in a bold intro stays a plain blank paragraph. Only learning-pathway's output changes (results pages byte-identical) \u00b7 PERSISTED EDIT (excat-persist-content-edit): transformers/coaching-usta-page-corrections.js keyed by the learning-pathway URL points the 'Delivering Competition' badge (source SVG 91 KB, DA rejects >40 KB) at /media-da/en/home/learning-pathway/delivering-competition-683260c0.png (2x PNG, 300x300, 27 KB); import-landing-page-v1.js runs it last (output moved into document.body, after adjustImageUrls)",
   "code": "none \u2014 accordion, cards, banner and landing-page styles are the pre-step versions (user decision 2026-11-29: no other page may be impacted; the page uses existing variants only)",
   "sha256": {
-    "import-landing-page-v1.js": "a010c4fe7e4c274b38205608c5444343caabb6c2ec3c3e4e304ca34f347de31f",
-    "import-landing-page-v1.bundle.js": "a37ac85e6d6b77979d10577072fe170669edb3c48abd51a95208deb5e89d7f55",
+    "import-landing-page-v1.js": "24bb1bcd1e44a3d668d6758e151af5f2c739c3c3ff1bd7b83e0624d9434f66dc",
+    "import-landing-page-v1.bundle.js": "b0867c7d94b3fc695c2b77ef2311f7a2995fc02fe809f7ea8f7202cc08995199",
     "import-quiz-results-v1.js": "389af7baa827ac08c580fb98773ab5fb9f52694043cb4a78b16ccf52d2e39216",
-    "import-quiz-results-v1.bundle.js": "58b78ad4f5de2699f831433ef9b5c76096338c5ad4551fc0a0ffd0188f36c41a",
-    "output content/drafts/meet/learning-pathway.plain.html": "89509f80e7d44c746446d9e08696008d35ded4707c5c181073605c3afc6fc487",
-    "output content/en/home/learning-pathway.plain.html": "2b59f678618ce9c9e8e743bf67d252a94bfad629f33f5a14ad3b2a02bc9105fe"
+    "import-quiz-results-v1.bundle.js": "38b1647cb5fc8767beb44420a6de8d3307aa34eaa53b112f1a2b68f8ff853351",
+    "output content/drafts/meet/learning-pathway.plain.html": "a6c73ee9f341eca61c50c4d1d012c16116181c628d576cf47cfebba2a515cd0e",
+    "output content/en/home/learning-pathway.plain.html": "9466fa454373d3f1c86d5c63937b72fe7cba8991447a14046d08c0ba1aa0efe9",
+    "coaching-usta-page-corrections.js": "7491eafc98914ae42f133f961f77a9c1effd80cf013090721c627eed51a7567f"
   },
   "bundle": "npx esbuild tools/importer/import-landing-page-v1.js --bundle --format=iife --global-name=CustomImportScript --banner:js=\"/* eslint-disable */\" --outfile=tools/importer/import-landing-page-v1.bundle.js (and rebuild import-quiz-results-v1, import-news-listing-v1, import-sample-landing-blocks, import-sample-landing-sections, import-sample-results-blocks)",
   "run": "run-bulk-import.js --import-script tools/importer/import-landing-page-v1.bundle.js --urls tools/importer/urls-learning-pathway.txt --force with WORKSPACE_PATH set to a scratch folder; copy content/en/home/learning-pathway.plain.html to the drafts path; node tools/assets/fetch-page-images.mjs drafts/meet/learning-pathway",
   "finalize": "28 images \u2192 content/media-da/\u2026; the equivalency PDF link \u2192 absolute https://main--coaching-usta--aemdemos.aem.live/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf (already published for courses, 200 application/pdf)",
   "blocks": "Accordion (timeline) \u00b7 Text Style (lead, center) \u00b7 Accordion (pathway) \u00b7 Accordion (timeline) \u00d72 \u00b7 Cards (comparison) \u00b7 Cards (pricing) \u00b7 Banner (blue) \u00b7 Accordion (FAQ) \u00b7 Banner (centered, blue); sections center, heading-80 \u00d72 / center / center, narrow-10, heading-64 / center / center, narrow-10, heading-64, spacing-36 / center, spacing-36 \u2014 same blocks and section styles as the published en/home/learning-pathway. The GET ON THE LIST form is the site footer's",
-  "regression": "28 pages (20 landing, 6 results, 2 news) re-imported to /tmp/reg/lp3-{l,r,n} with these bundles vs /tmp/reg/base-*: 27 byte-identical, only learning-pathway changed",
-  "verified": "migration-work/learning-pathway/measure.mjs \u2192 m1.txt (source / PR preview / draft at 375\u20131440, standards mode)",
-  "open": "vs source at 1440 (existing styles, m1.txt): the last two certification panels show an expand chevron (source: static headers); the gap between the certification panels is ~1px (source 24px) and the CERTIFICATIONS heading sits 68px higher; the costs heading is 40px (source 44px; 28 vs 32px at 375); the costs notes are slightly wider; the events heading wraps wider; the page is ~120px taller. PR #54 fixes these with shared accordion / cards / banner / template changes \u2014 not adopted, since they would change other pages"
+  "regression": "28 pages re-imported to /tmp/reg/lp4-{l,r,n} vs lp3-*: only learning-pathway changed (the badge <img> \u2192 the PNG); results 6 + news 2 byte-identical",
+  "verified": "candidate import (migration-work/persist-edit/20261129-213612/candidate, finalized there with fetch-page-images + fetch-docs) = content/en/home/learning-pathway.plain.html (compare-content exit 0); baseline recorded",
+  "open": "vs source at 1440 (existing styles, m1.txt): the last two certification panels show an expand chevron (source: static headers); the gap between the certification panels is ~1px (source 24px) and the CERTIFICATIONS heading sits 68px higher; the costs heading is 40px (source 44px; 28 vs 32px at 375); the costs notes are slightly wider; the events heading wraps wider; the page is ~120px taller. PR #54 fixes these with shared accordion / cards / banner / template changes \u2014 not adopted, since they would change other pages",
+  "history": [
+    {
+      "page": "learning-pathway",
+      "locales": [
+        "en"
+      ],
+      "date": "2026-11-29",
+      "source": "https://www.ustacoaching.com/en/home/learning-pathway.html",
+      "output": "content/drafts/meet/learning-pathway.plain.html (PR #54 review copy; en/home/learning-pathway not touched; no earlier draft backup existed); 2026-11-29 placed at content/en/home/learning-pathway.plain.html (previous copy in content/drafts/meet/backup/learning-pathway.plain.html)",
+      "importer": "import-landing-page-v1.js \u2014 the certification-accordion code (COURSES_URL, imgOf, pWrap, parasOf, courseRow, footerRow, certificationBlock) moved here from import-quiz-results-v1.js (which now imports it): a source certification fragment (.v-classification-accordion) \u2192 Accordion (pathway) for a 2-up course grid, Accordion (timeline) for a full-width list / no courses. A kept blank line in a bold intro stays a plain blank paragraph. Only learning-pathway's output changes (results pages byte-identical)",
+      "code": "none \u2014 accordion, cards, banner and landing-page styles are the pre-step versions (user decision 2026-11-29: no other page may be impacted; the page uses existing variants only)",
+      "sha256": {
+        "import-landing-page-v1.js": "24bb1bcd1e44a3d668d6758e151af5f2c739c3c3ff1bd7b83e0624d9434f66dc",
+        "import-landing-page-v1.bundle.js": "b0867c7d94b3fc695c2b77ef2311f7a2995fc02fe809f7ea8f7202cc08995199",
+        "import-quiz-results-v1.js": "389af7baa827ac08c580fb98773ab5fb9f52694043cb4a78b16ccf52d2e39216",
+        "import-quiz-results-v1.bundle.js": "38b1647cb5fc8767beb44420a6de8d3307aa34eaa53b112f1a2b68f8ff853351",
+        "output content/drafts/meet/learning-pathway.plain.html": "a6c73ee9f341eca61c50c4d1d012c16116181c628d576cf47cfebba2a515cd0e",
+        "output content/en/home/learning-pathway.plain.html": "9466fa454373d3f1c86d5c63937b72fe7cba8991447a14046d08c0ba1aa0efe9",
+        "coaching-usta-page-corrections.js": "7491eafc98914ae42f133f961f77a9c1effd80cf013090721c627eed51a7567f"
+      },
+      "bundle": "npx esbuild tools/importer/import-landing-page-v1.js --bundle --format=iife --global-name=CustomImportScript --banner:js=\"/* eslint-disable */\" --outfile=tools/importer/import-landing-page-v1.bundle.js (and rebuild import-quiz-results-v1, import-news-listing-v1, import-sample-landing-blocks, import-sample-landing-sections, import-sample-results-blocks)",
+      "run": "run-bulk-import.js --import-script tools/importer/import-landing-page-v1.bundle.js --urls tools/importer/urls-learning-pathway.txt --force with WORKSPACE_PATH set to a scratch folder; copy content/en/home/learning-pathway.plain.html to the drafts path; node tools/assets/fetch-page-images.mjs drafts/meet/learning-pathway",
+      "finalize": "28 images \u2192 content/media-da/\u2026; the equivalency PDF link \u2192 absolute https://main--coaching-usta--aemdemos.aem.live/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf (already published for courses, 200 application/pdf)",
+      "blocks": "Accordion (timeline) \u00b7 Text Style (lead, center) \u00b7 Accordion (pathway) \u00b7 Accordion (timeline) \u00d72 \u00b7 Cards (comparison) \u00b7 Cards (pricing) \u00b7 Banner (blue) \u00b7 Accordion (FAQ) \u00b7 Banner (centered, blue); sections center, heading-80 \u00d72 / center / center, narrow-10, heading-64 / center / center, narrow-10, heading-64, spacing-36 / center, spacing-36 \u2014 same blocks and section styles as the published en/home/learning-pathway. The GET ON THE LIST form is the site footer's",
+      "regression": "28 pages (20 landing, 6 results, 2 news) re-imported to /tmp/reg/lp3-{l,r,n} with these bundles vs /tmp/reg/base-*: 27 byte-identical, only learning-pathway changed",
+      "verified": "migration-work/learning-pathway/measure.mjs \u2192 m1.txt (source / PR preview / draft at 375\u20131440, standards mode)",
+      "open": "vs source at 1440 (existing styles, m1.txt): the last two certification panels show an expand chevron (source: static headers); the gap between the certification panels is ~1px (source 24px) and the CERTIFICATIONS heading sits 68px higher; the costs heading is 40px (source 44px; 28 vs 32px at 375); the costs notes are slightly wider; the events heading wraps wider; the page is ~120px taller. PR #54 fixes these with shared accordion / cards / banner / template changes \u2014 not adopted, since they would change other pages"
+    }
+  ]
 }

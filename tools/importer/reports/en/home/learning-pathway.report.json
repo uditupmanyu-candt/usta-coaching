@@ -2,9 +2,9 @@
   "status": "success",
   "url": "https://www.ustacoaching.com/en/home/learning-pathway.html",
   "path": "en/home/learning-pathway",
-  "timestamp": "2026-11-19T07:09:36.652Z",
+  "timestamp": "2026-11-29T21:37:54.616Z",
   "title": "Learning Pathway",
   "template": "landing-page",
-  "sections": "default | default | cards-comparison | heading | cards-pricing | banner-events | heading | accordion",
-  "importScript": "d217c922141b"
+  "sections": "default | certifications | cards-comparison | heading | cards-pricing | banner-events | heading | accordion | banner-centered",
+  "importScript": "b0867c7d94b3"
 }

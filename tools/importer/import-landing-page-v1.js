@@ -23,6 +23,7 @@
  */
 import { featureOptions, cropOptions } from './parsers/feature-options.js';
 import cleanupTransformer from './transformers/coaching-usta-cleanup.js';
+import pageCorrectionsTransformer from './transformers/coaching-usta-page-corrections.js';
 import parsePricing from './parsers/cards-pricing.js';
 import parseEventsBanner from './parsers/columns-cta.js';
 
@@ -1858,6 +1859,11 @@ export default {
     out.append(document.createElement('hr'), metadata(document, theme));
     cleanupTransformer('afterTransform', out, payload);
     WebImporter.rules.adjustImageUrls(out, url, params.originalURL);
+    // persisted content edits (page-corrections), last: the corrections run on the page body,
+    // so the output becomes its only child; after adjustImageUrls, so a correction can point
+    // an image at a local /media-da path without it being made absolute again
+    document.body.replaceChildren(out);
+    pageCorrectionsTransformer('afterTransform', document.body, payload);
     return [{ element: out, path: pagePath, report: { title: document.title, template: TEMPLATE, sections: report.join(' | ') } }];
   },
 };

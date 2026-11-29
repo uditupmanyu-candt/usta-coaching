@@ -6873,3 +6873,21 @@ logged above). Reasoning, per the PR #54 review entries above (2026-11-27 … 20
   media-first / no-separator / text-style narrow; flag-profile: text-style narrow-8 phone-12; terms: `legal`;
   guardian-coach: text-style tracking-narrow) need the local versions uploaded to DA + previewed / published —
   a separate, explicit step.
+- 2026-11-29 (learning-pathway, DA upload blocked: "delivering-competition-683260c0.svg is 91.1 KB; preview rejects an SVG
+  over 40 KB"): the badge rasterized with the svg-assets converter (`npm run convert:svg`, 2x) → 300×300 PNG, 27 KB,
+  `content/media-da/en/home/learning-pathway/delivering-competition-683260c0.png` (replaces an older 400px raster of the
+  same badge, 36.7 KB) + the same file in media-da/drafts/meet/learning-pathway; the page's `<img>` (en/home and the
+  drafts/meet copy) now points at the .png. Shown at 148px (1440) / 80px (375) like the other badges — loads ✓. Every
+  other image on the page is under 40 KB. LOCAL content edit: the landing importer still emits the source SVG, and
+  fetch-page-images has no SVG-size step — a re-import keeps the edited file (edit tracking) but a forced overwrite
+  would bring the 91 KB SVG back. Results pages already use PNG rasters of this badge.
+- 2026-11-29 (learning-pathway badge, user decision "Fix this page only"): the PNG edit is PERSISTED in the importer.
+  New `tools/importer/transformers/coaching-usta-page-corrections.js` (excat-persist-content-edit template) with one
+  page correction keyed by https://www.ustacoaching.com/en/home/learning-pathway.html: `img[src$="/delivering-competition.svg"]`
+  → `/media-da/en/home/learning-pathway/delivering-competition-683260c0.png`. import-landing-page-v1.js imports it and
+  runs it LAST: the output div becomes document.body's only child (the template only acts on the body), after
+  adjustImageUrls (which would otherwise make the local path absolute on the source origin); fetch-page-images leaves
+  local srcs alone. Verified: a candidate import (migration-work/persist-edit/20261129-213612/, finalized in its own
+  folder) = the edited page (compare-content ✓); baseline recorded; report copied. All 6 bundles rebuilt; regression
+  28 pages (/tmp/reg/lp4-*) — only learning-pathway's badge line changed. Lint 0 errors. Backup updated
+  (tools/importer/backups/landing-page/learning-pathway/, history kept). Local only — not pushed, not in DA.
