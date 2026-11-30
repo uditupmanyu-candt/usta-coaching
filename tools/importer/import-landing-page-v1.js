@@ -49,9 +49,15 @@ function pathOf(url) {
   return u.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/index';
 }
 
-function metadata(document, theme) {
+/* the source page shows the "GET ON THE LIST." lead form (the `aem-leads` component, also its
+   `--modal` variant) — EDS renders that form in the footer, on by default; a page without it gets
+   page metadata `Subscribe Form: false` (blocks/footer/footer.js) */
+export const hasLeadForm = (document) => !!document.body?.hasAttribute('data-lead-form')
+  || !!document.querySelector('.aem-leads, v-leads, .v-leads');
+
+function metadata(document, theme, leadForm = true) {
   const meta = (sel) => document.querySelector(sel)?.getAttribute('content') || '';
-  const cells = { Title: document.title, Description: meta('meta[name="description"]'), Template: TEMPLATE, Theme: theme };
+  const cells = { Title: document.title, Description: meta('meta[name="description"]'), Template: TEMPLATE, Theme: theme, 'Subscribe Form': leadForm ? '' : 'false' };
   const og = meta('meta[property="og:image"]');
   if (og) { const img = el(document, 'img'); img.src = og; cells.Image = img; }
   Object.keys(cells).forEach((k) => { if (!cells[k]) delete cells[k]; });
@@ -1855,6 +1861,8 @@ export default {
     const url = params.originalURL;
     const pagePath = pathOf(url);
     const main = document.querySelector('main') || document.body;
+    // (read before any clean-up: the lead form is dropped from the page content)
+    const leadForm = hasLeadForm(document);
 
     cleanupTransformer('beforeTransform', main, payload);
     const theme = themeOf(pagePath);
@@ -1905,7 +1913,7 @@ export default {
     // AEM DAM documents (PDFs) have no EDS path yet (no /assets/docs pipeline in this
     // repo): link them to the live source file instead of a broken root-relative path
     out.querySelectorAll('a[href^="/content/dam/"]').forEach((a) => { a.setAttribute('href', `${BASE}${a.getAttribute('href')}`); });
-    out.append(document.createElement('hr'), metadata(document, theme));
+    out.append(document.createElement('hr'), metadata(document, theme, leadForm));
     cleanupTransformer('afterTransform', out, payload);
     WebImporter.rules.adjustImageUrls(out, url, params.originalURL);
     // persisted content edits (page-corrections), last: the corrections run on the page body,

@@ -963,7 +963,8 @@ var CustomImportScript = (() => {
       cells: [["desktop", `${px}px`], ["mobile", `${px}px`]]
     });
   }
-  function metadata(document, frame, url) {
+  var hasLeadForm = (document) => !!document.querySelector(".aem-leads, v-leads, .v-leads");
+  function metadata(document, frame, url, leadForm = true) {
     const meta = (sel) => document.querySelector(sel)?.getAttribute("content") || "";
     const crumb = document.querySelector(".cmp-breadcrumb__item--active");
     const cells = {
@@ -980,6 +981,7 @@ var CustomImportScript = (() => {
       cells.Image = img;
     }
     if (crumb) cells["Breadcrumb Title"] = crumb.textContent.trim();
+    if (!leadForm) cells["Subscribe Form"] = "false";
     const article = articleOf(url);
     if (article) {
       cells["Article Date"] = article.articleDate;
@@ -1239,6 +1241,7 @@ var CustomImportScript = (() => {
       const { document, params } = payload;
       const url = params.originalURL;
       const main = document.body;
+      const leadForm = hasLeadForm(document);
       transform("beforeTransform", main, payload);
       main.querySelectorAll('[class*="aem-GridColumn--default--hide"]').forEach((e) => e.remove());
       if (new URL(url).hash === "#featured-fragment") {
@@ -1292,7 +1295,7 @@ var CustomImportScript = (() => {
         holder.append(featured);
         if (parse4(featured, { document })) out.append(document.createElement("hr"), holder);
       }
-      out.append(metadata(document, frame, url));
+      out.append(metadata(document, frame, url, leadForm));
       out.querySelectorAll('a[href^="/content/dam/"]').forEach((a) => {
         a.setAttribute("href", new URL(a.getAttribute("href"), new URL(url).origin).href);
       });

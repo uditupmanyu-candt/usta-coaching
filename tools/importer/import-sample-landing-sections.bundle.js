@@ -219,9 +219,10 @@ var CustomImportScript = (() => {
     const u = new URL(url);
     return u.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/index";
   }
-  function metadata(document, theme) {
+  var hasLeadForm = (document) => !!document.body?.hasAttribute("data-lead-form") || !!document.querySelector(".aem-leads, v-leads, .v-leads");
+  function metadata(document, theme, leadForm = true) {
     const meta = (sel) => document.querySelector(sel)?.getAttribute("content") || "";
-    const cells = { Title: document.title, Description: meta('meta[name="description"]'), Template: TEMPLATE, Theme: theme };
+    const cells = { Title: document.title, Description: meta('meta[name="description"]'), Template: TEMPLATE, Theme: theme, "Subscribe Form": leadForm ? "" : "false" };
     const og = meta('meta[property="og:image"]');
     if (og) {
       const img = el(document, "img");
@@ -2155,6 +2156,7 @@ var CustomImportScript = (() => {
       const url = params.originalURL;
       const pagePath = pathOf(url);
       const main = document.querySelector("main") || document.body;
+      const leadForm = hasLeadForm(document);
       transform("beforeTransform", main, payload);
       const theme = themeOf(pagePath);
       if (IMAGE_PAIR_THEMES.includes(theme)) markPhoneImages(main);
@@ -2191,7 +2193,7 @@ var CustomImportScript = (() => {
       out.querySelectorAll('a[href^="/content/dam/"]').forEach((a) => {
         a.setAttribute("href", `${BASE}${a.getAttribute("href")}`);
       });
-      out.append(document.createElement("hr"), metadata(document, theme));
+      out.append(document.createElement("hr"), metadata(document, theme, leadForm));
       transform("afterTransform", out, payload);
       WebImporter.rules.adjustImageUrls(out, url, params.originalURL);
       document.body.replaceChildren(out);

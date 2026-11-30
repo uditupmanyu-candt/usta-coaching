@@ -219,9 +219,10 @@ var CustomImportScript = (() => {
     const u = new URL(url);
     return u.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/index";
   }
-  function metadata(document, theme) {
+  var hasLeadForm = (document) => !!document.body?.hasAttribute("data-lead-form") || !!document.querySelector(".aem-leads, v-leads, .v-leads");
+  function metadata(document, theme, leadForm = true) {
     const meta = (sel) => document.querySelector(sel)?.getAttribute("content") || "";
-    const cells = { Title: document.title, Description: meta('meta[name="description"]'), Template: TEMPLATE, Theme: theme };
+    const cells = { Title: document.title, Description: meta('meta[name="description"]'), Template: TEMPLATE, Theme: theme, "Subscribe Form": leadForm ? "" : "false" };
     const og = meta('meta[property="og:image"]');
     if (og) {
       const img = el(document, "img");
@@ -2155,6 +2156,7 @@ var CustomImportScript = (() => {
       const url = params.originalURL;
       const pagePath = pathOf(url);
       const main = document.querySelector("main") || document.body;
+      const leadForm = hasLeadForm(document);
       transform("beforeTransform", main, payload);
       const theme = themeOf(pagePath);
       if (IMAGE_PAIR_THEMES.includes(theme)) markPhoneImages(main);
@@ -2191,7 +2193,7 @@ var CustomImportScript = (() => {
       out.querySelectorAll('a[href^="/content/dam/"]').forEach((a) => {
         a.setAttribute("href", `${BASE}${a.getAttribute("href")}`);
       });
-      out.append(document.createElement("hr"), metadata(document, theme));
+      out.append(document.createElement("hr"), metadata(document, theme, leadForm));
       transform("afterTransform", out, payload);
       WebImporter.rules.adjustImageUrls(out, url, params.originalURL);
       document.body.replaceChildren(out);
@@ -2435,6 +2437,7 @@ var CustomImportScript = (() => {
   var import_quiz_results_v1_default = {
     onLoad: (payload) => {
       const { document } = payload;
+      if (document.querySelector(".aem-leads, v-leads, .v-leads")) document.body.setAttribute("data-lead-form", "");
       document.querySelectorAll("v-leads, .v-leads").forEach((v) => {
         const c = v.closest(".container");
         if (c) c.remove();
@@ -2686,6 +2689,12 @@ var CustomImportScript = (() => {
       title: "Unsubscribe",
       intro: "The email-lead unsubscribe page (<code>unsubscribe</code>; key | value rows, labels case-insensitive: <code>Unsubscribed title</code> / <code>subtitle</code> / <code>button</code> / <code>message</code>, <code>Subscribed title</code> / <code>subtitle</code> / <code>button</code> / <code>message</code>, <code>Error message</code>, <code>Service</code> = the leads API, https only). Opened from a subscription email with <code>?leadId=\u2026&amp;origin=\u2026</code> it unsubscribes the lead on load (POST <em>Service</em>/unsubscribe) and shows the <strong>Unsubscribed</strong> state (centred USTA Sans title, green panel with the subtitle and the button, the message below); the button resubscribes (PUT <em>Service</em>/resubscribe) and shows the <strong>Subscribed</strong> state, whose button unsubscribes again. Without a leadId, or when a request fails, only the <strong>Error message</strong> shows \u2014 as on this sample page. In the messages, <code>(leadId)</code> (text or link) is replaced by the leadId (e.g. the UPDATE MY INTERESTS link). Opening this page with a <code>leadId</code> calls the real service.",
       examples: [{ anchor: "Something went wrong, please try again.", pick: "Unsubscribe" }]
+    },
+    "columns-media-display": {
+      page: AB,
+      title: "Columns (Media, Display, Portrait-2)",
+      intro: `The long-form title card (<code>columns (media, display)</code>, here with the <code>portrait-2</code> crop; same authoring as <code>columns (media)</code>: the card cell \u2014 an H1, optionally a paragraph \u2014 | the photo). The title is the source's USTA Sans display text component, centred, 32 \u2192 40 (1024) \u2192 64px (1280), line-height 1, on 7 of 12 columns on phones and 10 of 12 from 768 \u2014 or the whole card when the card holds only the title (equivalency application). The copy is Graphik 16 \u2192 18 \u2192 24px, line-height 1.2, \u22120.03em. White card, padding 12px 16px on phones (66px below), 12px from 768, 36px 12px from 1280; from 768 the title / copy sit at the card bottom; the row sits 8px (12px from 768) past the content edges. As the page's first section it sits 60 / 60 / 68 / 84px under the header (landing template). The landing importer sets <code>display</code> when the card title is on the source's USTA Sans face. Source: about "ABOUT USTA COACHING".`,
+      examples: [{ anchor: "ABOUT USTA COACHING" }]
     },
     "hero-content-centered": {
       page: IS,

@@ -7017,57 +7017,27 @@ section variant for "READY TO APPLY?"; why no gap between sections. Answers + ch
   links unchanged; the old tabs.js with DA links reproduces the report. Code change only — content untouched; the fix
   reaches both sites once the code is pushed / synced.
 
-### 2026-11-30 (later) — news listing: CLS on phones/tablets (PR #2) — `themes/news-listing`
-- Reported on PR #2 (hover fix). Measured on the PR preview: CLS ≈ 0.24–0.28 at 375–768px, ≈ 0.007 desktop —
-  **identical on main**, so pre-existing, not caused by the PR. Two shifts:
-  1. **Top-story photo (~0.19):** `featured-article.js` builds the picture `loading="lazy"` with no width/height →
-     0px tall while stacked (<1024), then 243px (412px wide), pushing the story text down. From 1024 the block already
-     fixes the frame (644/567). Fix: the first featured section's image gets `aspect-ratio: 3 / 2; object-fit: cover`
-     below 1024 (its rendered 900×600 / source 1900×1267 shape), reset to `auto` from 1024. The other two promos have
-     other shapes (1.30, 1.33) but load below the fold, so they aren't reserved. If editors feature a non-3:2 photo
-     first, it is cropped to 3:2 on phones/tablets.
-  2. **Page title (~0.065):** "News & Updates" renders first in a backup font on one line, then wraps to two when
-     USTA Sans arrives (fonts.css loads lazily below 1024). The global `"USTA Sans Fallback"` (styles.css, from main)
-     is Arial Bold @134.47% — sized on upper-case headings, too narrow for this mixed-case title, and its `local()`
-     fonts don't exist on Android / Linux test machines (status `error`). Fix: three title-only faces in the theme,
-     one per common system font, sized to USTA Sans Bold's width for this title (700 32px, measured 2026-11-30 with
-     Arimo/Roboto webfonts + local DejaVu): Arial/Arimo/Liberation **152.2%**, Roboto **162%**, DejaVu Sans **128.6%**;
-     used only by the news-listing page h1. Line-height is fixed (1), so only width matters.
-- Verified by injecting the theme at document start on the PR preview (fresh page per run, worst of 2):
-  375 0.235→0.002, 390 0.239→0.002, 412 0.257→0.002, 430 0.196→0.001, 768 0.275→0.005, 1350 0.007→0.001; final
-  title height and photo size unchanged at every width. Only the DejaVu face could be exercised here (no Arial/Roboto
-  installed); the Arial and Roboto sizes are measured, not yet observed on a device.
-- Site-wide note (not changed): the same mixed-case/Android gap likely affects other pages' USTA Sans headings on
-  phones; the global fallback would need per-font faces like these to cover Android.
-
-### 2026-11-30 (later) — news listing: hover size + title underline vs source — `themes/news-listing`
-- Pixel-measured on source vs PR preview (1440): the lime buttons' painted area grows on hover on the SOURCE too —
-  the 2px black border (invisible on black) turns white: "Read More"/"Read Article" 166×54 → 170×58 (ours already
-  identical); card arrow 48×44 → 52×48 (ours was 52×48 → 52×48: no border). Fix: the arrow gets `box-sizing:
-  border-box; border: 2px solid #000`, white border on hover (+ `text-decoration: none`, the empty link picked up
-  the global a:hover underline). Verified: ours now 48×44 → 52×48, same as source.
-- Source underlines every tile title on hover (pointer cursor, title colour): card titles 32px, top story 44px,
-  green tile 64px (black), Coach's Journal 64px. Card titles are already links here → `:hover`/`:focus-visible`
-  underline added in the theme. Featured-article headings: see the next entry.
-
-### 2026-11-30 (later) — featured-article title link + article-page hovers (source parity)
-- Source article page (coach-guide-to-tennis-hydration): the related tile's title is clickable and underlines on
-  hover (as on the listing); "Read Article" turns white; "News Home" turns lime (ours already did); the share
-  icons don't change on hover.
-- `blocks/featured-article/featured-article.js`: the tile's `<h2>` now wraps its text in `<a href=article.path>`
-  (same target as the CTA). `featured-article.css`: the title link keeps the title colour (`inherit` — white, or
-  black on a `Background` panel), `display: block` (the whole title box is the hover/click target, like the source's
-  title `<div>`; an inline link left 18px gaps between the lines of a 4-line title), underline only on
-  `:hover`/`:focus-visible`. Applies wherever the block is used (news dashboards + article footer), as on the source.
-- `templates/news-article/news-article.css`: the related tile's CTA → white fill + border on hover/focus (mirrors the
-  news-listing theme); `.social .social-link:hover` → `opacity: 1; text-decoration: none` (the social block dims to
-  0.8; source: no change).
-- Editor-safe CTA pattern changed (theme + template) to the analyzer-recognized form: published
-  `.columns-media-content > p:last-child a:hover` (the CTA <p> is a direct child of the card — never true inside
-  the editor's wrapper) + twin `.columns-media-content > .prosemirror-editor:last-child p a:hover`; the WYSIWYG
-  analyzer reports 0 issues for featured-article.css and the theme. `templates/news-article/news-article.css` still
-  has 13 PRE-EXISTING flags (`.default-content-wrapper > p/h1/ul`, `> p:first-child img`) — not touched.
-- Verified on the PR preview (local CSS injected + the h2 link applied as the new JS builds it): listing — 3 tile
-  titles underline on hover in their colour (white 44px, black 64px on the green panel, white 64px), CTAs white;
-  article — tile title underlines, "Read Article" white, share icons unchanged on hover; title sizes/colours at rest
-  identical to before.
+### 2026-11-30 — page metadata `Footer Form` (switch the footer's "GET ON THE LIST." form off per page; user request)
+The customer: the lead form is not part of the source footer — it is a page component on SOME pages. It stays in the EDS
+footer (most pages show it), and a page can now turn it off.
+- **blocks/footer/footer.js:** page metadata `Footer Form` = `false` (also off / no / hide / hidden / none / 0, any case) →
+  the footer drops the form before any form JS / CSS / sheet loads; no row or any other value → shown (default).
+  Tested on about: none / true → shown (form.css, form.js, subscribe.json load); false / Off → gone, nothing loads,
+  footer links unchanged, no errors.
+- **Importers set it** where the source page has no lead form (`.aem-leads` / `v-leads`, read before clean-up):
+  import-landing-page-v1.js (`hasLeadForm`, also used by news-listing), import-news-article-v1.js; the results importer
+  records the form (`data-lead-form`) before removing it, so the 6 results pages keep it (byte-identical).
+- Source scan (live): form on home, workshops, about, membership-benefits, courses, learning-pathway (`--modal`),
+  coaching-community, coachtennis, settings/lead-interests, results ×6; NOT on education-center-locations, about/faqs,
+  membership terms, Gallagher ×4, equivalency application, account/flag-profile, settings/unsubscribe, news index +
+  search results, coach-mentorship, inclusion-summit, coaching-workshops, fellowship, maintenance-page, news articles.
+- **Local content:** `Footer Form | false` added to the Metadata block of those **77 pages** (17 landing / utility /
+  Gallagher, news index + search, 60 news articles) at the importer's row position — each page = its last synced version
+  + only that row (verified against content-sync.json hashes); the fresh imports match the 54 news / 13 landing pages
+  that matched before. Rendering: flagged pages show no form, home / courses / results keep it. Not in DA yet.
+- Backup: tools/importer/backups/footer-form-2026-11-30/.
+- 2026-11-30 (user): the key is renamed **`Footer Form` → `Subscribe Form`** (page metadata `subscribe-form`):
+  blocks/footer/footer.js, import-landing-page-v1.js, import-news-article-v1.js (+ the results importer comment), all 8
+  importer bundles rebuilt, and the 77 local pages' row renamed (no `Footer Form` left in content). Verified: fresh imports
+  write `Subscribe Form | false` (coach-mentorship, a news article) and nothing on courses; rendering as before (form on
+  home / courses / results, off on the 77 pages). Backup folder updated. Authoring: Metadata row `Subscribe Form | false`.
