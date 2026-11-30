@@ -45,6 +45,11 @@ Already migrated (committed before the guardrail was (re)applied): blocks — ac
 cards-media, cards-pricing, columns, columns-cta, columns-media, columns-quote, footer, form, fragment,
 header, hero, hero-video, widget. _Document each block's authoring contract + variants here as you touch them._
 
+**→ Current reference (2026-11-30): see the section "BLOCK LIBRARY — every block, variant, combination and section
+style in use" at the end of this file.** It covers every block, its base variants and modifiers, the exact combinations on
+all pages (workspace = DA coaching-dev), the sample pages, section styles, templates and themes, and the clean-up list to
+work through before the EDS Block Library is built. The block list above is historical.
+
 ## 6. Open items / TODO
 - **Footer spacing (site-wide):** last section → footer is ~108–238px on the source but 12–118px on our landing pages (CM / CC ≈120px short, fellowship 72–96px). Fix once for all pages (footer / last-section rule), not per page. (found 2026-11-17)
 - [ ] **MIGRATION ROADMAP (agreed 2026-11-17): Phase 1 = import every in-scope page as-is (logged-out view);
@@ -7061,3 +7066,1481 @@ footer (most pages show it), and a page can now turn it off.
   pages are unchanged. CSS: the link is `display:block`. The featured-article image link (entry above) is kept.
 - Verified: /en/home/news 8/8 cards linked (hrefs = the title links), image 304×286 / card 304×652 @1440 = branch
   live; search results 0 image links; axe on the lists: 0 violations.
+
+---
+
+## BLOCK LIBRARY — every block, variant, combination and section style in use (inventory 2026-11-30)
+
+> **Read this before building the EDS Block Library.** This is the reference for which blocks and variants exist, what
+> each one does, how it is authored, where it is used, and which sample page shows it. It also lists what has to be
+> cleaned up first so that no variant is missed and no retired option ends up in the library.
+> Where this section and an older log entry disagree, this section reflects the code and content as of 2026-11-30.
+>
+> **Updated after the clean-up (2026-11-30, end of day).** The numbers, the block index and the per-block notes below
+> reflect the state after clean-up pass 1 and the replacement of the 5 results pages: 282 pages, 8 stale samples and
+> the old School Coach backup deleted, no unsupported option left on any in-scope page or sample. Items that are done
+> are marked ✅ *done 2026-11-30*. What is still open is listed under "Before building the library" (⏳) and in each
+> block's library notes.
+
+### How this inventory was produced
+- **Mechanical scan of every page**, not of the log: all **291** pages in the workspace were parsed. For each page we
+  recorded every block, its exact class combination (`Columns (article, media-left, media-6)` → `columns article
+  media-left media-6`), the Section Metadata `Style` of every section, and the page metadata.
+- **Document Authoring check:** every page of DA `usta-digital/coaching-dev` (291 HTML pages) was downloaded and
+  scanned the same way. Blocks, variants, combinations and section styles are **identical** to the workspace, and the
+  page lists match 1:1. DA `usta-digital/coaching-com` (PROD) is **empty** (no content uploaded yet). Read only; nothing
+  was written to DA.
+- **Code cross-check:** every option the code supports (block CSS `.block.option` selectors, `classList.contains()` in
+  block JS, the global options in `styles/styles.css`, and section handling in `scripts.js`) was compared with the
+  options found in content. Then each block's code, its sample pages and its log entries were reviewed.
+- **Page buckets used in the counts:**
+
+  | Bucket | Pages | Meaning |
+  |---|---|---|
+  | LIVE | 96 | `/en/…`, `/index`, `/nav`, `/footer`, `/fragments/…` (in scope) |
+  | ES | 62 | `/es/…` (out of scope since 2026-11-16; left as is) |
+  | DR | 29 | `/drafts/meet/…` (importer re-runs of live pages) and `/drafts/<person>/…` (dev scratch) |
+  | BS | 93 | `/drafts/block-samples/…` |
+  | SS | 11 | `/drafts/section-samples/…` |
+
+**Headline numbers**
+| | Count |
+|---|---|
+| Block folders in `blocks/` | 28. 25 are used on live pages. `header` and `footer` are site chrome, and `widget` is unused |
+| Distinct block + option combinations in content | 130 (115 on LIVE pages). Before the clean-up: 140 (118) |
+| LIVE combinations with an identical sample page | 90 of 115. The 25 without one are listed per block (⚠️): 15 news-article `columns` modifier mixes (`flush`, person / feature widths, `landscape-3`), the 6 index-driven news blocks (Article List / Results / Search, Featured Article ×2, Breadcrumb) and Fragment, `Banner (stacked, blue)`, `Image (landscape)`, `Spacer (line)` |
+| Sample-only combinations (on no live page) | 13 (🧪), all supported by code (e.g. `social left/center`, `banner info`, `columns list/embed`, the crop demos). Before the clean-up: 22 |
+| Options in content that the code does not support | **0 on in-scope pages and samples** ✅ *done 2026-11-30*. Removed: `accordion (courses)` (School Coach re-imported), `accordion (nested)` / `(grid)` (accordion sample), `cards (bio)`, `banner (grant)` (samples deleted), `text-style (tracking-narrow)` (Guardian Coach). Only the out-of-scope ES pages still carry `banner (events)`, `legal`, `narrow-desktop-8` |
+| Section-style combinations | 35 (24 on LIVE pages). The 6 retired styles are gone: their 4 section samples were deleted locally and in DA ✅ *done 2026-11-30*. `dark` was removed from all samples |
+
+**Legend:** ✅ used and sampled · ⚠️ used but not sampled (or that exact combination isn't) · 🧪 sample only · ❌ in content
+but not supported by code, or retired · ⚙️ runtime class set by JS (never authored).
+
+### Library model: base variant + modifiers
+Each block is best presented in the library as **base content-type variants** (each with its own authoring contract and
+its own JS path) plus **modifiers** (class-only tweaks that only work with specific bases). This is how the code
+dispatches. Combining two *base* variants silently uses the first one the JS checks (columns, cards, banner, hero).
+**Global options** apply to *any* block and should be one shared library entry, not repeated per block.
+
+**Global block options** (defined in `styles/styles.css`, "Image crop options"; sample `/drafts/block-samples/image-crop`):
+| Option | Effect (cover crop of every image in the block, mobile → 768 → 1024 → 1280) | Live use |
+|---|---|---|
+| `landscape` | 1.247 → 0.955 → 1.14 → 1.42 | Columns (feature) ×3, Cards (icons, compact) ×1, Image ×1 |
+| `landscape-2` | 1.302 → 1.102 | Columns (feature) ×12 (Paul Walker) |
+| `landscape-3` | 1.25 → 1.5 → 2 (1280) | plain Columns ×1 (inclusion summit) |
+| `portrait` | 1.247 → 0.667 → 0.689 → 0.834 | Columns (feature) ×1, Columns (person) ×1 |
+| `portrait-2` | 1.279 → 0.5 → 0.734 → 0.952 | Columns (media, display) ×2, Columns (feature) ×1 |
+| `image-center` / `image-bottom` | move the crop focus (default is from the top) | `image-center` ×1. `image-bottom` 🧪 |
+
+Other sizing options that work like a number range: `media-N` on Columns (image span N/12), and the section styles
+`narrow-N` (content on N of 12 columns) and `inset-N` (N px extra side inset). See the per-block and section parts below.
+
+### Block index
+| Block | Base variants | Modifiers / options | LIVE use (instances / pages) | Sample files | Library status |
+|---|---|---|---|---|---|
+| Hero | default, content, video | content: title, wide, centered · default: logo | 8 / 8 | 7 | ✅ complete |
+| Columns | default, media, feature, quote, events, profile, article, person, grid, text, promo, checklist, cta, photos, embed (🧪), list (⚙️) | media-left/right, media-N, flush, unframed, lime, outlined, lead, display, large, dates, tablet, mobile, + global crops | 210 / 67 | 28 | ⚠️ `flush` and several person / feature mixes not sampled. ✅ *done 2026-11-30*: article samples on the news-article template with `media-N` (adds `article, media-left, media-6`); `media, media-right` without `lime` is no longer live |
+| Cards | media, pricing, logos, course, text, profile, comparison, news (⚙️ via Article List), quote, icons | stacked, compact, packages, testimonial, + global crops · `bio` ❌ | 34 / 18 | 15 | ✅ every live combination sampled. `profile-bio` deleted ✅ *done 2026-11-30*; about / news samples now carry the live theme |
+| Banner | default (black), info (🧪), stats | layouts: centered, spotlight, stacked, header · colour: blue · spotlight: narrow · `grant` ❌ | 13 / 10 | 8 | ⚠️ `stacked, blue` (courses) not sampled. `grant` and the duplicate `banner-default` deleted ✅ *done 2026-11-30* |
+| Accordion | default, closed, locations, timeline (panel / ⚙️ headless / ⚙️ static), pathway | — · `courses`, `nested`, `grid` ❌ | 17 / 13 | 6 | ⚠️ add a static-timeline sample. ✅ *done 2026-11-30*: School Coach uses headless `timeline`; `accordion-courses` deleted; base sample shows default + timeline only |
+| Tabs | default (⚙️ navigation mode when every label is a link; panel mode otherwise) | application | 4 / 4 | 5 (3 are helper pages) | ✅ sample shows the active tab, link-only rows ✅ *done 2026-11-30* |
+| Toc | default | — (Section Metadata `toc-anchor`) | 1 / 1 | 1 | ✅ |
+| Text Style | default (unused), lead, subhead, center, label, large, intro, bar | — | 23 / 16 | 6 | ✅ `tracking-narrow` removed from Guardian Coach ✅ *done 2026-11-30* |
+| Quote | default | marks | 32 / 31 | 2 | ✅ |
+| Image | default (desktop + mobile rows; ⚙️ mobile-only) | global crops | 3 / 3 | 1 | ⚠️ `landscape` and mobile-only not sampled |
+| Video | default | split | 2 / 2 | 2 | ✅ (plays only with consent; OneTrust is Phase 2) |
+| Spacer | default (desktop / tablet / mobile / color rows) | line | 44 / 28 | 0 dedicated | ⚠️ no own sample. metadata.json stale |
+| Social | default (right) | left 🧪, center 🧪 | 60 / 60 | 1 | ✅ |
+| Tags | default (from page `Tags` metadata) | — | 60 / 60 | 1 | ✅ |
+| Form | default (sheet link) — per-form look from the sheet's Style column | application (only via Tabs) | 7 / 7 | 1 | ⚠️ sample points at an unused sheet. No standalone application sample |
+| Contact | default | — | 1 / 1 | 1 | ✅ |
+| Unsubscribe | default (3 states) | — | 1 / 1 | 1 | ⚠️ `?leadId=(leadId)` restored locally, but DA drops the query on save (see Unsubscribe notes) |
+| Discussion Boards | default (static) | — | 1 / 1 | 1 | ✅ |
+| Course Filter | default (LMS API + course-catalog sheet) | — | 1 / 1 | 1 | ✅ needs live data |
+| Article List | default (news index; Start / Count) | — | 3 / 2 | 0 | ⚠️ no sample (needs the news index) |
+| Article Results | default (news index + URL hash) | — | 1 / 1 | 0 | ⚠️ no sample |
+| Article Search | default (topic picker + text) | — | 2 / 2 | 0 | ⚠️ no sample. Topic list empty on live |
+| Featured Article | default | display, media-right, (⚙️ has-background) | 5 / 3 (+ 60 articles via fragment) | 0 | ⚠️ no sample |
+| Breadcrumb | default (authored) / ⚙️ auto-built by news-article template | — | 1 authored + 60 auto | 0 | ⚠️ no sample (needs placeholders sheet) |
+| Fragment | default (link to `/fragments/…`) | — | 60 / 60 | 0 | ⚠️ no sample |
+| Header / Footer | nav / footer documents (not library blocks) | page metadata `Subscribe Form: false` | site-wide | — | document as site chrome |
+| Widget | unused (chat is code-only in `scripts/widgets/`) | — | 0 | — | leave out of the library |
+
+### Before building the library: clean-up and missing samples (prioritised)
+**Status 2026-11-30 (clean-up pass 1, local workspace only):** ✅ = done locally · ⏳ = open. See the log entry
+"2026-11-30 — Block Library clean-up, pass 1" at the end of this file.
+
+**1. Content on live pages that uses unsupported or outdated options**
+- ✅ **Results pages replaced (2026-11-30, local):** college-coach, ft-pro-coach, pt-pro-coach, school-coach and
+  volunteer-emerging-coach were re-imported at their real paths with the results importer. They now match guardian-coach
+  (landing template, `Columns (media, media-right, lime)`, `Cards (media)`, `heading-64` / `narrow-10` / `spacing-36`).
+  School Coach uses the headless `Accordion (timeline)`, so **`Accordion (courses)` is on no live page any more**; it is
+  only on the backup page /drafts/meet/backup/results/school-coach. `Columns (media, media-right)` without `lime` is also
+  gone from live pages. See the log entry "2026-11-30 — results pages ×5 replaced".
+- ✅ `/en/home/results/guardian-coach`: `tracking-narrow` removed → `Text Style (lead, center)`.
+- ✅ `/en/home/settings/unsubscribe` and its sample: the UPDATE MY INTERESTS link is
+  `/en/home/settings/lead-interests?leadId=(leadId)` again.
+- ✅ Header nav: the 6 `/content/coaching/en/home/…` links now use the page paths (`/en/home/coaching-community`,
+  `/courses`, `/membership-benefits`, `/about`, `/coaching-community/coaching-workshops`, `/news`). **Job Board** links
+  straight to `https://jobs.serveyourcareer.com/`: on the source, `/en/home/job-board.html` is a redirect to that site,
+  not a page, so there is nothing to migrate.
+
+**2. Stale or misleading sample pages**
+- ✅ Deleted locally (8 pages): `/drafts/section-samples/section-bottom`, `section-inset`, `section-inset-small` and
+  `section-heading-narrow`, plus `/drafts/block-samples/accordion-courses`, `cards-profile-bio`, `banner-grant` and
+  `banner-default`. ⏳ They are still in DA `coaching-dev` and published on its preview and live. The user removes
+  them from preview and live; the DA source documents must also be deleted, or a content sync brings them back.
+- ✅ `/drafts/block-samples/accordion`: the `nested` and `grid` sections were removed. It now shows the default accordion
+  and a timeline course list, and its intro points to the other accordion samples.
+- ✅ Misnamed `accordion-grid` (shows `pathway`) and `cards-icons-compact` (shows `icons, compact, landscape`): their
+  titles are already right, so the **URLs are kept** (no rename). A rename would publish a copy and leave another old URL
+  to remove. Library entries use the variant name, not the URL.
+- ✅ `/drafts/block-samples/tabs`: "Courses" now links to the page itself, so one tab is active (as on the live pages),
+  and its rows are link-only like the live ones. `tabs-sample1/2/3` stay as helper pages.
+- ✅ `columns-article`, `columns-article-media-right` and `/drafts/section-samples/section-bordered`: the rows now carry
+  `media-6`. That adds the first sample of `article, media-left, media-6` (17 live rows).
+- ✅ Page settings added:
+  - `Template: news-article` on `columns-article`, `columns-article-media-right` (which also gets the `bordered` frame),
+    `columns-article-media-n` and `columns-person`
+  - `Template: landing-page` + `Theme: about` on `cards-profile`, `cards-text` and `cards-logos`
+  - `Template: landing-page` + `Theme: news-listing` on `cards-news`
+- ✅ `dark` section style removed from all 27 samples: 29 sections, including 25 settings tables that held only `dark`
+  and were removed.
+
+**3. Missing samples for options or combinations used on live pages**
+- Columns:
+  - `flush` (16 news rows)
+  - `article, media-left, media-6` (17) and `article, media-left, media-4` (4)
+  - `person, media-right, media-6` (8) and `person, media-right, media-4` (7), `person, portrait, media-6`, plus the
+    single-cell / no-photo person
+  - `feature, media-3`, `feature, media-4` and `feature, media-4, portrait`
+  - `media, media-right` (no `lime`)
+  - `landscape-3` on plain columns
+- Banner `stacked, blue` (with `Theme: course-catalog`).
+- Accordion `timeline` static header (learning-pathway "Coming in 2026").
+- Image `landscape`, and a phone-only image (one `mobile` row).
+- Spacer (default and `line`). There is no dedicated sample.
+- Form: one sample per real form sheet (subscribe, Gallagher, flag profile, lead interests) and a standalone
+  `Form (application)`.
+- The index-driven news blocks need a sample page each, served where the news index and placeholders are published:
+  Article List, Article Results + Article Search (one page, pointing at itself), Featured Article (default,
+  `display, media-right`, `Background`), Breadcrumb, Fragment.
+- Section styles with no section sample: `heading-64`, `spacing-36`, plain `narrow` (home intro) and `narrow-12`. Also
+  the live combinations `center, spacing-36`, `center, heading-64, narrow-10`, `center, heading-80, narrow-12` and
+  `bordered, center`.
+
+**4. Documentation drift in the code** (fix with the library build, so the library descriptions are right)
+- Header comments list fewer variants than exist: `hero.js` / `hero.css` ("two variants"), `columns.js` / `columns.css`,
+  `cards.js`, `banner.js`, `text-style.js`, `breadcrumb.js` ("never authored").
+- `blocks/spacer/metadata.json` gives the wrong breakpoints (1200/992) and omits `line`.
+- `blocks/form/metadata.json` describes the old row-per-field model. `blocks/form/README.md` points at drafts pages and
+  lists one Gallagher sheet, while live pages use four.
+- Hard-coded strings, a Localization-Rule gap: the hero video poster and "Pause video" / "Play video", and the Tabs nav
+  `aria-label`. The `cards (comparison)` and `cards (news)` options find their parts by English text.
+
+**5. Out of scope, for the record (ES pages):** `Banner (events, blue)` on `/es/home` (`events` removed 2026-11-18;
+it renders as blue), the section styles `legal` and `narrow-desktop-8` (no CSS; the ES terms page) and `center, dark`
+(`/es/home`), and an old inline-row `form` on `/es/home` that the current form engine can't render. No library entries
+are needed; they disappear when ES is re-produced from EN via Smartling.
+
+**6. Document Authoring library setup (found in the second check, 2026-11-30)**
+- The DA site configuration of `coaching-dev` already has a **library sheet**: Blocks →
+  `https://content.da.live/usta-digital/coaching-dev/.da/library/blocks.json`, Templates → `…/.da/library/templates.json`,
+  plus the Environment Selector and Media Library plugins. **Neither `blocks.json` nor `templates.json` exists** (both
+  404), so the Blocks and Templates panels in DA have nothing to list yet. The library build has to create them. Blocks
+  should point at the `/drafts/block-samples/…` pages (one entry per base variant, with its modifiers as further
+  entries). Templates should cover the two page templates (`landing-page`, `news-article`) and, if wanted, the themes.
+- `coaching-com` (PROD) has no content and no library yet. Decide whether the library lives on DEV only or is copied to
+  PROD.
+- `.migration/project.json` still lists the boilerplate's library (`main--sta-boilerplate--aemdemos…/library.json`) as
+  `libraryUrl` for both sites. That's the generic block catalogue, not this site's library.
+- DA `redirects.json` has only `/ → /en/home`, so the header nav's `/content/coaching/en/home/…` links are not
+  redirected (see Header).
+
+### Default content patterns (no block; also need library entries)
+These are authored in plain text (no block). They come from `scripts.js` (`decorateButtons`, `decorateIntroStatement`)
+and the global or template CSS, and they're used on almost every page, so the library should document them next to the
+blocks. Counts are from live EN pages.
+
+| Pattern | How it's authored | What it renders | Where defined | Live use |
+|---|---|---|---|---|
+| Primary button | a link alone in its paragraph, in **bold** | 56px lime pill, black text and outline, min 280px wide (Graphik Semibold 16 → 18 → 24) | `decorateButtons` + styles.css `a.button.primary` | 186 links |
+| Secondary button | a link alone in its paragraph, in *italic* | 56px pill with a white outline on the dark page | `a.button.secondary` | 8 (e.g. /en/home/coach-mentorship) |
+| Accent button | a link alone in its paragraph, **bold + italic** | pill in the link colour | `a.button.accent` | 0 (code only) |
+| Lime accent text | *italic* (`<em>`) anywhere, including in headings ("PACKAGES FOR EVERY KIND OF *TENNIS COACH*") | lime colour, upright (no slant). Exceptions: a fully italic paragraph on landing pages, and an italic-only link on news articles (rows below) | styles.css `main em` | 53 pages (12 with lime words in headings) |
+| Blue accent text | underline (`<u>`), not inside a link | blue `#0373f3`, no underline | styles.css `main u:not(a u)` | 5 pages (home, /index, education-center-locations, coaching-workshops, membership terms) |
+| Intro statement | one fully **bold** paragraph with *italic* or underlined phrases (home "If tennis starts with love…") | large centred display statement; the section gets ⚙️ `intro-statement` | `decorateIntroStatement` + styles.css | /en/home, /index, education-center-locations (with `statement-32`) |
+| Lime link (articles) | on `Template: news-article` pages, an *italic* that holds nothing but a link | a plain lime link (⚙️ `lime-link`). The template unwraps the `<em>` first, so it does **not** become a secondary button there | news-article template | news articles |
+| Blank line | an empty paragraph (the landing importer writes a zero-width space) | one line of space (⚙️ `.blank`) | landing-page and news-article templates (also text-style) | landing pages, articles |
+| Italic copy (landing) | on `Template: landing-page`, a paragraph that is **entirely** italic | real italic copy (⚙️ `.italic`), not the lime accent | landing-page template | landing pages |
+| Semibold copy (landing) | on `Template: landing-page`, a **Text Style** paragraph that is entirely bold and not a link | Graphik Semibold (⚙️ `.semibold`; results pathway intros) | landing-page template | results, landing pages |
+| Centred headings | Section Metadata `Style: center` | default content centred; blocks keep their own alignment | styles.css | 91 sections |
+| Fragment link | a link to `/fragments/…` alone in a paragraph | the fragment's content inlined (auto-block) | `buildAutoBlocks` | 0 (live pages use the Fragment block) |
+| Widget link | a link to `/widgets/…` | a Widget block (auto-block) | `buildWidgetAutoBlocks` | 0 |
+
+### What this inventory covers (and what it doesn't)
+- **Covered:** every page in the workspace and in DA `coaching-dev`: 31 EN pages other than news articles (home, about +
+  faqs, account/flag-profile, coach-mentorship, coaching-community + 3 sub-pages, coachtennis, courses, learning-pathway
+  + equivalency application, membership-benefits + terms + 4 Gallagher pages, news + search results, results ×6,
+  settings ×2, workshops + education-center-locations, maintenance-page), 60 EN news articles, `/index`, nav, footer, the
+  news fragment, the ES pages, all drafts and all samples. Everything the importers can emit was cross-checked: every
+  variant name in `tools/importer/` (import scripts, parsers, `page-templates.json`) is listed in this section.
+- **Not covered, because those pages aren't migrated yet:**
+  - `job-board` (linked from the header nav; not in content)
+  - the account area (dashboard, my-*, edit-profile, coach-achievements, learning, myschools/*) and the auth-error
+    pages, which are Phase 2 per the roadmap
+  - any Phase 2 dynamic or login-dependent variants
+
+  `/drafts/udit/mybenefits` and `/drafts/udit/notifications` are early account-area drafts. They only use existing
+  options (`cards icons`, `cards pricing`, plain `columns`, `banner stacked`, `spacer`). When new pages are imported,
+  re-run the scan and extend this section.
+- **Re-check before the build if content changes.** The counts reflect 2026-11-30. Promoting the 5 results re-imports
+  (clean-up item 1) changes several counts.
+
+---
+
+### Block details
+Per block: what it is, its authoring contract, every option with live use and sample page, the exact combinations in
+use, behaviour that matters to authors, and the library gaps. Paths are page paths (`/en/home/…`); "sample" paths are
+under `/drafts/block-samples/` unless stated otherwise.
+
+#### Hero (`hero`)
+**What it is:** The page-top hero. It replaces the source's hero containers in three patterns:
+- the workshops "Our Core Workshops" image hero (default),
+- the landing-page "Coaching Network" photo hero with left copy and CTAs (`content`),
+- the home "SERVE YOUR PASSION" video panel (`video`).
+
+**Authoring contract (default):** 2 rows.
+- **Row 1:** the background image (a real `<picture>`; an image *link* is still accepted as a legacy fallback). Its alt becomes the frame's `aria-label` (`role="img"`). Use `alt=""` when the image is decorative.
+- **Row 2, cell 1:** the heading(s) and one CTA link (it becomes the lime pill). An `<em>` inside the heading, or a 2nd heading, becomes the **lime accent line** (e.g. `Our Core<br><em>Workshops</em>`).
+- **Row 2, cell 2 (optional):** the "Education Center" logo image. The default hero shows it on phones only.
+- No config rows and no data source. There is no hero auto-blocking in scripts.js.
+
+**Options (variants).** There are three base types (separate JS paths: `video`, then `content`, then default). The other options modify one specific base type.
+| Option | Group | What it does | Authoring difference | Used on (in-scope, count + examples) | Sample page |
+|---|---|---|---|---|---|
+| *(none)* | base | Rounded image frame with a dark/blue overlay. Centred 2-line display heading (lime accent line) and a lime pill CTA. Optional logo shown below 768 only. | as above | 1: /en/home/workshops ✅ | /drafts/block-samples/hero-default |
+| `content` | base (JS `decorateContent`) | Full-bleed photo with a 74% dark overlay and **left-aligned** copy: big H1 (32 → 40 → 56 → 80), uppercase H2 subhead, body, a lime primary CTA and an optional **outlined secondary CTA**. Two CTAs sit side by side on desktop. | Row 1 image. Row 2: H1, H2, paragraphs, up to 2 links (1st = lime, 2nd = outlined). | 1 alone: /en/home/coach-mentorship (+3 in combos) ✅ | /drafts/block-samples/hero-content |
+| `video` | base (JS `decorateVideo`) | Full-content-width rounded video panel with a fixed per-breakpoint height. Autoplays muted and looped, with a play/pause toggle at the bottom-left. Styles its section: the H1 is **default content above the block**, centred. | One row: a link to an `.mp4`/`.webm` (or a `<video>`). Rows without a video are collected as heading content. | 2: /en/home, / (index) ✅ | /drafts/block-samples/hero-video |
+| `title` | modifier of `content` | Title-only content hero (H1 + one intro line, no CTA) with the source's intro gap and bottom run-on. | Row 2: H1 + H2/intro only | 2 (combos) ✅ | /drafts/block-samples/hero-content-title |
+| `wide` | modifier of `content` | Copy runs across the full panel (coachtennis "JOIN THE USTA COACHING COMMUNITY"). Title on 11/12 columns, intro on 10/12, **one centred** lime CTA. | Row 2: H1 (with `<em>` accent), intro, 1 link | 1 (combo) ✅ | /drafts/block-samples/hero-content-wide |
+| `centered` | modifier of `content` | Short title band with the H1 centred on one line (32 → 40 → 56). Works as `content, title, centered` or `content, centered`. Added from PR #54 on 2026-11-27. | Row 2: H1 only | 1 (combo) ✅ | /drafts/block-samples/hero-content-centered |
+| `logo` | modifier of default (`.hero.logo:not(.video, .content)`) | Shows the Education Center logo at **every** width: above the title on phones, under it at 1/6 width from 768. Title-only (no CTA). | Row 2 cell 2 = the logo image. No CTA. | 1: /en/home/workshops/education-center-locations ✅ | /drafts/block-samples/hero-logo |
+
+**Combinations in use:**
+| Class combination | LIVE | Other | Sample |
+|---|---|---|---|
+| `hero` | 1: /en/home/workshops | — | hero-default |
+| `hero logo` | 1: /en/home/workshops/education-center-locations | — | hero-logo |
+| `hero content` | 1: /en/home/coach-mentorship | ES 1, DR 2 | hero-content |
+| `hero content title` | 1: /en/home/coaching-community | ES 1, DR 3 | hero-content-title |
+| `hero content title centered` | 1: /en/home/coaching-community/usta-coaches-inclusion-summit | — | hero-content-centered |
+| `hero content wide` | 1: /en/home/coachtennis | — | hero-content-wide |
+| `hero video` | 2: /en/home, / (index) | ES 1 | hero-video |
+
+Every live combination has an identical sample. `hero content centered` (without `title`) is supported by the CSS but is unused and has no sample.
+
+**Behaviour / JS notes:**
+- `title`, `wide` and `centered` only work together with `content`. `logo` only works on the default hero (`:not(.video, .content)`). On another base type these classes do nothing.
+- The content hero H1/H2 are forced to `text-transform: uppercase` (CLS fix, 2026-11-27). Authors can type mixed case and it still renders upper case.
+- Video: `resolveVideoSrc` repairs the importer's mangled `…-mp4` links and rewrites `/content/dam/…/*.mp4` to `/assets/media/<file>.mp4`. The **poster is hard-coded** (`/assets/media/usta-promo-placeholder.jpg`), as are the toggle's aria-labels "Pause video"/"Play video". Authors cannot change either; this is a Localization-Rule gap.
+- `hero (video)` styles its whole section (`main > .section.hero-container:has(.hero.video)`): 48px top padding, 1536px cap and centred default-content H1. Anything else authored in that section inherits this.
+- `templates/landing-page` and the themes do not override the hero. The content variants are built for `Template: landing-page` pages, and the samples set it.
+
+**Library notes / gaps:**
+- Header comments are stale. hero.js and hero.css say "two variants share this block" (default + video). They don't mention `content`, `title`, `wide`, `centered` or `logo`, and the hero.js video content model says "row 1: heading (h1)" while live pages put the H1 outside the block.
+- The /drafts/block-samples/hero-video sample puts its description text, spacers and H1 in the **same section** as the video, so the section-level video styling (centred H1, padding) also applies to the doc text. Put the explanation in its own section so the sample renders like /en/home. That sample also lacks the `Template` metadata the other samples carry (home does not use landing-page, so this may be intended).
+- The source "hero (centered)" options were adopted verbatim from PR #54 with an importer mapping. The sample exists; no other gaps.
+- ES: same combinations as live (/es/home, /es/home/coach-mentorship, /es/home/coaching-community). Nothing ES-only.
+- Optional: add a `hero content centered` (no `title`) example if that combination should be advertised. Otherwise document `centered` as "use with `content, title`".
+
+#### Columns (`columns`)
+**What it is:** The site's catch-all side-by-side layout block. It replaces many AEM source components: landing-page promo/text+image rows, the Cohort feature card, testimonial and board-member rows, the workshop event list, webinar promo panels, and on news articles the body "image beside text" rows (`article` / `person`), photo grids (`grid`) and the Paul Walker timeline cards (`feature`). It holds 15 content-type variants. JS dispatches on **one** variant class (first match in this order: media › feature › quote › events › profile › person › article › list › embed › text › promo › grid › checklist › cta › default). `photos` has no JS branch, so it is decorated as default and styled by CSS only. Everything else is a modifier.
+Code: `/blocks/columns/columns.js` (865 lines) and `/blocks/columns/columns.css` (3,477 lines). Global crop options are in `/styles/styles.css` ("Image crop options"). Page-type rules are in `/templates/news-article/news-article.css` and `/templates/landing-page/landing-page.css`. Theme overrides are in `/themes/{maintenance,course-catalog,news-listing,about}`.
+
+**Authoring contract (default):** One row with one cell per column. A cell whose only content is a picture becomes `.columns-img-col`. Default rendering is text and image stacked, then 50/50 from 1024 with a 20px image radius. The JS adds `columns-N-cols` and sets `--img-ratio` from the img width/height (CLS fix, 2026-11-27). No data source. Each variant's contract is in the table below.
+
+##### A. Content-type variants (the base of each library entry)
+| Variant | Replaces / where | Authoring contract | Live use (EN + root) | Sample page |
+|---|---|---|---|---|
+| *(default)* | landing "text + image" row | 1 row: text cell (h2 + copy) and an image-only cell | ✅ 1 on /en/home/coach-mentorship; 1 more as `columns (landscape-3)` on /en/home/coaching-community/usta-coaches-inclusion-summit | /drafts/block-samples/columns-text-image (also /drafts/section-samples/section-bottom) |
+| `media` | white promo card + rounded photo (home Safe Play, quiz card, courses, membership) | 1 row: image-only cell and a content cell (h2/h3, copy, a lone CTA link, which is pinned to the bottom). Cell order = side; `media-right` = text first. A content cell with no h1–h3 gets the runtime class `columns-media-lead` (quiz card) | ✅ 17 on 14 pages (base alone: 7 on /, /en/home, /en/home/courses, /en/home/membership-benefits, /en/maintenance-page) | /drafts/block-samples/columns-media |
+| `feature` | Cohort card / Paul Walker timeline: image + grey-bordered card in a dark panel | 1 row: image cell (one or more pictures, may be wrapped in `<p>`) and a card cell (heading + paragraphs). Context sets the layout: landing = side by side from 768; inside a news `bordered` frame = stacked until 1024 | ✅ 23 on 2 pages (/en/home/news/army-veteran-tennis-coach-paul-walker ×20, /en/home/coaching-community ×3) | /drafts/block-samples/columns-feature (it carries `landscape`). Plain `feature` is only on /drafts/block-samples/image-crop |
+| `quote` | SUCCESS STORIES testimonial | 1 row: cell 1 = headshot; cell 2 = quote-glyph picture (SVG), quote paragraph, attribution paragraphs (name in `<strong>`, role) | ✅ 3 (/, /en/home; `large` on fellowship) | /drafts/block-samples/columns-quote |
+| `events` | IN-PERSON WORKSHOPS event list | one row per event, 3 cells: date · details (one `<p>` per line: delivery, location…, **last line = title**) · chips (bullet list → pills). A trailing row containing only a link = "View More" pill. Whole block is rebuilt as a `<ul>` | ✅ 2 (/en/home/coaching-community/coaching-workshops; `dates` on fellowship) | /drafts/block-samples/columns-events |
+| `profile` | about "OUR LEADERSHIP" board member | 1 row: headshot cell and a card cell: name (first heading/p), role line(s) in *italic* (rendered lime), bio, then a bullet list of tags → pills | ✅ 7 on /en/home/about | /drafts/block-samples/columns-profile |
+| `article` | news-article body row (text beside photo) | 1 row, 2 cells: text (h2/h3, paragraphs, lists, `<hr>` = invisible 42px gap, blockquote = 40px indent, `<p>&nbsp;</p>` = 24px blank line) and photo (one or more pictures stacked, or an empty cell). The photo cell may instead hold **only a LinkedIn post link** (`#WxH` hash = size), which becomes a lazy iframe | ✅ 116 rows on 43 news pages | /drafts/block-samples/columns-article-media-n (main one), /drafts/block-samples/columns-article, /drafts/block-samples/columns-article-media-right, /drafts/block-samples/columns-article-embed (embed link) |
+| `person` | news "coach" row (coaches-reveal…, testimonials, women-mentors) | same as `article` (the JS adds `.article`), but the first 3 paragraphs of the text cell are name / role / location (lime 22/18/16). An empty photo cell gives the runtime class `no-photo` (text keeps (12−N)/12 width) | ✅ 24 on 3 pages (/en/home/news/coaches-reveal-their-game-changing-goals-for-2026, …/women-coaches-on-the-mentors-who-shaped-them, …/usta-coaching-testimonials-7-coaches-share-their-experience) | /drafts/block-samples/columns-person |
+| `grid` | news side-by-side photos or text cards (2–3 equal cells) | 1 row, one cell per item: photo, or text. An image at the start of the first text line = icon beside the copy (`has-icon`). An empty cell = empty column | ✅ 8 on 5 news pages | /drafts/block-samples/columns-grid (+ -mobile, -tablet) |
+| `text` | ELIGIBILITY AND REQUIREMENTS dark card | optional first row = one cell with only a heading (centred title); then 1 row, one cell per column: label `<p>`, big lime title `<p>`, bullet list (diamond markers); optional trailing link-only row = centred CTA | ✅ 1 on /en/home/coach-mentorship | /drafts/block-samples/columns-text |
+| `promo` | IN-PERSON EVENTS / webinar panels | one row per panel, single cell: title (heading or first p), one CTA link (moved into the header), then detail paragraphs. Paragraphs starting `Presenters:/Moderator:/Date:/Location:/Time:` are grouped as meta; the rest is body | ✅ 2 on /en/home/coaching-community/coaching-workshops | /drafts/block-samples/columns-promo (also inside /drafts/block-samples/toc) |
+| `checklist` | "How the Program Works" diamond items | one row per visual row, one cell per item (bold lead-in + copy); diamond via CSS | ✅ 1 on /en/home/coach-mentorship | /drafts/block-samples/columns-checklist (+ /drafts/section-samples/section-inset-small, section-narrow-n) |
+| `cta` | "Join the USTA Coaching Network today", two mirrored CTA columns | 1 row, 2 cells: each = title heading + copy line + button; cell 1 right-aligned | ✅ 1 on /en/home/coach-mentorship | /drafts/block-samples/columns-cta (+ /drafts/section-samples/section-heading-narrow) |
+| `photos` | two landing photos side by side | 1 row, 2 image-only cells; cover-cropped 5:4 → 3:2 (768) → 2:1 (1280), radius 20; side by side at every width. No JS branch (decorated as default) | ✅ 3 on 2 pages (/en/home/coaching-community, /en/home/coachtennis) | /drafts/block-samples/columns-photos (+ /drafts/section-samples/section-inset-n) |
+| `list` | news search-result tile | 1 row: thumbnail cell and a content cell (title heading or link, excerpt, "Read…" CTA) | ⚙️ not authored on any live page. Built at runtime by `/blocks/article-results/article-results.js:63` (`['columns','list']`) on /en/home/news/search-results | 🧪 /drafts/block-samples/columns-list |
+| `embed` | learning-hub LinkedIn post beside text | 1 row: a LinkedIn post link (or iframe) cell and a text cell; the iframe height is JS-sized (0.778·w + 470) | 🧪 sample-only. The live learning-hub row is `article, media-left, media-5` with an embed link | /drafts/block-samples/columns-embed (+ /drafts/section-samples/section-bordered) |
+
+##### B. Modifier options (combine with a base variant)
+| Option | Applies to | What it does | Authoring difference | Used on (live) | Sample page |
+|---|---|---|---|---|---|
+| `media-right` | article, person, media (+ featured-article runtime) | article/person: photo on the right once the row splits (this is already the default; the importer always writes the side). media: text column first from 1024 | class only | ✅ 106 / 50 pages (article ×78, person ×22, media ×6) | /drafts/block-samples/columns-article-media-n, columns-person, columns-media-lime |
+| `media-left` | article, person | photo on the left from 1280; person: float left at 1024–1279. Stacked rows **always read text first** (decision 2026-10-07) | class only | ✅ 38 / 24 news pages | /drafts/block-samples/columns-article, columns-article-media-n (media-7), columns-article-embed |
+| `media-N` (1–12) | article, person, feature | image span N/12 (JS → `--media-span`). article/person: from 1280 (default 3); feature: from 1024 (default 6). person `media-12` → runtime `stacked` | class only. Live values: 3, 4, 5, 6, 7 | ✅ media-6 66, media-5 40, media-4 27, media-3 9, media-7 1 | /drafts/block-samples/columns-article-media-n (3/4/5/6/7), columns-person (3, 5). ⚠️ no feature media-N sample |
+| `flush` | article (news-article template only) | removes the template's 42px top gap before an article row. **No CSS in columns.css**; the selector is only in news-article.css `:not(.flush, .person)` | importer appends it (`applySectionGaps`) where the source has no separator | ⚠️ 16 / 14 news pages (e.g. /en/home/news/cardio-tennis-makes-business-sense-for-tennis-coaches, …/coaches-open-2026, …/john-wilkersons-50-year-coaching-legacy) | ❌ none |
+| `unframed` | feature | no dark panel around image + card; image hidden on tablets, centred from 1024 | class only | ✅ 2 on /en/home/coaching-community | /drafts/block-samples/columns-feature-unframed |
+| `lime` | media | lime panel, black text, black CTA pinned to the bottom; results-page welcome row (h1 inside) | class only | ✅ 1 on /en/home/results/guardian-coach (see gaps: the other 5 results pages lack it) | /drafts/block-samples/columns-media-lime |
+| `outlined` | media | transparent card, 1px white border, centred USTA Sans heading, list styling | class only | ✅ 2 (/en/home/coaching-community/coaching-workshops; + `lead` on /en/home/membership-benefits) | /drafts/block-samples/columns-media-outlined |
+| `lead` | media **+ outlined** only | copy 16 → 18 → 24, portrait crop kept at 1024–1279 (`.columns.media.outlined.lead`). On other variants it does nothing | class only | ✅ 1 on /en/home/membership-benefits | /drafts/block-samples/columns-media-outlined-lead |
+| `display` | media | long-form title card (USTA Sans centred title 32 → 40 → 64, 7/10 of 12 columns), added 2026-11-30 | class only; used with `portrait-2` | ✅ 2 (/en/home/about, /en/home/learning-pathway/usta-coaching-equivalency-application) | /drafts/block-samples/columns-media-display |
+| `large` | quote | quote 28 → 32 → 40, card as tall as the copy, photo top-aligned | class only | ✅ 1 on /en/home/coaching-community/fellowship-in-coaching-and-leadership | /drafts/block-samples/columns-quote-large |
+| `dates` | events | IMPORTANT DATES list: same rows (date \| eyebrow, title), **no chips cell**; 1px white rows | omit the 3rd cell | ✅ 1 on fellowship | /drafts/block-samples/columns-events-dates |
+| `tablet` | grid | row splits from 768 (default 1280) | class only | ✅ 3 / 2 pages (/en/home/news/coachs-journal-emma-dell-first-impressions, …/how-usta-coaching-benefits-college-tennis-coaches) | /drafts/block-samples/columns-grid-tablet |
+| `mobile` | grid | side by side at every width | class only | ✅ 3 / 3 pages (e.g. /en/home/news/sportimes-playbook-for-the-modern-tennis-coach) | /drafts/block-samples/columns-grid-mobile |
+| `landscape` | any block (global) | cover-crop 1.247 / 0.955 (768) / 1.14 (1024) / 1.42 (1280), from the top | class only | ✅ 3 (feature: /en/home/coaching-community, Paul Walker ×2 incl. `image-center`) | /drafts/block-samples/image-crop, columns-feature |
+| `landscape-2` | any (global) | 1.302 / 1.102 (768) | class only | ✅ 12 (Paul Walker) | /drafts/block-samples/image-crop |
+| `landscape-3` | any (global) | 1.25 / 1.5 (768) / 2 (1280) | class only | ⚠️ 1, on **default** columns (/en/home/coaching-community/usta-coaches-inclusion-summit); only sampled on feature | /drafts/block-samples/image-crop |
+| `portrait` | any (global) | 1.247 / 0.667 / 0.689 / 0.834. The importer writes it *instead of* `media-right` on article/person rows | class only | ⚠️ 2 (`feature, media-4, portrait` on Paul Walker; `person, portrait, media-6` on testimonials) | /drafts/block-samples/image-crop (feature only) |
+| `portrait-2` | any (global) | 1.279 / 0.5 / 0.734 / 0.952 | class only | ✅ 3 (media display ×2, feature ×1) | /drafts/block-samples/image-crop, columns-media-display |
+| `image-center` | any (global, with a crop) | object-position centre | class only | ✅ 1 (Paul Walker) | /drafts/block-samples/image-crop |
+| `image-bottom` | any (global, with a crop) | object-position bottom | class only | 🧪 0 | /drafts/block-samples/image-crop |
+| `dark` | media | outlined transparent dark tile (news featured tile) | ⚙️ **not authored**: added by `/blocks/featured-article/featured-article.js:67` (`['columns','media','dark']`). The inline `Columns (media, dark)` tile was replaced by Featured Article on 2026-11-21. Also styled in news-article.css and the news-listing theme | 0 authored | ❌ none (none needed if it stays runtime-only) |
+
+**Runtime classes (⚙️ set by JS, never authored):** `columns-N-cols` (default), `columns-media-lead` (media without h1–h3; not the same as the authored `lead`), `article` (added to `person`), `stacked` (person + `media-12`), `no-photo` (person with an empty photo cell), `no-divider` (person row directly after the h1), `has-icon` / `columns-grid-empty` (grid cells), plus `dark` / `list` from other blocks.
+
+**Retired / not supported (❌):**
+- `cta` (old meaning: blue "Explore workshops" band). Removed 2026-09-14 and replaced by `banner (events, blue)`. The name was **reused** 2026-10-21 for the mirrored-CTA columns, so old log text refers to a different thing.
+- `media-md-N`. Removed 2026-10-04 ("max three options": `article, media-left|right, media-N`).
+- `media-12` on article. Added and removed 2026-10-04. Span-12 images are default content now. The person JS still honours `media-12` → `stacked`, and the parser can emit it for person rows.
+- `media-first`, `no-separator`. PR #54 options, taken out 2026-11-29. Local content uses `columns (landscape-3)` instead. The log notes that DA (aemdemos) still holds the PR version of inclusion-summit.
+- profile `space-16/32/48`, `spacing-32`. Removed 2026-11-26.
+- feature `timeline` / per-image crop / `hide-media-tablet` / `split-tablet`. Rejected 2026-11-23 in favour of `media-N` plus the global crops.
+- article built-in `portrait` CSS. Consolidated into the global crop option 2026-11-23.
+
+None of these remain in content (grep of content/ is clean).
+
+**Combinations in use** (LIVE count = block instances on EN + root pages; ES mirrors EN and is out of scope):
+| Combination | LIVE | Sample with the identical combo |
+|---|---|---|
+| article, media-right, media-6 | 33 | columns-article-media-n |
+| article, media-right, media-5 | 19 | columns-article-media-n |
+| article, media-left, media-6 | 17 | ⚠️ none |
+| article, media-right, media-4 | 12 | columns-article-media-n |
+| article, media-left, media-5 | 10 | columns-article-embed (embed case only, no photo row) |
+| article, media-right, media-6, flush | 5 | ⚠️ none |
+| article, media-right, media-3 | 4 | columns-article-media-n |
+| article, media-left, media-4 | 4 | ⚠️ none |
+| article, media-left, media-5, flush | 4 | ⚠️ none |
+| article, media-left, media-6, flush / media-right, media-5, flush / media-right, media-4, flush | 2 / 2 / 2 | ⚠️ none |
+| article, media-right, media-3, flush | 1 | ⚠️ none |
+| article, media-left, media-7 | 1 | columns-article-media-n |
+| article, media-right / article, media-left (no media-N) | 0 | 🧪 columns-article, columns-article-media-right, section-bordered (stale: live rows always carry media-N) |
+| person, media-right, media-6 / media-4 / media-5 / media-3 | 8 / 7 / 5 / 2 | media-5 + media-3 in columns-person; ⚠️ media-6, media-4 none |
+| person, portrait, media-6 | 1 | ⚠️ none |
+| person (single cell, no photo) | 1 | ⚠️ none |
+| feature, landscape-2 | 12 | image-crop |
+| feature, landscape | 2 | columns-feature, image-crop |
+| feature, media-3 | 2 | ⚠️ none |
+| feature / feature, portrait-2 / feature, landscape, image-center | 1 / 1 / 1 | image-crop |
+| feature, media-4 / feature, media-4, portrait | 1 / 1 | ⚠️ none |
+| feature, unframed | 2 | columns-feature-unframed |
+| feature, landscape-3 / portrait / landscape, image-bottom | 0 | 🧪 image-crop |
+| media | 7 | columns-media |
+| media, media-right | 5 | ⚠️ none (results pages, see gaps) |
+| media, display, portrait-2 | 2 | columns-media-display |
+| media, media-right, lime | 1 | columns-media-lime |
+| media, outlined / media, outlined, lead | 1 / 1 | columns-media-outlined / columns-media-outlined-lead |
+| grid / grid, mobile / grid, tablet | 2 / 3 / 3 | columns-grid / -mobile / -tablet |
+| quote / quote, large | 2 / 1 | columns-quote / columns-quote-large |
+| events / events, dates | 1 / 1 | columns-events / columns-events-dates |
+| profile | 7 | columns-profile |
+| photos | 3 | columns-photos |
+| promo | 2 | columns-promo |
+| checklist / cta / text / (default) | 1 each | columns-checklist / columns-cta / columns-text / columns-text-image |
+| landscape-3 (default columns) | 1 | ⚠️ none |
+| list / embed | 0 | 🧪 columns-list / columns-embed |
+
+**Behaviour / JS notes:**
+- Variant dispatch is first-match. Combining two content types (e.g. `media, quote`) silently uses only the first. Modifiers only work with the variants in table B.
+- Images are re-rendered with `createOptimizedPicture` (750–900px). The quote glyph keeps its plain `<img>` (an SVG; the generated webp sources break). The article/embed iframes are `loading=lazy`. The `embed` variant JS-sizes the iframe through a ResizeObserver.
+- Breakpoints that matter to authors: article/person rows stack (text first) below **1280** and split at N/12 from 1280. person floats the photo beside the text at 1024–1279. feature splits at 1024 (landing: 768). grid splits at 1280 / 768 (`tablet`) / always (`mobile`). media splits 50/50 from 1024.
+- `events` and `text` rebuild the DOM: link-only trailing rows become CTAs. In events the **last** detail line is always the title.
+- `profile` reads italic paragraphs as role lines and the first list as tags. `promo` treats the first link as the header CTA.
+- Context changes the layout without a class: feature in a `bordered` (news) section vs a landing section. `media` is restyled by the maintenance / course-catalog themes. `media.dark` is restyled by the news-listing theme and news-article.css. `media.lime` / `display` add first-section padding on landing pages (landing-page.css 136–149, 957–995).
+
+**News-article template rules that matter for `article` / `person` (and `grid` / `feature` in articles):**
+1. The rows must sit in a **`bordered` section** (Section Metadata `Style: bordered`) on a page with metadata **`Template: news-article`**. Every article-body rule is scoped `body.news-article main > .section.bordered …`: typography of h2–h6, white italic, links, `lime-link`, the 42px gap rule, and the quote inset. Outside the frame, the article row gets its own site gutter instead (`.section.columns-container:has(.columns.article):not(.bordered)`).
+2. **42px gap rule** (news-article.css 141–159, kept in sync with the importer's `applySectionGaps`): an article row directly after text / list / blockquote, or after another article row, gets `margin-top: 42px`, and a heading right after an article row gets 42px. **`flush` opts a row out** (the importer adds it where the source has no separator, about 16 live rows). Person rows are excluded from the rule.
+3. **Person rows draw their own divider**: a `::before` 42px band with a 2px inset grey rule. It is skipped (`no-divider`) when the row directly follows the h1. Do not author `Spacer (line)` before a person row (removed 2026-10-07).
+4. **Max three options per row**: `article|person`, `media-left|media-right`, `media-N`. The importer may write `portrait` in place of `media-right` and append `flush`. `media-md-N` / `media-12` (article) are gone.
+5. Inside the frame, `feature` spans the article column, stacks until 1024, keeps the image's own shape, and carries the 12/20/36/52 container margins.
+
+**Library notes / gaps:**
+- **Organise as base + modifiers.** 15 base entries (default, media, feature, quote, events, profile, article, person, grid, text, promo, checklist, cta, photos, embed) and `list` as a runtime/search entry. Modifier docs: side (`media-left/right`), span (`media-N`), `flush`, and the variant-specific modifiers (`unframed`; `lime` / `outlined` / `lead` / `display`; `large`; `dates`; `tablet` / `mobile`). The global crops (`landscape*`, `portrait*`, `image-center/bottom`) should be one shared "Image crop options" entry, not columns-specific.
+- **`flush` has no sample** but 16 live rows use it. Add one to a news-article sample: a paragraph, then an article row with and without `flush`.
+- **Article/person samples don't use the template.** /drafts/block-samples/columns-article-media-n, columns-article, columns-article-media-right and columns-person have **no `Template: news-article`** metadata (columns-article-media-right also has no `bordered`). They therefore render without the template typography and gap rules that every live row gets. Only columns-article-embed, columns-grid* and image-crop set the template.
+- **Stale article samples.** columns-article and columns-article-media-right (and /drafts/section-samples/section-bordered) show rows with **no `media-N`**, which no live row has since 2026-10-04. Retire them or fold them into columns-article-media-n.
+- **Missing samples for live combos:** `article, media-left, media-6` (17), `article, media-left, media-4` (4), `person, media-right, media-6` (8) / `media-4` (7), `person, portrait, media-6`, single-cell `person`, the `no-photo` person, `feature, media-3/4` (+ `portrait`), `media, media-right` without `lime`, and `landscape-3` on default columns.
+- **Results pages are inconsistent.** /en/home/results/{college-coach, ft-pro-coach, pt-pro-coach, school-coach, volunteer-emerging-coach} use `columns (media, media-right)` with **no `lime` and no `Template: landing-page`**. /en/home/results/guardian-coach and all six /drafts/meet/results/* copies have `lime` + the landing template. The five EN pages look like an older import. Confirm, then promote the drafts/meet versions before using them as library examples.
+- **`embed` is sample-only.** The live embed is the `article` cell-link form. Decide whether to keep `embed` (/drafts/block-samples/columns-embed) or document it as legacy.
+- **`list` is runtime-only** (article-results). Mark its sample /drafts/block-samples/columns-list as "generated by Article Results, not authored".
+- **`dark` is runtime-only** (featured-article). The columns.css header comment still lists it as an authorable media option. Don't expose it in the library.
+- **Naming traps:** `lead` (authored, needs `outlined`) vs runtime `columns-media-lead`. Also `cta` was a retired banner meaning before 2026-10-21. Some samples live under other names: plain `feature` → image-crop; default columns → columns-text-image; promo also in toc; checklist / cta / photos / embed also in /drafts/section-samples/*.
+- **Stale code comments:** the headers of columns.js (calls it "a two-column layout" and lists 8 variants) and columns.css (variant list missing person, text, promo, checklist, cta, photos) are out of date. The decorateGrid doc comment sits above decorateChecklist.
+- **ES-only differences** (out of scope): es/home/coaching-community still has plain `columns (feature)` where EN has `feature, landscape`.
+
+#### Cards (`cards`)
+**What it is:** The repeating-tile block (a `<ul>` of `<li>` cards). It replaces many source tile components:
+- editorial media tiles, membership pricing tiers, coachtennis packages,
+- certification comparison cost cards, workshop course cards,
+- about-page purpose / leadership / partner-logo tiles,
+- icon feature cards, testimonial/quote cards,
+- news tiles.
+
+It is used on the home page, landing pages, results pages, about, courses/workshops and the news listing.
+
+**Authoring contract (default):** One row per card. A cell holding only a picture becomes the image (`cards-card-image`); any other cell becomes the body (`cards-card-body`). This is the boilerplate fallback and is unused. Each **content-type option below has its own contract**.
+- Data source: only `news` is data-driven, indirectly. The **Article List** block builds `cards news` at runtime from `/en/home/news/query-index.json` via `createBlockElement(['cards','news'])` in `blocks/article-list/article-list.js`. All other options are authored rows.
+
+**Options: base content types.** Each is its own JS path. Dispatch order: `icons`, then `media`, `logos`, `pricing+packages`, `pricing`, `course`, `text`, `profile`, `comparison`, `news`, `quote`, then default. **Combining two base types silently uses the first one in that order.**
+| Option | What it does | Authoring contract | Used on (in-scope, count + examples) | Sample page |
+|---|---|---|---|---|
+| *(none)* | Boilerplate bordered image + body tile | as above | 0 | none (not needed) |
+| `media` | Editorial tiles: photo, heading, copy (transparent) | Row: cell 1 picture, cell 2 heading + text (+ link) | 3: /en/home, /en/home/results/guardian-coach, / (index) ✅ | /drafts/block-samples/cards-media |
+| `pricing` | Membership tiers: label, tier name, price, feature list, CTA. Equal-height grid on desktop. **On mobile a tab strip (name + price) switches the single visible tier.** | Row per tier, one cell: [label], tier heading, price `<p>` directly before the list, `<ul>` features, CTA = last link | 11: /en/home, /en/home/courses, /en/home/membership-benefits, … ✅ | /drafts/block-samples/cards-pricing |
+| `logos` | Partner logos as white rounded squares, 4-up at **every** width | Row per logo: one cell with the image (optionally wrapped in its partner link) | 1: /en/home/about ✅ | /drafts/block-samples/cards-logos |
+| `course` | Workshop cards: top image, bold title, description, blue duration pill | Row: cell 1 image, cell 2 heading + paragraph(s). The **last short paragraph** (e.g. "2 Days") becomes the pill. A blank paragraph keeps a one-line gap. | 1: /en/home/workshops ✅ | /drafts/block-samples/cards-course |
+| `text` | Text-only cards (about "OUR PURPOSE"), 3-up. The heading reserves a 2-line slot. | Row: heading + paragraph | 1: /en/home/about ✅ | /drafts/block-samples/cards-text |
+| `profile` | Leadership cards with an **interactive reveal**. Hover (desktop) or click/tap (touch, `.is-open`) shrinks the photo, fills the panel lime and swaps the short bio for the full bio. The card height is fixed. | Row: cell 1 portrait, cell 2 name (heading), role `<p>`, short-bio `<p>`, **2nd heading "Bio"**, full-bio `<p>` | 1: /en/home/about ✅ | /drafts/block-samples/cards-profile |
+| `comparison` | Certification cost cards (courses / learning-pathway): logo, title + "Annual Package Fee", PER YEAR pill + price, checked module list, cost lines, blue TOTAL bar. Has a "coming soon" skeleton state. | Row per tier: cell 1 logo, cell 2 the rest. **The last 2 single-cell rows are the footer**: an Equivalency strip (with a link) and a "Notes:" paragraph (moved outside the grey panel). The coming-soon state is detected from a lone "Coming 202x" line. | 2: /en/home/courses, /en/home/learning-pathway ✅ | /drafts/block-samples/cards-comparison |
+| `news` | News tiles: 16:9 image, title link, date, excerpt, lime arrow; 2-up / 4-up | Row: cell 1 image, cell 2 title heading (link), a date `<p>` (parsed as a date), excerpt | 0 authored. **Rendered live by Article List** on /en/home/news and /en/home/news/search-results ⚙️ | /drafts/block-samples/cards-news (authored rows) |
+| `quote` | Testimonial cards: dark rounded panel, italic quote, divider, name + role; 3-up from 768 | Row: one cell. Quote paragraph(s), then **2nd-to-last `<p>` = name, last `<p>` = role** | 1: /en/home/coaching-community/usta-coaches-inclusion-summit ✅ | /drafts/block-samples/cards-quote |
+| `icons` | Dark rounded feature cards: small icon, bold title, description. A **picture-only row becomes a photo tile** between cards (coachtennis). A bold-only `<p>` is accepted as the title. | Row: one cell. Icon `<p>`, title heading (or `<p><strong>`), description | 3: /en/home/coach-mentorship, /en/home/results/school-coach, …/usta-coaches-inclusion-summit ✅ | /drafts/block-samples/cards-icons |
+
+**Options: modifiers.** These only take effect with the stated base type.
+| Option | Applies to | What it does | Used on | Sample page |
+|---|---|---|---|---|
+| `stacked` | `media` | Landing-page media cards: 1-up on phones, 3-up from 768 (no tablet row layout), 12px component insets, image 287/230 → 3/2 → 2/1 | 6 (combo) ✅ | /drafts/block-samples/cards-media-stacked |
+| `compact` | `media stacked`, `icons` | Tighter fellowship / coachtennis variant: an extra card inset, narrow-tracking 16/19.2 copy. Kept **Cards-only, not site-wide** (2026-11-25). | 2 (combos) ✅ | /drafts/block-samples/cards-media-stacked-compact, /drafts/block-samples/cards-icons-compact |
+| `packages` | `pricing` (own JS `decoratePackages`) | coachtennis package tiers: icon, name, price with period span, tagline, accent-coloured CTA + check marks. A tier with a label is highlighted. | 1 (combo) ✅ | /drafts/block-samples/cards-pricing-packages |
+| `testimonial` | `quote` | Coaching-community outlined testimonial look. From 768 the cards share rows (subgrid) so the dividers line up. | 1 (combo) ✅ | /drafts/block-samples/cards-quote-testimonial |
+| `landscape` | any block (global crop, styles.css) | Sets `--image-crop: 1.247` etc. on the block's images. Here it shapes the coachtennis photo tiles. | 1 (combo) ✅ | in cards-icons-compact |
+| `bio` | — | ❌ **Not supported by code.** No `.cards.bio` or `.bio` rule and no `classList.contains('bio')`; the class is ignored. | 0 | /drafts/block-samples/cards-profile-bio 🧪 |
+
+`packages` contract: one row per tier. Cell 1 = [label `<p>`, e.g. "Most popular"], icon `<p>`, tier heading, price `<p>` ("$49/yr": everything from "/" is the period), tagline heading, CTA link, feature list. Cell 2 = accent `blue` / `lime` / `green` (anything else gives white).
+
+**Combinations in use:**
+| Class combination | LIVE | Other | Sample |
+|---|---|---|---|
+| `cards pricing` | 11: /en/home, / (index), /en/home/courses, /en/home/learning-pathway, /en/home/membership-benefits, 6× /en/home/results/* | ES 1, DR 8 | cards-pricing |
+| `cards media stacked` | 6: /en/home/coach-mentorship, /en/home/results/{college,ft-pro,pt-pro,school,volunteer-emerging}-coach | ES 1, DR 3, SS 4 | cards-media-stacked |
+| `cards media` | 3: /en/home, /en/home/results/guardian-coach, / (index) | ES 1, DR 6 | cards-media |
+| `cards icons` | 3: /en/home/coach-mentorship, /en/home/results/school-coach, …/usta-coaches-inclusion-summit | ES 1, DR 9, SS 2 | cards-icons |
+| `cards comparison` | 2: /en/home/courses, /en/home/learning-pathway | — | cards-comparison |
+| `cards course` | 1: /en/home/workshops | — | cards-course |
+| `cards icons compact landscape` | 1: /en/home/coachtennis | — | cards-icons-compact |
+| `cards logos` | 1: /en/home/about | — | cards-logos |
+| `cards media stacked compact` | 1: /en/home/coaching-community/fellowship-in-coaching-and-leadership | DR 1 | cards-media-stacked-compact |
+| `cards pricing packages` | 1: /en/home/coachtennis | — | cards-pricing-packages |
+| `cards profile` | 1: /en/home/about | — | cards-profile |
+| `cards quote testimonial` | 1: /en/home/coaching-community | ES 1, DR 2, SS 3 | cards-quote-testimonial |
+| `cards quote` | 1: …/usta-coaches-inclusion-summit | — | cards-quote |
+| `cards text` | 1: /en/home/about | — | cards-text |
+| `cards news` | 0 authored (runtime via Article List on 2 live pages) | — | cards-news 🧪/⚙️ |
+| `cards profile bio` | 0 | — | cards-profile-bio 🧪❌ |
+
+Every combination used on live pages has an identical sample. No ES-only combinations.
+
+**Behaviour / JS notes:**
+- Images are re-optimised per type: media/icons-photo/default 750px, logos 256px. SVG logos and the flame image in `comparison` are left as-is.
+- `pricing`: the mobile tablist starts on tier 1 (`.is-active`). Tablet/desktop show all tiers.
+- `profile`: the inner card is the interactive element (the `<li>` keeps its listitem role). It is toggled by tap/click and also opens on `:hover`.
+- `comparison` and `news` find their parts by **English text**: "Coming 202x", "PER YEAR", "TOTAL", "Notes:" and a parsable date. Translated content would not decorate correctly (Localization Rule). MIGRATION.md notes a known axe contrast finding on "COMING 2026 / 2027".
+- Page-context overrides live outside the block:
+  - `templates/landing-page/landing-page.css` (comparison, icons, icons.compact, media, media.compact spacing, pricing, quote),
+  - `themes/about/about.css` (logos, profile, text),
+  - `themes/course-catalog/course-catalog.css` (pricing),
+  - `themes/news-listing/news-listing.css` (news).
+
+  A sample without that template/theme renders differently from the live page.
+- The `news` tile image becomes a link to the article only on `body.news-listing` (Article List, 2026-11-30).
+
+**Library notes / gaps:**
+- **`cards (profile, bio)` should be removed or rebuilt.** It is sample-only, `bio` has no code (it renders as the interactive `profile` card), and the sample's source is **ustafoundation.com** (leadership-and-staff), a different site. It describes a look (photo panel above a grey text panel, light-blue label bar) that this repo does not implement. Path: /drafts/block-samples/cards-profile-bio.
+- **`cards (news)`:** no page authors it, but it **is live**: Article List renders it on /en/home/news and /en/home/news/search-results. Keep /drafts/block-samples/cards-news and document it as "rendered by Article List; can also be authored". The sample has no `Theme: news-listing` metadata, so the news-listing overrides don't show.
+- **Samples missing page context:** /drafts/block-samples/cards-profile, cards-text and cards-logos have no `Theme: about`, and /drafts/block-samples/cards-news, cards-quote and cards-profile have no metadata block at all. Their look can differ from /en/home/about and /en/home/news. Add the matching Template/Theme metadata.
+- **Sample naming:** /drafts/block-samples/cards-icons-compact actually shows `icons compact landscape`. Rename it or note it; `landscape` is a global crop, not a cards option.
+- **Stale header comment** in cards.js lists only default/media/pricing/logos. The library docs should use the per-function comments (course, text, profile, comparison, news, quote, icons, packages).
+- **Modifier scoping:** `compact` works only with `media stacked` or `icons`, `stacked` only with `media`, `testimonial` only with `quote`, `packages` only with `pricing`. Document them as modifiers of their base type, not as free options.
+- **Default (no option)** has code and minimal CSS but no live use and no sample. Either omit it from the library or add a tiny sample.
+
+#### Banner (`banner`)
+**What it is:** Replaces the source's styled AEM `container` promo bands (e.g. "Explore workshops & events", "More questions? Visit Coach Care", "Questions About the USTA Coaching Network?"). It is a contained, rounded panel with a heading, a short line of copy and a pill CTA. It also has two structural options: `info` (label/detail pairs) and `stats` (a strip of figures). Used on landing pages and the home page.
+
+**Authoring contract (default):** One row. The cells hold a heading, body paragraph(s) and **one CTA link**, in any cell split (the importer usually puts heading and body in cell 1 and the link in cell 2). The JS takes the first heading, the **last** link and every other non-empty `<p>`, then rebuilds them as heading | content (body above CTA). No config rows and no data source.
+- Default colours (since **2026-10-04**): black panel with a 1px white outline, white text and a lime pill with a black label. The `blue` option switches to a blue panel with no outline, black text and a black pill with a white label.
+
+**Options (variants)** (grouped). Structural types are separate JS paths. Layouts are CSS-only on the base JS. Modifiers are combined with them.
+| Option | Group | What it does | Authoring difference | Used on (in-scope, count + examples) | Sample page |
+|---|---|---|---|---|---|
+| *(none)* | base | Black/outlined panel. Heading left, copy + CTA right (stacked on phones). | as above | 0 live pages | /drafts/block-samples/banner (also the duplicate /drafts/block-samples/banner-default) 🧪 |
+| `info` | structural (JS `decorateInfo`) | Transparent outlined panel: centred heading, then label/body pairs. No CTA. | Row 1 = heading. Each further row = 2 cells (bold label, body). | 0 | /drafts/block-samples/banner-info (default + blue) 🧪 |
+| `stats` | structural (JS `decorateStats`) | Grey-gradient strip of headline figures, 4-up from 1280, on the hero's width. | One row, **one cell per figure**: the 1st `<p>` is the figure, the rest is the label. | 1: /en/home/coachtennis ✅ | /drafts/block-samples/banner-stats |
+| `centered` | layout (CSS) | One centred column, heading in the middle 2/3, 56px CTA (full width on phones, 280px from 768). | same as base | only with `blue`: 2 (see combos) ✅ | /drafts/block-samples/banner-centered (plain + blue) |
+| `spotlight` | layout (CSS) | Blue 32px-radius closing contact band. Centred heading, copy (underlined mailto links) and lime pill, framed by 42px separators. Always blue (own palette). | same as base. The copy is optional. | 2: /en/home/coach-mentorship, /en/home/coaching-community/usta-coaches-inclusion-summit ✅ | /drafts/block-samples/banner-spotlight |
+| `stacked` | layout (CSS) | Heading + copy stacked in one column, CTA alone in a right column (under the copy on phones). | same as base | 1: /en/home/coaching-community/usta-coaches-inclusion-summit ✅ | /drafts/block-samples/banner-stacked |
+| `header` | layout (CSS) | Heading + subtitle panel with no CTA (fellowship "APPLICATION DETAILS"). Heading and subtitle sit side by side (8 + 4 of 12 columns) from 1024. | Heading + one subtitle paragraph, no link | only with `blue`: 1 ✅ | /drafts/block-samples/banner-header (plain + blue) |
+| `blue` | modifier: colour (any banner) | Blue palette (see above). Has its own rules for `info.blue`. | add `blue` | see combos ✅ | in every paired sample |
+| `narrow` | modifier: spotlight only | Puts the spotlight copy on 10 of 12 columns (`.banner.spotlight.narrow`). It does nothing without `spotlight`. | add `narrow` | 1: /en/home/coaching-community ✅ | /drafts/block-samples/banner-spotlight-narrow |
+| `black` | modifier: colour | No rules. Kept as an explicit alias of the default (2026-10-04). | — | 0 | none (not needed) |
+| `grant` | (none) | ❌ **No CSS/JS.** It renders exactly as the base banner. The source is gone (the deadline passed), per 2026-10-21. The user flagged the sample as stale on 2026-11-25. | — | 0 | /drafts/block-samples/banner-grant 🧪❌ |
+| `events` | (retired) | ❌ **Removed 2026-11-18** ("one banner"). Its CSS was deleted and en/home + index were moved to `banner blue`. | — | 0 in scope. ES only: /es/home (`events, blue`) | samples deleted |
+| `lime`, `flush` | (never merged) | ❌ PR #54 options, "taken out" 2026-11-27. They are not in code and not in content. | — | 0 | — |
+
+**Combinations in use:**
+| Class combination | LIVE | Other | Sample |
+|---|---|---|---|
+| `banner blue` | 4: /en/home, /en/home/courses, /en/home/learning-pathway, / (index) | — | /drafts/block-samples/banner (+ banner-default) |
+| `banner centered blue` | 2: /en/home/learning-pathway, /en/home/membership-benefits | — | banner-centered |
+| `banner header blue` | 1: /en/home/coaching-community/fellowship-in-coaching-and-leadership | DR 1 | banner-header |
+| `banner spotlight` | 2: /en/home/coach-mentorship, …/usta-coaches-inclusion-summit | ES 1, DR 2 | banner-spotlight |
+| `banner spotlight narrow` | 1: /en/home/coaching-community | ES 1, DR 2 | banner-spotlight-narrow |
+| `banner stacked` | 1: …/usta-coaches-inclusion-summit | DR (drafts/meet/coaching-community, drafts/udit/notifications ×5) | banner-stacked |
+| `banner stats` | 1: /en/home/coachtennis | — | banner-stats |
+| **`banner stacked blue`** | **1: /en/home/courses** ⚠️ | — | **none** |
+| `banner`, `banner centered`, `banner header`, `banner info`, `banner info blue`, `banner grant`, `banner grant blue` | 0 | — | sample-only 🧪 |
+| `banner events blue` | 0 | ES 1 (/es/home) | none (retired) ❌ |
+
+**Behaviour / JS notes:**
+- Dispatch order: `stats`, then `info`, then base. Every layout option (`centered`, `spotlight`, `stacked`, `header`) uses the base JS and differs only in CSS.
+- Base: only the **last** link becomes the CTA (`.banner-cta`). Earlier links stay inline in the copy, e.g. the spotlight mailto. Only the first heading is used.
+- The banner section styles its own wrapper (`main > .section.banner-container > div`: 1536px cap, 16/40/48/64 gutters). Do not put a banner inside a `split` section (MIGRATION.md 2026-10 gotcha).
+- `stacked blue` on /en/home/courses gets its look (8 + 4 columns, Semibold 28/24 copy, lime CTA instead of the blue banner's black pill) from **`themes/course-catalog/course-catalog.css`**, not from the block. Without that theme it renders differently.
+- `templates/landing-page/landing-page.css` adds spacing for `.banner.blue`, `.banner.stacked` and `.banner.stats`.
+- The banner.js header comment documents only blue/stacked/info. It is stale: it omits centered, spotlight, header, stats and narrow.
+
+**Library notes / gaps:**
+- **No live page uses the plain default banner.** Every live base banner is `blue`. The library should still show default + blue, as /drafts/block-samples/banner does.
+- **Missing sample:** `banner stacked blue` (courses "Bring a USTA Coaching Workshop"). It depends on the `course-catalog` theme. Either add a sample with `Theme: course-catalog` or document it as a page theme override. The MIGRATION.md entry for 2026-11-2x says the stacked sample ("Career Center", 3/12 → 2/12 CTA) and the courses instance were "not reconciled".
+- **Stale sample source:** /drafts/block-samples/banner-stacked cites /en/home/coaching-community "Career Center is Live". That band exists only in /drafts/meet/coaching-community; the live /en/home/coaching-community has no stacked banner. The only live `stacked` is the inclusion-summit grants band (a lime panel on the source, rendered here in default black).
+- **Remove `grant`:** the sample /drafts/block-samples/banner-grant covers an option with no code and no source. The user already listed it as stale on 2026-11-25.
+- **Remove the duplicate** /drafts/block-samples/banner-default (same classes as /drafts/block-samples/banner; flagged stale on 2026-10-04 and 2026-11-25).
+- **`info` is effectively superseded:** its source page (/en/home/learning-pathway/usta-coaching-equivalency-application) now authors those panels as the `bordered` **section style** (decision in MIGRATION.md: "Boxes stay a SECTION STYLE, not a Banner"). Keep `info` only if wanted; it is sample-only.
+- `centered` (non-blue) and `header` (non-blue) are sample-only colour twins. That is fine as long as the samples show the `blue` pairing that live pages use.
+- ES: /es/home still has `banner events blue`. It renders as `banner blue` because `events` has no CSS. ES is out of scope, so leave it.
+- `narrow` is only meaningful with `spotlight`. Document it as "spotlight modifier", not as a generic banner option.
+
+#### Accordion (`accordion`)
+**What it is:** Expand/collapse lists. The default is the source's single-open `<details>` list (home "Discover your path", FAQs, membership benefits). `timeline` and `pathway` are a different source component: the dark certification "badge panel" with white course cards (learning-pathway, results/*).
+
+**Authoring contract (default):** One row per item. Cell 1 is the label (summary) and cell 2 is the body (any rich text). Item 1 opens by default and the list is single-open (JS). There is no config row and no data source.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| *(default)* | `<details>` list, item 1 open, single-open. JS adds ⚙️ `accordion-default` so the base CSS is opt-in | label \| body | ✅ 5 pages: /en/home, /index, /en/home/about/faqs, /en/home/learning-pathway (18 items), /en/home/membership-benefits | /drafts/block-samples/accordion (titled "Accordion (base)") |
+| `closed` | No item opens on load (FAQ-style). Otherwise the same as the default | same | ✅ 1: /en/home/coach-mentorship | /drafts/block-samples/accordion-closed |
+| `locations` | Each item body becomes a grid of location cards (`decorateLocations`). A new card starts at each photo-only paragraph. The first text paragraph is the region and name, later ones are the address, and a link-only paragraph is the CTA pill. CSS is scoped to `.accordion-default.locations` | body per item = repeated [photo `<p>`, name `<p>`, address `<p>`s, link `<p>`] | ✅ 1 (always with `closed`): /en/home/workshops/education-center-locations | /drafts/block-samples/accordion-locations |
+| `timeline`, panel form | Dark badge panel. Row 1 (one cell) holds the badge img, intro `<p>` and a `<h4>` + value `<p>` meta grid. One chevron collapses the course list (starts closed). Course rows are `"Title — N modules"` \| body (optional badge `<p><img>`, desc `<p>`s, `<ol>` steps), and each card has its own chevron that reveals a dot timeline. A trailing link-only row becomes the "View All Courses" pill | first row = 1 cell | ✅ 3: /en/home/learning-pathway, /en/home/results/pt-pro-coach, /en/home/results/volunteer-emerging-coach | /drafts/block-samples/accordion-timeline |
+| `timeline`, ⚙️ headless | Row 1 already has 2 cells, so there is no panel, only course cards plus an optional footer link. JS adds `accordion-timeline-headless` | start straight with course rows | ✅ 1: /en/home/results/guardian-coach | /drafts/block-samples/accordion-timeline-headless (and a 4-row copy in /drafts/block-samples/accordion) |
+| `timeline`, ⚙️ static | A header row with no course rows and no footer becomes a non-interactive header (no chevron or aria-expanded). JS adds `accordion-timeline-static` | only the 1-cell header row | ⚠️ 1 page, 2 instances: /en/home/learning-pathway (Specialist / Master "Coming in 2026") | **none** |
+| `pathway` | Same panel look as timeline. Row 0 = [logo img] \| [intro]. Row 1 = 3 meta cells (heading `<p>` + value `<p>`s). Single-cell text rows are section intros ("Complete all 6…") that start a new 2-column (≥1024) card grid. Course rows = [badge img] \| ["N modules" `<p>`, `<h3>` title, desc `<p>`s, `<ol>`]. The description clamps to 6 lines and a "…" button expands it. Cards are equalized from 1024. A trailing link row becomes the footer pill | 2-cell header, 3-cell meta row, section-intro rows | ✅ 3: /en/home/learning-pathway, /en/home/results/college-coach, /en/home/results/ft-pro-coach | /drafts/block-samples/accordion-grid (**the file is named "grid" but holds `accordion pathway`**) |
+| `courses` | ❌ **No code.** No JS branch and no `.accordion.courses` CSS, and none in git history. It falls through to the default `<details>` list, so the summary becomes the badge cell (the first one is empty) and the body is the content cell. Log 2026-11-18 (line ~4900): "Accordion (courses) retired as the target", replaced by headless `timeline`. Log line 4348 also notes "has NO code". The same entry's claim that "its code stays" is wrong | badge \| content (pathway-style rows) | ❌ 1: /en/home/results/school-coach (DA-authored, never re-imported) | /drafts/block-samples/accordion-courses (stale, listed for deletion in log 2026-11-25) |
+| `nested` | 🧪/❌ **No code.** Renders as a default 1-item `<details>` | 1 row: title \| a flat run of h4/p | sample only | /drafts/block-samples/accordion (section "Accordion (nested)") |
+| `grid` | 🧪/❌ **No code.** It is the old name for `pathway`, and an author writing `grid` gets a default `<details>` | 1 row: title \| a flat run of h4/p | sample only | /drafts/block-samples/accordion (section "Accordion (grid)") |
+| `faq` | ❌ No code. It was on the old DA faqs page and the import replaced it with the plain Accordion (log 2026-11-25, line ~5674) | n/a | 0 in content now | none |
+
+**Combinations in use:**
+| Classes | LIVE | Identical sample? |
+|---|---|---|
+| `accordion` | 5 pages / 5 instances | ✅ accordion |
+| `accordion closed` | 1 / 1 | ✅ accordion-closed |
+| `accordion closed locations` | 1 / 1 | ✅ accordion-locations |
+| `accordion timeline` | 4 pages / 6 instances (3 panel, 2 static, 1 headless) | ✅ panel + headless. ⚠️ static form not sampled |
+| `accordion pathway` | 3 / 3 | ✅ (sample file named accordion-grid) |
+| `accordion courses` | 1 / 1 (school-coach) | ❌ unsupported. Stale sample accordion-courses |
+| `accordion nested`, `accordion grid` | 0 | 🧪 only in /drafts/block-samples/accordion |
+
+The DR copies are importer re-runs. /drafts/meet/results/school-coach uses headless `timeline` (the correct replacement for the live `courses`). The three /drafts/meet/membership-benefits/gallagher-disclaimer-* pages are landing-importer output (`closed`) that must never replace the real Gallagher form pages (log 2026-11-29).
+
+**Behaviour / JS notes:**
+- The default and `closed` options use native `<details>`/`<summary>`, single-open via toggle listeners. `locations` reuses that path.
+- `timeline` and `pathway` use `<button aria-expanded>` chevrons. The whole course list is hidden until the panel chevron opens it. On a phone a course card collapses to eyebrow + title, and the chevron reveals the description and steps. On desktop the description always shows and the chevron reveals only the `<ol>` timeline.
+- Card heights equalize from 1024px, and the pathway "…" clamp re-measures on font load and resize.
+- Course label parsing splits on the last em dash `—` ("Title — N modules"). A hyphen will not work.
+
+**Library notes / gaps:**
+1. **/en/home/results/school-coach uses `accordion courses`, which has no code.** Replace that block with the headless `timeline` from /drafts/meet/results/school-coach (or re-import), and delete /drafts/block-samples/accordion-courses from DA and local.
+2. **/drafts/block-samples/accordion is stale.** It demos `nested` and `grid` (no code) and calls the default "base". Rebuild it as a default-only sample, or drop those two sections.
+3. Rename /drafts/block-samples/accordion-grid to `accordion-pathway` to match the option name.
+4. Add a sample for the **static** timeline header (the learning-pathway Specialist / Master pattern).
+5. `locations` is always used with `closed`. Document the pair as one entry. `locations` without `closed` would open item 1.
+6. ES: /es/home/coach-mentorship (`closed`) and /es/home (default) are out of scope. No ES-only options.
+
+#### Tabs (`tabs`)
+**What it is:** A pill-style tab control with two modes picked automatically from the content. **Navigation mode** is the courses / workshops / education-centers sub-nav. It replaced the removed `Sub Nav` block (log 2026-11-19 "courses sub-nav = existing `Tabs` (navigation mode)"). **Panel mode** is in-page tabs and is used today only by `application`, the two equivalency application forms.
+
+**Authoring contract (default):** One row per tab. Cell 1 is the tab label and cell 2 is the panel content.
+- **Navigation mode (⚙️ auto, no class):** used when *every* label cell holds a link. It renders a `<nav class="tabs-list">` of page links. The link matching the current URL (suffix match, `.html` and trailing slash ignored) gets `aria-current="page"`. The same block is authored identically on every sibling page, and cell 2 is optional (live pages author none). CSS hooks on `.tabs:has(> nav.tabs-list)`.
+- **Panel mode:** labels are plain text and become `role="tab"` buttons with a roving tabindex. Arrow, Home and End keys switch tabs, there is a fade-in, and `#tab=<labelnohyphens>` deep links work (the source format). On phones the pill row scrolls sideways. A panel whose only content is a `/forms/*.json` link is turned into a Form block, and the tabs' variant classes are passed on to it (Tabs → Form compound).
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| *(default)*, navigation mode | Page sub-nav pills (active = current page) | each row: cell 1 = link to sibling page (no panel) | ✅ 3 pages: /en/home/courses, /en/home/workshops, /en/home/workshops/education-center-locations | /drafts/block-samples/tabs, plus tabs-sample1/2/3 (see notes) |
+| *(default)*, panel mode with content | Plain in-page tabs | cell 1 = text label, cell 2 = content | ⚠️ **0 uses, no sample** | none |
+| `application` | Panel mode whose panels are `/forms/*.json` links, rendered as **Form (application)** (navy Formstack card, blur validation). `.tabs.application` restyles the pill row and the panel animation | cell 2 = only a link whose text is `/forms/education-equivalency.json` or `/forms/industry-experience.json` | ✅ 1: /en/home/learning-pathway/usta-coaching-equivalency-application | /drafts/block-samples/tabs-application |
+
+**Combinations in use:**
+| Classes | LIVE | Identical sample? |
+|---|---|---|
+| `tabs` (nav mode, 1-cell rows) | 3 / 3 | ⚠️ the samples are nav mode but **with** a 2nd panel cell. The live pages have link-only rows |
+| `tabs application` | 1 / 1 | ✅ tabs-application. DR copy: /drafts/shivani/equivalency-application |
+
+**Behaviour / JS notes:**
+- Mode detection is content-based: `rows.every(row => label has <a>)`. A single text label switches the whole block to panel mode.
+- DA rewrites `/forms/x.json` hrefs to `/forms/x-json`. The JS prefers the link *text* when it is a `/forms/*.json` path, so authors must keep the visible link text as the real path.
+- In nav mode the nav `aria-label` "Section navigation" is hard-coded (localization follow-up in log 2026-11-19).
+- Blocks nested in panels are not decorated by EDS. Only the form link is special-cased. For tabs over arbitrary blocks use `toc` (tabs over whole sections).
+
+**Library notes / gaps:**
+1. **tabs-sample1/2/3 are not variants.** They are three near-identical copies of the nav-mode block whose links point at each other (Courses → tabs-sample3, Workshops → tabs-sample1, Education Centers → tabs-sample2), so each page shows a different active pill. On **/drafts/block-samples/tabs itself no tab is active**, because no link targets it. The library should present one "Tabs (navigation)" entry and keep sample1/2/3 as helper pages, or make tabs.plain.html link to itself.
+2. The nav-mode samples include panel-text cells that the real pages don't have. Add a link-only sample (or strip the panels) so the sample matches /en/home/courses.
+3. Panel mode with ordinary content has code but no use and no sample. Either add a sample or document it as "only for form panels; use Toc for section tabs".
+4. Nav mode and panel mode are not class-based. The library should explain the "all labels are links → navigation" rule explicitly.
+
+#### Toc (`toc`)
+**What it is:** A tab strip that switches whole page **sections** rather than panels inside the block. It reproduces the source's coaching tabs (`core-tabs__coaching`, coaching-workshops "ONLINE WEBINARS": Upcoming / Recorded Webinars) and is modelled on foundation-usta `toc-profile` (log 2026-11-17). Because the panels are sections, a tab can hold any blocks (e.g. Columns (promo) rows) with no nesting.
+
+**Authoring contract (default):** One row per tab: `label` \| `anchor`. Each target is its own section after the block. Its **Section Metadata `toc-anchor`** must equal the anchor. If there is no anchor, the label slug is used. As a fallback, the first unclaimed section whose leading h1–h4 contains the label's words is bound. There is no data source.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| *(default)* | ARIA tablist with a roving tabindex. Arrow, Home and End keys switch tabs (automatic activation). Inactive target sections get `hidden` (⚙️ `toc-panel` + `role="tabpanel"` on each target). Phones show label-wide 68px pills; from 768 the tabs share a #2d2d2d track; the active tab is lime | label \| anchor rows, plus `toc-anchor` on each panel section | ✅ 1: /en/home/coaching-community/coaching-workshops (Upcoming \| upcoming, Recorded Webinars \| recorded-webinars) | /drafts/block-samples/toc |
+
+**Combinations in use:** `toc` gives LIVE 1 / 1, with sample ✅ toc (a copy of the live page's strip and both panel sections). DR: /drafts/meet/coaching-community/coaching-workshops. No options exist in the code.
+
+**Behaviour / JS notes:** Deep links `#tab=<label without spaces/punctuation>` (e.g. `#tab=recordedwebinars`) select a tab without scrolling on load. An in-page hash change also scrolls the strip to mid-viewport, while back/forward keeps the restored scroll (Navigation API). The URL is updated with `history.replaceState`. templates/landing-page/landing-page.css sets the copy inset in toc sections (`.section:has(.toc)`), and excludes `.toc-panel` sections from the Columns (promo) band rules.
+
+**Library notes / gaps:** The sample is complete and matches the live use. The library entry must explain the **two-part authoring**: the Toc block, plus Section Metadata `toc-anchor` on every panel section. Without the anchor, binding falls back to heading-word matching, which is fragile. It should also contrast Toc with `Tabs`: Toc switches sections and can hold any blocks, while Tabs switches panels and holds only text or a form link. No ES or sample-only issues.
+
+#### Text Style (`text-style`)
+**What it is:** One source "text component" run of copy rendered in one of the source's text styles. It is used for news-article call-outs (label, large, intro, center) and landing-page intro lines under headings (lead, subhead, bar).
+
+**Authoring contract (default):** One row, one cell of rich text (paragraphs, bold, links, headings). Blank `<p>&nbsp;</p>` lines are kept as one-line gaps (JS adds `.blank`). There is no config and no data source. The default with no option is white Graphik 18/24 with a 12px (8px on phones) inset, and is **not used on any page**.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| `lead` | Landing intro line: Graphik 16 → 18 (1024) → 24 (1280), lh 1.2. The importer emits it for source `24px-16px` text | — | ✅ 7 pages / 10 instances, always with `center`: /en/home/coachtennis (3), /en/home/coaching-community (2), /en/home/learning-pathway | /drafts/block-samples/text-style-lead-subhead |
+| `subhead` | Smaller section intro: 16 → 18 (1280), lh 1.2 (source `18px-16px`) | — | ✅ 1 page / 2 instances (with `center`): /en/home/coach-mentorship | /drafts/block-samples/text-style-lead-subhead |
+| `center` | Centres the text. Combines with lead, subhead, or alone | — | ✅ alone 1: /en/home/news/how-usta-coaching-benefits-college-tennis-coaches | /drafts/block-samples/text-style-center |
+| `label` | Graphik Semibold 24/32, uppercase | — | ✅ 1: /en/home/news/usta-coaching-wecoach | /drafts/block-samples/text-style-label |
+| `large` | The first paragraph at 25px, later paragraphs at body size | — | ✅ 1 page / 2 instances: /en/home/news/usta-coaching-online-learning-hub-is-live | /drafts/block-samples/text-style-large |
+| `intro` | Centred lime lead-in on 10 of 12 columns, Graphik Semibold 16 → 18 → 24 | — | ✅ 1: /en/home/news/women-in-coaching-advancing-female-tennis-coach-development | /drafts/block-samples/text-style-intro |
+| `bar` | Group heading on a white rounded bar: Graphik Semibold 24/32, black, centred | the cell holds the heading (h3) | ✅ 1 page / 2 instances: /en/home/about ("Executive Leadership", "USTA Coaching Board Members") | /drafts/block-samples/text-style-bar |
+| `tracking-narrow` | ❌ **No code.** Confirmed: no selector in blocks/, styles/, templates/, themes/ or scripts/, no importer rule, and no MIGRATION.md entry. It is a DA-authored leftover and has no effect | — | ❌ 1: /en/home/results/guardian-coach (`lead center tracking-narrow`) | none |
+
+**Combinations in use:**
+| Classes | LIVE | Identical sample? |
+|---|---|---|
+| `text-style lead center` | 7 pages / 10 | ✅ text-style-lead-subhead |
+| `text-style subhead center` | 1 / 2 | ✅ text-style-lead-subhead |
+| `text-style center` | 1 / 1 | ✅ text-style-center |
+| `text-style bar` | 1 / 2 | ✅ text-style-bar |
+| `text-style large` | 1 / 2 | ✅ text-style-large |
+| `text-style intro` | 1 / 1 | ✅ text-style-intro |
+| `text-style label` | 1 / 1 | ✅ text-style-label |
+| `text-style lead center tracking-narrow` | 1 / 1 | ❌ unsupported class, no sample |
+| `text-style lead` (no center) | 0 LIVE. Only in /drafts/meet/membership-benefits/gallagher-disclaimer-* (importer output) | no sample |
+
+**Behaviour / JS notes:** The block has almost no JS. It tags the cell `.text-style-content` and blank lines `.blank`. On landing pages, templates/landing-page/landing-page.css adds most of the context: column insets (`margin-inline: -12px`), the heading → text → accordion gaps (`--text-block-gap`), and links in the text colour, underlined. The importer picks `lead`/`subhead` from the source font-size class (import-landing-page-v1.js line ~203: `{24:'lead',18:'subhead'}`).
+
+**Library notes / gaps:**
+1. Remove `tracking-narrow` from /en/home/results/guardian-coach so it is `lead center`, matching /drafts/meet/results/guardian-coach, or define it if the source really needs tighter tracking. It currently has no effect.
+2. `lead` and `subhead` share one sample file (text-style-lead-subhead) and both appear only with `center`. The library entries should present them as "Lead (center)" and "Subhead (center)", or the sample should also show them un-centred.
+3. The default (no option) is unused and has no sample. Either sample it or document it as "use an option".
+4. The block JS header comment lists only label, center, large and intro. lead, subhead and bar are documented only in the CSS.
+5. ES copies (coach-mentorship, coaching-community, news) are out of scope. There is no ES-only option.
+
+#### Quote (`quote`)
+**What it is:** The news-article pull-quote callout. The quote is large lime Graphik Semibold and the attribution is white body text below it, centred on about 69–73% of the viewport like the source grid (cols 2–11). It appears on the news articles (templates/news-article).
+
+**Authoring contract (default):** One row, one cell. The first non-empty paragraph is the quote, written in italics (`<em>`, the site convention italic → lime). The following paragraphs are the attribution (name / role). Blank paragraphs right after the quote are kept as quote-size line gaps (`quote-gap`). There is no config and no data source.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| *(default)* | Lime quote plus attribution | — | ✅ 30 pages / 31 instances (all /en/home/news/*), e.g. /en/home/news/coach-guide-to-tennis-hydration, /en/home/news/gordon-reid-making-tennis-welcoming | /drafts/block-samples/quote |
+| `marks` | Sets the opening and closing quote marks at 64px (lh 0.8, open mark top-aligned, close bottom-aligned). JS wraps them in `.quote-mark-open/close` spans only when the quote text starts **and** ends with `“ "` / `” "` | type the quote marks as part of the quote | ✅ 1: /en/home/news/how-coach-developer-lois-arterberry-is-shaping-the-future-of-coaching | /drafts/block-samples/quote-marks |
+
+**Combinations in use:** `quote` gives LIVE 30 pages / 31 instances, with sample ✅ quote (also in SS section-split). `quote marks` gives LIVE 1 / 1, with sample ✅ quote-marks. There are no unsampled combos.
+
+**Behaviour / JS notes:** Width is set in `vw` (68.5 → 69.5 → about 73%, max 1134px) so wrap points match the source. Inside a `bordered` news section, templates/news-article/news-article.css overrides the sizing. In live content, 27 instances are quote + one attribution, and 5 have an authored blank gap line.
+
+**Library notes / gaps:** The samples are complete. The library description should state the "italic = lime" convention and that `marks` needs literal quote characters at both ends. ES copies (29) are out of scope. There is no ES-only usage. The quote look is news-only, so on a landing page the vw sizing and the dark-background assumption may look off. Confirm before offering it for landing pages.
+
+#### Image (`image`)
+**What it is:** A single image spanning its column with optional phone art direction (log 2026-11-19 "NEW `image` block"). It is used for the course-catalog pathway infographic (courses, workshops) and the about-page board photo.
+
+**Authoring contract (default):** Rows in the same shape as Spacer: `desktop` \| <wide image> and `mobile` \| <phone image>. The block outputs ONE `<picture>`. The desktop image is used from 768px up and the mobile image below, and each device downloads only its own file. Unlabelled rows are taken in order (first is desktop, second is mobile), and a single image shows at every width. Alt text comes from the desktop image, else from the mobile one. There is no data source.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| *(default)*, desktop + mobile | Art-directed picture (desktop `<source media="(width >= 768px)">` + 750px phone img) | `desktop` row + `mobile` row | ✅ 1: /en/home/courses | /drafts/block-samples/image |
+| *(default)*, single image | One picture at every width | one row (labelled or not) | ✅ 1 (with `landscape`): /en/home/about | — |
+| ⚙️ `mobile-only` | Runtime class: **JS adds it** when the only image is in a `mobile` row. The block (and a section holding only it) is `display:none` from 768, so the image is never downloaded on desktop | a single `mobile` row | ⚠️ 1: /en/home/workshops (pathway infographic, phone only) | **none** |
+| `landscape` (global crop option, styles/styles.css "Image crop options") | Crops the img to the source landscape frame: aspect 1.247 → 0.955 (768) → 1.14 (1024) → 1.42 (1280), object-fit cover | add `landscape` | ⚠️ 1: /en/home/about (Executive Board photo in a `narrow-6` section) | **none for image**. /drafts/block-samples/image-crop demos the crop options on Columns only |
+| other global crops (`landscape-2/-3`, `portrait`, `portrait-2`, `image-center/-bottom`) | Same mechanism (`main .block.<crop>`) | — | 0 on Image | image-crop (Columns) |
+
+**Combinations in use:**
+| Classes | LIVE | Identical sample? |
+|---|---|---|
+| `image` (desktop + mobile rows) | /en/home/courses | ✅ image |
+| `image` (single `mobile` row, which becomes `image mobile-only` at runtime) | /en/home/workshops | ⚠️ not sampled |
+| `image landscape` (single image) | /en/home/about | ⚠️ not sampled |
+
+**Behaviour / JS notes:** The desktop sources are built directly (webp + original format, `?width=2000`) rather than via a helper picture, so phones never start the wide download. Corners are square. Spacing comes from the template or theme. The importer emits `Image` for images with a phone copy in `IMAGE_PAIR_THEMES` (course-catalog), with the phone-image step in `markPhoneImages(main)`.
+
+**Library notes / gaps:**
+1. Add a sample for `Image (landscape)`: a single image with a crop. It could go in /drafts/block-samples/image or image-crop. Today image-crop shows the crop options on Columns only.
+2. Add a mobile-only example (a single `mobile` row) to /drafts/block-samples/image. Document `mobile-only` as authored via the row label, **not** as a class to type.
+3. /en/home/workshops' mobile-only image has `alt=""` (decorative) while the same infographic on /en/home/courses has `alt="pathway_web_graphic"`, a filename-style alt. Both alts should be reviewed for the Alt-Text Rule before they are reused as library examples.
+4. The bulk inventory (log 2026-11-19, line ~5249) lists `image` as "no options". The library should still note that the global crop options apply.
+
+#### Video (`video`)
+**What it is:** A consent-gated YouTube or Vimeo embed in a rounded frame. The default puts a centred display title over the embed (fellowship "Get Ahead. Get Experienced…"). `split` puts the embed beside a text column (Inclusion Summit "Elevate Your Coaching"). The code was taken verbatim from PR #54 (log 2026-11-27).
+
+**Authoring contract (default):** One cell per row.
+1. Row 1 is the title (inline text; `<em>` styles part of it).
+2. An optional row holds only the video URL. It is removed from the output.
+3. The remaining rows are the consent message (e.g. "This video requires Social Media cookies… update your [cookie preferences](video URL) to watch.").
+
+The video is the **first YouTube or Vimeo link anywhere in the block**: either the URL row or the "cookie preferences" link. It is whitelisted (youtube.com, youtu.be, youtube-nocookie, vimeo) and rebuilt as an `/embed/` URL. There is no data source.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| *(default)* | Centred title above the embed (200px consent panel) | row 1 = title | ✅ 1: /en/home/coaching-community/fellowship-in-coaching-and-leadership | /drafts/block-samples/video |
+| `split` | Embed first, with a `.video-text` column after it. Side by side 6/12 + 6/12 from 1024 (vertically centred); stacked with the embed on top below that | row 1 = a full text column (heading + paragraphs, kept as authored) instead of a title | ✅ 1: /en/home/coaching-community/usta-coaches-inclusion-summit | /drafts/block-samples/video-split |
+| ⚙️ `is-playing` | Runtime class added when consent is granted and the iframe replaces the placeholder | — | runtime | — |
+
+**Combinations in use:** `video` gives LIVE 1 / 1, with sample ✅ video. `video split` gives LIVE 1 / 1, with sample ✅ video-split. There are no unsampled combos.
+
+**Behaviour / JS notes:** Until a `consent.update` event with `detail.consented` arrives, the frame shows the grey consent message. When consent arrives, a lazy `<iframe>` is inserted, titled from the title or heading text. The "cookie preferences" link opens OneTrust (`OneTrust.ToggleInfoDisplay`) when present, otherwise it opens the video on YouTube in a new tab. **The video currently never plays on EDS.** scripts/consent-check.js is the boilerplate dummy CMP (always declined; `?consent=accept` is for testing only). OneTrust integration (category C0005) is deferred to Phase 2 (user decision, log 2026-11-27).
+
+**Library notes / gaps:** The samples are complete and match the live pages. The library entry should state the consent dependency (testers must add `?consent=accept` to see the player) and the "first video link wins" rule. In the live fellowship page the title and consent text are bare inline text, while the sample wraps them in `<p>`. JS handles both. ES copies are out of scope. There is no ES-only usage.
+
+#### Spacer (`spacer`)
+**What it is:** An authorable vertical gap, an optional tinted band, or, with `line`, the source's visible separator rule. It is used in news articles for one-off source gaps and separators, and on every block-sample page as the 80/60px gap between examples.
+
+**Authoring contract (default):** Key / value config rows (readBlockConfig):
+- `desktop` is the height at ≥1280.
+- `tablet` is the height at 768–1279, falling back to mobile.
+- `mobile` is the height below 768.
+- `color` is optional. It accepts a raw CSS colour, `var(--x)`, or a design-token name (`cards-band-bg` becomes `var(--cards-band-bg)`).
+
+Missing heights fall back to each other. A section that holds only spacers has no padding of its own.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| *(default)* | Empty gap of the authored heights (CSS vars `--spacer-mobile/tablet/desktop`) | desktop / (tablet) / mobile rows. `color` is never used in content | ✅ 28 pages / 42 instances, all /en/home/news/*, e.g. /en/home/news/coaches-open-2026, /en/home/news/gordon-reid-making-tennis-welcoming | ⚠️ **no dedicated spacer sample**. It appears only as a helper in 87 block-sample pages and 2 section samples |
+| `line` | Visible separator: 20px 8px padding (12px inline from 768), a 2px inset grey rule (`::before`), a 42px band. Authored heights still apply | add `line`, typically desktop 42px / mobile 42px | ⚠️ 1 page / 2 instances: /en/home/news/usta-coaching-wecoach | **none** |
+
+**Combinations in use:** `spacer` gives LIVE 28 pages / 42 instances, with no dedicated sample. Config shapes across all content: `desktop+mobile` ×325 and `desktop+tablet+mobile` ×7. `color` is used 0 times. `spacer line` gives LIVE 1 / 2 (wecoach, around the "Serve Your Passion" label and above "Share This Article"), with no sample.
+
+**Reconciling `line` with the log:** Log 2026-10-07 "person rows draw their own divider (Spacer (line) removed)" did **not** retire the option. It removed `Spacer (line)` only where it sat right before a `Columns (person)` row, because that row now draws the divider itself (columns.css `::before`). In that entry's words, "46 of 50 `Spacer (line)` gone; only wecoach keeps 3 (not before person rows)". The code still supports it: spacer.css `.spacer.line`, and import-news-article-v1.js line ~495 emits `line` for every non-transparent source separator, dropping it before person rows at line ~254. Today wecoach has 2 instances (the log said 3). The option is **live and supported** and needs a sample.
+
+**Behaviour / JS notes:** The block clears its content and sets inline CSS vars plus an optional `background-color`. Its wrapper is full width (`max-width: none`), so a coloured spacer is a full-bleed band. The breakpoints are 768 / 1280 (the site set).
+
+**Library notes / gaps:**
+1. Add `/drafts/block-samples/spacer`, showing the default with desktop/tablet/mobile and a `color` band, and `spacer-line` (or one page with both). Neither exists.
+2. **blocks/spacer/metadata.json is stale.** It says desktop ≥1200 / tablet ≥992 / mobile <992, but the code uses 1280 / 768, and it lists `options: []` while `line` exists.
+3. The library should say that spacers are for one-off exceptions (user decision, log 2026-10-07). Section and block rhythm should come from the spacing system, not spacers.
+4. ES copies (38 default, 2 line on /es/home/news/usta-coaching-wecoach) are out of scope.
+
+#### Social (`social`)
+**What it is:** The news-article footer "Share This Article" control: a lime label above Facebook, X and LinkedIn share icons. It replaces the source's `.v-social-media-sharing` (log 2026-10-04). It is on every English news article, in the bordered footer section next to Tags.
+
+**Authoring contract (default):** One cell per row. The first row that is not a network name is the **label** (from content, e.g. "Share This Article"). Optional rows `facebook`, `x` (alias `twitter`) and `linkedin` choose which icons show and in what order. If none are authored, all three show. Share URLs are built at runtime from `<link rel=canonical>` (fallback origin + pathname) and `og:title` / `document.title`. Icons come from /icons/share-{facebook,x,linkedin}.svg.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| *(default)* | Right-aligned, left-aligned on phones (source) | — | ✅ 60 pages (every /en/home/news/* article), e.g. /en/home/news/coaches-open-2026, /en/home/news/usta-coaching-wecoach | /drafts/block-samples/social (also inside /drafts/block-samples/tags) |
+| `center` | Centred at every viewport | — | 🧪 0 | /drafts/block-samples/social (section "Social (Center)") |
+| `left` | Left-aligned at every viewport | — | 🧪 0 | /drafts/block-samples/social (section "Social (Left)") |
+
+**Combinations in use:** `social` gives LIVE 60 / 60, with sample ✅ social. Every live instance is authored as the **label row only** ("Share This Article") and relies on the all-three default. The sample also authors explicit `facebook` / `x` / `linkedin` rows, which is equivalent. `social center` and `social left` are sample-only.
+
+**Behaviour / JS notes:** The output is real `<a target=_blank rel="noopener noreferrer">` links in a `role="group"` labelled by the label text, each with an `aria-label` (Facebook / X / LinkedIn). The template news-article.css sets the hover treatment (icons don't change on hover).
+
+**Library notes / gaps:** `left` and `center` are supported but unused on any page. Keep them flagged as 🧪 (optional alignments) in the library, or drop them. All three options share one sample page, with no per-option file. /drafts/block-samples/tags embeds a Social instance, so it should not be counted as a second Social sample. ES (56 pages) is out of scope.
+
+#### Tags (`tags`)
+**What it is:** A "Topic Tags:" label above pill tags at the end of a news article. It replaces the source news-article `.v-tags` component. It sits in the article-footer section with `social` (share icons).
+
+**Authoring contract (default):** one cell per row.
+- Row 1 is the label (`Topic Tags:`).
+- Further rows are optional tags; if present they replace the metadata tags.
+- With no tag rows, the tags come from page metadata `Tags` (comma-separated, delivered as `article:tag` metas). `tags` and `keywords` metas are also read for older pages.
+- No tags at all → the block renders empty but keeps its box.
+- Tags are plain labels, not links.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| (default, label only → metadata tags) | Pills from page `Tags` | label row only | 60 EN news articles (all), e.g. /en/home/news/zina-garrison-star-player-to-community-builder | ✅ /drafts/block-samples/tags (section 1) |
+| (default, authored tag rows) | Pills from the rows | label + one row per tag | 0 live pages | 🧪 /drafts/block-samples/tags (section 2) |
+
+The code has no CSS or JS options.
+
+**Combinations in use:**
+- `tags`: LIVE 60 (every EN article, always followed by `social` in a `bordered` section), ES 56, and BS 3 occurrences on /drafts/block-samples/tags.
+- The sample's section 3 shows the tags + social article-footer row. ✅ Sampled.
+
+**Behaviour / JS notes:**
+- Only **1** EN article has `Tags` metadata (Zina Garrison → "tennis coaching"), so on the other 59 the block renders empty. This matches the source, where tags are empty on every article except Zina.
+- The same `Tags` metadata feeds the news index (`tags`) and the `article-search` topic filter.
+
+**Library notes / gaps:**
+- The sample is complete and current. It sets `Tags` in its own metadata so the metadata path is visible.
+- Note for authors: empty tags are expected on most articles. Adding `Tags` is what makes topic search work (see article-search).
+
+#### Form (`form`)
+**What it is:** The Adaptive Forms boilerplate (document-based) form runtime. The page block only points at a DA form **sheet**, and the sheet defines the fields. It replaces the source's subscribe signup, the Gallagher disclaimer forms, the Formstack embeds (flag profile, equivalency applications) and the lead-interests settings form.
+
+**Authoring contract (default):** One row, one cell holding a link to the sheet, `/forms/<name>.json`. The link *text* must be the real path, because DA rewrites the href to `/forms/<name>-json` and form.js prefers the text. The **sheet** (DA spreadsheet under /forms) has one row per field. Columns: Name, Type, Label, Mandatory, Options, OptionNames, Value, Max, Pattern, richText, Required/Pattern Error Message, **Style** (becomes a field-wrapper class, which is how per-form CSS is scoped), Fieldset, Custom Type (`accordion`, `repeat`), Column Span, Description, Placeholder, Accept, maxFileSize, Autocomplete, Input Mode, Heading Level. The submit row's Value is the thank-you message or an `https://` redirect. The form *type* is therefore set by the sheet plus its Style classes, not by a block option. Full contract: blocks/form/README.md.
+
+**Forms in use (sheet-driven "types"):**
+| Form | Page(s) (in-scope) | Sheet | Styling hook |
+|---|---|---|---|
+| Subscribe ("Get on the list") | /footer (site footer fragment, on every page unless page metadata `Subscribe Form: false`, e.g. the equivalency application) | /forms/subscribe.json | subscribe.css (themes every `.form.block`) |
+| Gallagher disclaimer (×4 tiers) | /en/home/membership-benefits/gallagher-disclaimer-baseline, -rally, -pro, -pro-plus | /forms/gallagher-disclaimer-baseline.json, -rally, -pro, -pro-plus (one sheet per tier) | gallagher-disclaimer.css via Style `gallagher-*`. Uses the form `accordion` component, the opt-in submit gate (`gallagher-optin`), and a sign-in-before-submit plus error modal (PR #54) |
+| Flag coach profile | /en/home/account/flag-profile | /forms/flag-form.json | flag-profile.css via `:has(.flag-profile-heading)` |
+| Lead interests | /en/home/settings/lead-interests | /forms/lead-interests.json | lead-interests.css via `:has(.lead-interests-heading)` |
+| Equivalency applications | /en/home/learning-pathway/usta-coaching-equivalency-application (inside **Tabs (application)**) | /forms/education-equivalency.json, /forms/industry-experience.json | `application` option (application.css) |
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| *(default)* | Renders the sheet. Per-form look comes from the sheet's Style classes | link to the sheet | ✅ 7 pages: the 4 Gallagher pages, flag-profile, lead-interests, /footer | /drafts/block-samples/form (⚠️ points at /forms/coaching-registration.json, which no page uses and README does not list) |
+| `application` | Navy Formstack-style card (Open Sans, sub-labels, pink error pills), blur validation, the first required field pre-flagged, inline reCAPTCHA badge. form.js lazy-loads application.css (`VARIANT_STYLES`) | none standalone. Authored as `Tabs (application)`, and tabs.js adds `form application` | ⚠️ 0 standalone. 1 page via tabs: /en/home/learning-pathway/usta-coaching-equivalency-application | /drafts/block-samples/tabs-application (compound only, no standalone `form (application)` sample) |
+| `edit-mode` | Boilerplate edit-mode flag passed to setupForm (form.js line ~754) | — | 0 | none (not for authors) |
+
+**Combinations in use:** `form` is the only class combination in content: LIVE 7 / 7. The `form application` combination exists only at runtime inside tabs. Other copies: DR /drafts/shivani/{subscribe-form, flag-form, coaching-document, gallagher-disclaimer-form} (dev scratch) and SS /drafts/section-samples/section-split (gallagher-disclaimer.json).
+
+**Behaviour / JS notes:** The sheet is fetched at runtime (`fetchForm`) and transformed to an AF definition. Validation shows inline errors, a `role="alert"` summary, and focus on the first invalid field. Submission POSTs to the Adobe Forms submit service (`prepareRequest()` in submit.js). Files go multipart (10 MB, Accept-checked). reCAPTCHA v3 runs from a `captcha` row (site key in Value). The Gallagher submit is disabled until the opt-in box is ticked, and a signed-out visitor is sent to USTA sign-in first. Form-component accordion items are single-open (the source is multi-open, a known follow-up in log 2026-09-30). The form sheets are **not in the repo or in content/**. They live only in DA /forms, so the library cannot render a form without access to the DA sheet.
+
+**Library notes / gaps:**
+1. **blocks/form/metadata.json is stale.** Its `contentPattern` describes the old self-describing row model ("first cell is the field type (text | email | zip | checkbox-group | legal | submit)…"), not the sheet link. Rewrite it from README.md.
+2. **README.md is internally inconsistent and out of date.** It is two concatenated docs. Its tables map sheets to /drafts/shivani/* pages instead of the real pages, list only `/forms/gallagher-disclaimer.json` (live pages use four tier sheets), and omit flag-profile.css / lead-interests.css in one table.
+3. /drafts/block-samples/form uses `/forms/coaching-registration.json`. That sheet exists in DA (`/forms`, 11 sheets: coaching-registration, education-equivalency, flag-form, gallagher-disclaimer, gallagher-disclaimer-baseline / -pro / -pro-plus / -rally, industry-experience, lead-interests, subscribe), but no live page uses it. The old single `gallagher-disclaimer` sheet is likewise used only by /drafts/section-samples/section-split. Point the sample at a real sheet (e.g. subscribe), or add one sample per form type (subscribe, Gallagher, flag profile, lead interests).
+4. There is no standalone `Form (application)` sample. The option is reachable only via Tabs (application).
+5. /es/home still contains an old inline-row `form` (field rows, no sheet link) that the current form.js cannot render. It is ES and out of scope, but worth noting if ES is ever revived.
+6. The DA form sheet names should be confirmed with the authors (open item in log, line ~4627).
+
+#### Contact (`contact`)
+**What it is:** The "Get in Touch" panel on /en/home/about. It is a lime rounded band with an intro (display title and subtitle) beside a stack of white cards. Each card has a heading, a short body, a grey separator, and a lime square arrow button linking out (mailto or URL). It replaces the source about-page contact component.
+
+**Authoring contract (default):**
+- **Row 1 (intro):** the first row with no link. One cell with a heading and a paragraph. If there is no heading, the first paragraph is promoted to an `h2` title. Live content uses two `<p>`.
+- **Rows 2+ (cards):** three cells, heading | body | link. Author order is preserved.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| (default) | Intro (left from desktop) + `ul.contact-cards` (right; stacks under the intro on smaller screens) | as above | 1 page: /en/home/about (3 cards: General Inquiries, Media Relations, Partnership Opportunities) | ✅ /drafts/block-samples/contact |
+
+The code has no CSS or JS options. `.contact.block` is the base selector only.
+
+**Combinations in use:** `contact`: LIVE 1, BS 1. ✅ Sampled.
+
+**Behaviour / JS notes:**
+- The arrow SVG is inlined and uses currentColor, so it flips colour on hover.
+- The page is themed `about`; that theme sets the spacing around the block.
+
+**Library notes / gaps:**
+- The sample matches live.
+- The sample section uses Style `dark` (a no-op); the live section has no style.
+- None otherwise.
+
+#### Unsubscribe (`unsubscribe`)
+**What it is:** The email-lead unsubscribe page widget at /en/home/settings/unsubscribe. It replaces the source Vue `v-lead-unsubscribe`. It is opened from a subscription email with `?leadId=…&origin=…`, unsubscribes the lead on load, and lets the visitor resubscribe.
+
+**Authoring contract (default):** key | value rows (labels are case-insensitive).
+| Row | Purpose |
+|---|---|
+| `Unsubscribed title` / `subtitle` / `button` / `message` | state after the unsubscribe call |
+| `Subscribed title` / `subtitle` / `button` / `message` | state after resubscribing |
+| `Error message` | shown when there is no leadId or a request fails |
+| `Service` | leads API base, https only: `https://services.usta.com/v1/customers/subscriptions/leads` |
+
+`(leadId)` in a message is replaced by the page's leadId: as text in text nodes, URL-encoded in link hrefs.
+
+- **Data / API:** `POST {Service}/unsubscribe?leadId=&origin=`, and `PUT {Service}/resubscribe?leadId=`.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| (default) | Three states (unsubscribed / subscribed / error). Nothing shows while a request runs | as above | 1 page: /en/home/settings/unsubscribe | ✅ /drafts/block-samples/unsubscribe (error state only) |
+
+The code has no CSS or JS options.
+
+**Combinations in use:** `unsubscribe`: LIVE 1, BS 1. ✅ Sampled.
+
+**Behaviour / JS notes:**
+- A screen-reader live region announces each state and clears after 3s.
+- **CORS:** the browser calls services.usta.com directly. USTA must allow the `*.aem.page` / `*.aem.live` origins; until then those hosts show the error message (Phase 2).
+- The page has `Template: landing-page` and `Subscribe Form: false`.
+
+**Library notes / gaps:**
+- **Content bug (live page and sample):** the Subscribed message's "UPDATE MY INTERESTS" link is `/en/home/settings/lead-interests` **without `?leadId=(leadId)`**. MIGRATION (2026-11-26, "settings/unsubscribe migrated") says the importer restored that query, but local content, DA and the sample have all lost it, so the interests page cannot identify the lead. It probably needs re-adding in DA.
+- The sample can only show the error state; opening it with a leadId calls the real service. The library text should describe the other two states.
+
+#### Discussion Boards (`discussion-boards`)
+**What it is:** The "Now Live: Engage in our Discussion Boards" panel on /en/home/coaching-community. It is a dark rounded panel with an intro column (heading, description, "Access" CTA) beside a stack of discussion cards. It recreates a source custom widget as **static authored content** (not data-driven).
+
+**Authoring contract (default):**
+- **Intro row:** the row that contains a heading. One cell with an `h2` (an `*italic*` word becomes lime), a description paragraph and the Access link.
+- **Rows 2..n (cards):** two cells, card title | card body.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| (default) | Intro + card list. The CTA always gets `.button`. The wrapper gets the `full-width` escape hatch (max 1408px) | as above | 1 page: /en/home/coaching-community (3 cards) | ✅ /drafts/block-samples/discussion-boards |
+
+The code has no CSS or JS options.
+
+**Combinations in use:** `discussion-boards`: LIVE 1, ES 1 (/es/home/coaching-community), DR 2 (drafts/meet/coaching-community + backup), BS 1. ✅ Sampled.
+
+**Behaviour / JS notes:**
+- The intro row is detected by any `h1`–`h6`; every other row is a card.
+- The Access link goes to the CSOD LMS (a sign-in redirect is expected).
+- `discussion-boards.js` adds `full-width` to `.discussion-boards-wrapper` at runtime. This is the only runtime use of the escape hatch in this group.
+
+**Library notes / gaps:**
+- The sample matches the live content (same 3 cards).
+- The sample section uses Style `dark` (a no-op on this black site); the live section has no style. Cosmetic only.
+
+#### Course Filter (`course-filter`)
+**What it is:** The "Courses and Workshops" course browser on /en/home/courses: persona tabs, a *Filter By* panel with removable chips, *Sort by* (Default / A–Z / Z–A), and a card grid in which each card expands to a module timeline, paged with *See More*. It replaces the source's bespoke Vue `.v-course-list` built on AEM "Coaching Course" Content Fragments. The team doc is `blocks/course-filter/README.md`.
+
+**Authoring contract (default):** an **empty block with no rows**. All content is runtime data:
+| Data | Source |
+|---|---|
+| Course titles, module lists, filter tags, sort order | USTA LMS API `GET https://services.ustacoaching.com/v1/lms/courses/all` (public, CORS-open). Only courses the API returns are shown |
+| Descriptions, badges (`logoPath`), hideModules, access / prerequisite / lock fields, conditional descriptions | DA **course catalog sheet** `/en/course-catalog.json`, tab `courses`, one row per course `code` |
+| Persona tabs + Filter By groups | the same sheet, tab `filters` (`addToTopFilters` rows = tabs, `appliedByDefault` rows = pre-selected) |
+| Items to display (16), See More label, empty message, … | the same sheet, tab `settings` |
+| Badge images | DA `/assets/media/course-catalog/badges/` |
+
+- **Environments:** a host whose site name contains `-dev` (main--coaching-dev--usta-digital) reads `/en/course-catalog-dev.json` (pilot LMS links) and falls back to PROD. Every other host reads `/en/course-catalog.json`.
+- ES pages read `/es/course-catalog.json`. That is a one-off export, is not maintained, and does not fall back to EN.
+- The sheets are DA-only; there is no copy in local `content/`. Regenerate them with `tools/importer/course-filter/export-course-catalog.mjs`.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| (default) | Full browser as above | empty block | 1 page: /en/home/courses | ✅ /drafts/block-samples/course-filter |
+
+The code has no CSS or JS options.
+
+**Combinations in use:** `course-filter`: LIVE 1 (/en/home/courses, section with no style), BS 1. ✅ Sampled.
+
+**Behaviour / JS notes:**
+- If data assembly fails, the block renders nothing.
+- A course with no sheet row renders its structure only.
+- Filter options that no course carries are disabled (the source's "Coming Soon").
+- Tabs use role=tablist; a tab is active when its group's selection is exactly that one option.
+- Spanish-language *courses* are part of the EN set. The Spanish *site* is out of scope.
+- The page spacing around the block comes from theme `course-catalog`.
+- **Open items** (README): pilot-only badges, ITC production links, the LMS API per environment, and signed-in states.
+
+**Library notes / gaps:**
+- The sample exists, but it **only works with live data**: the LMS API plus the published `/en/course-catalog.json` (or `-dev`) on the serving site. Offline or locally it renders empty.
+- The sample section uses Style `dark` (a no-op on this black site); the live section has no style.
+- The library description should point authors to the sheet and README (`*.md` is not served), not to block rows.
+
+#### Article List (`article-list`)
+**What it is:** The "latest articles" grid on the news dashboards. It replaces the source AEM "Latest Articles" component (`.aem-latest-articles-list` / Vue `v-latest-articles-list`). It shows the newest non-featured news articles as the site's `Cards (news)` grid. It is used on /en/home/news (2 lists) and /en/home/news/search-results ("Currently Trending").
+
+**Authoring contract (default):** key | value config rows only. The block holds no cards. The data comes from the **news query index** at runtime.
+| Row | Value | Default |
+|---|---|---|
+| `Start` | 1-based position of the first article (1 = newest) | 1 |
+| `Count` | number of articles | 4 |
+
+- **Data source:** `scripts/news.js` → `fetchNewsArticles()`. It reads `helix-query.yaml` index `news` → `/en/home/news/query-index.json` (`/es/...` on ES pages, with a `/en` fallback), paged 500 rows at a time and fetched once per page.
+- **Which articles:** rows with an `Article Date` (YYYY-MM-DD) and not `robots: noindex`, sorted newest date first; same-day articles are ordered by path (accepted deviation, 2026-11-23). Featured articles (`Featured: true`) and the current page are excluded.
+- **Splitting the stream:** two lists split it with Start 1/Count 4, then Start 5/Count 4, as on /en/home/news.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| (default) | `Cards (news)` grid: image, title link, formatted date, description | — | 3 blocks on 2 pages: /en/home/news (×2), /en/home/news/search-results | ⚠️ none (the rendered look is shown by /drafts/block-samples/cards-news) |
+| ⚙️ `news-listing` body class (theme, not a block option) | On theme `news-listing` each card image is also wrapped in a link to the article (`a.article-list-image-link`, `tabindex=-1`, `aria-hidden`) | set by the page's `Theme: news-listing` | /en/home/news | — |
+
+**Combinations in use:** `article-list`: LIVE 3 (news ×2, search-results ×1). Not in ES, drafts, or samples. ⚠️ No sample exists.
+
+**Behaviour / JS notes:**
+- Builds a real `cards news` block via `createBlockElement` and runs `decorateBlock` + `loadBlock` on it. All of the look comes from `blocks/cards` (`news`). `article-list.css` only zeroes its own wrapper's gutter.
+- Removes its section when no articles match (empty index, or Start past the end).
+- Dates use `Intl.DateTimeFormat` in the page language.
+- News articles go live without republishing the dashboards: publish or unpublish an article and the index rebuilds.
+
+**Library notes / gaps:**
+- **No block sample.** Create `/drafts/block-samples/article-list` with e.g. Start 1/Count 4 and Start 5/Count 4.
+- **Needs live data:** the sample renders nothing on a site where `/en/home/news/query-index.json` is not published, and nothing locally unless the index proxies through. Drafts pages fall back to the `/en` index, so a drafts sample works on aem.page/live.
+- The image-link behaviour is tied to the `news-listing` theme, so a sample without that theme will not show it. Document this, or accept it.
+- Related existing sample: /drafts/block-samples/cards-news shows the authored `Cards (news)` look. Cross-link it rather than duplicate it.
+
+#### Article Results (`article-results`)
+**What it is:** The news search results list. It replaces the source AEM "Article Search Results" component (`.aem-article-search-results` / Vue `v-article-search-results`). It reads the query from the URL hash (written by `article-search`) and lists matching news-index articles as `Columns (list)` tiles, a page at a time. It is used only on /en/home/news/search-results.
+
+**Authoring contract (default):** key | value config rows. The results come from the **news query index** (`/en/home/news/query-index.json`, see article-list).
+| Row | Cells | Live value |
+|---|---|---|
+| `Title` | heading word(s) → `<n> Results for "<words>, <topic>"` | Results for |
+| `Sort Label` | select label / prefix | Sort by: |
+| `Sort` (repeatable) | title \| `desc`/`asc` (the first row is the default) | Newest to Oldest \| desc; Oldest to Newest \| asc |
+| `Page Size` | tiles per page (default 10) | 10 |
+| `Show More` | pager button label | Show More |
+| `Button` | tile CTA label | Read Article |
+| `Empty Message` | text shown when nothing matches | No results found for the specified criteria |
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| (default) | Results heading + sort `<select>` (only shown when there are 2 or more Sort rows), `Columns (list)` tiles, Show More pager, empty message | — | 1 page: /en/home/news/search-results | ⚠️ none (tile look = /drafts/block-samples/columns-list) |
+
+The code has no CSS or JS options.
+
+**Combinations in use:** `article-results`: LIVE 1 (search-results). ⚠️ No sample exists.
+
+**Behaviour / JS notes:**
+- **Hash format** (the source's): `#text=<words>&topic-id=<id>&topic-title=<title>`. The block re-runs on `hashchange`.
+- **No hash:** every article is listed and the heading stays empty, but it keeps its space in the layout.
+- **Matching:** every search word must appear as a whole word (letters and digits, case-insensitive) in the title, og:title, Breadcrumb Title or description. This reproduces the AEM full-text search ("coach" = 30 results).
+- **Topic filter:** a topic other than `all` keeps only articles whose page `Tags` (toClassName) match it.
+- Each tile is a real `columns list` block (decorateBlock + loadBlock). The tile CSS lives in `blocks/columns` (`list`).
+- The page spacing comes from theme `news-search`.
+
+**Library notes / gaps:**
+- **No block sample.** It must be paired with `article-search` (same page, Results Page pointing to the sample itself), or opened with a hash, e.g. `#text=coach&topic-id=all&topic-title=All`, to show results.
+- **Needs live data:** the news index must be published on the site that serves the sample.
+- The live page authors a `breadcrumb` block in the same section, directly before this block. Document that pairing.
+
+#### Article Search (`article-search`)
+**What it is:** The news search bar: topic picker, text field and Go button. It replaces the source AEM "Search" component (`.aem-search-bar` / Vue `v-search-bar`). Submitting opens the results page with the query in the URL hash. It is used on /en/home/news and /en/home/news/search-results.
+
+**Authoring contract (default):** key | value config rows. There is no data fetch of its own: the topics are authored.
+| Row | Value | Live value |
+|---|---|---|
+| `Label` | accessible name of the form and field | Search Coaching News |
+| `Placeholder` | input placeholder | Search Coaching News |
+| `Button` | submit label | Go |
+| `Results Page` | link to the results page | /en/home/news/search-results |
+| `All Topics` | first picker option (no filter) | All |
+| `Topics Label` (optional) | screen-reader name read before the current topic | — (not authored) |
+| `Topic` (optional, repeatable) | a topic title; must match page `Tags` values | — (not authored) |
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| (default) | Custom listbox topic picker + search input + Go. Stacked on phones; one 678px bar from 768 | — | 2 pages: /en/home/news, /en/home/news/search-results | ⚠️ none |
+
+The code has no CSS or JS options.
+
+**Combinations in use:** `article-search`: LIVE 2. ⚠️ No sample exists.
+
+**Behaviour / JS notes:**
+- Writes the source hash format `#text=…&topic-id=…&topic-title=…`, so old source links keep working.
+- If `Results Page` is the current page, or empty, only the hash changes. Otherwise it navigates there, keeping the local `/content` prefix.
+- On the results page the bar is pre-filled from the hash and follows `hashchange`.
+- **Picker keyboard support:** Enter, Space or arrow keys open it; arrows, Home and End move; Escape closes; Tab leaves. The button has aria-haspopup=listbox.
+- Exports `readSearchHash()`, which `article-results` imports.
+
+**Library notes / gaps:**
+- **No block sample.** Add `/drafts/block-samples/article-search`. Ideally pair it with `article-results` on the same page, setting `Results Page` to the sample's own path, so the sample works end to end.
+- **The topic list is empty on live, as on the source** (`:topics="[]"`), so the picker offers only "All". Topic filtering only works once `Topic` rows are authored and articles carry matching `Tags`. Today only one EN article has Tags (/en/home/news/zina-garrison-star-player-to-community-builder → "tennis coaching"). This is open with the customer (MIGRATION 2026-11-20).
+- A sample should show the optional `Topic` / `Topics Label` rows, since no live page demonstrates them.
+
+#### Featured Article (`featured-article`)
+**What it is:** One featured news story picked from the news index. It replaces the source AEM "Featured Article" component (`.aem-featured-article` / Vue `v-featured-article`). It renders the site's `Columns (media, dark)` tile. It is used on /en/home/news (3 tiles), /en/home/news/search-results (1), and the shared fragment /fragments/news/featured-article, which appears at the end of all 60 EN news articles.
+
+**Authoring contract (default):** key | value config rows. The story comes from the **news index** (`/en/home/news/query-index.json`): articles with page metadata `Featured: true`, newest Article Date first, skipping the current page.
+| Row | Value | Default |
+|---|---|---|
+| `Item` | 1-based position in the featured list | 1 |
+| `Button` | CTA label (the CTA is omitted if empty) | — |
+| `Background` (optional) | text-panel colour, validated as hex, rgb() or a colour name. Adds runtime class `has-background` and gives the panel black text with no outline | — |
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| `display` | The source's "Default" view: title in USTA Sans (heading face) from 768, at 36px / 33px from 1024 / 44px from 1280, line-height 1 (Graphik 32 on phones). CSS only | `Featured Article (display)` | 1 tile on /en/home/news (Item 1) | ⚠️ none |
+| `media-right` | Image on the right from 1024. JS passes `media-right` through to the rendered `columns media dark` block | `Featured Article (media-right)` | 1 tile on /en/home/news (Item 1, always combined with `display`) | ⚠️ none |
+| (default) | Image left, Graphik title | — | 4 blocks: /en/home/news (Items 2 and 3; Item 2 with `Background #A4EE90`), /en/home/news/search-results (Item 1), /fragments/news/featured-article (Item 1) | ⚠️ none |
+| ⚙️ `has-background` | Runtime class added when `Background` is valid | not authored | /en/home/news Item 2 | — |
+
+**Combinations in use:**
+- `featured-article display media-right`: LIVE 1 (/en/home/news). ⚠️ No sample.
+- `featured-article`: LIVE 4 (news ×2, search-results, fragments/news/featured-article). Through the fragment it is effectively on all 60 EN articles. ⚠️ No sample.
+- Neither `display` alone nor `media-right` alone is used.
+
+**Behaviour / JS notes:**
+- Removes its section if there is no Nth featured article.
+- An article never features itself. On the featured article that would be Item 1, the fragment tile therefore shows the next one (source rule).
+- **Links:** the title is a link (underlined on hover or focus). The image is wrapped in `a.featured-article-image-link` (`tabindex=-1`, `aria-hidden`, added 2026-11-30). The CTA has an aria-label of `<Button>: <title>`.
+- From 1024 the image fills the text panel's height.
+- **Inset:** the 8px / 12px component inset on the dashboards comes from themes `news-listing` / `news-search`. At the end of an article the tile spans the content box.
+- **Changing what is featured:** tick or untick `Featured` on an article and publish it. The dashboards and fragment need no edit.
+- Importer `import-news-listing-v1.js` emits `display` for source view "default" and `media-right` for image-position "right". `parsers/news-featured.js` writes the article fragment.
+
+**Library notes / gaps:**
+- **No block sample for any form.** Add `/drafts/block-samples/featured-article` showing the default, `display, media-right`, and `Background`. Consider `display` and `media-right` separately too, since the code supports them independently.
+- **Needs live data:** the news index must be published with at least 3 `Featured: true` articles (11 today) on the serving site.
+- The rendered look partially overlaps /drafts/block-samples/columns-media, but that sample is `columns media` without `dark`, so it does not show the featured tile look.
+- No option names the image-left default (no `media-left`). That is fine, but say so in the library text.
+
+#### Breadcrumb (`breadcrumb`)
+**What it is:** The "News Home > <current page>" trail. It replaces the source's core breadcrumb on news pages. On news articles it is **auto-built** by the `news-article` template and never authored. It is authored only on /en/home/news/search-results.
+
+**Authoring contract (default):** an empty block (one empty row/cell). The labels come from data, not the block:
+- **Home label and link:** the locale **placeholders sheet**, `/placeholders.json` (ES: `/es/placeholders.json`). Keys used are `News Home`, `News Home Link`, and optionally `Breadcrumb Label` (the nav aria-label). This is a DA sheet; there is no copy in local `content/`.
+- **Current item:** page metadata `Breadcrumb Title`, falling back to the page H1.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| (default, authored) | `nav > ol` with the home link and the current item (`aria-current=page`) | empty `Breadcrumb` block + metadata `Breadcrumb Title` | 1 page: /en/home/news/search-results ("News Search Results") | ⚠️ none |
+| ⚙️ auto-built (template) | `templates/news-article/news-article.js` prepends a section holding `breadcrumb`, unless the page already has one | not authored; set by `Template: news-article` | 60 EN news articles, e.g. /en/home/news/zina-garrison-star-player-to-community-builder (ES: 56 articles, "Noticias Inicio") | — |
+
+The code has no CSS or JS options.
+
+**Combinations in use:** `breadcrumb`: LIVE 1 authored (search-results), plus 60 runtime-built. ⚠️ No sample exists.
+
+**Behaviour / JS notes:**
+- If the placeholders sheet is missing (404), only the current item is rendered. This happened on aem.live on 2026-10-05 until the sheets were published.
+- A trailing space inside the home link plus a CSS `::after` " > " reproduce the source spacing.
+- `Breadcrumb Title` is also read by the news index (`navTitle`) and used in search matching.
+
+**Library notes / gaps:**
+- **No block sample.** A sample needs the published `/placeholders.json` (News Home / News Home Link) and a `Breadcrumb Title` metadata row. Otherwise it shows only the H1 text.
+- Document that authors do **not** add it to news articles (the template does), and add it by hand only on non-article pages. The JS header comment says "Never authored", which is stale given the search-results usage.
+
+#### Fragment (`fragment`)
+**What it is:** The boilerplate EDS fragment block, which inlines another document's sections. Its only use is the shared end-of-article featured tile `/fragments/news/featured-article`, which holds a `Featured Article` (Item 1, "Read Article").
+
+**Authoring contract (default):** one cell holding a link (or plain path) to the fragment document, e.g. `/fragments/news/featured-article`.
+- `scripts.js` `buildAutoBlocks` also auto-inlines any bare `/fragments/…` link that is not inside a `fragment` block.
+- On the local preview it first tries `/content<path>.plain.html`.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on (in-scope) | Sample page |
+|---|---|---|---|---|
+| (default) | Fetches `<path>.plain.html`, runs `decorateMain` + `loadSections`, then replaces its own section (if it is alone in it) or flattens into the section | link cell | 60 EN news articles, all → /fragments/news/featured-article (55 with a bare `<a>`, 5 with `<p><a>`) | ⚠️ none |
+
+The code has no CSS or JS options. `fragment.css` is empty.
+
+**Combinations in use:** `fragment`: LIVE 60 (all EN articles). ES articles have none: they end without a featured tile (ES is out of scope). ⚠️ No sample exists.
+
+**Behaviour / JS notes:**
+- Resets `./media_` image paths to the fragment's base.
+- The fragment document itself is LIVE content: /fragments/news/featured-article. It has no metadata and no template.
+- Decision of 2026-11-21: a shared fragment rather than a template-level block, so the tile follows the news index without republishing the 60 articles.
+
+**Library notes / gaps:**
+- **No block sample.** A sample can point at `/fragments/news/featured-article`. It then depends on the published news index, like featured-article.
+- Consider documenting `/fragments/…` auto-blocking (a bare link also works) as the authoring alternative.
+
+#### Header (`header`)
+**What it is:** The site header and navigation, a fixed bar. It is loaded on every page by the boilerplate (not authored on pages). It has a logo, inline links left and right of the logo, a hamburger flyout (inline links, extra links, language switcher), and Join / Sign In buttons.
+
+**Authoring contract (default):** the **nav document** `/nav` (`content/nav.plain.html`; ES: `/es/nav`), as **5 sections in this order**:
+| # | Section | Live EN content |
+|---|---|---|
+| 1 | Brand: a linked logo image | USTA Coaching logo → /en/home |
+| 2 | Left inline list (`ul` of links) | Community, Education |
+| 3 | Right inline list | Benefits |
+| 4 | Flyout-only list + language switcher (an `li` whose link has a nested `ul` of locale links) | About, Job Board, Events, Find a Coach, News, Shop, English ▸ (English /en/home, Spanish /es/home) |
+| 5 | Action buttons list (the first is primary, the rest secondary) | Join, Sign In → https://www.ustacoaching.com/en/home/account/dashboard.html |
+
+- The nav path is not set by `nav` metadata. The block tries `/content/nav.plain.html` (local preview) first, then `/nav.plain.html`. ES pages try `/es/nav` first and fall back to EN.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on | Sample page |
+|---|---|---|---|---|
+| (default) | Desktop (≥1024): inline left/right links around the logo, hamburger opens a compact dropdown flyout. Below 1024: full-screen flyout with body scroll lock | nav document | all pages | n/a. The nav document itself is the sample (/nav) |
+| ⚙️ runtime classes | `nav-external` (absolute http links get target=_blank; Join / Sign In are excluded), `nav-button-primary/secondary`, `nav-language-switcher` / `nav-language-active` | not authored | — | — |
+
+**Combinations in use:** n/a (not a page block). The `maintenance` theme hides the header on /en/maintenance-page.
+
+**Behaviour / JS notes:**
+- The language switcher marks the current locale from the URL and shows its label.
+- Clicking outside the nav, or crossing the 1024 breakpoint, closes the flyout.
+- `p` wrappers inside `li` are unwrapped, because DA wraps links in `<p>`.
+- On aem.live, a 404 for `/content/nav.plain.html` is logged first (known, harmless noise).
+- Join / Sign In are an interim link to the source dashboard, which starts USTA sign-in. Real sign-in is Phase 2 (`scripts/usta-account.js`).
+
+**Library notes / gaps:**
+- **Nav links point to source AEM paths:** `/content/coaching/en/home/coaching-community`, `/courses`, `/membership-benefits`, `/about`, `/job-board`, `/coaching-community/coaching-workshops`, `/news` (ES: `/content/coaching/es/home/...`). No code rewrites `/content/coaching/...`, and no redirects sheet was found in `content/`. **Verify** that these resolve on aem.page/live; otherwise rewrite them to `/en/home/...`. /en/home/job-board is not in content at all.
+- The local and DA nav differ only in the logo src (`/media-da/nav/...` vs `content.da.live/.../.nav/...`).
+- Do not list the header in the block library as an authorable block. Document the nav-document contract instead.
+
+#### Footer (`footer`)
+**What it is:** The site footer, loaded on every page by the boilerplate (not authored on pages). It has an optional "GET ON THE LIST." subscribe form, the logo, a row of footer links and social icons.
+
+**Authoring contract (default):** the **footer document** `/footer` (`content/footer.plain.html`; ES: `/es/footer`), as sections in this order:
+| # | Section | Live EN content |
+|---|---|---|
+| (any) | an optional `Form` block, which may share a section with the logo | `Form` → `/forms/subscribe.json`. The DA link href reads `/forms/subscribe-json`; the form block resolves it |
+| 1 | Brand: a linked logo | USTA Coaching logo → /en/home |
+| 2 | Footer links (`ul`) | USTA Terms of Use, Privacy Policy, USTA Careers, USTA.com, Find a coach, Program Terms and Conditions (internal), Find Your USTA Account |
+| 3 | Social icons (`ul` of image links; the img alt becomes the link aria-label) | Instagram, YouTube, LinkedIn |
+
+**Page metadata switch: `Subscribe Form`.**
+- `Subscribe Form | false` (also off / no / hide / hidden / none / 0, any case) drops the form before any form JS, CSS or sheet loads.
+- A missing row, or any other value, shows the form (the default).
+- The key was **renamed from `Footer Form` on 2026-11-30**. No `Footer Form` row is left in local content or in DA.
+- **77 LIVE pages** set `Subscribe Form: false`: 60 news articles, news + search-results, and 15 landing, utility and Gallagher pages.
+- The form shows on the **16 content pages** without the row (matching the source pages that have a lead form):
+  - /en/home, /index, about, learning-pathway, coachtennis, membership-benefits, courses, workshops, coaching-community, results ×6 (college, ft-pro, pt-pro, school, volunteer-emerging, guardian), settings/lead-interests.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on | Sample page |
+|---|---|---|---|---|
+| (default) | Form (if enabled) above the brand, then links (left) + social (right) | footer document | all pages | n/a. The footer document itself (/footer) |
+| ⚙️ form off | No `.footer-form` | page metadata `Subscribe Form: false` | 77 LIVE pages | none |
+
+**Combinations in use:** n/a. The `maintenance` theme hides the footer on /en/maintenance-page.
+
+**Behaviour / JS notes:**
+- The footer bypasses the block loader for the form. It loads `blocks/form/form.css` itself, adds the `block` class, and calls `form.js` decorate.
+- All absolute links open in a new tab, as on the source; the internal Program Terms link does not.
+- Sections that only held the form are dropped, so the brand / links / social positional mapping still lines up.
+
+**Library notes / gaps:**
+- Not a library block. Document the footer-document contract and the `Subscribe Form` metadata switch on the page-metadata page.
+- The older key `Footer Form` is **retired**, replaced by `Subscribe Form` on 2026-11-30.
+- Footer-form state is not shown anywhere. A sample page with `Subscribe Form: false` vs default would illustrate it; it is optional.
+- The local and DA footer differ only in image srcs (`/media-da/footer/...` vs `content.da.live/.../.footer/...`).
+
+#### Widget (`widget`) + chat widget (`widgets/usta-coach-care/chat.js`)
+**What it is:** These are two separate things:
+1. **`blocks/widget`:** a generic boilerplate loader. A link to `/widgets/<path>/<name>.html` is auto-blocked into a `widget` block (`scripts.js` `buildWidgetAutoBlocks`). The block then fetches `<name>.html`, loads `<name>.css` and runs `<name>.js` from `/widgets/…`. **It is not used on any page.** No content anywhere links to `/widgets/`.
+2. **The support chat:** the Zendesk Web Widget "USTA Coach Care", a bottom-left lime launcher. It is **code-only**. `scripts/delayed.js` imports `widgets/usta-coach-care/chat.js`, which injects `https://static.zdassets.com/ekr/snippet.js?key=3c8333c3-…` (`id="ze-snippet"`) about 3s after load on **every page**. Its look and flows are configured in the Zendesk account. Note: it lives in top-level `widgets/`, not `scripts/widgets/` (moved 2026-09-15).
+
+**Authoring contract (default):**
+- **Chat:** none; it cannot be placed, moved or turned off by authors.
+- **Widget block:** an author could add a link to `/widgets/...` in a paragraph on its own, but only `widgets/usta-coach-care/chat.js` exists. There is no `.html` or `.css` for it, so such a link would fail.
+
+**Options (variants):**
+| Option | What it does | Authoring difference | Used on | Sample page |
+|---|---|---|---|---|
+| (default, widget block) | Replaces its classes with `<widgetName>` / `<widgetName>-wrapper` / `-container`, and turns query params into `data-*` attributes | `/widgets/...` link | 0 pages | none |
+| Zendesk chat | Delayed third-party embed | not authorable | all pages | n/a |
+
+**Combinations in use:** none in content.
+
+**Behaviour / JS notes:**
+- `head.html` no longer enforces Trusted Types; this deviation was needed for Zendesk (2026-09-15).
+- The chat loads in the delayed phase so it does not affect LCP.
+
+**Library notes / gaps:**
+- **Do not add either to the block library.** The chat is code-only and site-wide; the widget block has no widget to load.
+- If authors should toggle the chat per page, that would need new code (e.g. a page-metadata switch).
+
+---
+
+### Section styles, page templates and page themes
+
+**How section styles work:**
+- Section Metadata `Style` is a comma list. `scripts.js` `decorateSectionMetadata` adds one class per token (toClassName). The key is case-insensitive: a lowercase `style` key is found on /en/home, /index, and the 5 old results pages.
+- `narrow-N` (N = 1…12) → `--section-span: N` + class `narrow-cols`.
+- `inset-N` (N = 1…64 px) → `--section-pad: Npx` + class `inset-px`.
+- Every other Section Metadata key becomes `data-<key>` on the section (see the end of this file).
+- Runtime-only classes (not authored):
+  - `intro-statement`: `decorateIntroStatement`, set on a fully bold paragraph with an `<em>` or `<u>` accent; skipped on news articles.
+  - `toc-panel`: set by the toc block.
+  - `full-width`: a block-wrapper escape hatch, added only by `discussion-boards.js`.
+  - `<block>-container`: added by aem.js.
+- `full-width-left` / `full-width-right` (named in AGENTS.md) **do not exist in code**.
+
+Counts are from a scan of local `content/` (= DA coaching-dev), given as LIVE sections / pages (en/ + root + fragments/).
+
+| Style | What it does | Where defined | Used on (LIVE) | Sample page | Status |
+|---|---|---|---|---|---|
+| `center` | Centres the section's default content (`text-align`). Blocks keep their own alignment | global styles.css (+1 cards.css rule) | 91 sec / 26 pg, e.g. /en/home, /en/home/about/faqs, /en/home/courses | many. Section samples: section-narrow-n, section-inset-n, section-heading-80 | ✅ |
+| `narrow-N` (6, 8, 10, 12 in use) | Section content on N of 12 grid columns, centred, at every width (→ `narrow-cols`). Not for cards rows, which pad themselves | global styles.css + scripts.js; landing-page.css refines heading-64/heading-80 narrow headings (full width below 1280; FAQ headings keep their span) | narrow-10 15/7 (/en/home/coach-mentorship, /en/home/coaching-community); narrow-12 6/3 (/en/home/coaching-community/coaching-workshops); narrow-8 4/4 (/en/home/about, /en/home/membership-benefits/coaching-membership-terms-and-conditions); narrow-6 1/1 (/en/home/about) | /drafts/section-samples/section-narrow-n (10/8/6/full); narrow-12 only in /drafts/block-samples/toc | ✅ (narrow-12 ⚠️ no section sample) |
+| `narrow` (plain) | The home intro statement's container: full content width below 1280, 10 of 12 columns (offset 1, +12px) from 1280 | global styles.css (+ landing-page.css restores its margins with statement-32) | 3/3: /en/home, /index, /en/home/workshops/education-center-locations | only inside /drafts/section-samples/section-statement-32 | ⚠️ the home usage `narrow` alone has no sample. The name is easy to confuse with `narrow-N` |
+| `inset-N` (4, 12 in use) | Whole section N px further in on each side, composes with narrow-N (→ `inset-px`). inset-4 = source `container--padding--12px-4px` | global styles.css + scripts.js (+ cards.css; landing-page.css `spacing-36.inset-12` padding) | inset-4 10/3 (/en/home/coach-mentorship, /en/home/coachtennis, /en/home/coaching-community/usta-coaches-inclusion-summit); inset-12 4/1 (/en/home/coaching-community/fellowship-in-coaching-and-leadership) | /drafts/section-samples/section-inset-n (4/12/24, ± narrow-10) | ✅. inset-24 🧪 sample-only |
+| `bordered` | One thin white rounded outline round the whole section (source `.cmp-container` frame); the section owns the gutter | global styles.css (frame); news-article.css (article body inside); landing-page.css (landing look: 8/12px outside the edges, inner padding); columns.css | 64/61: all 60 EN articles + /en/home/learning-pathway/usta-coaching-equivalency-application (×3, one as `bordered, center`) | /drafts/section-samples/section-bordered (no template; also `bordered, dark`), /drafts/section-samples/section-bordered-landing (landing-page); plus 14 block samples | ✅. `bordered, center` ⚠️ not sampled |
+| `split` | Section children (default content and/or blocks) 50/50 from 768, in authored order; stacked below | global styles.css | 4/4, always with intro-text: /en/home/membership-benefits/gallagher-disclaimer-baseline / -rally / -pro / -pro-plus | /drafts/section-samples/section-split (`split`, `intro-text, split`) | ✅ |
+| `intro-text` | Page-level intro type: h1 32/40/64 centred plus intro copy. Independent of split | global styles.css | 4/4 (Gallagher ×4, pages with no template) | /drafts/section-samples/section-split | ✅ |
+| `heading-64` | Headings at the global h2 scale (28 → 40 → 56 → 64) instead of the template's smaller h2; also the results-page separators | **landing-page template only** (landing-page.css) + themes about / news-listing / news-search | 15/6: /en/home/about, /en/home/learning-pathway, /en/home/membership-benefits, /en/home/coaching-community/coaching-workshops, /en/home/news/search-results, /en/home/results/guardian-coach | no section sample. In block samples accordion-timeline-headless, text-style-bar, toc | ⚠️ needs a section sample |
+| `heading-80` | Headings at the global h1 scale (32 → 40 → 56 → 80); the h2 stays an h2. Joins a title-only section to the next block | **landing-page template only** | 4/3: /en/home/courses, /en/home/learning-pathway, /en/home/account/flag-profile | /drafts/section-samples/section-heading-80 | ✅. `center, heading-80, narrow-12` ⚠️ not sampled |
+| `spacing-36` | Section padding on the source's 36px preset (12 → 12 → 20 → 36) instead of 52px; extra rules with inset-12, video, page titles | **landing-page template only** | 26/8: /en/home/about, /en/home/news, /en/home/news/search-results, /en/home/learning-pathway, fellowship, equivalency-application, guardian-coach, membership-benefits | no section sample. In block samples cards-media-stacked-compact, columns-media-display, columns-media-lime, columns-quote-large | ⚠️ needs a section sample |
+| `statement-32` | Size only for an intro statement: 28 → 32px (1280), lh 1, −0.03em. Needs the runtime `intro-statement`; width comes from `narrow` | **landing-page template only** | 1/1: /en/home/workshops/education-center-locations (`center, narrow, statement-32`) | /drafts/section-samples/section-statement-32 (with / without) | ✅ |
+| `dark` | Black background, white text. A **no-op**: the site is black by default | global styles.css | 0 LIVE (ES /es/home only) | used as the wrapper section on ~22 block samples, section-bordered, section-split | 🧪 sample-only. Harmless, but misleading in a library |
+| `accent` / `light` / `highlight` | Blue band / white band | global styles.css | 0 | none | ❌ code-only, unused. Candidates for removal or for documenting |
+| `legal` | PR #54 legal clause / underline style | **no CSS** (not ported; replaced by theme `terms`, 2026-11-27) | 0 LIVE. ES only: /es/home/membership-benefits/coaching-membership-terms-and-conditions | none | ❌ ES-only, unsupported |
+| `narrow-desktop-8` | none (no code or log reference) | **no CSS** | 0 LIVE. ES only: the same ES terms page (`center, narrow-desktop-8`) | none | ❌ ES-only, unsupported (EN uses `center, narrow-8`) |
+| `inset`, `inset-small`, `heading-narrow`, `bottom-27`, `bottom-32`, `bottom-36` | none (CSS and importer removed) | **no CSS** — retired 2026-10-23 ("section styles consolidated: narrow-N replaces …"; inset-small → inset-4) | 0 | obsolete samples still present: section-inset, section-inset-small, section-heading-narrow, section-bottom | ❌ retired |
+
+**Exact combinations on LIVE pages** (sections / pages, sample, and ⚠️ where there is no identical sample):
+| Combination | LIVE | Example | Identical sample |
+|---|---|---|---|
+| `bordered` | 63 / 61 | every EN news article | ✅ section-bordered(-landing) |
+| `center` | 46 / 20 | /en/home, /en/home/coach-mentorship | ✅ many |
+| `spacing-36` | 11 / 7 | /en/home/news, /en/home/about | ✅ block samples only (e.g. columns-media-lime) |
+| `center, narrow-10` | 6 / 3 | /en/home/coaching-community | ✅ section-narrow-n |
+| `center, inset-4` | 5 / 2 | /en/home/coachtennis | ✅ section-inset-n |
+| `center, spacing-36` | 5 / 4 | /en/home/learning-pathway | ⚠️ |
+| `center, inset-4, narrow-10` | 4 / 2 | /en/home/coach-mentorship | ✅ section-inset-n |
+| `intro-text, split` | 4 / 4 | /en/home/membership-benefits/gallagher-disclaimer-pro | ✅ section-split |
+| `center, heading-64` | 3 / 2 | /en/home/news/search-results | ✅ block sample accordion-timeline-headless only |
+| `center, heading-64, narrow-12` | 3 / 1 | /en/home/coaching-community/coaching-workshops | ✅ block sample toc only |
+| `center, heading-64, narrow-10` | 3 / 2 | /en/home/learning-pathway, /en/home/results/guardian-coach | ⚠️ |
+| `center, heading-80` | 3 / 2 | /en/home/courses | ✅ section-heading-80 |
+| `narrow` | 2 / 2 | /en/home, /index | ⚠️ |
+| `center, heading-64, spacing-36` | 2 / 1 | /en/home/about | ✅ block sample text-style-bar only |
+| `center, narrow-8` | 2 / 2 | /en/home/account/flag-profile, membership terms | ✅ section-narrow-n |
+| `center, inset-12, narrow-12, spacing-36` | 2 / 1 | fellowship | ⚠️ |
+| `inset-12, spacing-36` | 2 / 1 | fellowship | ⚠️ |
+| `center, heading-64, narrow-8, spacing-36` | 2 / 2 | /en/home/about, /en/home/membership-benefits | ⚠️ |
+| `center, heading-64, narrow-10, spacing-36` | 2 / 2 | /en/home/learning-pathway, /en/home/membership-benefits | ⚠️ |
+| `inset-4` | 1 / 1 | /en/home/coaching-community/usta-coaches-inclusion-summit | ✅ block sample hero-content-centered only |
+| `center, narrow, statement-32` | 1 / 1 | /en/home/workshops/education-center-locations | ✅ section-statement-32 |
+| `narrow-6` | 1 / 1 | /en/home/about | ⚠️ (section-narrow-n has `center, narrow-6`) |
+| `center, heading-80, narrow-12` | 1 / 1 | /en/home/account/flag-profile | ⚠️ |
+| `bordered, center` | 1 / 1 | /en/home/learning-pathway/usta-coaching-equivalency-application | ⚠️ |
+
+Pending content: 5 of the 6 LIVE results pages (/en/home/results/college-coach, ft-pro-coach, pt-pro-coach, school-coach, volunteer-emerging-coach) are still old imports. They have only a lowercase `style: center` and **no Template**. Their re-imports in /drafts/meet/results/* use `landing-page` with `heading-64` / `narrow-10` / `spacing-36` (as guardian-coach already does). When those are placed live, the heading-64 / spacing-36 counts above will grow.
+
+**Retired styles still present in content (confirmed):**
+- The obsolete section samples **are still present in local `content/drafts/section-samples/` and in DA `coaching-dev`** (same 4 pages):
+  - section-bottom (bottom-27, `bottom-36, center, inset`, `center, inset`, `bottom-32, center, heading-narrow, inset-small`, `center, heading-narrow, inset-small`)
+  - section-inset (`bottom-36, center, inset`, `bottom-36, center`)
+  - section-inset-small (`center, inset-small`)
+  - section-heading-narrow (`center, heading-narrow, inset-small`, `center, inset-small`)
+- The 2026-11-16 entry "obsolete section samples removed (local)" says they were removed locally, but they are present again. The 2026-11-25 FAQs entry records: "Stale samples … all still in DA + local `content/`: a Sync would re-upload them … Local copies kept for now (user stopped the deletion)". (`content/` is a symlink outside git, so git history cannot show this.)
+- No LIVE page uses any of these retired tokens. **Delete the 4 pages in DA and locally** before building the library, or they will be picked up as styles.
+
+**ES-only styles** (ES is out of scope since 2026-11-16, left as-is):
+- `legal` and `center, narrow-desktop-8`: /es/home/membership-benefits/coaching-membership-terms-and-conditions. Neither has CSS. The EN page uses `center, narrow-8` + theme `terms`.
+- `center, dark` (×4) and `dark` (×2): /es/home. `center` works; `dark` is a no-op.
+- These need no library entry. Flag them for the eventual Smartling re-translation of EN.
+
+**Page templates** (metadata `Template`; allow-list `TEMPLATES` in scripts.js; CSS + JS in `templates/<name>/`; also a body class):
+| Template | What it does | LIVE pages | Other |
+|---|---|---|---|
+| `landing-page` | The source landing pages' type scale and rhythm: section padding 12/20/36/52, h2 28/32/40, body 18/24, 42px separators, `.blank` lines, `.italic`, `.semibold` text-style. Hosts `heading-64`, `heading-80`, `spacing-36`, `statement-32`, and the landing `bordered` look | 21: /en/home/about, about/faqs, account/flag-profile, coach-mentorship, coaching-community (+ coaching-workshops, fellowship-…, usta-coaches-inclusion-summit), coachtennis, courses, learning-pathway (+ usta-coaching-equivalency-application), membership-benefits (+ coaching-membership-terms-and-conditions), news, news/search-results, results/guardian-coach, settings/unsubscribe, workshops (+ education-center-locations), /en/maintenance-page | ES 3, DR 18, BS 36, SS 9 |
+| `news-article` | Article frame in a `bordered` section, h1/h2/h3 scale, lists, blank lines, lime links (`<em><a>` → `.lime-link`), auto-built `breadcrumb`, featured-tile gap | 60: every /en/home/news/<article> | ES 56, BS 10 |
+| (none) | Global styles only | 13: /en/home, /index, /fragments/news/featured-article, 5 old results pages, /en/home/settings/lead-interests, Gallagher ×4 | — |
+
+**Page themes** (metadata `Theme`; CSS-only `themes/<name>/<name>.css`; allow-list `THEMES` in scripts.js; all layered on `landing-page`; one page each, none sampled):
+| Theme | Page | What it styles |
+|---|---|---|
+| `about` | /en/home/about | The whole page's rhythm: hero `Columns (media, display, portrait-2)`, OUR PURPOSE, OUR LEADERSHIP group bars / person cards / board rows / board photo, OUR PARTNERS logos, Get in Touch (contact) spacing |
+| `course-catalog` | /en/home/courses | Intro ("SET YOUR PATHWAY" / "Courses and Workshops"): two h1 scales, Semibold copy, separators, infographic `Image`, gap to course-filter; intro links lime + underlined; columns-media photo hidden below 768 |
+| `terms` | /en/home/membership-benefits/coaching-membership-terms-and-conditions | 80px title (32/40/56/80, 12 cols below 1280, narrow-8 above), 77px clause-number slot, `<u>` terms and links white + underlined. Replaces `legal` + `heading-80` (decision 2026-11-27) |
+| `news-listing` | /en/home/news | Dashboard widget spacing (+24 per section edge, search → list extra), h1 32/40/56/80, See More, featured-article inset; also gates article-list image links |
+| `news-search` | /en/home/news/search-results | Results-page spacing (title 28/40/56/64, bar → breadcrumb, Show More → Trending, list → tile), featured-article inset |
+| `maintenance` | /en/maintenance-page | Standalone status page: hides header and footer, logo / card / wordmark layout |
+
+**Other page metadata keys in use** (LIVE pages; Title / Description omitted):
+| Key | Values / effect | LIVE pages |
+|---|---|---|
+| `Subscribe Form` | `false` (or off / no / hide / none / 0) → the footer drops its subscribe form. Renamed from `Footer Form` on 2026-11-30; no `Footer Form` left in content or DA | 77 (60 articles, news, search-results, 15 landing / utility / Gallagher) |
+| `Breadcrumb Title` | Current breadcrumb item; also index `navTitle` (search matching) | 61 (60 articles + search-results); ES 56 |
+| `Article Date` | YYYY-MM-DD; required for an article to enter the news index / dashboards | 60 |
+| `Featured` | `true` → the article is in the featured-article pool | 11 |
+| `Tags` | Comma list → `article:tag` metas → tags block, index `tags`, search topic | 1 (Zina Garrison); ES 1; BS 1 (tags sample) |
+| `Robots` | `noindex, nofollow` (index rows with noindex are dropped) | 0 LIVE; on all 99 sample pages (BS 88, SS 11) |
+| `Template` / `Theme` | see the tables above | 81 / 6 |
+
+**Section metadata keys other than Style:**
+| Key | Effect | Used on |
+|---|---|---|
+| `toc-anchor` | → `data-toc-anchor`; the toc block binds an entry to this section (falls back to a slug of the heading) | /en/home/coaching-community/coaching-workshops (2 sections: `upcoming`, `recorded-webinars`); /drafts/block-samples/toc; drafts/meet copy |
+| `style` (lowercase) | Same as `Style` (readBlockConfig lowercases keys) | /en/home, /index, 5 old results pages, /es/home, drafts/shivani/gallagher-disclaimer-form |
+
+**Library notes / gaps (sections):**
+1. Add section samples for `heading-64`, `spacing-36`, plain `narrow` (home intro), and `narrow-12`. They are heavily used but are shown only incidentally inside block samples.
+2. Delete the 4 obsolete section samples (section-bottom, section-inset, section-inset-small, section-heading-narrow) in DA and locally.
+3. Say clearly in the library which styles work only under `Template: landing-page`: heading-64, heading-80, spacing-36, statement-32, and the landing `bordered` look. They do nothing on template-less pages such as the 5 old results pages, the Gallagher pages, or /en/home.
+4. `dark` is used as the wrapper on ~22 block samples but is a no-op on this site. Drop it from samples, or document it as "default".
+5. `accent` / `light` / `highlight` exist in styles.css but no content uses them. Either document them or remove them.
+6. `full-width-left` / `-right` from AGENTS.md are not implemented. `full-width` is a JS-only wrapper class, not an authorable section style.
+
+**Inventory data** (re-run before the library build if content changes): the scan scripts and per-block usage lists were run outside the repo (temporary); to repeat, parse every `content/**/*.plain.html` for `<div class="block opt…">` and Section Metadata `Style`, and diff against DA `usta-digital/coaching-dev`.
+
+### 2026-11-30 — Block Library clean-up, pass 1 (local workspace only; user request)
+Worked through the clean-up list in the BLOCK LIBRARY section (groups 1, 2 and the `dark` samples). Content only: no
+code changed, nothing written to DA, nothing previewed or published.
+- **Live pages:** guardian-coach `tracking-narrow` dropped; unsubscribe `?leadId=(leadId)` restored (page + sample); nav
+  links moved from `/content/coaching/en/home/…` to `/en/home/…`; Job Board → `https://jobs.serveyourcareer.com/` (the
+  source's `/en/home/job-board.html` redirects there; it is not a page).
+  - Nav note: re-running the header migration (`import-nav`) would replace this edit; re-importing pages keeps it.
+- **Deleted locally (8):** section-samples section-bottom, section-inset, section-inset-small, section-heading-narrow;
+  block-samples accordion-courses, cards-profile-bio, banner-grant, banner-default. All 8 are still published on DEV:
+  `https://main--coaching-dev--usta-digital.aem.page/drafts/…` and `.aem.live/drafts/…`. The user removes them from
+  preview and live. **The DA documents still exist**: delete them in DA too, otherwise a content sync restores them
+  (that is what happened after the 2026-11-16 local removal). None of them were ever on PROD (`coaching-com`).
+- **Sample fixes:**
+  - accordion: `nested` / `grid` removed; "base" renamed "default".
+  - tabs: an active tab; link-only rows.
+  - article rows: `media-6` added in columns-article, columns-article-media-right and section-bordered.
+  - news-article template added on the 4 article/person samples (bordered frame added to columns-article-media-right).
+  - landing-page + about on cards-profile / cards-text / cards-logos; landing-page + news-listing on cards-news.
+  - `dark` removed from 27 samples.
+- **Kept on purpose:** the accordion-grid and cards-icons-compact URLs (correct titles; renaming would publish copies).
+- **Verified:**
+  - Re-scan of all 283 pages: no `nested`, `grid`, `bio`, `grant`, `tracking-narrow` or retired section style left
+    outside ES / backups; `dark` only on ES.
+  - Preview: guardian-coach `text-style lead center` at 24px and all nav hrefs correct; tabs sample "Courses"
+    `aria-current=page`; columns-article = `news-article` body, both rows `--media-span: 6`, bordered frame; cards-profile
+    loads landing-page.css + about.css.
+  - The only console error is the local 404 for `/placeholders.json` (it exists in DA only; same as the other
+    news-article samples).
+- **Backups** (pre-edit copies, outside the repo, this session only): nav, accordion, tabs, the 9 metadata/media-6 samples,
+  the 27 `dark` samples.
+- **Still open:** results pages ×5 + school-coach `Accordion (courses)` (needs the user's go-ahead), the DA side of every
+  change above, and the missing samples (group 3).
+
+### 2026-11-30 — results pages ×5 replaced with the results importer (local workspace only; user request)
+- **Pages:** /en/home/results/{college-coach, ft-pro-coach, pt-pro-coach, school-coach, volunteer-emerging-coach}. They
+  were the old DA-authored versions (no template, `Columns (media, media-right)` without `lime`, `Cards (media, stacked)`,
+  and on School Coach the code-less `Accordion (courses)`). Guardian Coach was already done and was not touched.
+- **How:** re-imported at the real paths, not copied from drafts/meet:
+  1. `run-bulk-import.js --import-script tools/importer/import-quiz-results-v1.bundle.js --urls
+     tools/importer/urls-quiz-results-v1.txt --force` (5/5 saved). This used the committed bundle; a re-bundle only
+     changed esbuild helpers, so it was reverted.
+  2. `node tools/assets/fetch-page-images.mjs en/home/results/<slug> …` (64 images → content/media-da/en/home/results/<slug>/).
+  3. `node tools/assets/fetch-docs.mjs … --site=coaching-dev`: the 4 equivalency-graphic PDF links now point at the
+     existing `…aem.live/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf` (reused, no download).
+- **Backup** of the replaced pages: `tools/importer/backups/results-replace-2026-11-30/` (outside content/, not synced).
+- **Output vs the reviewed drafts/meet/results copies (2026-11-18):** same blocks, variants, section styles and copy.
+  Differences, all from importer changes made since:
+  - The tier **Select** links are `#`, the source's value (Join wizard, Phase 2), where the drafts had `/`. The
+    guardian-coach page still has `/`.
+  - School Coach's "why Provide Tennis in / your school" is now one `<h2>` with a `<br>` (was two h2s).
+  - The "Delivering Competition" badge arrives as a 93 KB SVG (over the 40 KB budget; fetch-page-images has no size
+    step). College Coach and FT Pro Coach were pointed back at the existing PNG copy in their media folder, as in the
+    drafts. That is a post-import edit; the two SVG files remain unused in the media folders.
+- **Verified (local preview):**
+  - landing-page template on all 5; every block `loaded`; 0 broken images (23 / 23 / 6 / 8 / 6); 0 failed requests on a
+    clean load
+  - no horizontal overflow at 360 / 375 / 768 / 1024 / 1280 / 1440 / 1920
+  - axe (wcag2a / 2aa / 21a / 21aa / 22aa): 0 violations on all 5
+- **Gate tools:** `npm run check:overflow`, `check:typography` and `test:a11y` cannot start here: the repo's Playwright
+  1.55 expects Chromium 1243, the machine has 1254, and installing a browser is not possible. The same overflow and axe
+  checks were run in the preview browser instead (results above). No CSS or JS changed, so typography is unaffected.
+- **Inventory after:** live `Columns (media, media-right, lime)` 6, `Cards (media)` 8, `Cards (media, stacked)` 1, live
+  `Accordion (courses)` 0 (only /drafts/meet/backup/results/school-coach), `Columns (media, media-right)` without `lime`
+  0, `center, heading-64, narrow-10` 13, `spacing-36` 16.
+- **Not done:** DA upload, preview and publish (on request only). Until then DA still holds the old versions.
