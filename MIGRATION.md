@@ -7008,3 +7008,11 @@ section variant for "READY TO APPLY?"; why no gap between sections. Answers + ch
 - 2026-11-30 (user request): the code repo's `drafts/` folder deleted (3 static samples from 2026-11-25 —
   drafts/block-samples/{accordion-base, accordion, discussion-boards}.plain.html; nothing in the code referenced them).
   Content drafts (content/drafts/…) untouched.
+- 2026-11-30 (customer org report: equivalency application shows "/forms/education-equivalency.json" instead of the form, on
+  coaching-dev--usta-digital AND coaching-usta--aemdemos): DA rewrites the form link's href `/forms/x.json` → `/forms/x-json`
+  (the text keeps the real path). form.js already prefers the link text; **blocks/tabs/tabs.js `decorateFormPanel` only
+  checked the href** → the panel stayed a link. Fix: take the link text when it is a `/forms/*.json` path (same rule as
+  form.js). Locally the content keeps `.json`, so the preview never showed it. Verified
+  (equivalency-application/da-links-test.mjs): DA-style links → both tabs render their forms (20 / 16 fields), local
+  links unchanged; the old tabs.js with DA links reproduces the report. Code change only — content untouched; the fix
+  reaches both sites once the code is pushed / synced.

@@ -14,7 +14,11 @@ function decorateFormPanel(block, panel) {
   const links = panel.querySelectorAll('a[href]');
   if (links.length !== 1 || panel.textContent.trim() !== links[0].textContent.trim()) return null;
   const link = links[0];
-  const { pathname } = new URL(link.href, window.location.href);
+  // Authoring (DA) rewrites a `/forms/x.json` link href to `/forms/x-json` while the link text
+  // keeps the real path — prefer the text when it is a /forms/*.json path (as form.js does)
+  const text = link.textContent.trim();
+  const target = /^\/forms\/.+\.json$/.test(text) ? text : link.href;
+  const { pathname } = new URL(target, window.location.href);
   if (!/^\/forms\/.+\.json$/.test(pathname)) return null;
 
   const variants = [...block.classList].filter((c) => !['tabs', 'block'].includes(c));
