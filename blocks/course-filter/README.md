@@ -216,11 +216,12 @@ on by itself once the API tags a course with that value.
 
 ### Tab `labels` — the signed-in button and status text
 
-One row per string: columns `key`, `English`, `Spanish`. The block uses the column that matches the
-course's language (unknown language → English). **The sheet is the only source — nothing is built
-into the code:** a missing tab, key or blank cell shows an empty label (a locked card would show only
-the padlock). Keep the `{name}` placeholder where the course/badge name goes (it becomes the course's
-`courseNameForLocker`, or `lockerNameDefault`). Both the DEV and the PROD sheet need this tab.
+**Optional.** The block has built-in English and Spanish text (`labels.js`, copied from the source),
+so it looks right without this tab. Add the tab only to change wording without a code change: one row per
+string, columns `key`, `English`, `Spanish`; a filled cell overrides the built-in text, a blank cell or
+missing row keeps it. The column matches the course's language (unknown language → English). Keep the
+`{name}` placeholder where the course/badge name goes (it becomes the course's `courseNameForLocker`,
+or `lockerNameDefault`).
 
 | key | Used for |
 |---|---|
@@ -229,7 +230,7 @@ the padlock). Keep the `{name}` placeholder where the course/badge name goes (it
 | `startCourse`, `continueCourse`, `reviewContent` | the button on an unlocked card |
 | `courseCompleted`, `inProgress`, `notStarted` | the card's eyebrow |
 
-The re-export script does not write this tab; it is authored in DA.
+The re-export script does not write this tab.
 
 ---
 
@@ -335,7 +336,7 @@ Local recipe: a draft with an empty `<div class="course-filter"><div><div></div>
 ## For developers
 
 - Files: `course-filter.js` (data load, join, filters, cards), `course-filter.css`; `locks.js` (pure lock
-  rules), `user-state.js` (read-only user calls),
+  rules), `user-state.js` (read-only user calls), `labels.js` (built-in EN/ES strings + the optional sheet override),
   `mock-users.js` (fake test personas); tests in `tests/unit/`.
 - Catalog URL: `${localePrefix() || '/en'}/course-catalog[-dev].json` (multi-sheet JSON: `courses`,
   `filters`, `settings`); `-dev` on a `-dev` site, falling back to the PROD sheet (`loadCatalog()`).

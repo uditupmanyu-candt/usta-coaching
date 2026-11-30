@@ -22,6 +22,7 @@
  */
 import { localePrefix } from '../../scripts/scripts.js';
 import { evaluateLocks, normalizeConstraint, normalizeOperator } from './locks.js';
+import { label as uiLabel, setLabels } from './labels.js';
 import { loadUserState, loadCompleted, requiredCodes } from './user-state.js';
 
 // Live LMS API — the endpoint the source calls for signed-out visitors.
@@ -51,31 +52,6 @@ const DEFAULT_SETTINGS = {
   'show-more-button-title': 'See More',
   'empty-message': 'No courses were found',
 };
-
-// Signed-in card strings, authored ONLY in the sheet's `labels` tab (key | English | Spanish).
-// Nothing is built in: a missing tab, key or cell gives an empty string. The column is
-// chosen by the course's LMS `language` (unknown language -> English).
-let labelTable = {};
-
-function setLabels(rows) {
-  labelTable = {};
-  rows.forEach((row) => {
-    const key = String(row.key || '').trim();
-    if (!key) return;
-    ['English', 'Spanish'].forEach((lang) => {
-      const text = String(row[lang] || '').trim();
-      if (!text) return;
-      labelTable[lang] = labelTable[lang] || {};
-      labelTable[lang][key] = text;
-    });
-  });
-}
-
-/** Sheet text for a key in the course's language; `{name}` -> `name` or `lockerNameDefault`. */
-function uiLabel(key, language, name = '') {
-  const table = labelTable[language] || labelTable.English || {};
-  return (table[key] || '').replace('{name}', name || table.lockerNameDefault || '');
-}
 
 const CHEVRON = '<svg viewBox="0 0 18 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.98542 4.74346L2.62146 11.1074L0.500141 8.9861L8.98542 0.500819L17.4707 8.9861L15.3494 11.1074L8.98542 4.74346Z" fill="currentColor"/></svg>';
 
@@ -189,7 +165,7 @@ async function loadData() {
   ]);
   // signed in: the private list (adds deepLink, startDate, completionDate)
   const apiJson = userState?.myCourses?.courses ? userState.myCourses : publicJson;
-  setLabels(sheetRows(catalog, 'labels')); // authored strings over the built-in text
+  setLabels(sheetRows(catalog, 'labels')); // optional sheet overrides of the built-in text
   const settings = { ...DEFAULT_SETTINGS };
   sheetRows(catalog, 'settings').forEach((r) => { if (r.key && r.value !== '') settings[r.key] = r.value; });
 

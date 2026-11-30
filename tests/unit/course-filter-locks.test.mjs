@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   evaluateLocks, ageInYears, lockLabelKey, DEVELOPMENT_BADGE, normalizeConstraint, normalizeOperator,
 } from '../../blocks/course-filter/locks.js';
+import { label, setLabels, LABEL_ROWS } from '../../blocks/course-filter/labels.js';
 
 const NOW = new Date('2026-11-27T12:00:00Z');
 const rules = (over = {}) => ({
@@ -154,4 +155,32 @@ test('sheet labels and source constants normalize to the same values', () => {
   assert.equal(normalizeOperator('||'), '||');
   assert.equal(normalizeOperator('AND'), '&&');
   assert.equal(normalizeOperator(''), '&&');
+});
+
+test('labels: built-in text, {name} fill, language fallback', () => {
+  setLabels([]);
+  assert.equal(label('completeSafePlay', 'English'), 'Complete Safe Play to Access');
+  assert.equal(label('completeSafePlay', 'Spanish'), 'Completa Safe Play para obtener acceso');
+  assert.equal(label('completeConstraint', 'English', 'Associate 1'), 'Complete the Associate 1 to Access');
+  assert.equal(label('completeConstraint', 'English'), 'Complete the Development Coach Badge to Access');
+  assert.equal(label('startCourse', 'French'), 'Start Course'); // unknown language -> English
+  assert.equal(label('nope', 'English'), '');
+});
+
+test('labels: sheet rows override per language, blanks fall back, reset on each call', () => {
+  setLabels([
+    { key: 'startCourse', English: 'Begin', Spanish: '' },
+    { key: 'lockerNameDefault', English: 'Dev Badge', Spanish: 'Insignia' },
+    { key: '', English: 'ignored' },
+  ]);
+  assert.equal(label('startCourse', 'English'), 'Begin');
+  assert.equal(label('startCourse', 'Spanish'), 'Iniciar curso'); // blank cell -> built-in
+  assert.equal(label('completeSafePlayAndConstraint', 'Spanish'), 'Completa Safe Play y la Insignia para obtener acceso');
+  setLabels([]);
+  assert.equal(label('startCourse', 'English'), 'Start Course');
+});
+
+test('labels: every row has a key and both languages', () => {
+  LABEL_ROWS.forEach((r) => assert.ok(r.key && r.English && r.Spanish, r.key));
+  assert.equal(new Set(LABEL_ROWS.map((r) => r.key)).size, LABEL_ROWS.length);
 });

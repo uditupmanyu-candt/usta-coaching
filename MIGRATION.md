@@ -5687,3 +5687,7 @@ on ANY block, not feature-only variants, with one sample page.
   tab (`key | English | Spanish`) of the catalog sheet and read only from there (`setLabels` / `uiLabel` in
   `course-filter.js`); `labels.js` was removed, so there is no built-in fallback text — a missing tab, key or blank
   cell gives an empty label. Both the DEV and the PROD sheet need the tab. The re-export script does not write it.
+- **Update (2026-11-30): built-in labels restored.** Removing the `labels` tab left locked cards with a padlock and no
+  sentence and a status line starting " · N modules". `labels.js` is back with the built-in EN/ES text; the sheet's
+  `labels` tab is now an optional per-cell override (blank/missing = built-in), so the block looks right with or
+  without the tab. 18 unit tests.
