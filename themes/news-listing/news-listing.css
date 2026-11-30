@@ -28,7 +28,7 @@ body.news-listing.landing-page main > .section.article-search-container:has(+ .a
 }
 
 /* page title (news.html: the source `text--font-size--80px-32px` h1) */
-body.news-listing.landing-page main > .section:first-child:has(> .default-content-wrapper > h1) {
+body.news-listing.landing-page main > .section:first-child:has(> .default-content-wrapper h1) {
   padding-top: 24px;
 }
 
@@ -70,7 +70,7 @@ body.news-listing.landing-page main > .section.featured-article-container .defau
     padding-top: 44px;
   }
 
-  body.news-listing.landing-page main > .section:not(.heading-64) .default-content-wrapper > h1 {
+  body.news-listing.landing-page main > .section:not(.heading-64) .default-content-wrapper h1 {
     font-size: 56px;
   }
 
@@ -100,7 +100,7 @@ body.news-listing.landing-page main > .section.featured-article-container .defau
     height: 56px;
   }
 
-  body.news-listing.landing-page main > .section:not(.heading-64) .default-content-wrapper > h1 {
+  body.news-listing.landing-page main > .section:not(.heading-64) .default-content-wrapper h1 {
     font-size: 80px;
   }
 }
@@ -115,4 +115,33 @@ body.news-listing.landing-page main .featured-article {
   body.news-listing.landing-page main .featured-article {
     padding-inline: 12px;
   }
+}
+
+/* hover/focus (source news.html): every lime button turns solid white — fill and, where
+   it has one, its 2px border — with black text. The blocks' own hover only dims (0.9).
+   - Featured-article CTAs ("Read More" ×2 incl. the green tile, "Read Article") = the
+     dark media columns' last-paragraph link. DA quick-edit wraps each <p> in its own
+     .prosemirror-editor (so every <p> is a :last-child there): the published branch skips
+     wrapped paragraphs (:not(:where()) adds no specificity) and the twin anchors "last"
+     on the wrapper.
+   - Card arrows: only when the arrow itself is hovered, not the whole card (source).
+   - Search "Go" (no border on the source). */
+body.news-listing.landing-page main .columns.media.dark .columns-media-content p:last-child:not(:where(.prosemirror-editor p)) a:hover,
+body.news-listing.landing-page main .columns.media.dark .columns-media-content p:last-child:not(:where(.prosemirror-editor p)) a:focus-visible,
+body.news-listing.landing-page main .columns.media.dark .columns-media-content .prosemirror-editor:last-child p a:hover,
+body.news-listing.landing-page main .columns.media.dark .columns-media-content .prosemirror-editor:last-child p a:focus-visible {
+  border-color: #fff;
+  background-color: #fff;
+  color: #000;
+  opacity: 1;
+}
+
+body.news-listing.landing-page main .cards.news .cards-news-arrow:hover {
+  background-color: #fff;
+}
+
+body.news-listing.landing-page main .article-search .article-search-go:hover,
+body.news-listing.landing-page main .article-search .article-search-go:focus-visible {
+  background-color: #fff;
+  opacity: 1;
 }

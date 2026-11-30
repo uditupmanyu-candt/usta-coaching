@@ -5657,3 +5657,28 @@ on ANY block, not feature-only variants, with one sample page.
   `https://main--coaching-usta--aemdemos.aem.live/assets/docs/…` PDF links (6 pages: women-coaching-cohort article,
   courses, results college / ft-pro / pt-pro / volunteer-emerging coach). Re-point them per site
   (`fetch-docs.mjs --site=…` on the local content, then upload) and copy `assets/docs/…` into each site's DA.
+
+### 2026-11-30 — news listing: lime CTAs turn white on hover (source parity) — `themes/news-listing`
+- Measured on `ustacoaching.com/en/home/news.html`: every lime button goes **solid white** on hover (fill + 2px
+  border → `#fff`, text stays `#000`, no transition). The card arrow only changes when the arrow itself is hovered
+  (not the whole card). The "All" topics button is already white and doesn't change.
+- Migrated page only did this for the default `a.button.primary` ("See More"); the blocks' own hovers just dim
+  (`opacity: 0.9`). **Scoped to the news-listing theme on purpose** (owner's call): the rules live in
+  `themes/news-listing/news-listing.css` under `body.news-listing.landing-page main …`; the shared `columns`, `cards`
+  and `article-search` block CSS is unchanged, so other pages (incl. the article "related" teaser, still dimming)
+  keep their current hover.
+  - dark `columns.media` CTA ("Read More" ×2 incl. the green tile, "Read Article"): `:hover`/`:focus-visible` → white
+    fill + white border.
+  - `cards.news .cards-news-arrow:hover` → white (arrow glyph kept).
+  - `article-search-go` (`Go`): `:hover`/`:focus-visible` → white fill (no border on the source).
+- **DA quick-edit (WYSIWYG) safety:** the editor wraps every outermost `p/h1-h6/ul/ol` in
+  `.prosemirror-editor > .ProseMirror`, so each `<p>` is a `:last-child` there. CTA pattern used (published output
+  unchanged): `… p:last-child:not(:where(.prosemirror-editor p)) a:hover` (zero-specificity guard) + twin
+  `… .prosemirror-editor:last-child p a:hover`. The theme's older title selectors `.default-content-wrapper > h1`
+  (3×, incl. one inside `:has()`) → descendant `.default-content-wrapper h1` (same match on the published page).
+  Verified by simulating the wrappers on the live news page with the local CSS: published and editor both correct.
+- **Still open (owner: keep this change inside the news-listing theme):** the WYSIWYG hook flags ~70 pre-existing selectors in the shared
+  `blocks/columns/columns.css` (`p:first-child`/`p:last-child`, `> p`, `p + p` across variants — e.g. in the editor
+  every body link in a `columns.media` card is styled as the lime CTA) and `blocks/cards/cards.css`
+  (`.cards.<variant> > ul` grids). Not touched.
+- Card arrow still has no 2px black border at rest (source has one: visible lime 48×44 vs our 52×48).
