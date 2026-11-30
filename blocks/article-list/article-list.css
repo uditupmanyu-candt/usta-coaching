@@ -7,3 +7,8 @@
   margin: 0;
   padding: 0;
 }
+
+/* news listing: the card image links to its article (article-list.js) */
+.article-list .article-list-image-link {
+  display: block;
+}
