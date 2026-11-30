@@ -7051,3 +7051,13 @@ footer (most pages show it), and a page can now turn it off.
   `columns` decorateMedia then reads the cell as text (not `.columns-media-media`), collapsing the image to 0×0.
 - Code only — no content change. Verified at 375 (tile 343×725, image 343×229 = live) and 1280 (image fills the
   564×722 media cell); axe on the tile: 0 violations.
+
+### 2026-11-30 — Article List: card images link to the article (news listing only)
+- User request: on /en/home/news the `Cards (news)` tile images were not clickable; on the source
+  (`.v-news-related-tile__image-wrapper`, click handler) clicking the image opens the article.
+  `blocks/article-list/article-list.js` now wraps each `.cards-news-image picture` in
+  `<a class="article-list-image-link" href="{title link}" tabindex="-1" aria-hidden="true">` after the cards are
+  decorated — **only when `body.news-listing`** (theme `news-listing`); news search results (`news-search`) and other
+  pages are unchanged. CSS: the link is `display:block`. The featured-article image link (entry above) is kept.
+- Verified: /en/home/news 8/8 cards linked (hrefs = the title links), image 304×286 / card 304×652 @1440 = branch
+  live; search results 0 image links; axe on the lists: 0 violations.
