@@ -6913,3 +6913,10 @@ behaviour). Local only — not in DA.
   not needed in the usta-digital repo → deleted there. Nothing in code, tooling or ignore files referenced it. It still
   exists in `aemdemos/coaching-usta` and in git history. Future syncs from aemdemos: if the source edits `reference/`,
   resolve the modify/delete conflict by keeping it deleted.
+
+### 2026-11-30 — `drafts/` removed from `USTA-Digital/coaching-com` (main + develop)
+- `drafts/` (3 local block-sample pages: accordion, accordion-base, discussion-boards) is not needed in git → deleted and
+  `drafts/` added to `.gitignore` (local drafts for `aem up --html-folder drafts` stay on disk, untracked).
+- No code depends on it: `/drafts/…` paths in `blocks/form/README.md` and `blocks/tabs/tabs.js` are DA content paths.
+- Future syncs from aemdemos: if the source adds/edits files under `drafts/`, keep them deleted (`git rm -r drafts`)
+  before committing the merge. Same for `reference/`.
