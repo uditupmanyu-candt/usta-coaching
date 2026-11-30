@@ -18,6 +18,12 @@ const CC = 'coaching-community';
 const CW = 'coaching-workshops';
 const FEL = 'fellowship-in-coaching-and-leadership';
 const CO = 'courses';
+const CT = 'coachtennis';
+const ECL = 'education-center-locations';
+const MB = 'membership-benefits';
+const AB = 'about';
+const UN = 'unsubscribe';
+const IS = 'usta-coaches-inclusion-summit';
 
 const SAMPLES = {
   image: {
@@ -163,6 +169,78 @@ const SAMPLES = {
       { anchor: 'Benefits of the usta coaching network', pick: 'Text Style' },
       { anchor: 'How the Program Works', pick: 'Text Style' },
     ],
+  },
+  'hero-content-wide': {
+    page: CT,
+    title: 'Hero (Content, Wide)',
+    intro: 'The content hero with the <code>wide</code> option (same authoring as <code>hero (content)</code>: row 1 the image, row 2 the copy — H1, intro paragraph, one CTA link): the copy runs the full panel — 47px in on phones (title on 11 of 12 columns, intro on 10), 29px (768), 37px from 1024 — and the lime CTA is centred. Title USTA Sans 32 → 40 → 56 → 80; title → intro 108px (66 from 1024); intro Graphik 16 → 18 (1024) → 24px (1280); CTA 48 / 50 / 56px tall, label 14 → 16 → 18px, 280px minimum on phones. A long title word runs past its column instead of breaking (source).',
+    examples: [{ anchor: 'JOIN THE USTA' }],
+  },
+  'banner-stats': {
+    page: CT,
+    title: 'Banner (Stats)',
+    intro: 'A strip of headline figures (<code>banner (stats)</code>; one row, one cell per figure: the figure paragraph, then its label): a grey gradient panel (no outline, square corners) on the hero\'s width, 4-up from 1280 and stacked below; figure USTA Sans lime 28 → 32 (768) → 40px (1024), label USTA Sans 14/18; 24px between figure and label, 38px above and below. Every figure is centred over its label (the source sets the stacked figures in a narrow left column — standardised).',
+    examples: [{ anchor: '16,700+' }],
+  },
+  'cards-icons-compact': {
+    page: CT,
+    title: 'Cards (Icons, Compact, Landscape)',
+    intro: 'Icon cards with the <code>compact</code> option and photo tiles (<code>cards (icons, compact, landscape)</code>; one row per tile in reading order: a card row = icon paragraph, title, copy; a photo row = the image alone). Compact = the source\'s narrow-text card: #1e1e1e, icon 1/12 of the card, title Graphik Semibold 20px, copy Graphik 16/19.2 −0.03em (14/16.8 at 768–1023). <code>landscape</code> is the global image crop option (any block): the photos crop to 1.247 / 0.955 / 1.14 / 1.42. 1-up on phones, 3-up from 768; the cards in a row share its height.',
+    examples: [{ anchor: 'EDUCATION' }],
+  },
+  'cards-pricing-packages': {
+    page: CT,
+    title: 'Cards (Pricing, Packages)',
+    intro: 'The package cards option of pricing (<code>cards (pricing, packages)</code>; one row per tier — cell 1: an optional label paragraph ("Most popular"), the tier icon, the tier name heading, the price ("$49/yr": the part from "/" is the period), the tagline heading, the CTA link and the feature list; cell 2: the accent — <code>blue</code>, <code>lime</code> or <code>green</code>, empty = white). The accent colours the name, the CTA outline and the feature checks; a tier with a label is the highlighted navy card with a filled CTA. 1-up below 1024, 4-up from 1024; no tab UI.',
+    examples: [{ anchor: 'BASELINE' }],
+  },
+  'hero-logo': {
+    page: ECL,
+    title: 'Hero (Logo)',
+    intro: 'The default (centred) hero with the <code>logo</code> option (same authoring as <code>hero</code>: row 1 the background photo, row 2 the title (+ an optional CTA link) | the logo image): the Education Center logo shows at EVERY width — 143px directly above the title on phones, under the title from 768 at 1/6 of the panel width (2 of 12 columns). Without a CTA the panel runs on 78px under the title on phones (8 / 84 / 96px under the logo from 768). The plain <code>hero</code> shows its logo on phones only.',
+    examples: [{ anchor: 'Elevate your' }],
+  },
+  'accordion-locations': {
+    page: ECL,
+    title: 'Accordion (Closed, Locations)',
+    intro: 'The accordion with the <code>locations</code> option (with <code>closed</code>: every item starts closed): each item\'s body is a grid of location cards — per location, in the body cell: a paragraph with the photo, the copy (region + name, then the address lines, one blank line apart; inline pin icons are decorative) and an optional CTA link ("Website"). A new card starts at every photo. 1-up on phones, 2-up from 768; cards #262626 with a 1px #a0a0a0 outline, radius 20, photo ≈2.2:1 on top, the lime CTA half the copy width.',
+    examples: [{ anchor: 'select a section to view locations' }],
+  },
+  'columns-media-outlined-lead': {
+    page: MB,
+    title: 'Columns (Media, Outlined, Lead)',
+    intro: 'The outlined media card with the <code>lead</code> option — the source\'s intro-card preset (the copy on the 24px-16px lead text preset): copy Graphik 16 → 18 (1024) → 24px (1280), and at 1024–1279 the photo keeps its portrait crop with the card stretching to it (plain <code>outlined</code>: copy 16 → 18 @1280, photo as tall as the card at 1024). Same authoring as <code>columns (media, outlined)</code>; the importer sets <code>lead</code> from the copy\'s text preset.',
+    examples: [{ anchor: 'Membership & Benefits' }],
+  },
+  'text-style-bar': {
+    page: AB,
+    title: 'Text Style (Bar)',
+    intro: 'A group heading on a white bar (<code>text style (bar)</code> around the heading): white, radius 20, 8px padding, 8px (12px from 768) inside the grid column; Graphik Semibold 24/32 black, −0.03em, centred. Source: about "Executive Leadership" / "USTA Coaching Board Members".',
+    examples: [{ anchor: 'Executive Leadership', pick: 'Text Style' }],
+  },
+  unsubscribe: {
+    page: UN,
+    title: 'Unsubscribe',
+    intro: 'The email-lead unsubscribe page (<code>unsubscribe</code>; key | value rows, labels case-insensitive: <code>Unsubscribed title</code> / <code>subtitle</code> / <code>button</code> / <code>message</code>, <code>Subscribed title</code> / <code>subtitle</code> / <code>button</code> / <code>message</code>, <code>Error message</code>, <code>Service</code> = the leads API, https only). Opened from a subscription email with <code>?leadId=…&amp;origin=…</code> it unsubscribes the lead on load (POST <em>Service</em>/unsubscribe) and shows the <strong>Unsubscribed</strong> state (centred USTA Sans title, green panel with the subtitle and the button, the message below); the button resubscribes (PUT <em>Service</em>/resubscribe) and shows the <strong>Subscribed</strong> state, whose button unsubscribes again. Without a leadId, or when a request fails, only the <strong>Error message</strong> shows — as on this sample page. In the messages, <code>(leadId)</code> (text or link) is replaced by the leadId (e.g. the UPDATE MY INTERESTS link). Opening this page with a <code>leadId</code> calls the real service.',
+    examples: [{ anchor: 'Something went wrong, please try again.', pick: 'Unsubscribe' }],
+  },
+  'columns-media-display': {
+    page: AB,
+    title: 'Columns (Media, Display, Portrait-2)',
+    intro: 'The long-form title card (<code>columns (media, display)</code>, here with the <code>portrait-2</code> crop; same authoring as <code>columns (media)</code>: the card cell — an H1, optionally a paragraph — | the photo). The title is the source\'s USTA Sans display text component, centred, 32 → 40 (1024) → 64px (1280), line-height 1, on 7 of 12 columns on phones and 10 of 12 from 768 — or the whole card when the card holds only the title (equivalency application). The copy is Graphik 16 → 18 → 24px, line-height 1.2, −0.03em. White card, padding 12px 16px on phones (66px below), 12px from 768, 36px 12px from 1280; from 768 the title / copy sit at the card bottom; the row sits 8px (12px from 768) past the content edges. As the page\'s first section it sits 60 / 60 / 68 / 84px under the header (landing template). The landing importer sets <code>display</code> when the card title is on the source\'s USTA Sans face. Source: about "ABOUT USTA COACHING".',
+    examples: [{ anchor: 'ABOUT USTA COACHING' }],
+  },
+  'hero-content-centered': {
+    page: IS,
+    title: 'Hero (Content, Title, Centered)',
+    intro: 'The content hero as a short title band with the H1 <strong>centred</strong> (<code>hero (content, title, centered)</code> or <code>hero (content, centered)</code>; same authoring as <code>hero (content)</code>: row 1 the background photo, row 2 the H1). The title sits 20 / 24 / 100 / 120px from the panel\'s top and bottom (375 / 768 / 1024 / 1280) and 12px (16px from 768) in from the sides; USTA Sans 32 → 40 (1024) → 56px (1280), line-height 1, words never broken. The landing importer sets <code>centered</code> when the source title text component is centre-aligned (<code>cmp-text--alignment-center</code>). Source: Inclusion Summit "Coach Inclusion Summit" (option from PR #54).',
+    examples: [{ anchor: 'Coach Inclusion Summit' }],
+  },
+  'video-split': {
+    page: IS,
+    title: 'Video (Split)',
+    intro: 'The video with a text column beside it (<code>video (split)</code>): row 1 is the text column — any heading + paragraphs, kept as authored — instead of the centred title; then the optional video URL row and the consent message (the video URL can also be the "cookie preferences" link in it). The embed comes first: on top below 1024, the left half from 1024 with the copy in the right half. Like every Video, the consent message shows in a fixed 200px grey panel until the visitor accepts social-media cookies, then the player replaces it. The section has no gap below it (source container). Source: Inclusion Summit "Elevate Your Coaching" (option from PR #54).',
+    examples: [{ anchor: 'Elevate Your Coaching' }],
   },
 };
 

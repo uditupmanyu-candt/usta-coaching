@@ -388,6 +388,108 @@
           }
         }
       }
+    },
+    "about": {
+      "kind": "theme",
+      "source": "https://www.ustacoaching.com/en/home/about.html",
+      "note": "Theme about (on the landing-page template): the hero title \"ABOUT USTA COACHING\" is the source 64px-32px USTA Sans text component (an h1), 32 @390 / 32 @768 / 40 @1024 / 64 @1280, line-height 1. Measured on the live source 2026-11-26.",
+      "scale": {
+        "390": {
+          "h1": {
+            "fontSizePx": 32,
+            "lineHeightPx": 32,
+            "fontWeight": 700,
+            "fontFamily": "usta sans"
+          }
+        },
+        "768": {
+          "h1": {
+            "fontSizePx": 32,
+            "lineHeightPx": 32,
+            "fontWeight": 700,
+            "fontFamily": "usta sans"
+          }
+        },
+        "1024": {
+          "h1": {
+            "fontSizePx": 40,
+            "lineHeightPx": 40,
+            "fontWeight": 700,
+            "fontFamily": "usta sans"
+          }
+        },
+        "1280": {
+          "h1": {
+            "fontSizePx": 64,
+            "lineHeightPx": 64,
+            "fontWeight": 700,
+            "fontFamily": "usta sans"
+          }
+        }
+      }
+    },
+    "terms": {
+      "kind": "theme",
+      "source": "https://www.ustacoaching.com/en/home/membership-benefits/coaching-membership-terms-and-conditions.html",
+      "note": "Theme terms (on the landing-page template): the page title is the source text--font-size--80px-32px h1 (USTA Sans) 32 → 40 @768 → 56 @1024 → 80 @1280, line-height 1 — the template title is 56; the legal body is the 18/24 Graphik text component. Measured on the live source 2026-11-27.",
+      "scale": {
+        "390": {
+          "h1": {
+            "fontSizePx": 32,
+            "lineHeightPx": 32,
+            "fontWeight": 700,
+            "fontFamily": "usta sans"
+          },
+          "p": {
+            "fontSizePx": 18,
+            "lineHeightPx": 24,
+            "fontWeight": 400,
+            "fontFamily": "graphik regular"
+          }
+        },
+        "768": {
+          "h1": {
+            "fontSizePx": 40,
+            "lineHeightPx": 40,
+            "fontWeight": 700,
+            "fontFamily": "usta sans"
+          },
+          "p": {
+            "fontSizePx": 18,
+            "lineHeightPx": 24,
+            "fontWeight": 400,
+            "fontFamily": "graphik regular"
+          }
+        },
+        "1024": {
+          "h1": {
+            "fontSizePx": 56,
+            "lineHeightPx": 56,
+            "fontWeight": 700,
+            "fontFamily": "usta sans"
+          },
+          "p": {
+            "fontSizePx": 18,
+            "lineHeightPx": 24,
+            "fontWeight": 400,
+            "fontFamily": "graphik regular"
+          }
+        },
+        "1280": {
+          "h1": {
+            "fontSizePx": 80,
+            "lineHeightPx": 80,
+            "fontWeight": 700,
+            "fontFamily": "usta sans"
+          },
+          "p": {
+            "fontSizePx": 18,
+            "lineHeightPx": 24,
+            "fontWeight": 400,
+            "fontFamily": "graphik regular"
+          }
+        }
+      }
     }
   }
 }

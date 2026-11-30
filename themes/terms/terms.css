@@ -1,0 +1,65 @@
+/* terms theme (page metadata `Theme: terms`, on the landing-page template) — the USTA
+   Coaching Program terms and conditions page, a long legal document styled off the rest of
+   the landing pages (user decision 2026-11-27: a page theme instead of a reusable `legal`
+   section style / `heading-80` option, which no other page needs). CSS only. Measured on
+   the live source (standards mode) at 375 / 768 / 1024 / 1280 / 1440
+   (migration-work/terms/compare.mjs, probe-src.mjs, probe-hover.mjs). Every rule is prefixed
+   `body.terms.landing-page main` so it outranks the template and global rules. */
+
+/* ---- title: "USTA COACHING PROGRAM / TERMS AND CONDITIONS" ----
+   The source's `text--font-size--80px-32px` display text: 32 → 40 (768) → 56 (1024) →
+   80px (1280), line-height 1 (the template's default-content h1 is the 56px-32px scale).
+   It spans all 12 columns below 1280 and 8 of 12 from 1280 (the section's `narrow-8`). */
+body.terms.landing-page main .default-content-wrapper > h1 {
+  font-size: 32px;
+  line-height: 1;
+}
+
+body.terms.landing-page main > .section.narrow-cols:first-child > div:not(.full-width) {
+  --section-span: 12;
+}
+
+@media (width >= 768px) {
+  body.terms.landing-page main .default-content-wrapper > h1 { font-size: 40px; }
+}
+
+@media (width >= 1024px) {
+  body.terms.landing-page main .default-content-wrapper > h1 { font-size: 56px; }
+}
+
+@media (width >= 1280px) {
+  body.terms.landing-page main .default-content-wrapper > h1 { font-size: 80px; }
+
+  body.terms.landing-page main > .section.narrow-cols:first-child > div:not(.full-width) {
+    --section-span: 8;
+  }
+}
+
+/* ---- clause numbers: "1.  Title", "A.  Title" ----
+   The importer writes each clause number as its own bold run before the underlined title
+   (`<strong>1.</strong> <strong><u>Title</u></strong>`). The source pads the number with a
+   run of non-breaking spaces so the title starts 82px after the number (1., 7., A., C., D.;
+   the author's counts vary, 74–86px — clause 4 only 41px); here it is one fixed slot: 77px
+   plus the space that follows it = 82px. (A bold run that is itself underlined — the
+   "Please note …" sentences in clause 4 — is not a number.) */
+body.terms.landing-page main p > strong:not(:has(u)):has(+ strong > u) {
+  display: inline-block;
+  min-width: 77px;
+}
+
+/* ---- links and defined terms: white and underlined, as the source ----
+   (globally `<u>` is a blue, un-underlined accent and links have no underline); a link
+   drops its underline on hover */
+body.terms.landing-page main u:not(a u) {
+  color: inherit;
+  text-decoration: underline;
+}
+
+body.terms.landing-page main a:any-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+body.terms.landing-page main a:hover {
+  text-decoration: none;
+}

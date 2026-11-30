@@ -13,3 +13,6 @@ helix-importer-ui
 !AGENTS.md
 migration-work/navigation-validation/
 migration-work/footer-validation/
+
+# local preview drafts (dev server --html-folder drafts) — not tracked in this repo
+drafts/

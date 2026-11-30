@@ -41,6 +41,30 @@
       "sourceUrl": "https://www.ustacoaching.com/content/dam/coaching/public-pages/pdfs/coaching-education-equivalency-graphic.pdf",
       "servedPath": "/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf",
       "twinOf": "/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf"
+    },
+    {
+      "page": "drafts/meet/learning-pathway",
+      "sourceUrl": "https://www.ustacoaching.com/content/dam/coaching/public-pages/pdfs/coaching-education-equivalency-graphic.pdf",
+      "servedPath": "/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf",
+      "twinOf": "/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf"
+    },
+    {
+      "page": "en/home/learning-pathway",
+      "sourceUrl": "https://www.ustacoaching.com/content/dam/coaching/public-pages/pdfs/coaching-education-equivalency-graphic.pdf",
+      "servedPath": "/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf",
+      "twinOf": "/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf"
+    },
+    {
+      "page": "drafts/meet/learning-pathway/usta-coaching-equivalency-application",
+      "sourceUrl": "https://www.ustacoaching.com/content/dam/coaching/public-pages/pdfs/coaching-education-equivalency-graphic.pdf",
+      "servedPath": "/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf",
+      "twinOf": "/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf"
+    },
+    {
+      "page": "en/home/learning-pathway/usta-coaching-equivalency-application",
+      "sourceUrl": "https://www.ustacoaching.com/content/dam/coaching/public-pages/pdfs/coaching-education-equivalency-graphic.pdf",
+      "servedPath": "/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf",
+      "twinOf": "/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf"
     }
   ]
 }

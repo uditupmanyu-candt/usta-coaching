@@ -1,0 +1,151 @@
+/* unsubscribe — source `v-lead-unsubscribe` (/en/home/settings/unsubscribe), measured at
+   375 / 768 / 1024 / 1280 / 1440 in all three states:
+   - the component sits 12px below the section top (its host's padding) on the cards grid,
+     100px of space above the title and below the message;
+   - title USTA Sans 28 → 64px (768), line-height normal, centred, white;
+   - title → panel 24 → 48px (768); the panel: #a4ee90, radius 20, padding 48px 24px, 32px
+     gap — a column on phones (full-width button), a row from 768 (the subtitle at its text width,
+     the button centred beside it);
+   - subtitle Graphik Semibold 24/24 → 40/40 (768), black;
+   - button black, white uppercase Graphik Semibold 13.33px (the source sets no size: the
+     browser's button default), 45px tall, padding 16px 25px, radius 12;
+   - message Graphik Regular 16px, line-height normal, white, links underlined, padding 32px
+     16px → 32px (768);
+   - error: only the error message, Graphik Regular 16px, white.
+   96px from the component's host to the page footer (block margin). The source button has no
+   hover change (only the focus ring here). */
+.unsubscribe.block {
+  margin-bottom: 96px; /* the source's 96px from the component's host to the page footer */
+  padding: 12px 0;
+  color: #fff;
+}
+
+.unsubscribe .unsubscribe-view[hidden],
+.unsubscribe .unsubscribe-error[hidden] {
+  display: none;
+}
+
+.unsubscribe .unsubscribe-view {
+  padding: 100px 0;
+}
+
+.unsubscribe .unsubscribe-title {
+  margin: 0;
+  font-family: var(--heading-font-family);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: normal;
+  letter-spacing: normal;
+  text-align: center;
+  color: #fff;
+}
+
+.unsubscribe .unsubscribe-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: 24px;
+  padding: 48px 24px;
+  border-radius: 20px;
+  background: #a4ee90;
+}
+
+.unsubscribe .unsubscribe-subtitle {
+  margin: 0;
+  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 24px;
+  letter-spacing: normal;
+  color: #000;
+}
+
+.unsubscribe .unsubscribe-button-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.unsubscribe .unsubscribe-button {
+  box-sizing: border-box;
+  width: 100%;
+  height: 45px;
+  margin: 0;
+  padding: 16px 25px;
+  border: 0;
+  border-radius: 12px;
+  background: #000;
+  color: #fff;
+  font-family: "Graphik Semibold", tahoma, arial, sans-serif;
+  font-weight: 400;
+  font-size: 13.3333px;
+  line-height: normal;
+  letter-spacing: normal;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.unsubscribe .unsubscribe-button:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
+.unsubscribe .unsubscribe-button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.unsubscribe :is(.unsubscribe-footer, .unsubscribe-error) p {
+  margin: 0;
+  font-family: var(--body-font-family);
+  font-size: 16px;
+  line-height: normal;
+  letter-spacing: normal;
+  color: #fff;
+}
+
+.unsubscribe .unsubscribe-footer {
+  padding: 32px 16px;
+}
+
+.unsubscribe :is(.unsubscribe-footer, .unsubscribe-error) a:any-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.unsubscribe :is(.unsubscribe-footer, .unsubscribe-error) a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* visually hidden live region */
+.unsubscribe .unsubscribe-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (width >= 768px) {
+  .unsubscribe .unsubscribe-title { font-size: 64px; }
+
+  .unsubscribe .unsubscribe-content {
+    flex-direction: row;
+    margin-top: 48px;
+  }
+
+  .unsubscribe .unsubscribe-subtitle {
+    align-self: center; /* a one-line subtitle sits centred against the 45px button (source) */
+    font-size: 40px;
+    line-height: 40px;
+  }
+
+  .unsubscribe .unsubscribe-button-wrapper { flex: 0 0 auto; }
+
+  .unsubscribe .unsubscribe-button { width: auto; }
+
+  .unsubscribe .unsubscribe-footer { padding: 32px; }
+}

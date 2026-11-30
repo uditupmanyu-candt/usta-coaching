@@ -1,0 +1,19 @@
+{
+  "page": "en/home/settings/unsubscribe",
+  "date": "2026-11-26",
+  "source": "https://www.ustacoaching.com/en/home/settings/unsubscribe.html",
+  "importer": "import-landing-page-v1.js — new kind lead-unsubscribe (onLoad copies the v-lead-unsubscribe props + apiEndpoint from the raw page HTML, only on pages with the widget)",
+  "sha256": {
+    "import-landing-page-v1.js": "80b0430c45a2235a59789f440289b69436da00cdae7ceacee6cdafd3d17bbd37",
+    "import-landing-page-v1.bundle.js": "d779c2062ea50b5e685be22b14011fe0800a23e7fa0571035d4bc4a6559101d7",
+    "import-sample-landing-blocks.js": "4d182962dd17173895dd2fbc9a61d5d3f224ff994f56824cb76ac882c08e0e5d",
+    "import-sample-landing-blocks.bundle.js": "8910e7d4bcceb996509ef4409b186fa6c408acdb36b28169235fb853ba9396e9",
+    "output content/en/home/settings/unsubscribe.plain.html": "dbc5d0a0c4a6f720bd80211b365002992ccb9bd06ae85ade2a490199e0b9811e",
+    "sample content/drafts/block-samples/unsubscribe.plain.html": "fe9ebb00101d27fb7e2b22ab899f44e68dd9edab412d0b0254701de94a627ac6"
+  },
+  "run": "run-bulk-import.js --import-script tools/importer/import-landing-page-v1.bundle.js --urls tools/importer/urls-unsubscribe.txt --force (scratch WORKSPACE_PATH), copy to content/drafts/meet/settings/ and content/en/home/settings/",
+  "sample": "import-sample-landing-blocks.bundle.js with tools/importer/urls-sample-unsubscribe.txt",
+  "finalize": "none (no images, no documents)",
+  "regression": "27 pages byte-identical to /tmp/reg/new17-* (new outputs /tmp/reg/new18-*)",
+  "verified": "migration-work/unsubscribe/measure.mjs (API mocked) — unsubscribed / subscribed / error states = source within 2px at 375/768/1024/1280/1440"
+}

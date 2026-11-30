@@ -26,50 +26,8 @@
 import landing, {
   KINDS, block, el, norm, textEls, buttonEl, components, comps, deep, kind,
   isText, isImage, isButton, isContainer, para, fontSize,
+  imgOf, pWrap, parasOf, courseRow, footerRow, certificationBlock,
 } from './import-landing-page-v1.js';
-
-const COURSES_URL = '/en/home/courses';
-
-/* a live <img> → a clean <img> (absolute src, source alt) */
-const imgOf = (document, src) => {
-  if (!src) return null;
-  const img = el(document, 'img');
-  img.src = src.currentSrc || src.getAttribute('src') || src.getAttribute('data-src') || '';
-  img.alt = src.getAttribute('alt') || '';
-  return img;
-};
-const pWrap = (document, node) => { const p = el(document, 'p'); p.append(node); return p; };
-/* the paragraphs of a rich-text node, as fresh <p>s (blank ones dropped) */
-const parasOf = (document, root) => (root ? [...root.querySelectorAll('p')] : [])
-  .filter((p) => norm(p.textContent))
-  .map((p) => { const q = el(document, 'p'); q.innerHTML = p.innerHTML.replace(/&nbsp;/g, ' '); q.querySelectorAll('u').forEach((u) => u.replaceWith(...u.childNodes)); return q; });
-
-/* one source course card (.v-course) → an Accordion row: `pathway` = [badge] | [count, h3,
-   description, ul]; `timeline` = ["Title — N modules"] | [badge, description, ol] */
-function courseRow(c, document, fmt) {
-  const t = (sel) => norm((c.querySelector(sel) || {}).textContent);
-  const count = t('.v-course__eyebrow');
-  const title = t('.v-course__name');
-  const badge = imgOf(document, c.querySelector('.v-course__badge img'));
-  const desc = parasOf(document, c.querySelector('.v-course__additional-content .v-course__description') || c.querySelector('.v-course__description'));
-  const mods = [...c.querySelectorAll('.v-course__module-text')].map((m) => norm(m.textContent)).filter(Boolean);
-  const list = el(document, fmt === 'pathway' ? 'ul' : 'ol');
-  mods.forEach((m) => { const li = el(document, 'li'); li.textContent = m; list.append(li); });
-  const tail = mods.length ? [list] : [];
-  if (fmt === 'pathway') {
-    const h3 = el(document, 'h3'); h3.textContent = title;
-    return [[badge || ''], [...(count ? [para(document, count)] : []), h3, ...desc, ...tail]];
-  }
-  return [[para(document, count ? `${title} — ${count}` : title)], [...(badge ? [pWrap(document, badge)] : []), ...desc, ...tail]];
-}
-
-/* the "View All Courses" / "View Course Catalog" button of a course list → a footer link row */
-function footerRow(scope, document) {
-  const btn = [...scope.querySelectorAll('.v-course-list button, .v-course-list a')].find((b) => /^View /i.test(norm(b.textContent)));
-  if (!btn) return null;
-  const a = el(document, 'a'); a.href = btn.getAttribute('href') || COURSES_URL; a.textContent = norm(btn.textContent);
-  return [[a]];
-}
 
 /* the copy above a component in its section (heading + intro texts, also inside wrappers) */
 function textsBefore(s, target, document) {
@@ -90,30 +48,7 @@ const RESULTS_KINDS = [
     emit: (s, { document }) => {
       const acc = s.querySelector('.v-classification-accordion');
       const before = textsBefore(s, acc, document);
-      const grid = [...acc.querySelectorAll('.aem-course-list')].some((l) => !/courses--full-width/.test(l.className));
-      const fmt = grid ? 'pathway' : 'timeline';
-      const logo = imgOf(document, acc.querySelector('.v-classification-accordion-content__image img'));
-      const intro = parasOf(document, acc.querySelector('.v-classification-accordion-content__description'));
-      // meta columns: label (first paragraph, may be a link) + values
-      const meta = [...acc.querySelectorAll('.v-classification-accordion-content__info .text')].map((t) => parasOf(document, t)).filter((ps) => ps.length);
-      const rows = [];
-      if (fmt === 'pathway') {
-        rows.push([[logo || ''], intro]);
-        if (meta.length) rows.push(meta.map((ps) => ps));
-      } else {
-        const head = [...(logo ? [pWrap(document, logo)] : []), ...intro];
-        meta.forEach(([label, ...values]) => { const h4 = el(document, 'h4'); h4.innerHTML = label.innerHTML; head.push(h4, ...values); });
-        rows.push([head]);
-      }
-      // the modules area, in order: intro copy (pathway only) and course lists
-      const area = acc.querySelector('.v-classification-accordion__modules') || acc;
-      [...area.querySelectorAll('.text, .aem-course-list')].filter((n) => !n.closest('.v-course')).forEach((n) => {
-        if (n.classList.contains('aem-course-list')) n.querySelectorAll('.v-course').forEach((c) => rows.push(courseRow(c, document, fmt)));
-        else if (fmt === 'pathway' && norm(n.textContent)) rows.push([parasOf(document, n)]);
-      });
-      const foot = footerRow(acc, document);
-      if (foot) rows.push(foot);
-      return [...before, block(document, `Accordion (${fmt})`, rows)];
+      return [...before, certificationBlock(acc, document)];
     },
   },
   {
