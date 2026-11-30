@@ -41,8 +41,13 @@ export default async function decorate(block) {
   }
 
   const picture = createOptimizedPicture(article.image, article.imageAlt, false, [{ width: '900' }]);
+  // the title links to the article too (source: the tile title is clickable and
+  // underlined while hovered — featured-article.css)
   const title = document.createElement('h2');
-  title.textContent = article.title;
+  const titleLink = document.createElement('a');
+  titleLink.href = article.path;
+  titleLink.textContent = article.title;
+  title.append(titleLink);
   const content = [title];
   if (article.description) {
     const p = document.createElement('p');
