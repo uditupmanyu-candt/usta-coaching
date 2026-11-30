@@ -75,4 +75,18 @@ export default async function decorate(block) {
   block.append(tile);
   decorateBlock(tile);
   await loadBlock(tile);
+
+  // the image links to the article too (source: the tile image is clickable). Wrapped
+  // after the columns decoration, which reads a picture-only cell as the media cell.
+  // It repeats the title link, so it is kept out of the tab order and the a11y tree.
+  const media = tile.querySelector('.columns-media-media picture');
+  if (media) {
+    const imageLink = document.createElement('a');
+    imageLink.href = article.path;
+    imageLink.className = 'featured-article-image-link';
+    imageLink.tabIndex = -1;
+    imageLink.setAttribute('aria-hidden', 'true');
+    media.replaceWith(imageLink);
+    imageLink.append(media);
+  }
 }

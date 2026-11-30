@@ -35,6 +35,12 @@
   text-decoration: underline;
 }
 
+/* the image links to the article as well: the link box is the media cell's box */
+.featured-article .featured-article-image-link {
+  display: block;
+  height: 100%;
+}
+
 @media (width >= 768px) {
   .featured-article.display .columns.media.dark .columns-media-content :is(h1, h2, h3) {
     font-family: var(--heading-font-family);

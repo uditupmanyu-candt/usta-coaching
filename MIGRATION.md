@@ -7041,3 +7041,13 @@ footer (most pages show it), and a page can now turn it off.
   importer bundles rebuilt, and the 77 local pages' row renamed (no `Footer Form` left in content). Verified: fresh imports
   write `Subscribe Form | false` (coach-mentorship, a news article) and nothing on courses; rendering as before (form on
   home / courses / results, off on the 77 pages). Backup folder updated. Authoring: Metadata row `Subscribe Form | false`.
+
+### 2026-11-30 — Featured Article: the image links to the article
+- User report: on news articles the end-of-article featured tile's image was not clickable (source: it links to the
+  story, same URL as the title/CTA). `blocks/featured-article/featured-article.js` now wraps the tile's picture in
+  `<a class="featured-article-image-link" href="{article}">` (`tabindex="-1"`, `aria-hidden="true"`: it repeats the
+  title link, so one tab stop / one announced link per tile). CSS: the link is `display:block; height:100%`.
+- Gotcha: the wrap must happen **after** `loadBlock(tile)` — `createBlockElement` puts inline content in a `<p>`, and
+  `columns` decorateMedia then reads the cell as text (not `.columns-media-media`), collapsing the image to 0×0.
+- Code only — no content change. Verified at 375 (tile 343×725, image 343×229 = live) and 1280 (image fills the
+  564×722 media cell); axe on the tile: 0 violations.
