@@ -117,31 +117,96 @@ body.news-listing.landing-page main .featured-article {
   }
 }
 
+/* card titles: the source underlines the title (in its own colour) while it is hovered */
+body.news-listing.landing-page main .cards.news .cards-news-title a:hover,
+body.news-listing.landing-page main .cards.news .cards-news-title a:focus-visible {
+  text-decoration: underline;
+}
+
 /* hover/focus (source news.html): every lime button turns solid white — fill and, where
    it has one, its 2px border — with black text. The blocks' own hover only dims (0.9).
    - Featured-article CTAs ("Read More" ×2 incl. the green tile, "Read Article") = the
-     dark media columns' last-paragraph link. DA quick-edit wraps each <p> in its own
-     .prosemirror-editor (so every <p> is a :last-child there): the published branch skips
-     wrapped paragraphs (:not(:where()) adds no specificity) and the twin anchors "last"
-     on the wrapper.
+     dark media columns' last-paragraph link. DA quick-edit wraps each <p> in .prosemirror-editor > .ProseMirror: the published
+     branch needs the <p> as a direct child of the card (never true in the editor) and the
+     twin anchors "last" on the wrapper.
    - Card arrows: only when the arrow itself is hovered, not the whole card (source).
    - Search "Go" (no border on the source). */
-body.news-listing.landing-page main .columns.media.dark .columns-media-content p:last-child:not(:where(.prosemirror-editor p)) a:hover,
-body.news-listing.landing-page main .columns.media.dark .columns-media-content p:last-child:not(:where(.prosemirror-editor p)) a:focus-visible,
-body.news-listing.landing-page main .columns.media.dark .columns-media-content .prosemirror-editor:last-child p a:hover,
-body.news-listing.landing-page main .columns.media.dark .columns-media-content .prosemirror-editor:last-child p a:focus-visible {
+body.news-listing.landing-page main .columns.media.dark .columns-media-content > p:last-child a:hover,
+body.news-listing.landing-page main .columns.media.dark .columns-media-content > p:last-child a:focus-visible,
+body.news-listing.landing-page main .columns.media.dark .columns-media-content > .prosemirror-editor:last-child p a:hover,
+body.news-listing.landing-page main .columns.media.dark .columns-media-content > .prosemirror-editor:last-child p a:focus-visible {
   border-color: #fff;
   background-color: #fff;
   color: #000;
   opacity: 1;
 }
 
+/* card arrow: the source button is 52×48 border-box with a 2px BLACK border, so at rest the
+   visible lime square is 48×44; on hover the border turns white too, so the white square
+   reads bigger (52×48). The global a:hover underline is dropped (empty link). */
+body.news-listing.landing-page main .cards.news .cards-news-arrow {
+  box-sizing: border-box;
+  border: 2px solid #000;
+}
+
 body.news-listing.landing-page main .cards.news .cards-news-arrow:hover {
+  border-color: #fff;
   background-color: #fff;
+  text-decoration: none;
 }
 
 body.news-listing.landing-page main .article-search .article-search-go:hover,
 body.news-listing.landing-page main .article-search .article-search-go:focus-visible {
   background-color: #fff;
   opacity: 1;
+}
+
+/* ---------------------------------------------------------------- CLS (phones) --
+   Measured on the PR preview at 412px (2026-11-30): CLS ≈ 0.25, same on main.
+   1) Top-story photo (~0.19): lazy, no width/height → 0px tall until it loads, then
+      243px, pushing the story text down. Reserve the 3:2 frame it renders at (900×600;
+      source: 1900×1267, object-fit: cover) while stacked; from 1024 the block already
+      fixes the frame (644/567) side by side. */
+body.news-listing.landing-page main > .section.featured-article-container:nth-child(1 of .featured-article-container) .columns.media .columns-media-media img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+@media (width >= 1024px) {
+  body.news-listing.landing-page main > .section.featured-article-container:nth-child(1 of .featured-article-container) .columns.media .columns-media-media img {
+    aspect-ratio: auto;
+  }
+}
+
+/* 2) Page title (~0.065): "News & Updates" first renders in a backup font, fits on one
+      line, then wraps to two when USTA Sans arrives (fonts load lazily on phones) → the
+      page drops 32px. The global "USTA Sans Fallback" (Arial Bold @134.47%, sized on
+      upper-case headings) is too narrow for this mixed-case title and doesn't exist on
+      Android/Linux (no Arial). Title-only faces, one per common system font, sized to
+      USTA Sans Bold's width for this title (measured 2026-11-30, 700 32px): Arial/Arimo
+      152.2%, Roboto 162.0%, DejaVu Sans 128.6%. The h1 has a fixed line-height (1), so
+      only the width matters. A face whose local font is missing is skipped. */
+@font-face {
+  font-family: "USTA Sans Title Fallback Arial";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Arimo Bold"), local("Arimo-Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 100 900;
+  size-adjust: 152.2%;
+}
+
+@font-face {
+  font-family: "USTA Sans Title Fallback Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 100 900;
+  size-adjust: 162%;
+}
+
+@font-face {
+  font-family: "USTA Sans Title Fallback DejaVu";
+  src: local("DejaVu Sans Bold"), local("DejaVuSans-Bold");
+  font-weight: 100 900;
+  size-adjust: 128.6%;
+}
+
+body.news-listing.landing-page main > .section:first-child .default-content-wrapper h1 {
+  font-family: "USTA Sans", "USTA Sans Title Fallback Arial", "USTA Sans Title Fallback Roboto", "USTA Sans Title Fallback DejaVu", tahoma, sans-serif;
 }

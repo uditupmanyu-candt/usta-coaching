@@ -322,3 +322,26 @@ body.news-article main > .section.bordered:last-child {
     font-size: 24px;
   }
 }
+
+/* hover (source article page, measured 2026-11-30 on coach-guide-to-tennis-hydration):
+   - the related-article tile's lime "Read Article" turns solid white (fill + 2px border),
+     like the news listing (themes/news-listing). The block's own hover only dims (0.9).
+     DA quick-edit wraps each <p> in .prosemirror-editor > .ProseMirror: the published
+     branch needs the <p> as a direct child of the card (never true in the editor) and the
+     twin anchors "last" on the wrapper.
+   - the share icons don't change on hover (the social block dims them to 0.8, and the
+     empty links pick up the global a:hover underline). */
+body.news-article main .columns.media.dark .columns-media-content > p:last-child a:hover,
+body.news-article main .columns.media.dark .columns-media-content > p:last-child a:focus-visible,
+body.news-article main .columns.media.dark .columns-media-content > .prosemirror-editor:last-child p a:hover,
+body.news-article main .columns.media.dark .columns-media-content > .prosemirror-editor:last-child p a:focus-visible {
+  border-color: #fff;
+  background-color: #fff;
+  color: #000;
+  opacity: 1;
+}
+
+body.news-article main .social .social-link:hover {
+  opacity: 1;
+  text-decoration: none;
+}
