@@ -380,9 +380,10 @@ var CustomImportScript = (() => {
     const style = { 24: "lead", 18: "subhead" }[size];
     if (style && !plain && !isUstaSans(c) && !headingLevel && out.length && out.every((k) => k.tagName === "P")) {
       const opts = [style, .../cmp-text--alignment-center/.test(c.className) ? ["center"] : []];
-      if (titleIntro && /text--font-family--graphic-semibold/.test(c.className)) {
+      if (/text--font-family--graphic-semibold/.test(c.className)) {
+        const allBold = (k) => k.children.length === 1 && k.firstElementChild.matches("strong, b") && norm(k.firstElementChild.textContent) === norm(k.textContent);
         out.forEach((k) => {
-          if (!k.textContent.replace(/\u200b/g, "").trim()) return;
+          if (!k.textContent.replace(/\u200b/g, "").trim() || allBold(k)) return;
           const b = el(document, "strong");
           b.append(...k.childNodes);
           k.append(b);
@@ -483,7 +484,16 @@ var CustomImportScript = (() => {
     if (full.length >= 2) return full;
     return [...s.querySelectorAll(".container--border--gray")].filter((c) => c.querySelector("i, em") && !c.querySelector(".container--border--gray"));
   };
-  var FORMSTACK_SHEETS = { flag_coach_profile: "/forms/flag-form.json" };
+  var FORMSTACK_SHEETS = {
+    flag_coach_profile: "/forms/flag-form.json",
+    // learning-pathway/usta-coaching-equivalency-application (the two tabs of Tabs (application))
+    usta_coaching_education_equivalency_application: "/forms/education-equivalency.json",
+    usta_coaching_industry_experience_application: "/forms/industry-experience.json"
+  };
+  var formstackSheet = (c) => {
+    const f = c.querySelector('.cmp-embed .formstack iframe[src*="formstack.com/forms/"]');
+    return f ? FORMSTACK_SHEETS[(f.getAttribute("src").match(/\/forms\/([\w-]+)/) || [])[1]] || null : null;
+  };
   var isPackageTier = (c) => isContainer(c) && /container--border--white/.test(c.className) && components(c).some((t) => isText(t) && fontSize(t) === 56) && components(c).some(isButton);
   var PACKAGE_ACCENTS = { "#0373F3": "blue", "#CFFF05": "lime", "#A4EE90": "green" };
   var isStat = (c) => isContainer(c) && components(c).filter((t) => isText(t) && norm(t.textContent)).length === 2 && isUstaSans(components(c).find(isText)) && !components(c).some((t) => isImage(t) || isButton(t));
@@ -648,6 +658,18 @@ var CustomImportScript = (() => {
     const leadNodes = toNodes(lead);
     const labels = [...tabsEl.querySelectorAll(".cmp-tabs__tab")].map((t) => norm(t.textContent));
     const centred = lead.some((c) => isText(c) && cls(c, "cmp-text--alignment-center"));
+    const panels = [...tabsEl.querySelectorAll(".cmp-tabs__tabpanel")];
+    if (panels.length && panels.every((p) => formstackSheet(p) && !norm(p.textContent))) {
+      const rows = panels.map((p, i) => {
+        const a = el(document, "a");
+        a.href = formstackSheet(p);
+        a.textContent = formstackSheet(p);
+        return [labels[i] || `Application ${i + 1}`, a];
+      });
+      const res = [{ name: "tabs-application", nodes: [...leadNodes, block(document, "Tabs (application)", rows)], styles: centred ? ["center"] : [] }];
+      if (trail.length) res.push({ name: "default", nodes: toNodes(trail), styles: trail.some((c) => isText(c) && cls(c, "cmp-text--alignment-center")) ? ["center"] : [] });
+      return res;
+    }
     const out = [{ name: "toc", nodes: [...leadNodes, block(document, "Toc", labels.map((l) => [l, slugOf(l)]))], styles: centred ? ["center"] : [] }];
     [...tabsEl.querySelectorAll(".cmp-tabs__tabpanel")].forEach((panel, i) => {
       const list = comps(panel);
@@ -701,6 +723,7 @@ var CustomImportScript = (() => {
       const list = components(wrap);
       wrap = list.length === 1 && isContainer(list[0]) ? list[0] : null;
     }
+    const framed = !!padded && /\bcontainer--padding--small\b/.test(padded.className) && /\bcontainer--border--white\b/.test(padded.className) && /container--border-radius--/.test(padded.className);
     const insetPx = Number((padded && padded.className.match(/\bcontainer--padding--\d+px-(\d+)px\b/) || [])[1] || 0);
     const inset = insetPx >= 1 && insetPx <= 64 ? [`inset-${insetPx}`] : [];
     const texts = comps(s).filter((c) => isText(c) && norm(c.textContent));
@@ -709,7 +732,7 @@ var CustomImportScript = (() => {
       const next = texts[texts.indexOf(c) + 1];
       return cls(c, "cmp-text--alignment-center") && isUstaSans(c) && !!next && !cls(next, "cmp-text--alignment-center");
     };
-    if (!(isBgPanel(s) && deep(s).some(isButton)) && !isDefaultHero(s)) {
+    if (!framed && !(isBgPanel(s) && deep(s).some(isButton)) && !isDefaultHero(s)) {
       for (const c of comps(s)) {
         if (!lead.length && kind(c) === "separator") continue;
         if (isText(c) && centredLead(c)) lead.push(c);
@@ -729,7 +752,11 @@ var CustomImportScript = (() => {
       const styles2 = [...cls(lead[0], "cmp-text--alignment-center") ? ["center"] : [], `narrow-${n}`, ...fontSize(lead[0]) === 64 ? ["heading-64"] : [], ...inset];
       out.push({ name: "heading", nodes: nodes2, styles: styles2 });
     }
-    if (s.querySelector(".cmp-tabs")) return [...out, ...emitTabs(s, { document, pagePath }).map((p) => ({ ...p, styles: [...p.styles, ...inset] }))];
+    if (s.querySelector(".cmp-tabs")) {
+      const tabParts = emitTabs(s, { document, pagePath });
+      if (framed && tabParts.length === 1) return [{ ...tabParts[0], styles: ["bordered", ...inset] }];
+      return [...out, ...tabParts.map((p) => ({ ...p, styles: [...p.styles, ...inset] }))];
+    }
     const k = KINDS.find((kd) => {
       try {
         return kd.match(s);
@@ -740,7 +767,8 @@ var CustomImportScript = (() => {
     const deepTexts = deep(s).filter((c) => isText(c) && norm(c.textContent));
     const firstText = deepTexts.find((c) => !(isUstaSans(c) && !cls(c, "cmp-text--alignment-center"))) || deepTexts[0];
     const ownLeft = s.hasAttribute("data-loose-run") && !!firstText && /^(left|start)$/.test(firstText.getAttribute("data-align") || "");
-    const centred = !!firstText && cls(firstText, "cmp-text--alignment-center") || !ownLeft && out.length && out[0].styles.includes("center") && !out[0].styles.includes("narrow-12");
+    const framedCopy = framed && deepTexts.find((c) => !isUstaSans(c));
+    const centred = framed ? !!framedCopy && cls(framedCopy, "cmp-text--alignment-center") : !!firstText && cls(firstText, "cmp-text--alignment-center") || !ownLeft && out.length && out[0].styles.includes("center") && !out[0].styles.includes("narrow-12");
     const firstCopy = comps(s).find((c) => isText(c) && norm(c.textContent));
     const nodes = k ? k.emit(s, { document, pagePath }) : defaultContent(s, document, pagePath);
     const styles = [];
@@ -765,6 +793,7 @@ var CustomImportScript = (() => {
       styles.push("inset-12");
       if (out.length && out[0].name === "heading") out[0].styles.push("inset-12");
     }
+    if (!k && framed) styles.push("bordered");
     const join = !!k && !out.length && (typeof k.joinPrevious === "function" ? k.joinPrevious(s) : !!k.joinPrevious);
     out.push({ name: k ? k.name : "default", nodes, styles, join });
     return out;
@@ -1316,15 +1345,13 @@ var CustomImportScript = (() => {
       // it as default content + `Form` pointing at the form's DA sheet (the EDS form engine renders
       // the sheet; the Formstack form name → sheet path below). Unknown forms stay unmatched.
       name: "formstack-form",
-      match: (s) => {
-        const f = s.querySelector('.cmp-embed .formstack iframe[src*="formstack.com/forms/"]');
-        return !!f && !!FORMSTACK_SHEETS[(f.getAttribute("src").match(/\/forms\/([\w-]+)/) || [])[1]];
-      },
+      // (a Formstack embed inside a tabs component is handled by the tabs kind)
+      match: (s) => !s.querySelector(".cmp-tabs") && !!formstackSheet(s),
       emit: (s, { document, pagePath }) => {
-        const name = s.querySelector(".cmp-embed .formstack iframe").getAttribute("src").match(/\/forms\/([\w-]+)/)[1];
+        const sheet = formstackSheet(s);
         const a = el(document, "a");
-        a.href = FORMSTACK_SHEETS[name];
-        a.textContent = FORMSTACK_SHEETS[name];
+        a.href = sheet;
+        a.textContent = sheet;
         return [...defaultContent(s, document, pagePath), block(document, "Form", [[a]])];
       }
     },
@@ -1940,7 +1967,10 @@ var CustomImportScript = (() => {
           return cell;
         });
         const crop = cropOptions(comps(s).find(isImage));
-        return [block(document, crop.length ? `Columns (media, ${crop.join(", ")})` : "Columns (media)", [cells])];
+        const card = comps(s).find((c) => isContainer(c));
+        const firstText = card && deep(card).find((t) => isText(t) && norm(t.textContent));
+        const opts = [...firstText && isUstaSans(firstText) ? ["display"] : [], ...crop];
+        return [block(document, opts.length ? `Columns (media, ${opts.join(", ")})` : "Columns (media)", [cells])];
       }
     },
     {
@@ -2272,6 +2302,15 @@ var CustomImportScript = (() => {
       toggle: "statement-32",
       examples: [
         { anchor: "USTA Coaching\u2019s 44 Education Centers, located across the United States and Puerto Rico, provide high-quality, in-person workshops and certification programming led by the industry\u2019s most experienced professional coach developers.", label: "The education-center-locations intro" }
+      ]
+    },
+    "bordered-landing": {
+      page: "usta-coaching-equivalency-application",
+      title: "Section style: bordered (landing pages)",
+      intro: `The source's white-framed copy box (<code>container--padding--small</code> + <code>container--border--white</code>, rounded) as Section Metadata <code>Style: bordered</code>; the landing importer sets it and keeps the whole box \u2014 heading, copy and any block (e.g. the application <code>Tabs</code>) \u2014 in ONE section. On landing pages the frame sits 8px (12px from 768) outside the content edges, 1px white, radius 20, padding 12px 16px \u2192 12px (768) \u2192 36px 12px (1280); framed sections are 12 / 12 / 20 / 36px apart (the default gap between two framed sections everywhere). Inside: the heading spans the box, centred USTA Sans 32 \u2192 40px; the copy sits on 10 of 12 columns, Graphik Semibold 18/24, paragraphs touching, h4 labels and lists 24px above and below (lists 18px below), 24px under the heading; links lime, underlined. Add <code>center</code> to centre the copy too. (News articles style <code>bordered</code> in their own template.) Below: the equivalency application "BEFORE YOU APPLY" box as imported, then the same section without the style.`,
+      toggle: "bordered",
+      examples: [
+        { anchor: "BEFORE YOU APPLY", label: 'The equivalency application "BEFORE YOU APPLY" box' }
       ]
     },
     "heading-80": {

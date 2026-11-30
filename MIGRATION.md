@@ -6920,3 +6920,91 @@ behaviour). Local only — not in DA.
 - No code depends on it: `/drafts/…` paths in `blocks/form/README.md` and `blocks/tabs/tabs.js` are DA content paths.
 - Future syncs from aemdemos: if the source adds/edits files under `drafts/`, keep them deleted (`git rm -r drafts`)
   before committing the merge. Same for `reference/`.
+
+### 2026-11-29 — PAGE CHANGE NOTE: learning-pathway/usta-coaching-equivalency-application (drafts/meet)
+Source https://www.ustacoaching.com/en/home/learning-pathway/usta-coaching-equivalency-application.html → local
+`drafts/meet/learning-pathway/usta-coaching-equivalency-application` (review copy; not at en/home yet, not in DA). Landing
+importer; backup `tools/importer/backups/landing-page/equivalency-application/`.
+- **Structure:** title card `Columns (media, portrait-2)` · intro `Text Style (lead, center)` · HOW IT WORKS / BEFORE YOU
+  APPLY / WHAT TO EXPECT AFTER APPROVAL as `bordered` sections (HOW IT WORKS also `center`) · READY TO APPLY? = one
+  `bordered` section with the copy and `Tabs (application)` → `/forms/education-equivalency.json` +
+  `/forms/industry-experience.json` (the native forms built 2026-09-28 — reused). Metadata `Theme: about`.
+- **No new block, option or section style.** Reused: `Tabs (application)` + the two form sheets, the global `bordered`
+  section style (= the source's white-framed `container--padding--small` boxes), and the **`about` theme** — this page is
+  on the same source template as about (long-form-info: the same title card). **Decided autonomously — review:** the theme
+  is reused rather than a new page theme; its new rules only match things the about page doesn't have (a title-only card,
+  a Text Style (lead), `bordered` sections) — the about page renders identically (97/97 boxes at all 5 widths).
+- **Importer:** Formstack → sheet map extended (+ shared `formstackSheet()`); tabs whose every panel is one known Formstack
+  form → `Tabs (application)` (before: an empty `Toc`); a white-framed box → ONE `bordered` section (heading not split
+  off; its copy decides the centring). Regression 28 pages byte-identical.
+- **Theme rules (about.css, equivalency block):** title full card width at the bottom from 768; intro Graphik Semibold,
+  58 / 54 / 58 / 63px under the card; frames 8px (12 from 768) outside the content, padding 12px 16px → 12px → 36px 12px
+  (1280), 12 / 12 / 20 / 36px apart; heading 32 → 40px centred; copy on 10 of 12 columns, Graphik Semibold 18/24,
+  paragraphs touching, h4 + list 24px around (list 18px below); tabs 24px under the copy; links lime, underlined.
+  typography-check.mjs skips `body.about main > .section.bordered` (source presets, verified per box).
+- **Parity (standards mode):** card, photo, intro and all four frames = source at 375 / 768 / 1024 / 1280 / 1440 (copy ±1px
+  at 375); tab list ±1px; both tabs show their forms, `#tab=` deep link works, no script errors.
+- **Open / standardised:** phone tab row starts 11px right of the source (its pill row scrolls sideways — Tabs block
+  internals, left as is); at 1280 the photo fills the card (source 28px shorter); "Ensure you meet…" + "Please note…" are
+  one paragraph with a line break (same lines); the source's one white link ("your profile.") is lime here; page ~700px
+  taller = the global footer.
+- Gate: lint 0 errors (8 old warnings) · breakpoints ✓ · overflow ✓ · typography ✓ · a11y ✓ (draft + about).
+
+### 2026-11-30 — equivalency application WITHOUT a theme: Columns `display` + landing `bordered` (user decision "Yes, restructure")
+User questions: does the portrait-2 title card work without the template / theme; could the boxes be Banner variants; a
+section variant for "READY TO APPLY?"; why no gap between sections. Answers + changes:
+- **Title card → NEW Columns option `display`** (blocks/columns/columns.css): the about theme's title-card rules moved into
+  the block (USTA Sans centred title 32 → 40 → 64, 7 / 10 of 12 columns or the whole card when the card holds only the
+  title, the copy 16 → 18 → 24, card padding, 8 / 12px row inset). The landing template keeps its first-section spacing
+  (60 / 60 / 68 / 84px). Importer: `display` when the card title is on the USTA Sans face (about, equivalency).
+  `portrait-2` stays a pure image crop. Sample: `drafts/block-samples/columns-media-display`.
+- **Boxes stay a SECTION STYLE, not a Banner:** Banners are CTA panels (heading, short line, button) and a block can't
+  hold another block (the READY box holds the Tabs forms) — a pattern that wraps varied content / blocks is a section
+  style. The source styling moved from the about theme into **`bordered` on the landing template** (frame 8 / 12px past
+  the content, padding 12px 16px → 12px → 36px 12px, centred USTA Sans 32 → 40 heading, copy on 10 of 12 columns in
+  Graphik Semibold 18/24, h4 / list margins, lime links). "READY TO APPLY?" = the same `bordered` section with the Tabs.
+  Sample: `drafts/section-samples/section-bordered-landing` (with / without).
+- **The gap:** sections DO have a default gap (their padding: 48px site-wide, 12 / 20 / 36 / 52 on landing pages), but
+  `bordered` replaces the section padding with its inner 8px and margin 0 → framed sections touched. Now a default gap
+  between two framed sections everywhere (styles.css: 12 / 20 @1024 / 36px @1280 — the source's) and on landing pages every
+  frame keeps that margin. No page had two framed sections in a row before (news / samples unaffected).
+- **Intro:** Graphik Semibold through the existing bold convention (importer: a `text--font-family--graphic-semibold`
+  Text Style intro → one bold run per paragraph, already-bold paragraphs untouched); the landing template sets the face +
+  normal tracking + lime links for the intro right under a display card (the synthesized-bold rule outranks the plain
+  `strong.semibold` rule — same as flag-profile's heading-80 intro).
+- **about theme** back to about-only rules (hero card + the equivalency block removed). The equivalency page has NO
+  theme. typography-check.mjs now skips `body.landing-page main > .section.bordered`.
+- Verified: about before → after 107/107 boxes identical at 5 widths (content: only the `display` class added —
+  en/home/about + drafts/meet/about re-imported, previous copy drafts/meet/backup/about-before-display); the equivalency
+  page without a theme = its themed rendering (27/27 boxes at 5 widths, which matched the source); regression 28 pages:
+  only about changed; gate: lint 0 errors · breakpoints ✓ · overflow / typography / a11y ✓ on the page, about, both
+  samples, flag-profile; learning-pathway only the known cost-table contrast.
+- The comparison copy `drafts/meet/learning-pathway/usta-coaching-equivalency-application-no-theme` is now obsolete (it
+  lacks `display`). Removed the stale about.css copy from tools/importer/backups/landing-page/equivalency-application/.
+- 2026-11-30 (DA quick-edit / WYSIWYG-safe CSS, stop-hook report on styles.css): the three flagged selectors are rewritten
+  so they match in the editor (each editable element in its own `.prosemirror-editor` box) without twins — the
+  hook's analyzer does not accept `:where()` twins or twins in separate rules, and plain same-rule twins break stylelint's
+  specificity order:
+  - loose default-content images: `main > .section > div > p > picture img` → `main > .section > :where(.default-content-wrapper) p > picture img`
+  - intro-text paragraphs (`p + p` margin-top + `p:last-child` margin-bottom, 1.2em) → every paragraph's bottom margin
+    1.2em (the intro is a heading followed by paragraphs only).
+  Verified: Gallagher Pro (intro-text), home and coach-mentorship render identically (all boxes at 5 widths); the
+  analyzer reports 0 findings in styles.css and in today's new code (landing template from the long-form block, Columns
+  `display`); the `bordered` rules use descendant selectors and the heading's 24px padding instead of `h2 + *`.
+  (Older landing-page.css / columns.css findings — 41 / 35, not reported by the hook — are unchanged; a separate pass.)
+- 2026-11-30 (correction, user review "can't we be safe and include both?"): the loose-image rule keeps its ORIGINAL selector
+  `main > .section > div > p > picture img` plus the editor twin `main > .section > div > .prosemirror-editor p > picture img`
+  (the `:where(.default-content-wrapper)` rewrite is reverted — it changed which wrappers / how deep it matched). Intro-text:
+  `p:last-child` kept + twin `… .prosemirror-editor:last-child p`; `p + p` (no twin is ever accepted for adjacency) →
+  `p:has(+ p)` with the same 1.2em as a bottom margin (identical gaps on the published page) + editor twin
+  `… .prosemirror-editor:has(p) + .prosemirror-editor p`. no-descending-specificity is disabled locally around the
+  twins and the three block-image crop rules (different targets). Analyzer 0 findings; Gallagher Pro / home /
+  coach-mentorship identical at 5 widths; lint 0 errors.
+- 2026-11-30 (user request): **learning-pathway/usta-coaching-equivalency-application PLACED** at
+  `content/en/home/learning-pathway/usta-coaching-equivalency-application.plain.html` (the final import; image in
+  media-da/en/home/learning-pathway/usta-coaching-equivalency-application/, PDF link → the published courses copy) =
+  the drafts/meet copy apart from the image folder; renders identically (27/27 boxes at 5 widths); overflow ✓ ·
+  typography ✓ · a11y ✓. Local only — not uploaded to DA, not previewed.
+- 2026-11-30 (user request): the code repo's `drafts/` folder deleted (3 static samples from 2026-11-25 —
+  drafts/block-samples/{accordion-base, accordion, discussion-boards}.plain.html; nothing in the code referenced them).
+  Content drafts (content/drafts/…) untouched.

@@ -7,46 +7,9 @@
    `body.about.landing-page main` so it outranks the template and block rules; heading → block
    gaps go through the template's `--text-block-gap` (its rules outrank a plain margin). */
 
-/* ---- hero: "ABOUT USTA COACHING" — Columns (media, portrait-2) ----
-   The row sits 24px inside the page gutter (16 on phones) — 8 / 12px more than the cards
-   grid; 60 / 60 / 68 / 84px under the header. The white card: padding 12px 16px on phones,
-   12px from 768, 36px 12px from 1280; the title is the source's 64px-32px USTA Sans text
-   component, centred on 7 of 12 columns on phones and 10 of 12 from 768 (a word wider than
-   the column runs on to the right, as on the source), 32 → 40 (1024) → 64px (1280),
-   line-height 1; the mission copy is the 24px-16px Graphik text component, 16 → 18 (1024) →
-   24px (1280), line-height 1.2, −0.03em; both components are inset 8px (12px from 768); on
-   phones a 54px separator closes the card, from 768 the copy sits at the card bottom. */
-body.about.landing-page main > .section:first-child { padding-top: 60px; }
-
-body.about.landing-page main > .section:first-child .columns.media { margin-inline: 8px; }
-
-body.about.landing-page main .columns.media.portrait-2 .columns-media-content {
-  justify-content: flex-start;
-  padding: 12px 16px 66px;
-}
-
-body.about.landing-page main .columns.media.portrait-2 .columns-media-content h1 {
-  box-sizing: border-box;
-  width: calc(100% * 7 / 12);
-  margin: 0;
-  padding: 12px 8px;
-  font-family: var(--heading-font-family);
-  font-weight: 700;
-  font-size: 32px;
-  line-height: 1;
-  letter-spacing: normal;
-  text-align: center;
-  color: #000;
-  overflow-wrap: normal;
-}
-
-body.about.landing-page main .columns.media.portrait-2 .columns-media-content p {
-  margin: 0;
-  padding: 12px 8px;
-  font-size: 16px;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-}
+/* ---- hero: "ABOUT USTA COACHING" — Columns (media, display, portrait-2): the title card is the
+   block's `display` option (blocks/columns/columns.css) and its 60 / 60 / 68 / 84px under the
+   header the landing template's (moved there 2026-11-30, shared with the equivalency application) */
 
 /* ---- OUR PURPOSE: 105 / 105 / 119 / 150px under the hero card; the cards 48 / 48 / 64 / 96px
    under the heading ---- */
@@ -94,20 +57,6 @@ body.about.landing-page main > .section:has(> .cards-wrapper > .cards.logos) { -
 body.about.landing-page main > .section.contact-container { padding-top: 24px; }
 
 @media (width >= 768px) {
-  body.about.landing-page main > .section:first-child .columns.media { margin-inline: 12px; }
-
-  body.about.landing-page main .columns.media.portrait-2 .columns-media-content {
-    justify-content: flex-end;
-    padding: 12px;
-  }
-
-  body.about.landing-page main .columns.media.portrait-2 .columns-media-content h1 {
-    width: calc(100% * 10 / 12);
-    padding: 12px;
-  }
-
-  body.about.landing-page main .columns.media.portrait-2 .columns-media-content p { padding: 12px; }
-
   body.about.landing-page main > .section:has(.cards.profile) {
     --text-block-gap: 56px;
 
@@ -126,15 +75,6 @@ body.about.landing-page main > .section.contact-container { padding-top: 24px; }
 }
 
 @media (width >= 1024px) {
-  body.about.landing-page main > .section:first-child { padding-top: 68px; }
-
-  body.about.landing-page main .columns.media.portrait-2 .columns-media-content h1 { font-size: 40px; }
-
-  body.about.landing-page main .columns.media.portrait-2 .columns-media-content p {
-    font-size: 18px;
-    line-height: 21.6px;
-  }
-
   body.about.landing-page main > .section:has(> .cards-wrapper > .cards.text) {
     --text-block-gap: 64px;
 
@@ -164,17 +104,6 @@ body.about.landing-page main > .section.contact-container { padding-top: 24px; }
 }
 
 @media (width >= 1280px) {
-  body.about.landing-page main > .section:first-child { padding-top: 84px; }
-
-  body.about.landing-page main .columns.media.portrait-2 .columns-media-content { padding: 36px 12px; }
-
-  body.about.landing-page main .columns.media.portrait-2 .columns-media-content h1 { font-size: 64px; }
-
-  body.about.landing-page main .columns.media.portrait-2 .columns-media-content p {
-    font-size: 24px;
-    line-height: 28.8px;
-  }
-
   body.about.landing-page main > .section:has(> .cards-wrapper > .cards.text) {
     --text-block-gap: 96px;
 

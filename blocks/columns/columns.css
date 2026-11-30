@@ -11,6 +11,8 @@
    • list    (news search-result tile: thumbnail + card with "Read Article" CTA)
    • embed   (LinkedIn post embed beside a text column)
    • grid    (news-article photos or text cards side by side; `tablet` / `mobile` split earlier)
+   Options on media: `media-right`, `dark`, `lime`, `outlined` (+ `lead`), `display` (the
+   long-form title card) and the global image crop options.
    Each variant is authored as `columns (variant)`; selectors below are scoped
    by the variant class so they never leak across variants. */
 
@@ -3391,3 +3393,85 @@ main > .section.columns-container:has(.columns.promo) > div {
    apart. One consistent gap — the source author's extra separators before some rows are not
    reproduced (user decision 2026-11-26: no spacing variants for irregular spacing). */
 .columns-wrapper:has(> .columns.profile) + .columns-wrapper:has(> .columns.profile) { margin-top: 24px; }
+
+/* ---- media, `display` option — `columns (media, display)` (+ a crop option, e.g. portrait-2):
+   the title card of the source's long-form pages (about "ABOUT USTA COACHING", equivalency
+   application "GET USTA COACHING EDUCATION CREDIT…"). Same authoring as `columns (media)`:
+   the card cell (an H1, optionally a paragraph) | the photo. The row sits 8px (12px from 768)
+   past the content edges; the white card is padded 12px 16px on phones (66px below: the
+   source separator closing the card), 12px from 768, 36px 12px from 1280. The title is the
+   source's USTA Sans display text component, centred, line-height 1, 32 → 40 (1024) → 64px
+   (1280), inset 8px (12px from 768); on phones it spans 7 of 12 columns, from 768 10 of 12
+   (a word wider than the column runs on, as on the source) — or the whole card when the card
+   holds only the title. The copy (the 24px-16px text component) is Graphik 16 → 18 (1024) →
+   24px (1280), line-height 1.2, −0.03em. From 768 the title / copy sit at the card bottom.
+   Moved here from the about theme (2026-11-30) so the card renders the same on any page. */
+.columns.media.display { margin-inline: 8px; }
+
+.columns.media.display:not(.dark) .columns-media-content {
+  justify-content: flex-start;
+  padding: 12px 16px 66px;
+}
+
+.columns.media.display:not(.dark) .columns-media-content h1 {
+  box-sizing: border-box;
+  width: calc(100% * 7 / 12);
+  max-width: none;
+  margin: 0;
+  padding: 12px 8px;
+  font-family: var(--heading-font-family);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-align: center;
+  color: #000;
+  overflow-wrap: normal;
+}
+
+.columns.media.display:not(.dark) .columns-media-content p {
+  margin: 0;
+  padding: 12px 8px;
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+@media (width >= 768px) {
+  .columns.media.display { margin-inline: 12px; }
+
+  .columns.media.display:not(.dark) .columns-media-content {
+    justify-content: flex-end;
+    padding: 12px;
+  }
+
+  .columns.media.display:not(.dark) .columns-media-content h1 {
+    width: calc(100% * 10 / 12);
+    padding: 12px;
+  }
+
+  /* a title-only card: the title spans the whole card */
+  .columns.media.display:not(.dark) .columns-media-content:not(:has(p)) h1 { width: 100%; }
+
+  .columns.media.display:not(.dark) .columns-media-content p { padding: 12px; }
+}
+
+@media (width >= 1024px) {
+  .columns.media.display:not(.dark) .columns-media-content h1 { font-size: 40px; }
+
+  .columns.media.display:not(.dark) .columns-media-content p {
+    font-size: 18px;
+    line-height: 21.6px;
+  }
+}
+
+@media (width >= 1280px) {
+  .columns.media.display:not(.dark) .columns-media-content { padding: 36px 12px; }
+
+  .columns.media.display:not(.dark) .columns-media-content h1 { font-size: 64px; }
+
+  .columns.media.display:not(.dark) .columns-media-content p {
+    font-size: 24px;
+    line-height: 28.8px;
+  }
+}

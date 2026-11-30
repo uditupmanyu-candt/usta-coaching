@@ -1,0 +1,52 @@
+{
+  "page": "learning-pathway/usta-coaching-equivalency-application",
+  "locales": [
+    "en"
+  ],
+  "date": "2026-11-30",
+  "source": "https://www.ustacoaching.com/en/home/learning-pathway/usta-coaching-equivalency-application.html",
+  "output": "content/drafts/meet/learning-pathway/usta-coaching-equivalency-application.plain.html (review copy, NO theme; nothing at en/home/\u2026 yet). Comparison copy \u2026-no-theme (the 2026-11-29 draft without its theme line) kept for reference",
+  "importer": "import-landing-page-v1.js: no page theme (PAGE_THEMES entry removed 2026-11-30); columns-media-card kind \u2192 `display` when the card title is on the USTA Sans face (about + this page); a Graphik Semibold (`text--font-family--graphic-semibold`) Text Style intro \u2192 one bold run per paragraph (was: page-title intros only; paragraphs already one bold run are left alone); FORMSTACK_SHEETS + formstackSheet(); tabs of known Formstack forms \u2192 `Tabs (application)`; a white-framed box \u2192 ONE `bordered` section",
+  "code": "blocks/columns/columns.css: NEW option `display` (the long-form title card, moved from the about theme). templates/landing-page/landing-page.css: first-section spacing under a display card, the Semibold intro under it (face set there, normal tracking, lime links), and `bordered` sections styled as the source's white-framed boxes. styles/styles.css: default 12 / 20 / 36px gap between two framed sections. themes/about/about.css: back to about-only rules (hero card + equivalency block removed). tools/quality/typography-check.mjs: skips `body.landing-page main > .section.bordered`",
+  "blocks": "Columns (media, portrait-2) title card \u00b7 Text Style (lead, center) \u00b7 3 \u00d7 bordered default-content sections (center on HOW IT WORKS) \u00b7 bordered section with heading + copy + Tabs (application) (Education Equivalency / Industry Experience forms) \u00b7 metadata Theme: about, Template: landing-page",
+  "finalize": "1 image \u2192 media-da/drafts/meet/learning-pathway/usta-coaching-equivalency-application/; the equivalency PDF link \u2192 the published courses copy",
+  "regression": "28 pages + this one re-imported (/tmp/reg/rs3-*): only about changed (`Columns (media, display, portrait-2)`); results 6 + news 2 byte-identical; about rendered before/after: 107/107 boxes identical at 375/768/1024/1280/1440; this page with no theme = its themed 2026-11-29 rendering (27/27 boxes at all 5 widths), which matched the source",
+  "verified": "migration-work/equivalency-application/{frames,boxes,compare,tabs-probe,tabs-func,links}.mjs: card, photo, intro and the four frames (positions, sizes, heading offsets, copy columns) = source at all 5 widths (copy \u00b11px at 375); tab list \u00b11px; both tabs render their forms (20 / 16 fields), #tab= deep link, no script errors",
+  "open": "phone tab row 11px further right than the source (the source's pill row scrolls sideways from x49 \u2014 Tabs (application) block internals, not changed); photo at 1280 fills the card (source 28px shorter); 'Ensure you meet\u2026' and 'Please note\u2026' are one paragraph with a line break (same lines); page ~700px taller = the site footer (global); 'your profile.' link standardised to lime",
+  "sha256": {
+    "urls-equivalency-application.txt": "fc6a1a945b0f69cf10f0a3842d8af2b0e3af950006def2526c6085471d49d249",
+    "urls-sample-columns-display.txt": "02bd7ac554a06810045cf113588fa75629748b6ab68ddac82e5256115860e192",
+    "import-sample-landing-sections.js": "75c9352dde61fa050eab242d737bd23b7326a185c2ab56eeae06c732cb9f1c7b",
+    "import-sample-landing-blocks.js": "bf16f82f2174130aa5f6a79a921d3e949dab3ca41942f15097ac1d81894611bf",
+    "import-landing-page-v1.bundle.js": "fba11f89589b2a63f80272644ff7e44c4e9f97c7c9a8d9037c9a594bbd85b085",
+    "import-landing-page-v1.js": "123ceb504b9624922689c8f00f3255bca3c841d1b985820b770b736ba254ea21",
+    "urls-sample-bordered-landing.txt": "9185b10898182a7c7b26f6ab29693c06f4aed31df33ee2ffcb06fbd2861e82ac",
+    "output content/drafts/meet/learning-pathway/usta-coaching-equivalency-application.plain.html": "0e2593ccbb8f2afd7fe4fe5a14791abf800658d7a6a4b3b35de731db1a8d2a25"
+  },
+  "history": [
+    {
+      "page": "learning-pathway/usta-coaching-equivalency-application",
+      "locales": [
+        "en"
+      ],
+      "date": "2026-11-29",
+      "source": "https://www.ustacoaching.com/en/home/learning-pathway/usta-coaching-equivalency-application.html",
+      "output": "content/drafts/meet/learning-pathway/usta-coaching-equivalency-application.plain.html (review copy; nothing at en/home/\u2026 yet; the earlier forms demo drafts/shivani/equivalency-application untouched)",
+      "importer": "import-landing-page-v1.js: PAGE_THEMES \u2192 `about` (same source template as about, long-form-info); FORMSTACK_SHEETS + usta_coaching_education_equivalency_application \u2192 /forms/education-equivalency.json, usta_coaching_industry_experience_application \u2192 /forms/industry-experience.json, shared formstackSheet(); emitTabs: every tab panel = one known Formstack form \u2192 `Tabs (application)` (label | sheet link per tab) after the lead copy (was an empty Toc); emitSection: a white-framed `container--padding--small` box (container--border--white + radius) \u2192 ONE `bordered` section (heading not split off, copy decides the centring; the tabs box too)",
+      "code": "themes/about/about.css: equivalency rules (title-only card full width + bottom from 768; Text Style (lead) Graphik Semibold 58/54/58/63px under the card; `bordered` frames 8/12px outside the content, padding 12px 16px / 12px / 36px 12px, 12/12/20/36px apart, heading 32\u219240 centred, copy on 10 of 12 columns Graphik Semibold 18/24 with the source h4 / list margins, tabs 24px under the copy; lime underlined links). tools/quality/typography-check.mjs: skips `body.about main > .section.bordered` like the news-article frame. No new block, option or section style",
+      "blocks": "Columns (media, portrait-2) title card \u00b7 Text Style (lead, center) \u00b7 3 \u00d7 bordered default-content sections (center on HOW IT WORKS) \u00b7 bordered section with heading + copy + Tabs (application) (Education Equivalency / Industry Experience forms) \u00b7 metadata Theme: about, Template: landing-page",
+      "finalize": "1 image \u2192 media-da/drafts/meet/learning-pathway/usta-coaching-equivalency-application/; the equivalency PDF link \u2192 the published courses copy",
+      "regression": "28 pages (20 landing, 6 results, 2 news) re-imported to /tmp/reg/eq-{l,r,n} vs lp4-*: byte-identical; about page rendered with the committed vs the new about.css: 97/97 boxes identical at 375/768/1024/1280/1440",
+      "verified": "migration-work/equivalency-application/{frames,boxes,compare,tabs-probe,tabs-func,links}.mjs: card, photo, intro and the four frames (positions, sizes, heading offsets, copy columns) = source at all 5 widths (copy \u00b11px at 375); tab list \u00b11px; both tabs render their forms (20 / 16 fields), #tab= deep link, no script errors",
+      "open": "phone tab row 11px further right than the source (the source's pill row scrolls sideways from x49 \u2014 Tabs (application) block internals, not changed); photo at 1280 fills the card (source 28px shorter); 'Ensure you meet\u2026' and 'Please note\u2026' are one paragraph with a line break (same lines); page ~700px taller = the site footer (global); 'your profile.' link standardised to lime",
+      "sha256": {
+        "urls-equivalency-application.txt": "fc6a1a945b0f69cf10f0a3842d8af2b0e3af950006def2526c6085471d49d249",
+        "about.css": "336840c0d27d17179697f7700031b52e1c63eafbcc68c1d59b9ac471b6a662d9",
+        "import-landing-page-v1.bundle.js": "7b7efb872ff36b06e70a2dc3941af636cf7d7ea3c4ba48f1583eadeb5334d3ba",
+        "import-landing-page-v1.js": "de91e105c63e2afd01e094ecefa6a8171e08587740a1282a858f9f42ce9494d1",
+        "output content/drafts/meet/learning-pathway/usta-coaching-equivalency-application.plain.html": "87582b9adf069539a5f3d0ef951be8f52ba3dbdb61657957422bddd828d7a2d4"
+      }
+    }
+  ],
+  "samples": "drafts/block-samples/columns-media-display (about), drafts/section-samples/section-bordered-landing (toggle, this page's BEFORE YOU APPLY box)"
+}

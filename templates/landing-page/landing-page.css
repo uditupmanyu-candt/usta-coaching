@@ -945,3 +945,136 @@ body.landing-page main > .section.narrow-cols.image-container:is(.narrow-6, .nar
 @media (width >= 768px) {
   body.landing-page main > .section.narrow-cols.image-container:is(.narrow-6, .narrow-7, .narrow-8, .narrow-9):not(:has(> :not(.image-wrapper, .section-metadata))) > div { --section-span: inherit; }
 }
+
+/* ================================================================================================
+   The long-form title card + framed copy (the source's long-form-info pages: about, the
+   equivalency application). Moved here from the about theme (2026-11-30) so these render the same
+   on any landing page, no theme needed. Measured on the source (standards mode) at 375 / 768 /
+   1024 / 1280 / 1440 (migration-work/equivalency-application/frames.mjs, boxes.mjs).
+   ================================================================================================ */
+
+/* the title card (`Columns (media, display)`) opening the page: 60 / 60 / 68 / 84px under the header */
+body.landing-page main > .section:first-child:has(> .columns-wrapper > .columns.media.display) { padding-top: 60px; }
+
+/* the intro right under the title card (equivalency application): the source's Graphik Semibold
+   text component (bold runs → `semibold`; the face is set here — the synthesized-bold rule above
+   outranks the plain `strong.semibold` one) at normal tracking, its links lime and underlined (no
+   underline on hover; the source's one white link is standardised to lime); 58 / 54 / 58 / 63px
+   under the card (the text component's own 12px inset included) */
+body.landing-page main > .section:has(> .columns-wrapper > .columns.media.display):has(+ .section > .text-style-wrapper > .text-style.lead) { padding-bottom: 0; }
+
+body.landing-page main > .section:has(> .columns-wrapper > .columns.media.display) + .section:has(> .text-style-wrapper > .text-style.lead) { padding-block: 46px 0; }
+
+body.landing-page main > .section:has(> .columns-wrapper > .columns.media.display) + .section .text-style.lead :is(.text-style-content, strong.semibold) {
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
+  letter-spacing: normal;
+}
+
+body.landing-page main > .section:has(> .columns-wrapper > .columns.media.display) + .section .text-style.lead a:any-link,
+body.landing-page main > .section.bordered > .default-content-wrapper a:any-link {
+  color: var(--usta-lime);
+  text-decoration: underline;
+}
+
+body.landing-page main > .section:has(> .columns-wrapper > .columns.media.display) + .section .text-style.lead a:any-link:hover,
+body.landing-page main > .section.bordered > .default-content-wrapper a:any-link:hover { text-decoration: none; }
+
+@media (width >= 768px) {
+  body.landing-page main > .section:has(> .columns-wrapper > .columns.media.display) + .section:has(> .text-style-wrapper > .text-style.lead) { padding-top: 42px; }
+}
+
+@media (width >= 1024px) {
+  body.landing-page main > .section:first-child:has(> .columns-wrapper > .columns.media.display) { padding-top: 68px; }
+
+  body.landing-page main > .section:has(> .columns-wrapper > .columns.media.display) + .section:has(> .text-style-wrapper > .text-style.lead) { padding-top: 46px; }
+}
+
+@media (width >= 1280px) {
+  body.landing-page main > .section:first-child:has(> .columns-wrapper > .columns.media.display) { padding-top: 84px; }
+
+  body.landing-page main > .section:has(> .columns-wrapper > .columns.media.display) + .section:has(> .text-style-wrapper > .text-style.lead) { padding-top: 51px; }
+}
+
+/* `bordered` sections on landing pages = the source's white-bordered `container--padding--small` containers — 8px (12px
+   from 768) OUTSIDE the content edges, padding 12px 16px (12px from 768, 36px 12px from 1280),
+   12px apart and as far under the intro block (20 @1024, 36 @1280). Inside, the
+   heading component (12px 8px inset, 12px from 768) spans the box; the copy component sits on 10 of
+   12 columns (offset 1): Graphik Semibold 18/24, paragraphs touching, the h4 labels and the list
+   24px above and below (the list 18px below), the copy 24px under the heading. */
+body.landing-page main > .section.bordered.bordered {
+  width: calc(100% - 16px);
+  max-width: calc(1536px - 16px);
+  margin-block: 12px 0;
+  padding: 12px 16px;
+}
+
+body.landing-page main > .section.bordered > :is(.default-content-wrapper, .tabs-wrapper) {
+  padding: 12px 8px;
+}
+
+/* the application tabs right under the copy: 24px below it (the template's block gap off) */
+body.landing-page main > .section.bordered:has(> .default-content-wrapper + .tabs-wrapper) { --text-block-gap: 0px; }
+
+body.landing-page main > .section.bordered > .default-content-wrapper :is(p, h2, h3, h4, h5, h6, ul, ol) {
+  margin: 0 calc(100% / 12 + 2px);
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: normal;
+}
+
+/* (the heading's 24px padding below = the copy's distance under it — the h4 labels add their own
+   24px; padding, not a margin on the next element, so it also holds in the DA editor, where every
+   element sits in its own wrapper) */
+body.landing-page main > .section.bordered > .default-content-wrapper h2 {
+  margin: 0;
+  padding-bottom: 24px;
+  font-family: var(--heading-font-family);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+  text-align: center;
+}
+
+/* (an authored blank line keeps the copy column too) */
+body.landing-page main > .section.bordered > .default-content-wrapper p.blank { margin-inline: calc(100% / 12 + 2px); }
+
+body.landing-page main > .section.bordered > .default-content-wrapper h4 { margin-block: 24px; }
+
+body.landing-page main > .section.bordered > .default-content-wrapper ul { margin-block: 24px 18px; }
+
+body.landing-page main > .section.bordered > .default-content-wrapper ul li,
+body.landing-page main > .section.bordered > .default-content-wrapper ul li p {
+  margin: 0;
+  font: inherit;
+}
+
+@media (width >= 768px) {
+  body.landing-page main > .section.bordered.bordered {
+    width: calc(100% - 56px);
+    max-width: calc(1536px - 56px);
+    padding: 12px;
+  }
+
+  body.landing-page main > .section.bordered > :is(.default-content-wrapper, .tabs-wrapper) { padding: 12px; }
+
+  body.landing-page main > .section.bordered > .default-content-wrapper h2 { font-size: 40px; }
+}
+
+@media (width >= 1024px) {
+  body.landing-page main > .section.bordered.bordered {
+    width: calc(100% - 72px);
+    max-width: calc(1536px - 72px);
+    margin-top: 20px;
+  }
+}
+
+@media (width >= 1280px) {
+  body.landing-page main > .section.bordered.bordered {
+    width: calc(100% - 104px);
+    max-width: calc(1536px - 104px);
+    margin-top: 36px;
+    padding: 36px 12px;
+  }
+}

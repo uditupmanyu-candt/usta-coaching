@@ -652,9 +652,12 @@ main > .section.center > .default-content-wrapper {
 
 /* loose (default-content) images inside a section — e.g. the Success Stories
    headshot authored as a bare picture — are centered and size-capped so they
-   don't blow up to full width. Block-owned images set their own sizing. */
+   don't blow up to full width. Block-owned images set their own sizing. (The third selector is
+   the DA quick-edit twin: there each paragraph sits in its own `.prosemirror-editor` box, which
+   never exists on the published page.) */
 main > .section > div > picture img,
-main > .section > div > p > picture img {
+main > .section > div > p > picture img,
+main > .section > div > .prosemirror-editor p > picture img {
   display: block;
   max-width: 360px;
   height: auto;
@@ -697,6 +700,19 @@ main > .section.bordered.bordered {
   padding: 8px;
   border: 1px solid #fff;
   border-radius: 20px;
+}
+
+/* the frame replaces the section's own padding (the usual gap between sections) with its inner
+   8px, so two framed sections in a row would touch: the default gap between them, the source's
+   12px (20px from 1024, 36px from 1280) between its white-framed containers */
+main > .section.bordered.bordered + .section.bordered.bordered { margin-top: 12px; }
+
+@media (width >= 1024px) {
+  main > .section.bordered.bordered + .section.bordered.bordered { margin-top: 20px; }
+}
+
+@media (width >= 1280px) {
+  main > .section.bordered.bordered + .section.bordered.bordered { margin-top: 36px; }
 }
 
 /* inner wrappers span the full frame width (no second centered gutter) */
@@ -806,14 +822,25 @@ main > .section.intro-text > .default-content-wrapper strong {
   font-family: "Graphik Regular Synth", "Graphik Regular Fallback", tahoma, arial, sans-serif;
 }
 
-/* one blank line between and after paragraphs (source empty <p>) */
-main > .section.intro-text > .default-content-wrapper p + p {
+/* one blank line between and after paragraphs (source empty <p>): a paragraph followed by a
+   paragraph keeps 1.2em below it (= the former `p + p` top margin), and the last paragraph too.
+   The `.prosemirror-editor` selectors are the DA quick-edit twins: there every paragraph sits in
+   its own editor box (never on the published page), so siblings / last-child are tested on the
+   boxes. */
+/* stylelint-disable no-descending-specificity */
+main > .section.intro-text > .default-content-wrapper p:has(+ p) {
+  margin-bottom: 1.2em;
+}
+
+main > .section.intro-text > .default-content-wrapper .prosemirror-editor:has(p) + .prosemirror-editor p {
   margin-top: 1.2em;
 }
 
-main > .section.intro-text > .default-content-wrapper p:last-child {
+main > .section.intro-text > .default-content-wrapper p:last-child,
+main > .section.intro-text > .default-content-wrapper .prosemirror-editor:last-child p {
   margin-bottom: 1.2em;
 }
+/* stylelint-enable no-descending-specificity */
 
 @media (width >= 1024px) {
   main > .section.intro-text > .default-content-wrapper h1 {
@@ -920,7 +947,10 @@ main > .section.inset-px:not(.narrow-cols, .cards-container) > div:not(.full-wid
      landscape-3  1.25    / 1.5   (768) / 2    (1280)
      portrait     1.247   / 0.667 (768) / 0.689 (1024) / 0.834 (1280)
      portrait-2   1.279   / 0.5   (768) / 0.734 (1024) / 0.952 (1280)
-   Sample: drafts/block-samples/image-crop. */
+   Sample: drafts/block-samples/image-crop.
+   (no-descending-specificity is off for the next three rules: they style BLOCK images, which the
+   loose-image rule above — incl. its DA quick-edit twin — never matches) */
+/* stylelint-disable no-descending-specificity */
 main .block:is(.landscape, .landscape-2, .landscape-3, .portrait, .portrait-2) img {
   aspect-ratio: var(--image-crop);
   object-fit: cover;
@@ -934,6 +964,7 @@ main .block.image-center img {
 main .block.image-bottom img {
   object-position: center bottom;
 }
+/* stylelint-enable no-descending-specificity */
 
 main .block.landscape { --image-crop: 1.247; }
 main .block.landscape-2 { --image-crop: 1.302; }

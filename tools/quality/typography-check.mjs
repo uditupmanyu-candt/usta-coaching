@@ -77,9 +77,12 @@ function measure(tags) {
       // text--font-size--64px-28px / 80px-32px headings: 28→40→56→64px and
       // 32→40→56→80px by design), and the costs-table section (the heading of a
       // Cards (comparison) section is the table's own source title: USTA Sans
-      // 32→36→40→44px, line-height 1.2 — verified per section, landing-page.css).
+      // 32→36→40→44px, line-height 1.2 — verified per section, landing-page.css), and
+      // the landing template's framed copy boxes (`bordered` — equivalency application: the
+      // source's 40px-32px box headings over Graphik Semibold copy — verified per box against
+      // the source, templates/landing-page/landing-page.css).
       return r.width > 0 && r.height > 0 && e.textContent.trim()
-        && !e.closest('.block, .intro-statement, body.news-article main > .section.bordered, main > .section:is(.heading-64, .heading-80), main > .section:has(> .cards-wrapper > .cards.comparison)');
+        && !e.closest('.block, .intro-statement, body.news-article main > .section.bordered, body.landing-page main > .section.bordered, main > .section:is(.heading-64, .heading-80), main > .section:has(> .cards-wrapper > .cards.comparison)');
     });
     if (!el) continue;
     const cs = getComputedStyle(el);

@@ -224,6 +224,12 @@ const SAMPLES = {
     intro: 'The email-lead unsubscribe page (<code>unsubscribe</code>; key | value rows, labels case-insensitive: <code>Unsubscribed title</code> / <code>subtitle</code> / <code>button</code> / <code>message</code>, <code>Subscribed title</code> / <code>subtitle</code> / <code>button</code> / <code>message</code>, <code>Error message</code>, <code>Service</code> = the leads API, https only). Opened from a subscription email with <code>?leadId=…&amp;origin=…</code> it unsubscribes the lead on load (POST <em>Service</em>/unsubscribe) and shows the <strong>Unsubscribed</strong> state (centred USTA Sans title, green panel with the subtitle and the button, the message below); the button resubscribes (PUT <em>Service</em>/resubscribe) and shows the <strong>Subscribed</strong> state, whose button unsubscribes again. Without a leadId, or when a request fails, only the <strong>Error message</strong> shows — as on this sample page. In the messages, <code>(leadId)</code> (text or link) is replaced by the leadId (e.g. the UPDATE MY INTERESTS link). Opening this page with a <code>leadId</code> calls the real service.',
     examples: [{ anchor: 'Something went wrong, please try again.', pick: 'Unsubscribe' }],
   },
+  'columns-media-display': {
+    page: AB,
+    title: 'Columns (Media, Display, Portrait-2)',
+    intro: 'The long-form title card (<code>columns (media, display)</code>, here with the <code>portrait-2</code> crop; same authoring as <code>columns (media)</code>: the card cell — an H1, optionally a paragraph — | the photo). The title is the source\'s USTA Sans display text component, centred, 32 → 40 (1024) → 64px (1280), line-height 1, on 7 of 12 columns on phones and 10 of 12 from 768 — or the whole card when the card holds only the title (equivalency application). The copy is Graphik 16 → 18 → 24px, line-height 1.2, −0.03em. White card, padding 12px 16px on phones (66px below), 12px from 768, 36px 12px from 1280; from 768 the title / copy sit at the card bottom; the row sits 8px (12px from 768) past the content edges. As the page\'s first section it sits 60 / 60 / 68 / 84px under the header (landing template). The landing importer sets <code>display</code> when the card title is on the source\'s USTA Sans face. Source: about "ABOUT USTA COACHING".',
+    examples: [{ anchor: 'ABOUT USTA COACHING' }],
+  },
   'hero-content-centered': {
     page: IS,
     title: 'Hero (Content, Title, Centered)',

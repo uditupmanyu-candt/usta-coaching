@@ -49,6 +49,15 @@ const SAMPLES = {
       { anchor: 'USTA Coaching’s 44 Education Centers, located across the United States and Puerto Rico, provide high-quality, in-person workshops and certification programming led by the industry’s most experienced professional coach developers.', label: 'The education-center-locations intro' },
     ],
   },
+  'bordered-landing': {
+    page: 'usta-coaching-equivalency-application',
+    title: 'Section style: bordered (landing pages)',
+    intro: 'The source\'s white-framed copy box (<code>container--padding--small</code> + <code>container--border--white</code>, rounded) as Section Metadata <code>Style: bordered</code>; the landing importer sets it and keeps the whole box — heading, copy and any block (e.g. the application <code>Tabs</code>) — in ONE section. On landing pages the frame sits 8px (12px from 768) outside the content edges, 1px white, radius 20, padding 12px 16px → 12px (768) → 36px 12px (1280); framed sections are 12 / 12 / 20 / 36px apart (the default gap between two framed sections everywhere). Inside: the heading spans the box, centred USTA Sans 32 → 40px; the copy sits on 10 of 12 columns, Graphik Semibold 18/24, paragraphs touching, h4 labels and lists 24px above and below (lists 18px below), 24px under the heading; links lime, underlined. Add <code>center</code> to centre the copy too. (News articles style <code>bordered</code> in their own template.) Below: the equivalency application "BEFORE YOU APPLY" box as imported, then the same section without the style.',
+    toggle: 'bordered',
+    examples: [
+      { anchor: 'BEFORE YOU APPLY', label: 'The equivalency application "BEFORE YOU APPLY" box' },
+    ],
+  },
   'heading-80': {
     page: 'learning-pathway',
     title: 'Section style: heading-80',

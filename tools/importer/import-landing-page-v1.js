@@ -32,7 +32,7 @@ const BASE = 'https://www.ustacoaching.com';
 
 /* page themes (CSS-only variations, themes/<name>/) by page path without the locale.
    course-catalog: the courses intro's own rhythm + type, and phone / wide image pairs */
-const PAGE_THEMES = { '/home/courses': 'course-catalog', '/home/news': 'news-listing', '/home/news/search-results': 'news-search', '/maintenance-page': 'maintenance', '/home/about': 'about', '/home/membership-benefits/coaching-membership-terms-and-conditions': 'terms' };
+const PAGE_THEMES = { '/home/courses': 'course-catalog', '/home/news': 'news-listing', '/home/news/search-results': 'news-search', '/maintenance-page': 'maintenance', '/home/about': 'about','/home/membership-benefits/coaching-membership-terms-and-conditions': 'terms' };
 const themeOf = (pagePath) => PAGE_THEMES[pagePath.replace(/^\/(en|es)(?=\/)/, '')] || '';
 /* themes whose pages keep a phone-only image as the `Image` block's mobile row */
 const IMAGE_PAIR_THEMES = ['course-catalog'];
@@ -198,12 +198,14 @@ function textEls(c, document, { headingLevel, plain, titleIntro } = {}) {
   // (`plain`: text inside a block cell stays plain paragraphs — a block can't nest a block)
   if (style && !plain && !isUstaSans(c) && !headingLevel && out.length && out.every((k) => k.tagName === 'P')) {
     const opts = [style, ...(/cmp-text--alignment-center/.test(c.className) ? ['center'] : [])];
-    // (an intro under a page title on the source's 80px-32px preset — flag-profile: the
-    // source's Graphik Semibold face (`text--font-family--graphic-semibold`) → one bold run
-    // per paragraph (landing-page.js marks a whole-paragraph run `semibold`))
-    if (titleIntro && /text--font-family--graphic-semibold/.test(c.className)) {
+    // (an intro on the source's Graphik Semibold face (`text--font-family--graphic-semibold`):
+    // flag-profile under its 80px title, the equivalency application under its title card →
+    // one bold run per paragraph (landing-page.js marks a whole-paragraph run `semibold`))
+    if (/text--font-family--graphic-semibold/.test(c.className)) {
       // (a kept blank line stays a plain blank paragraph)
-      out.forEach((k) => { if (!k.textContent.replace(/\u200b/g, '').trim()) return; const b = el(document, 'strong'); b.append(...k.childNodes); k.append(b); });
+      // (a paragraph already set as one bold run \u2014 results pathway intros \u2014 stays as it is)
+      const allBold = (k) => k.children.length === 1 && k.firstElementChild.matches('strong, b') && norm(k.firstElementChild.textContent) === norm(k.textContent);
+      out.forEach((k) => { if (!k.textContent.replace(/\u200b/g, '').trim() || allBold(k)) return; const b = el(document, 'strong'); b.append(...k.childNodes); k.append(b); });
     }
     return [block(document, `Text Style (${opts.join(', ')})`, [[out]])];
   }
@@ -314,7 +316,17 @@ const quoteCards = (s) => {
   return [...s.querySelectorAll('.container--border--gray')].filter((c) => c.querySelector('i, em') && !c.querySelector('.container--border--gray'));
 };
 /* Formstack form name (source embed iframe) → the EDS form sheet in DA */
-const FORMSTACK_SHEETS = { flag_coach_profile: '/forms/flag-form.json' };
+const FORMSTACK_SHEETS = {
+  flag_coach_profile: '/forms/flag-form.json',
+  // learning-pathway/usta-coaching-equivalency-application (the two tabs of Tabs (application))
+  usta_coaching_education_equivalency_application: '/forms/education-equivalency.json',
+  usta_coaching_industry_experience_application: '/forms/industry-experience.json',
+};
+/* the DA form sheet of a component holding a Formstack embed (null if none / unknown) */
+const formstackSheet = (c) => {
+  const f = c.querySelector('.cmp-embed .formstack iframe[src*="formstack.com/forms/"]');
+  return f ? FORMSTACK_SHEETS[(f.getAttribute('src').match(/\/forms\/([\w-]+)/) || [])[1]] || null : null;
+};
 /* coachtennis package tier: a white-outlined container with a 56px price text and a CTA */
 const isPackageTier = (c) => isContainer(c) && /container--border--white/.test(c.className)
   && components(c).some((t) => isText(t) && fontSize(t) === 56) && components(c).some(isButton);
@@ -487,6 +499,19 @@ function emitTabs(s, { document, pagePath }) {
   const leadNodes = toNodes(lead);
   const labels = [...tabsEl.querySelectorAll('.cmp-tabs__tab')].map((t) => norm(t.textContent));
   const centred = lead.some((c) => isText(c) && cls(c, 'cmp-text--alignment-center'));
+  // every tab panel is ONE known Formstack form (equivalency application) → the existing
+  // `Tabs (application)` block, label | form-sheet link per tab, after the lead copy (tabs.js
+  // turns a panel holding only a /forms/*.json link into `Form (application)`)
+  const panels = [...tabsEl.querySelectorAll('.cmp-tabs__tabpanel')];
+  if (panels.length && panels.every((p) => formstackSheet(p) && !norm(p.textContent))) {
+    const rows = panels.map((p, i) => {
+      const a = el(document, 'a'); a.href = formstackSheet(p); a.textContent = formstackSheet(p);
+      return [labels[i] || `Application ${i + 1}`, a];
+    });
+    const res = [{ name: 'tabs-application', nodes: [...leadNodes, block(document, 'Tabs (application)', rows)], styles: centred ? ['center'] : [] }];
+    if (trail.length) res.push({ name: 'default', nodes: toNodes(trail), styles: trail.some((c) => isText(c) && cls(c, 'cmp-text--alignment-center')) ? ['center'] : [] });
+    return res;
+  }
   const out = [{ name: 'toc', nodes: [...leadNodes, block(document, 'Toc', labels.map((l) => [l, slugOf(l)]))], styles: centred ? ['center'] : [] }];
   [...tabsEl.querySelectorAll('.cmp-tabs__tabpanel')].forEach((panel, i) => {
     const list = comps(panel);
@@ -554,6 +579,10 @@ function emitSection(s, { document, pagePath }) {
     const list = components(wrap);
     wrap = list.length === 1 && isContainer(list[0]) ? list[0] : null;
   }
+  // a white-framed copy box (`container--padding--small` + `container--border--white` + rounded
+  // corners; equivalency application) → ONE `bordered` section: its heading is not split off
+  // (the frame holds heading, copy and blocks together), and its copy decides the centring
+  const framed = !!padded && /\bcontainer--padding--small\b/.test(padded.className) && /\bcontainer--border--white\b/.test(padded.className) && /container--border-radius--/.test(padded.className);
   const insetPx = Number(((padded && padded.className.match(/\bcontainer--padding--\d+px-(\d+)px\b/)) || [])[1] || 0);
   const inset = insetPx >= 1 && insetPx <= 64 ? [`inset-${insetPx}`] : [];
   // (the `container--padding--small` preset around a promo section and the wrapper's 8 / 12px
@@ -571,7 +600,7 @@ function emitSection(s, { document, pagePath }) {
   };
   // (an empty separator above the heading — results pages — doesn't end the lead)
   // (a hero panel keeps its centred heading: the heading is the hero's own — workshops)
-  if (!(isBgPanel(s) && deep(s).some(isButton)) && !isDefaultHero(s)) {
+  if (!framed && !(isBgPanel(s) && deep(s).some(isButton)) && !isDefaultHero(s)) {
     for (const c of comps(s)) { if (!lead.length && kind(c) === 'separator') continue; if (isText(c) && centredLead(c)) lead.push(c); else break; }
   }
   const rest = comps(s).filter((c) => !lead.includes(c) && kind(c) !== 'separator');
@@ -588,7 +617,13 @@ function emitSection(s, { document, pagePath }) {
     out.push({ name: 'heading', nodes, styles });
   }
   // tabs: the lead copy + a Toc block, then one section per tab
-  if (s.querySelector('.cmp-tabs')) return [...out, ...emitTabs(s, { document, pagePath }).map((p) => ({ ...p, styles: [...p.styles, ...inset] }))];
+  if (s.querySelector('.cmp-tabs')) {
+    const tabParts = emitTabs(s, { document, pagePath });
+    // a framed box (equivalency "READY TO APPLY?": heading, copy and the application tabs) stays
+    // ONE bordered section
+    if (framed && tabParts.length === 1) return [{ ...tabParts[0], styles: ['bordered', ...inset] }];
+    return [...out, ...tabParts.map((p) => ({ ...p, styles: [...p.styles, ...inset] }))];
+  }
   const k = KINDS.find((kd) => { try { return kd.match(s); } catch (e) { return false; } });
   // centred copy (source text component `cmp-text--alignment-center`) → center
   // (a display USTA Sans heading has no alignment class — the site CSS centres it — so a
@@ -601,7 +636,11 @@ function emitSection(s, { document, pagePath }) {
   // straight in the page grid (no section container) whose own first text renders LEFT on
   // the source (onLoad `data-align`): terms — the legal body under the centred title)
   const ownLeft = s.hasAttribute('data-loose-run') && !!firstText && /^(left|start)$/.test(firstText.getAttribute('data-align') || '');
-  const centred = (!!firstText && cls(firstText, 'cmp-text--alignment-center'))
+  // (a framed box: its first COPY component decides — the frame's centred display heading is
+  // centred by the theme / template either way)
+  const framedCopy = framed && deepTexts.find((c) => !isUstaSans(c));
+  const centred = framed ? !!framedCopy && cls(framedCopy, 'cmp-text--alignment-center')
+    : (!!firstText && cls(firstText, 'cmp-text--alignment-center'))
     || (!ownLeft && out.length && out[0].styles.includes('center') && !out[0].styles.includes('narrow-12'));
   // (read before the kind's emit moves the copy out)
   const firstCopy = comps(s).find((c) => isText(c) && norm(c.textContent));
@@ -645,6 +684,10 @@ function emitSection(s, { document, pagePath }) {
     styles.push('inset-12');
     if (out.length && out[0].name === 'heading') out[0].styles.push('inset-12');
   }
+  // … and that preset with a white outline + rounded corners (`container--border--white`,
+  // equivalency application: the white-framed copy boxes) → the global `bordered` section style
+  // (1px white outline, 20px radius, 8px padding); a heading split off it joins the frame
+  if (!k && framed) styles.push('bordered');
   // (a kind never joins the narrow heading section split off its own section above — that
   // heading section introduces it instead: membership-benefits "CHOOSE YOUR COACHING PACKAGE")
   const join = !!k && !out.length && (typeof k.joinPrevious === 'function' ? k.joinPrevious(s) : !!k.joinPrevious);
@@ -1076,10 +1119,11 @@ const KINDS = [
     // it as default content + `Form` pointing at the form's DA sheet (the EDS form engine renders
     // the sheet; the Formstack form name → sheet path below). Unknown forms stay unmatched.
     name: 'formstack-form',
-    match: (s) => { const f = s.querySelector('.cmp-embed .formstack iframe[src*="formstack.com/forms/"]'); return !!f && !!FORMSTACK_SHEETS[(f.getAttribute('src').match(/\/forms\/([\w-]+)/) || [])[1]]; },
+    // (a Formstack embed inside a tabs component is handled by the tabs kind)
+    match: (s) => !s.querySelector('.cmp-tabs') && !!formstackSheet(s),
     emit: (s, { document, pagePath }) => {
-      const name = s.querySelector('.cmp-embed .formstack iframe').getAttribute('src').match(/\/forms\/([\w-]+)/)[1];
-      const a = el(document, 'a'); a.href = FORMSTACK_SHEETS[name]; a.textContent = FORMSTACK_SHEETS[name];
+      const sheet = formstackSheet(s);
+      const a = el(document, 'a'); a.href = sheet; a.textContent = sheet;
       return [...defaultContent(s, document, pagePath), block(document, 'Form', [[a]])];
     },
   },
@@ -1602,7 +1646,12 @@ const KINDS = [
       });
       // the photo's aspect-ratio preset → the global image crop option (about: portrait-2)
       const crop = cropOptions(comps(s).find(isImage));
-      return [block(document, crop.length ? `Columns (media, ${crop.join(', ')})` : 'Columns (media)', [cells])];
+      // a card titled by the source's USTA Sans display text component (about, equivalency
+      // application: the long-form title card) → `display`
+      const card = comps(s).find((c) => isContainer(c));
+      const firstText = card && deep(card).find((t) => isText(t) && norm(t.textContent));
+      const opts = [...(firstText && isUstaSans(firstText) ? ['display'] : []), ...crop];
+      return [block(document, opts.length ? `Columns (media, ${opts.join(', ')})` : 'Columns (media)', [cells])];
     },
   },
   {
