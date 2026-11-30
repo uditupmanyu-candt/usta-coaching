@@ -7016,3 +7016,28 @@ section variant for "READY TO APPLY?"; why no gap between sections. Answers + ch
   (equivalency-application/da-links-test.mjs): DA-style links → both tabs render their forms (20 / 16 fields), local
   links unchanged; the old tabs.js with DA links reproduces the report. Code change only — content untouched; the fix
   reaches both sites once the code is pushed / synced.
+
+### 2026-11-30 — page metadata `Footer Form` (switch the footer's "GET ON THE LIST." form off per page; user request)
+The customer: the lead form is not part of the source footer — it is a page component on SOME pages. It stays in the EDS
+footer (most pages show it), and a page can now turn it off.
+- **blocks/footer/footer.js:** page metadata `Footer Form` = `false` (also off / no / hide / hidden / none / 0, any case) →
+  the footer drops the form before any form JS / CSS / sheet loads; no row or any other value → shown (default).
+  Tested on about: none / true → shown (form.css, form.js, subscribe.json load); false / Off → gone, nothing loads,
+  footer links unchanged, no errors.
+- **Importers set it** where the source page has no lead form (`.aem-leads` / `v-leads`, read before clean-up):
+  import-landing-page-v1.js (`hasLeadForm`, also used by news-listing), import-news-article-v1.js; the results importer
+  records the form (`data-lead-form`) before removing it, so the 6 results pages keep it (byte-identical).
+- Source scan (live): form on home, workshops, about, membership-benefits, courses, learning-pathway (`--modal`),
+  coaching-community, coachtennis, settings/lead-interests, results ×6; NOT on education-center-locations, about/faqs,
+  membership terms, Gallagher ×4, equivalency application, account/flag-profile, settings/unsubscribe, news index +
+  search results, coach-mentorship, inclusion-summit, coaching-workshops, fellowship, maintenance-page, news articles.
+- **Local content:** `Footer Form | false` added to the Metadata block of those **77 pages** (17 landing / utility /
+  Gallagher, news index + search, 60 news articles) at the importer's row position — each page = its last synced version
+  + only that row (verified against content-sync.json hashes); the fresh imports match the 54 news / 13 landing pages
+  that matched before. Rendering: flagged pages show no form, home / courses / results keep it. Not in DA yet.
+- Backup: tools/importer/backups/footer-form-2026-11-30/.
+- 2026-11-30 (user): the key is renamed **`Footer Form` → `Subscribe Form`** (page metadata `subscribe-form`):
+  blocks/footer/footer.js, import-landing-page-v1.js, import-news-article-v1.js (+ the results importer comment), all 8
+  importer bundles rebuilt, and the 77 local pages' row renamed (no `Footer Form` left in content). Verified: fresh imports
+  write `Subscribe Form | false` (coach-mentorship, a news article) and nothing on courses; rendering as before (form on
+  home / courses / results, off on the 77 pages). Backup folder updated. Authoring: Metadata row `Subscribe Form | false`.

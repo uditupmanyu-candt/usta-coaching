@@ -1,4 +1,4 @@
-import { loadCSS } from '../../scripts/aem.js';
+import { loadCSS, getMetadata } from '../../scripts/aem.js';
 
 /**
  * The active locale, derived from the page URL (/en/ vs /es/). Any page whose
@@ -51,6 +51,16 @@ function decorateExternalLinks(scope) {
 }
 
 /**
+ * Whether the page shows the footer's form ("GET ON THE LIST."). On by default; a page turns
+ * it off with page metadata `Subscribe Form` = false (also off / no / hide / none / 0, any case).
+ * @returns {boolean} true when the footer form should render
+ */
+function footerFormEnabled() {
+  const value = getMetadata('subscribe-form').trim().toLowerCase();
+  return !['false', 'off', 'no', 'hide', 'hidden', 'none', '0'].includes(value);
+}
+
+/**
  * loads and decorates the footer.
  * @param {Element} block The footer block element
  */
@@ -68,7 +78,13 @@ export default async function decorate(block) {
   // block (not its whole section: authors may put it in the same section as the
   // logo), then drop any section left empty so the positional brand/links/social
   // mapping below still lines up. It renders above the footer content.
-  const formBlock = fragment.querySelector('.form');
+  // A page can switch the form off (page metadata `Subscribe Form: false`): it is then dropped
+  // before any form code / CSS loads.
+  let formBlock = fragment.querySelector('.form');
+  if (formBlock && !footerFormEnabled()) {
+    formBlock.remove();
+    formBlock = null;
+  }
   if (formBlock) {
     formBlock.remove();
     try {

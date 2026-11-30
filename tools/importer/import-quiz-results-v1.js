@@ -168,6 +168,8 @@ export default {
     const { document } = payload;
     // the lead form is the site footer's subscribe form; the Package Required pop-up is
     // a hidden modal — neither is page content
+    // (the page DOES show it — recorded before it is removed, for the `Subscribe Form` metadata)
+    if (document.querySelector('.aem-leads, v-leads, .v-leads')) document.body.setAttribute('data-lead-form', '');
     document.querySelectorAll('v-leads, .v-leads').forEach((v) => { const c = v.closest('.container'); if (c) c.remove(); });
     // School: the small-icon cards ("why provide tennis") + their Join button share a source
     // section with the photo cards — make them their own section (after it)

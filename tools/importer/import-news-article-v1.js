@@ -86,7 +86,11 @@ function spacer(document, px, variant) {
   });
 }
 
-function metadata(document, frame, url) {
+/* the source page shows the "GET ON THE LIST." lead form (`aem-leads`) — EDS renders that form in
+   the footer, on by default; a page without it gets `Subscribe Form: false` (blocks/footer/footer.js) */
+const hasLeadForm = (document) => !!document.querySelector('.aem-leads, v-leads, .v-leads');
+
+function metadata(document, frame, url, leadForm = true) {
   const meta = (sel) => document.querySelector(sel)?.getAttribute('content') || '';
   const crumb = document.querySelector('.cmp-breadcrumb__item--active');
   const cells = {
@@ -103,6 +107,7 @@ function metadata(document, frame, url) {
     cells.Image = img;
   }
   if (crumb) cells['Breadcrumb Title'] = crumb.textContent.trim();
+  if (!leadForm) cells['Subscribe Form'] = 'false';
   // page properties the article never renders (news index → dashboards)
   const article = articleOf(url);
   if (article) {
@@ -437,6 +442,8 @@ export default {
     const { document, params } = payload;
     const url = params.originalURL;
     const main = document.body;
+    // (read before any clean-up: the lead form is dropped from the article content)
+    const leadForm = hasLeadForm(document);
 
     cleanupTransformer('beforeTransform', main, payload);
     // desktop-hidden responsive duplicates (import viewport is desktop)
@@ -504,7 +511,7 @@ export default {
       if (featuredParser(featured, { document })) out.append(document.createElement('hr'), holder);
     }
 
-    out.append(metadata(document, frame, url));
+    out.append(metadata(document, frame, url, leadForm));
     // AEM DAM documents (PDFs) → absolute source URL here (a site-relative /content/dam/…
     // link 404s on EDS and the editor Sync rejects the page); the finalize step
     // tools/assets/fetch-docs.mjs then downloads each into the site's docs folder and points
