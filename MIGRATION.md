@@ -8665,3 +8665,263 @@ a preview mode on `/.da/library/*` pages (read from main--foundation-com--usta-d
   cards media / stacked / text / news / course, most columns, all heroes, info banner, text-style, split video, …;
   axe colour-contrast alone only caught 6 — it skips text near images). Reverted; foundation's white page, frames and
   name tabs are kept, the coaching black stays inside each frame.
+
+### 2026-12-01 — ANALYSIS: signed-in forms + wizards (account area) — source contract and proposed EDS architecture (nothing built)
+Inputs: the client walkthrough notes (account, edit-profile, quiz / onboarding wizard, my-schools, billing / renewal; data
+goes from the browser straight to USTA APIs with the user's token, never to AEM; never create test accounts on PROD —
+Baseline sign-ups ship a physical kit) + the SERVER HTML of the source account pages, which carries every form definition even
+signed out (copies: `migration-work/account-forms/source-html/`, 10 pages; only GETs, nothing submitted).
+**Source contract = ONE authored AEM component, `v-form-container`**, attributes per form:
+`get-endpoint` + `populate-method` (prefill, e.g. `/profile/me`, `/profile/me/account`, `/profile/lightweight`),
+`submit-endpoint` + `submit-method` (post / put), `:additional-payload-mapping` (values from a client store, e.g.
+`searchData.id → schoolRegistry.id`), `:error-map` (API error code → message), `is-post-submit-redirection` +
+`post-submit-redirect-page`, `is-open-modal-on-success` + `modal-on-success-id`, `init-array-elements`. Fields:
+`v-form-text | textarea | date | dropdown | option-group (radioGroup / checkboxGroup) | button` with `element-name` = the API
+field path (dot notation: `shippingAddress.zip`), `is-required`, `is-readonly`, `pattern-type` (zipCodeUS, physicalAddress),
+`max-length` / `min-value` / `max-value` + messages, `tooltip-message`, options from `source` = static | datasource
+(`/usta/acs-list.us-states.json`) | referenceEndpoint (`/school/team/role`) | `is-fill-with-years`. Conditions:
+`v-form-conditional-block :conditions=[{element, type (= | isEmptyV2 …), value}] logical-operator`. Custom widgets:
+form-search (school / partner search → read-only selection, depends on State), facility-search + facility, photo-upload
+(`/profile/me/picture`, 500 KB, crop), address-check (suggestion modal), terms-checkbox (scroll to enable), pro-number
+(RSPA / PTR with error-map), profile-visibility + listing-eligibility (age 18+, Safe Play, linked facility), badges,
+completed-courses. **Wizard / quiz / onboarding are code-driven** (`v-wizard`, `v-quiz`, `v-onboarding`): AEM authors only
+labels, error maps, the quiz question labels (`:key-values-map` by code: COACH_STATUS, COACH_ROLE, COURT_TIME …) and the
+result code → `/results/*` URL map; steps, API calls (pii, shipping-address, business-info, referral, Stripe) are in the bundle.
+**Blocker found:** the source exchanges the IdP code / refreshes tokens through AEM servlets (`/etc/usta/idpcoderesponse…`,
+`/etc/usta/getrefreshtoken.secure.coaching.json`) — EDS needs a USTA-approved sign-in for its hosts (public-client PKCE on
+account.usta.com, or a small token service) + CORS on services.ustacoaching.com / services.usta.com before any signed-in form works.
+**Proposed (for decision):** extend the existing DA-sheet Form engine — it already has the doc rule engine (Visible / Value
+Expression) and `Custom Type` components: (1) form-level settings (prefill / submit endpoint + method, redirect, success modal,
+error map) per form; (2) Name = API field path, nested payload + prefill; (3) Visible Expression replaces conditional blocks;
+(4) an Options Source column (DA sheet or API endpoint); (5) one custom component per source widget; (6) a shared
+`scripts/usta-api.js` (base URL per site — coaching-dev → USTA lower env, coaching-com → PROD — Bearer token, error codes);
+(7) a `wizard` component (fieldset steps, Back / Next, per-step validation / save, step dots) opened in a modal fragment for
+Join / quiz / onboarding; (8) page access + package gating from the 2026-11-16 plan. Alternative: link out to the existing
+account area (cheaper; no rebuild). Open: sign-in mechanism, API docs + lower-env URLs + test accounts, scope A / B, payment.
+
+### 2026-12-01 (later) — NEW form `wizard` component + two sample wizards (drafts/meet; local only)
+Prototype for the signed-in wizards (user request: "build sample Wizard forms under drafts/meet"). Login credentials
+offered in chat were declined (never used / stored) — the samples use the source's public config + screenshots.
+- **`blocks/form/components/wizard/`** (registered in mappings.js), sheet `Custom Type: wizard` on a fieldset; its child
+  fieldsets are the steps (Label = title, Description = sub-line); the submit row inside the wizard replaces Next on the
+  last step. Wizard-row columns `Step Label` / `Back Label` / `Next Label` / `Step Error Message` (no hard-coded copy;
+  source wording only as fallback). "QUESTION n / N" counter, square step dots (aria-hidden), ← Back / Next →,
+  per-step validation (inline errors + focus on the first invalid), the caption + aria-disabled Next while the step is
+  incomplete, Enter in a text field = Next (never submits early), focus to the step title on change. Steps hidden by a
+  Visible / Visible Expression rule are skipped AND `disabled` (not validated, not submitted); counter / dots count the
+  visible steps. Fields sit in a `.wizard-step-body` grid (a rendered legend can't be a grid item); Column Span
+  2 / 3 / 6 / 12 from 1024. Styles `wizard-choices` (answer cards, group legend visually hidden), `wizard-tiles`,
+  `wizard-required`, `wizard-note`. CSS prefix `main .form.block form .wizard.panel-wrapper` — one step above
+  subscribe.css's `.form.block form .field-wrapper` (white text), so no load-order dependence; ink set explicitly
+  (each step is itself a field-wrapper).
+- **Engine fixes (shared, safe for the 9 live sheets — none uses rules, line breaks or empty options):**
+  (1) `rules-doc/RuleEngine.js` `groupAndNameRules`: rules depending on a radio / checkbox GROUP never ran (inputs carry
+  per-option ids + `${id}_${name}` names) and name-based expressions (`coachStatus = "X"`) missed camelCase fields — the
+  group value is now stored under its sheet Name and its rules (by id or name) run. Needed for every Phase 2 conditional
+  field (e.g. sexualOrientation = DIFFERENT_TERM). (2) `transform.js handleMultiValues`: a cell with line breaks = one
+  option per line (labels may hold commas: "Nope, not a coach, but…"); empty entries dropped. Comma lists unchanged.
+- **Samples:** `tools/forms/wizard-samples.mjs` → `content/drafts/meet/forms/{quiz-sample,join-wizard-sample}.json`
+  (DA-sheet JSON; upload as sheets to use from DA) → pages `drafts/meet/wizard/{quiz,join}` (`Subscribe Form: false`,
+  noindex). Quiz = the source v-quiz copy (4 questions; Q2 / Q3 switch to the "not a coach yet" alternativeLabel wording
+  via Visible Expression on Q1). Join = step 1 Personal Information (name / DOB read-only placeholders — prefilled from
+  the profile API in Phase 2), step 2 optional business info; step 3 unknown (no screenshot yet).
+- **Not yet:** submission (Submit still targets the Adobe Forms service — never clicked in tests; Phase 2 = form-level
+  endpoint + USTA token), quiz result routing (quiz API → /results/*), opening in a modal / auto-open on login, prefill,
+  option grouping in Q2 (School Coach Stars / Parents and Volunteer Heroes / Professional Coaches captions). Source quirk
+  kept: PROFESSIONAL_SELF_EMPLOYED / _CLUB_EMPLOYED labels look swapped in the source config — confirm with USTA.
+  Payload keys are the engine's `${id}_${name}` for groups — map to the API path (Name) when wiring submission.
+- Verified (preview browser): quiz full path both branches, Back restores wording, Submit only on the last step,
+  hidden-step fields absent from FormData; Join required / pattern errors, Enter, optional step 2. Regression: lead-
+  interests, flag-profile, gallagher-pro-plus, equivalency (20 / 16 fields), home footer render, no script errors.
+  Gate: lint 0 errors (8 old warnings) · breakpoints ✓ · overflow 0 at 360 / 768 / 1024 / 1280 / 1920 (both) · axe 0
+  violations (quiz step 1, step 2 with errors, join with errors @1440, join @375) — `check:overflow` / `test:a11y` CLIs
+  can't launch here (headless shell missing), run in the preview browser instead. Screenshots
+  migration-work/account-forms/{quiz,join}-{1440,375}.jpeg. Local only — nothing uploaded to DA, previewed or published.
+
+### 2026-12-01 (later) — INVENTORY: every wizard / multi-step form + pop-up on the source (from the public Vue bundle)
+Read-only: the account pages' server HTML (`migration-work/account-forms/source-html/`, parsed with an HTML parser —
+attribute values contain `>`; full settings in `migration-work/account-forms/wizard-modal-inventory.json`) + the public
+`clientlib-vue` bundle (component logic, step order, API map). Copy is AUTHORED on the component (attributes), not in the
+i18n dictionaries; answer lists come from the APIs.
+| Wizard | Opens | Steps (source logic) | API (services.ustacoaching.com/v1) | EDS |
+|---|---|---|---|---|
+| **Join** (`v-wizard`, every page) | Join / Select buttons; signed out → sign-in / sign-up first | 1 Personal Information (name / DOB read-only when the account has them) → 2 CHOOSE YOUR PROVIDER TYPE (only without an active membership) → 3 CHOOSE YOUR SCHOOL PROVIDER TYPE (only for school provider types: PE_TEACHER / TEAM_COACH / SCHOOL_PARTNER) → Optional business info (no required caption) → How did you hear about us? ("Please select one") → then: tier preselected → Safe Play check → that tier's Gallagher disclaimer page; else CHOOSE YOUR PACKAGE (under 18 → "Age eligible packages", Baseline only; Take Quiz; Back to benefits). Address Verification suggestion pop-up (shipping + business), downgrade notice, error 50002 "Account already exists. Please sign in." A member sees 3 steps (the screenshots' 1 / 3) | each step PUT: /profile/me/pii, /shipping-address, /business-info, /referral; options /profile/referral-sources, /profile/coach-types | 🟡 sample: Personal + Business |
+| **Quiz** (`v-quiz`, every page) | `data-button-action="quiz"`; AUTO after sign-in while questions are unanswered, max **3** times (localStorage `quiz_session_count`), resumes at the first unanswered question, suppressed under /account/schools-journey | questions + answers from the API (answers may carry `group_code` → grouped lists), labels / descriptions from `:key-values-map`; alternative wording when PAST_COACH **or** INTERESTED_COACH; Next hidden until a required answer is chosen; answers saved per question → recommended package → `/results/*` by code | GET /profile/coach/quiz/me, PUT /profile/coach/quiz/question/me, GET …/recommended-package | ✅ sample (4 questions; alternative rule fixed to PAST + INTERESTED) |
+| **Onboarding** (`v-onboarding`, dashboard) | teaser card "Finish setting up your coach profile" → Update Profile | unanswered onboarding questions (same codes, own copy: "Tennis hat time…") → Demographic information (Gender Identity, Race & Ethnicity) → Fast-Track (RSPA / PTR member number, Apply → equivalency application; 206 = number already registered) → School Partner pitch (not for existing school partners; Get Started → partner registration / Not for me right now) → THANKS FOR SHARING results (Finish profile → edit-profile). Steps = questions + 3 (+2 for school partners) | GET /profile/me/onboarding, PUT …/onboarding/demographics, PUT /profile/coach/onboarding/me/certification | ❌ |
+| **Cancellation** (`v-cancellation-wizard` in `v-cancel-modal`, My Membership) | Cancel on the membership tile | one radio list of reasons (API), "Please select a reason to continue." → cancellation session | GET /commerce/reference/cancellation-reason, /commerce/cancellation/session | ❌ |
+| Checkout / renewal | tier Select, Renew My Membership | Stripe checkout; "YOUR SUBSCRIPTION IS STILL PROCESSING" timeout pop-up | /commerce/checkout/session, /payment/session, /subscription/session, /me/payment-method | ❌ (decision: rebuild or hand off) |
+Pop-ups: Welcome ×4 tiers, Safe Play Required, Safe Play Approved (dismissed 7 days), Package Required, Achievements, School
+Saved!, Oops (✅ Gallagher only). Account single-page forms (Settings / Account, Edit Profile, My Schools add / edit /
+renew Team, P.E. Class, Partner) — see the form-container analysis above; none built.
+**Wizard component gaps found:** (1) quiz/onboarding hide Next until answered (ours dims it — needs a per-wizard option);
+(2) grouped answer lists (`group_code` captions); (3) per-step save (PUT per step, not one submit); (4) conditional steps
+from user data (membership, age, school partner) — needs prefill data in the rules, not only form answers.
+- **Rules found in the bundle (addendum, 2026-12-01):** shared patterns `xo` — email `^[\w-.]+@[\dA-Za-z-]+\.[\d.A-Za-z]+$`,
+  tel `^\d{3}-\d{3}-\d{4}$` (input auto-formatted to 325-888-3284 while typing), firstName `^[a-zA-Z-' ]+$`, lastName
+  `^[a-zA-Z-' .]+$`, zipCodeUS `^[0-9]{5}(?:-[0-9]{4})?$`, textarea `^[^|~/\\*$]*$`, website, physicalAddress = no
+  P.O. Box / Post Office Box / APO / DPO / FPO. Join Personal: required email, first, last, DOB, address 1, city, state,
+  zip, phone. Business: nothing required; zip + phone patterns; name max 50 (authored message). Referral / provider type:
+  one choice required. NOT in the bundle (runtime API data — needs API docs or a signed-in capture): the answer lists for
+  quiz / onboarding questions + groups, referral sources, coach / provider types, cancellation reasons, demographic options.
+- **Pages the wizards / pop-ups link to, not migrated (all exist on the source, 200):** account/dashboard, edit-profile,
+  mybenefits, myschools, myschools/add/partner-registration, **account/schools-journey** and
+  **account/mymembership/certificate** (these two are not in the 2026-11-16 gated-page list → add to Phase 2 scope).
+  `/en/home/safe-play/check-your-status` (Safe Play Required pop-up + membership tile) is a **404 on the source** — ask USTA
+  for the right URL. Migrated + linked correctly: the 4 Gallagher pages, 6 results pages, equivalency application, terms.
+
+### 2026-12-01 (later) — onboarding wizard sample (drafts/meet/wizard/onboarding; local only)
+Source `v-onboarding` (account dashboard), copy from its authored attributes, demographic options from the source's
+account Settings form (genderIdentity / raceEthnicity static options), step logic from the Vue bundle.
+- **Sheet** `content/drafts/meet/forms/onboarding-sample.json` (generator `tools/forms/wizard-samples.mjs`, 32 rows):
+  4 questions in the ONBOARDING wording ("It's my jam!", "Tennis hat time. What role do you rock?" / alternative
+  wording for PAST + INTERESTED) → Demographic information (Gender Identity + Race & Ethnicity selects, both required,
+  description under the label) → Fast-Track (Apply → equivalency application; RSPA + PTR member numbers, optional; 48-hour
+  note) → School Partner pitch (Get Started / Not for me right now) → "Thanks for sharing" (Finish profile). Counter
+  "QUESTION n / 7" = the source's questions + 3. Account-area links go to the SOURCE pages (partner registration,
+  dashboard, edit-profile — not migrated).
+- **Wizard component additions:** Style `wizard-result` = closing screen (not counted; no counter / dots / Back / Next);
+  Next is hidden on the last step even without a submit row; Styles `wizard-described` (description between label and
+  control — also its error slot) and `wizard-links` (lime primary + outlined secondary link buttons); long onboarding
+  step introductions in sentence case; title → description gap via padding (a margin was swallowed by the floated
+  title's clearance — affected all wizards); phones: dots on their own row above Back / Next (7 dots overflowed 42px @375).
+- **Not as the source (sample limits):** the School Partner screen keeps Back / Next so reviewers reach the closing screen
+  (source: only its two buttons; existing school partners skip it); no per-step save, no skipping of answered questions,
+  no error states for a member number already registered (HTTP 206) or Baseline + industry credit; teaser card is plain
+  text (the pop-up opening comes with the modal work); answer lists are the source's authored labels (real lists = API).
+- Verified (preview browser): full path, demographics required errors, alternative wording, closing screen; quiz / join
+  unchanged. Overflow 0 at 360 / 375 / 768 / 1024 / 1280 / 1440 / 1920 (all three wizards); axe 0 violations (onboarding
+  question 1, Fast-Track, School Partner, closing screen); lint 0 errors (8 old warnings); breakpoints ✓. Not in DA.
+
+### 2026-12-01 (later) — Join wizard sample: remaining steps + package screen (drafts/meet/wizard/join; local only)
+- **Reference lists are PUBLIC** (plain GETs on services.ustacoaching.com/v1, no token; copies in
+  `migration-work/account-forms/api-reference/`): `/profile/coach-types` (6), `/profile/coach-provider-types`
+  (SCHOOL_COACH → PE_TEACHER / TEAM_COACH / SCHOOL_PARTNER, every other type → SCHOOL_PARTNER), `/profile/referral-sources`
+  (19), `/commerce/reference/cancellation-reason` (7). Tier cards = the tiers XF inside `v-wizard` (`wizard-tiers.json`).
+  → resolves part of the "answer lists need the API" gap (quiz / onboarding question lists are still per-user).
+- **Sheet** (40 rows): Personal Information → Choose your provider type (radio, required; source: only WITHOUT an active
+  membership) → Choose your school provider type (checkboxes, at least one; Visible Expression `providerType =
+  "SCHOOL_COACH"` = the source's schoolProviderTypeTriggerValues; label = API name + the authored description) →
+  Optional business info → How did you hear about us? ("Please select one", radio, required, tiles) → **Choose your
+  package** (Style `wizard-result wizard-package`, not counted): Take Quiz (→ quiz sample), four `wizard-tier` cards
+  (promo line, title, price, best for, benefits, Select → the tier's migrated Gallagher page), Back to benefits (source).
+  Counter 4 steps, 5 with School Coach (= source for a visitor without membership). The placeholder submit row is gone
+  (the source saves each step; the package screen is the exit).
+- **CSS:** `wizard-tier` cards (equal height, Select bottom-aligned, 1 / 2 (768) / 4 (1024, Column Span 3) per row),
+  `wizard-links-quiet`; a scoped `no-descending-specificity` exception (tier links vs link buttons = different fields).
+- **Not as the source:** no membership / age / Safe Play data → the provider steps always show, no "Age eligible
+  packages" (under 18 → Baseline only) variant, Select skips the Safe Play check (paid tier without approval → Safe Play
+  Required pop-up); no Address Verification suggestion pop-up; no per-step save, no "Account already exists" (50002);
+  phone not auto-formatted to 325-888-3284. Note: `stripTags` (rich-text rows) keeps attributes on allowed tags — fine for
+  sheet-authored copy, but don't feed it user / API HTML.
+- Verified (preview browser): both branches (School Coach 5 steps, College Coach 4), required-step blocking, all package
+  links; overflow 0 at 360 / 375 / 768 / 1024 / 1280 / 1440 / 1920 on every step; axe 0 violations on provider, school,
+  referral, package (1440 + 375); no script errors. lint 0 errors (8 old warnings) · breakpoints ✓. Not in DA.
+
+### 2026-12-01 (later) — Settings + Edit Profile samples — NEW `Form (account)` option (drafts/meet/account-forms; local only)
+- **Pages:** `drafts/meet/account-forms/settings` (sheet `account-sample.json`, 35 rows) and `…/edit-profile`
+  (`profile-sample.json`, 30 rows); generator `tools/forms/account-samples.mjs`; shared helpers moved to
+  `tools/forms/sheet-lib.mjs` (wizard-samples.mjs refactored onto it — its 3 sheets proven content-identical).
+- **Settings** = the source account.html containers: Member Information (Read Only) (USTA Number, name, DOB, login email —
+  placeholders) · the three usta.com link cards (Update Account Settings / Communication Preferences / Data Privacy) ·
+  Contact Information (Mailing Address*, Contact Email*, Mobile Phone*, Business Name max 50, Business Address, Business
+  Phone, source help texts) · Profile Information (Private): Race & Ethnicity, Gender Identity (with the Transgender Inclusion
+  Policy link), Sexual Orientation, Person with Disabilities, Veteran Status — all required radio cards — and the source's
+  conditional "Enter your preferred term (required)" (only for DIFFERENT_TERM) · sticky Save ("Updates Saved").
+- **Edit Profile** = edit-profile.html: Profile visibility (directory switch + live on / off status lines; Listing eligibility
+  placeholder with Get Safe Play Approved + Link Facility → jumps to Linked Facilities) · Bio information (Name read-only +
+  policy note, photo upload placeholder .png/.jpg 500 KB, Public bio max 2000) · Tennis career information (Job Title max 100,
+  Year Started Playing / Coaching = current year back 100 years, Tennis Experience) · Linked Facilities (search field + "No
+  linked facilities" placeholder) · Affiliations (RSPA, PTR) · Coaching experience (Player Types, Coach Type, School Coach
+  Sub-Types: SCHOOL_COACH → PE Teacher / Team Coach / School Partner (required), every other type → School Partner (source
+  :conditions), Adaptive Tennis Specialties, Languages) · Save. Lists = the public reference APIs (`/profile/experiences`,
+  `/player-types`, `/adaptive-specialty`, `/languages` added to `migration-work/account-forms/api-reference/`).
+- **`blocks/form/account.css`** (lazy, `VARIANT_STYLES` + `account`): frame, panels, 12-col panel grid ≥1024, cards with the
+  control on the right (lime when chosen), group question line above the answers, switch, link cards, sticky centred Save
+  (row `pointer-events: none` so it never blocks fields). Fixes found while building: `account-row-start` must keep the span
+  (`1 / span N`), the shared theme's `flex: 0 0 auto` on checkbox labels pushed the switch 47px off a 360 screen, links in
+  running text underlined (axe link-in-text-block), `work address-line1` is not a valid autocomplete token → `section-business`
+  (also fixed in the Join sample's business step).
+- **Engine fix (rules-doc/RuleEngine.js):** a field hidden by a rule / `Visible: false` is now DISABLED (not validated, not
+  submitted) and re-enabled when shown — before, the hidden required "preferred term" blocked Save. Rule engine coerces a
+  checked "true" to boolean → checkbox expressions use `= true()`. Live forms unaffected (no live sheet uses rules).
+- **CORRECTION (2026-12-01 inventory entry):** the Safe Play link is `https://www.usta.com/en/home/safe-play/check-your-status.html`
+  (200) — my URL extraction had dropped the host; it is NOT broken on the source.
+- **Not built / not as the source:** prefill + save (GET / PUT /profile/me/account, /profile/me), Address Verification pop-up,
+  live eligibility, photo crop + upload API, facility search API, RSPA / PTR validation (error map), Profile sharing QR code,
+  Achievements / certifications / badges / Safe Play courses (display widgets → separate blocks), mobile tile layout of the
+  source checkboxes not measured. Values approximated from the screenshots — measure vs a signed-in session for parity.
+- Verified (preview browser): conditional term field shown / hidden + disabled, directory switch on / off, School / College
+  coach sub-types, Save on an empty form flags 8 fields + focuses the first and does not submit (the only POST seen was the
+  Zendesk chat page-view beacon). Overflow 0 at 360 / 375 / 768 / 1024 / 1280 / 1920 (both); axe 0 violations (both @1440 +
+  @375, Settings error state, Join business step); wizards + live forms (lead-interests, Gallagher Pro Plus, equivalency,
+  flag-profile) render, no script errors. lint 0 errors (8 old warnings) · breakpoints ✓. Not in DA.
+
+### 2026-12-01 (later) — forms re-check (school forms found) + `blocks/form/README.md` rewritten
+- **Re-check:** fetched every remaining account page (server HTML, GET only) → new forms not in the earlier inventory:
+  **account/schools-journey** ("Bring tennis to your school": name, DOB, mailing address, email, mobile, program T&C → PUT
+  /profile/me/account/onboard-school-partner) and the **edit** pages of Team / PE Class registration (same forms, prefilled
+  from `#?id=`). `myschools/renew/*`, `myschools/edit/partner-registration`, `myschools/invitations` are 404 (renew = the edit
+  form via the list's Renew button; invitations = a tab of /account/myschools with Accept / Decline). Full school-form field
+  lists (incl. the "Add a new school" sub-form, partner search tabs, scroll-to-accept T&C) are in the README §2.3. School
+  reference lists are public too (`/school/team/{role,gender,level,season}`, `/school/pe/{role,season}`, `/school/types`) →
+  saved in `migration-work/account-forms/api-reference/`. Block-built forms (not sheets): unsubscribe, article-search /
+  article-results, course-filter.
+- **README** (replaces the two stale concatenated docs): how a form works, every form (live / samples / not built), all sheet
+  columns + field types, options, validation (source rules → v-flag-safe Patterns, incl. a tested no-P.O.-Box pattern),
+  rules (syntax table — every example evaluated against the engine), wizards on a DA sheet, forms by user / package
+  (recommended: one sheet + hidden `user*` rows filled from /profile/lightweight + Visible Expressions; alternative: one sheet
+  per package listed in the Form block; page-level Audience), submission today vs Phase 2, looks, components, generators,
+  gotchas — 7 Mermaid flowcharts.
+- **Found while verifying the README:** names used in a rule must not contain a dot (`shippingAddress.state = "FL"` → parser
+  error "Unexpected token type: Number") — dotted Names work for fields / payload only; the README's user context therefore uses
+  `userPackage`, `userIsMember`… A `hidden` row renders as `<input type=hidden>` and is submitted; its load value is in the rule
+  data but rules still run only on change (the one engine step needed for package-based forms, ⬜).
+
+### 2026-12-01 (later) — school form samples (drafts/meet/school-forms; local only) + `terms` component
+- **4 samples** on `Form (account)` (generator `tools/forms/school-samples.mjs`, terms text `tools/forms/data/schools-program-terms.html`
+  = the source's USTA Schools Partner Program Terms, 25 KB): `schools-journey` (14 rows: name / last name patterns, DOB,
+  mailing address, email, mobile, T&C checkbox with Terms + Privacy links, "Bring tennis to your school"),
+  `partner-registration` (10: read-only name / email placeholders, organization, facility search field, terms),
+  `team-registration` (27) and `pe-class-registration` (32): Your School = State → School search (Visible Expression
+  `and(not(addNewSchool = true()), state <> "")`) or the **"Add a new school" switch** that swaps in the add-school fields
+  (school name, phone, address no-P.O.-Box, city, state, zip, School Type) without a reload · Shipping Address (no-P.O.-Box
+  pattern) · Team Details (role, gender, level, season, players 1–500, no-cut) / Class Details (role, students 1–10000, PE
+  units several seasons) + Find a School Partner (search by coach name / by location, the visible one required) + terms.
+  Lists = the public school reference APIs.
+- **NEW component `components/terms/`** (Custom Type `terms`, registered in mappings.js): the terms text becomes a
+  280px keyboard-scrollable region; the checkbox stays REQUIRED but locked (aria-disabled + blocked click, hint "Scroll to the
+  end of the terms to accept them." — new copy, the source uses a modal with an ACCEPT button) until scrolled to the end.
+- **Engine:** `richText: true` now also renders the field's LABEL as sanitized HTML (transform.js) — live rich-text rows are
+  plain-text (no label), unchanged. Shared generator columns gained `Min` + `Min Error Message` (number ranges were silently
+  dropped — "0 players" passed).
+- **account.css:** plain checkbox labels wrap in sentence case (shared theme `flex: 0 0 auto` + 768+ `nowrap` → a terms label
+  1,516px wide = 1,261px horizontal overflow at 360).
+- **Not as the source:** school / partner / facility search are plain fields (no results list, pagination, read-only selection
+  card, invitation sent); the add-school sub-form is part of the main form (source: own POST /schools/registry + "Save School
+  and Continue"); edit = prefill by `#?id=` not wired; "School Saved!" is the thank-you text, not the pop-up; terms inline, not a modal.
+- Verified (preview browser): picker / swap / partner mode rules (hidden fields disabled), no-P.O.-Box ("PO Box 12" rejected,
+  "12 Main St" ok), ranges 1–500 / 1–10000, terms lock → unlock after scroll (required + invalid while locked), label links;
+  overflow 0 at 360 / 375 / 768 / 1024 / 1280 / 1920 on all 6 account-look pages; axe 0 violations (6 pages × 1440 + 375);
+  wizards + live forms unchanged, no script errors. lint 0 errors (8 old warnings) · breakpoints ✓. README §2 / §3 / §12 updated.
+
+### 2026-12-01 (later) — who sees which form: source gates read + README §0 (authors) and §9 (users / packages)
+- **Source page gates read from the account pages' conditional containers** (`data-api-url="/profile/lightweight"`,
+  `data-conditions`, `data-authentication-check="logged"`) + clientlib-base / clientlib-vue:
+  - Edit Profile, Coach Achievements: form only for status `ACTIVE` / `CANCELED/PENDING_EXPIRATION`; `SUSPENDED` → "You must be
+    Safe Play approved to access the … page." + Start Safe Play (usta.com check-your-status); `LAPSED` → Package Required + Renew;
+    none → Package Required + Join.
+  - My Schools, Team / PE add / edit, Learning, My Learning Progress: as above but `SUSPENDED` is allowed (form shown).
+  - Partner registration: as My Schools + `safePlayStatus = APPROVED`, else the "SAFE PLAY REQUIRED" steps panel.
+  - schools-journey: signed-in only, no package gate. account.html (Settings): not a secured page on the source.
+  - "Rally or above" buttons (`check-paid-package`): (ACTIVE | PENDING_EXPIRATION | SUSPENDED) AND (RALLY | PRO | PRO_PLUS).
+  - header: Upgrade for active non-Pro-Plus, Renew for lapsed. Dashboard / benefits content varies by package code, Safe Play
+    status and school flags (coachProviderTypes, hasProgramsItems…) — content, not forms.
+- **RESOLVES open questions (2026-11-16 §8):** "Does Baseline count as active membership?" → YES for the page gates (they check
+  status, not package); "Is SUSPENDED meant to pass?" → it passes on the schools / learning pages and the paid-package button,
+  and is blocked (Safe Play message) on Edit Profile / Achievements — by design on the source.
+- **README:** new §0 "For authors — what's new" (AEM form-component setting → sheet column table, recipes, rules of thumb);
+  §9 rewritten "Who sees which form — by user and package": the user states, a flowchart from arrival to submit, a matrix of
+  every form category × how it is called × signed out / no membership / active / lapsed-suspended / special rules, and the EDS
+  plan (⬜ Phase 2): user state once per page, page metadata gate (`Access`, `Membership`, `Safe Play`, `Gate Message`), openers
+  (`#join`, `#join-<tier>`, `#quiz`, `#onboarding`, `#paid-only`, auto-open settings sheet), user rows + rules in the sheets, and
+  per-package sheet lists in the Form block. Nothing new built in code this step.

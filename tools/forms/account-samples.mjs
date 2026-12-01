@@ -1,0 +1,347 @@
+#!/usr/bin/env node
+/**
+ * Writes the two SAMPLE account-area form sheets (DA-sheet JSON) for the drafts/meet pages:
+ *   content/drafts/meet/forms/account-sample.json — Settings / Account (account.html)
+ *   content/drafts/meet/forms/profile-sample.json — Edit Profile (account/edit-profile.html)
+ *
+ * Fields, titles, help text, conditions and option lists come from the source: the form
+ * definitions in the account pages' server HTML (migration-work/account-forms/source-html/) and
+ * the public USTA reference lists (services.ustacoaching.com/v1/profile/…, read 2026-12-01).
+ * Values in read-only fields are PLACEHOLDER data; on the live site every field is prefilled
+ * from the profile API (GET /profile/me/account, /profile/me) and saved with one PUT.
+ * Both pages use the `Form (account)` option (blocks/form/account.css).
+ *
+ * Usage: node tools/forms/account-samples.mjs
+ */
+import {
+  opts, writeSheet, STATES, ZIP, PHONE, COACH_TYPES, SCHOOL_TYPES, GENDERS, RACES,
+  // Node ESM needs the full file name of a local module
+  // eslint-disable-next-line import/extensions
+} from './sheet-lib.mjs';
+
+const USTA = 'https://www.usta.com';
+const REQUIRED = { Mandatory: 'true', 'Required Error Message': 'Required field' };
+const sub = (name, label, section) => ({
+  Name: name, Type: 'plain-text', Value: label, Fieldset: section, Style: 'account-subheading', 'Column Span': '12',
+});
+
+/* ------------------------------------------------------------ Settings -- */
+const address = (prefix, section, required, ac) => {
+  const req = required ? REQUIRED : {};
+  return [
+    {
+      Name: `${prefix}.addressLine1`, Type: 'text', Label: 'Address line 1', Fieldset: section, 'Column Span': '6', Style: 'account-row-start', Autocomplete: `${ac} address-line1`, ...req,
+    },
+    {
+      Name: `${prefix}.addressLine2`, Type: 'text', Label: 'Address line 2', Fieldset: section, 'Column Span': '6', Autocomplete: `${ac} address-line2`,
+    },
+    {
+      Name: `${prefix}.city`, Type: 'text', Label: 'City', Fieldset: section, 'Column Span': '4', Style: 'account-row-start', Autocomplete: `${ac} address-level2`, ...req,
+    },
+    {
+      Name: `${prefix}.state`, Type: 'select', Label: 'State', Placeholder: 'State', Fieldset: section, 'Column Span': '4', ...opts(STATES), ...req,
+    },
+    {
+      Name: `${prefix}.zip`, Type: 'text', Label: prefix === 'businessInfo' ? 'Zip code' : 'Zip Code', Fieldset: section, 'Column Span': '4', Autocomplete: `${ac} postal-code`, ...ZIP, ...req,
+    },
+  ];
+};
+
+const choice = (name, label, description, options, span, extra = {}) => ({
+  Name: name,
+  Type: 'radio-group',
+  Label: label,
+  Description: description,
+  Fieldset: 'privateSection',
+  Style: 'account-choices',
+  'Column Span': span,
+  ...REQUIRED,
+  ...opts(options),
+  ...extra,
+});
+
+const ANSWERS = [['YES', 'Yes'], ['NO', 'No'], ['PREFER_NOT_TO_ANSWER', 'Prefer not to answer']];
+const linkCard = (name, title, text, cta, href) => ({
+  Name: name,
+  Type: 'plain-text',
+  richText: 'true',
+  Fieldset: 'linksSection',
+  Style: 'account-links',
+  'Column Span': '4',
+  Value: `<h3>${title}</h3>${text ? `<p>${text}</p>` : ''}<p><a href="${href}">${cta}</a></p>`,
+});
+
+const account = [
+  {
+    Name: 'memberSection', Type: 'fieldset', Label: 'Member Information (Read Only)', Style: 'account-section',
+  },
+  {
+    Name: 'uaid', Type: 'text', Label: 'USTA Number', Value: '2001234567', ReadOnly: 'true', Fieldset: 'memberSection', 'Column Span': '8',
+  },
+  {
+    Name: 'firstName', Type: 'text', Label: 'First Name', Value: 'Sample', ReadOnly: 'true', Fieldset: 'memberSection', 'Column Span': '3', Style: 'account-row-start', Autocomplete: 'given-name',
+  },
+  {
+    Name: 'lastName', Type: 'text', Label: 'Last Name', Value: 'Coach', ReadOnly: 'true', Fieldset: 'memberSection', 'Column Span': '5', Autocomplete: 'family-name',
+  },
+  {
+    Name: 'dateOfBirth', Type: 'text', Label: 'Date of Birth', Value: 'November 27, 1990', ReadOnly: 'true', Fieldset: 'memberSection', 'Column Span': '8', Style: 'account-row-start', Autocomplete: 'bday',
+  },
+  {
+    Name: 'email', Type: 'email', Label: 'Email (Login Credential)', Value: 'sample.coach@example.com', ReadOnly: 'true', Fieldset: 'memberSection', 'Column Span': '8', Style: 'account-row-start', Autocomplete: 'email',
+  },
+  // the source's three link cards to the USTA account (usta.com)
+  { Name: 'linksSection', Type: 'fieldset', Style: 'account-section' },
+  linkCard('accountSettings', 'Update Account Settings', 'Update settings such as your email, phone number, or address.', 'Update', `${USTA}/en/home/myaccount/profile.html`),
+  linkCard('communicationPreferences', 'Update Communication Preferences', '', 'Update', `${USTA}/en/home/myaccount/notifications.html`),
+  linkCard('dataPrivacy', 'Data Privacy', '', 'View', `${USTA}/en/home/myaccount/data-privacy.html`),
+  // Contact Information — saved with PUT /profile/me/account
+  {
+    Name: 'contactSection', Type: 'fieldset', Label: 'Contact Information', Style: 'account-section',
+  },
+  sub('mailingHeading', 'Mailing Address', 'contactSection'),
+  ...address('shippingAddress', 'contactSection', true, 'shipping'),
+  {
+    Name: 'coachContactEmail',
+    Type: 'email',
+    Label: 'Contact Email Address',
+    Fieldset: 'contactSection',
+    'Column Span': '6',
+    Style: 'account-row-start',
+    Autocomplete: 'email',
+    'Pattern Error Message': 'Please enter a valid email address',
+    ...REQUIRED,
+    Description: 'Used by benefit partners and for player messages. Your email won’t be publicly visible on your profile.',
+  },
+  {
+    Name: 'mobilePhone',
+    Type: 'tel',
+    Label: 'Mobile Phone Number',
+    Fieldset: 'contactSection',
+    'Column Span': '6',
+    Autocomplete: 'tel',
+    ...PHONE,
+    ...REQUIRED,
+    Description: 'Your mobile phone number will not appear on your public profile.',
+  },
+  {
+    Name: 'businessInfo.businessName',
+    Type: 'text',
+    Label: 'Business Name',
+    Max: '50',
+    'Max Error Message': 'Business Names must be 50 characters or less. Please edit and Save.',
+    Fieldset: 'contactSection',
+    'Column Span': '12',
+    Style: 'account-row-start',
+    Autocomplete: 'organization',
+    Description: 'Tell us if you work with a business or USTA organization so we can provide you with relevant resources and opportunities.',
+  },
+  sub('businessHeading', 'Business Address', 'contactSection'),
+  ...address('businessInfo', 'contactSection', false, 'section-business'),
+  {
+    Name: 'businessInfo.businessPhone',
+    Type: 'tel',
+    Label: 'Business Phone Number',
+    Fieldset: 'contactSection',
+    'Column Span': '6',
+    Style: 'account-row-start',
+    Autocomplete: 'work tel',
+    ...PHONE,
+    Description: 'Your business phone number will not appear on your public profile.',
+  },
+  // Profile Information (Private) — demographics, all required
+  {
+    Name: 'privateSection', Type: 'fieldset', Label: 'Profile Information (Private)', Style: 'account-section',
+  },
+  choice('raceEthnicity', 'Race and Ethnicity', 'Which of the following best describes your racial or ethnic heritage?', RACES, '6', { Style: 'account-choices account-row-start' }),
+  choice(
+    'genderIdentity',
+    'Gender Identity',
+    `Which of the following best describes your Gender Identity? (This is separate from the competition category in which you compete. USTA recreational play in USTA-sanctioned tournaments and/or USTA Leagues requires that a player declare whether they will compete in the female or male competition category and must remain in that category for a minimum of two years. For more information on our Transgender Inclusion Policy <a href="${USTA}/en/home/about-usta/who-we-are/national/transgender-inclusion-policy.html">click here</a>.)`,
+    GENDERS,
+    '6',
+  ),
+  choice('sexualOrientation', 'Sexual Orientation', 'Please select which of the following applies to you', [
+    ['STRAIGHT_HETEROSEXUAL', 'Straight/Heterosexual'], ['GAY_LESBIAN', 'Gay or Lesbian'], ['BISEXUAL', 'Bisexual'],
+    ['PREFER_NOT_TO_ANSWER', 'Prefer not to answer'], ['DIFFERENT_TERM', 'I use a different term'],
+  ], '4', { Style: 'account-choices account-row-start' }),
+  choice('personWithDisabilities', 'Person with Disabilities', 'Do you consider yourself to be a person with a disability?', ANSWERS, '4'),
+  choice('veteranStatus', 'Veteran Status', 'Have you ever served on active duty in the U.S. Armed Forces?', ANSWERS, '4'),
+  // source conditional block: only for "I use a different term" (required while shown)
+  {
+    Name: 'differentSexualOrientationTerm',
+    Type: 'text',
+    Label: 'Enter your preferred term (required)',
+    Placeholder: 'Enter your preferred term',
+    Max: '255',
+    'Max Error Message': 'Maximum 255 characters allowed',
+    Mandatory: 'true',
+    'Required Error Message': 'Please provide a custom term or select a different option',
+    Fieldset: 'privateSection',
+    'Column Span': '4',
+    Style: 'account-row-start',
+    Visible: 'false',
+    'Visible Expression': 'sexualOrientation = "DIFFERENT_TERM"',
+  },
+  {
+    Name: 'save', Type: 'submit', Label: 'Save', Value: 'Updates Saved',
+  },
+];
+
+/* -------------------------------------------------------- Edit Profile -- */
+// "Year Started …" = the source's is-fill-with-years: the current year back 100 years
+const YEAR = new Date().getFullYear();
+const YEARS = Array.from({ length: 101 }, (_, i) => String(YEAR - i)).map((y) => [y, y]);
+
+const EXPERIENCES = [
+  ['HS_TENNIS', 'Played high school tennis'], ['INTRA_CLUB_COLLEGE_TENNIS', 'Played intramural / club college tennis'],
+  ['VARSITY_COLLEGE_UNIVERSITY_TENNIS', 'Played varsity college / university tennis'], ['PROFESSIONAL_TENNIS', 'Played professional tennis'],
+  ['ADULT_LEAGUES_TOURNAMENTS', 'Played adult leagues / tournaments'], ['COMPLETED_ITF_COACHING_COURSES', 'Completed ITF Coaching Courses'],
+  ['COMPLETED_USTA_HIGH_PERFORMANCE_COACH_PROGRAM', 'Completed USTA High-Performance Coach Program'], ['ITPA_CERTIFIED', 'ITPA Certified'],
+  ['WTA_COACH_PROGRAM_MEMBER', 'WTA Coach Program Member'], ['ATP_COACH_PROGRAM_MEMBER', 'ATP Coach Program Member'],
+];
+const PLAYER_TYPES = [
+  ['ADULTS', 'Adults'], ['YOUTH', 'Youth'], ['MY_OWN_KIDS', 'My own kid(s)'], ['COLLEGE_TEAMS', 'College teams'],
+  ['HIGH_SCHOOL_TEAMS', 'High school teams'], ['MIDDLE_SCHOOL_TEAMS', 'Middle school teams'],
+  ['HIGH_PERFORMANCE_JUNIORS', 'High-performance juniors'], ['HIGH_PERFORMANCE_ADULTS', 'High-performance adults'],
+  ['RED_ORANGE_GREEN_BALL', 'Red, orange, and green ball progression'], ['SOCIAL_PLAY', 'Social play'],
+  ['FRIENDS_OF_MINE', 'Friends of mine'], ['WHEELCHAIR_ADAPTIVE_PLAYERS', 'Wheelchair / Adaptive Players'],
+];
+const ADAPTIVE = [
+  ['WHEELCHAIR', 'Wheelchair'], ['PARA_STANDING', 'Para Standing'], ['BLIND_VISUALLY_IMPAIRED', 'Blind / Visually Impaired'],
+  ['COGNITIVE_DEVELOPMENTAL_DISABILITIES', 'Cognitive / Developmental Disabilities'], ['DEAF_HARD_OF_HEARING', 'Deaf / Hard of Hearing'],
+];
+const LANGUAGES = [
+  ['CANTONESE', 'Cantonese'], ['MANDARIN', 'Mandarin'], ['PORTUGUESE', 'Portuguese'], ['FRENCH', 'French'], ['SPANISH', 'Spanish'],
+];
+const NOT_SCHOOL = ['FT_PROF_COACH', 'PT_PROF_COACH', 'COLLEGE_COACH', 'VOLUNTEER_OR_EMERGING_COACH', 'PARENT_GUARDIAN_COACH'];
+const SUBTYPES_DESC = 'Select the option that best describes your role within your school community.';
+
+const checks = (name, label, description, options, section, extra = {}) => ({
+  Name: name,
+  Type: 'checkbox-group',
+  Label: label,
+  Description: description,
+  Fieldset: section,
+  Style: 'account-choices',
+  'Column Span': '12',
+  ...opts(options),
+  ...extra,
+});
+
+const profile = [
+  // Profile visibility — the directory switch + its two status lines (live, Visible Expression;
+  // the rule engine turns a checked "true" into the boolean true, hence `= true()`)
+  {
+    Name: 'visibilitySection', Type: 'fieldset', Label: 'Profile visibility', Style: 'account-section',
+  },
+  {
+    Name: 'isPublic', Type: 'checkbox', Label: 'Appear in public coach directory', Value: 'true', Fieldset: 'visibilitySection', Style: 'account-toggle', 'Column Span': '12',
+  },
+  {
+    Name: 'visibilityOff', Type: 'plain-text', Value: 'You are NOT currently listed in the public coach directory.', Fieldset: 'visibilitySection', Style: 'account-status', 'Column Span': '12', 'Visible Expression': 'not(isPublic = true())',
+  },
+  {
+    Name: 'visibilityOn', Type: 'plain-text', Value: 'You’re currently listed in the public coach directory. Please allow up to 15 minutes for your profile to appear after opting in.', Fieldset: 'visibilitySection', Style: 'account-status', 'Column Span': '12', Visible: 'false', 'Visible Expression': 'isPublic = true()',
+  },
+  // Listing eligibility — on the source computed from the profile (age, Safe Play status, linked
+  // facilities) and updated live; this placeholder shows one sample state
+  {
+    Name: 'listingEligibility',
+    Type: 'plain-text',
+    richText: 'true',
+    Fieldset: 'visibilitySection',
+    Style: 'account-eligibility',
+    'Column Span': '12',
+    Value: `<h4>Listing eligibility</h4><ul><li>✓ Over 18 years old</li><li>✕ Safe Play Not Started · <a href="${USTA}/en/home/safe-play/check-your-status.html">Get Safe Play Approved</a></li><li>✕ Link a facility to appear in search results. <a href="#linkedfacilities">Link Facility</a></li></ul>`,
+  },
+  // Bio information
+  {
+    Name: 'bioSection', Type: 'fieldset', Label: 'Bio information', Style: 'account-section',
+  },
+  {
+    Name: 'fullName',
+    Type: 'text',
+    Label: 'Name',
+    Value: 'Sample Coach',
+    ReadOnly: 'true',
+    Fieldset: 'bioSection',
+    'Column Span': '8',
+    Autocomplete: 'name',
+    Description: 'As per USTA policy, Name, Date of Birth, Gender, and Nationality cannot be changed online. Click the green Help button in the bottom left corner of the page to chat with our Customer Care team for assistance.',
+  },
+  sub('photoHeading', 'Coach Profile Photo', 'bioSection'),
+  {
+    Name: 'picture', Type: 'file', Label: 'Upload Photo', Accept: '.png,.jpg,.jpeg', maxFileSize: '500KB', Fieldset: 'bioSection', Style: 'account-photo account-row-start', 'Column Span': '8',
+  },
+  sub('describeHeading', 'Describe Yourself', 'bioSection'),
+  {
+    Name: 'biography', Type: 'textarea', Label: 'Public bio', Placeholder: 'Public bio', Max: '2000', Fieldset: 'bioSection', 'Column Span': '12', Style: 'account-row-start',
+  },
+  // Tennis career information
+  {
+    Name: 'careerSection', Type: 'fieldset', Label: 'Tennis career information', Style: 'account-section',
+  },
+  {
+    Name: 'jobTitle', Type: 'text', Label: 'Job Title', Max: '100', 'Max Error Message': 'Maximum 100 characters allowed', Fieldset: 'careerSection', 'Column Span': '6', Autocomplete: 'organization-title',
+  },
+  {
+    Name: 'yearStartedPlaying', Type: 'select', Label: 'Year Started Playing Tennis', Placeholder: 'Select', Fieldset: 'careerSection', 'Column Span': '3', Style: 'account-row-start', ...opts(YEARS),
+  },
+  {
+    Name: 'yearStartedCoaching', Type: 'select', Label: 'Year Started Coaching Tennis', Placeholder: 'Select', Fieldset: 'careerSection', 'Column Span': '3', ...opts(YEARS),
+  },
+  checks('tennisExperiences', 'Tennis Experience', 'Which of the following apply to you?', EXPERIENCES, 'careerSection', { Style: 'account-choices account-grid' }),
+  // Linked Facilities — on the source a search against /coach/facilities + the linked list
+  {
+    Name: 'linkedFacilities', Type: 'fieldset', Label: 'Linked Facilities', Style: 'account-section',
+  },
+  {
+    Name: 'facilitySearch', Type: 'text', Label: 'Search by zip code or facility name', Fieldset: 'linkedFacilities', 'Column Span': '8',
+  },
+  {
+    Name: 'noFacilities', Type: 'plain-text', Value: 'No linked facilities', Fieldset: 'linkedFacilities', Style: 'account-empty account-row-start', 'Column Span': '8',
+  },
+  // Affiliations and professional organizations (the source validates the numbers with the API)
+  {
+    Name: 'affiliationsSection', Type: 'fieldset', Label: 'Affiliations and professional organizations', Style: 'account-section',
+  },
+  {
+    Name: 'rspa', Type: 'text', Label: 'Enter RSPA member number', Fieldset: 'affiliationsSection', 'Column Span': '6',
+  },
+  {
+    Name: 'ptr', Type: 'text', Label: 'Enter PTR member number', Fieldset: 'affiliationsSection', 'Column Span': '6',
+  },
+  // Coaching experience
+  {
+    Name: 'coachingSection', Type: 'fieldset', Label: 'Coaching experience', Style: 'account-section',
+  },
+  checks('playerTypes', 'Player Types', 'Who are the players you currently work with?', PLAYER_TYPES, 'coachingSection', { Style: 'account-choices account-grid' }),
+  {
+    Name: 'coachType',
+    Type: 'radio-group',
+    Label: 'Coach Type',
+    Description: 'Which role best matches what you do? This helps us personalize your experience and recommend the most relevant content and learning pathway.',
+    Fieldset: 'coachingSection',
+    Style: 'account-choices account-grid',
+    'Column Span': '12',
+    ...opts(COACH_TYPES),
+  },
+  // source conditional blocks: School Coach → three sub-types (required); others → School Partner
+  checks('coachProviderTypes', 'School Coach Sub-Types', SUBTYPES_DESC, SCHOOL_TYPES, 'coachingSection', {
+    Mandatory: 'true', 'Required Error Message': 'Please select at least one option', Visible: 'false', 'Visible Expression': 'coachType = "SCHOOL_COACH"',
+  }),
+  checks('coachProviderTypesPartner', 'School Coach Sub-Types', SUBTYPES_DESC, SCHOOL_TYPES.slice(2), 'coachingSection', {
+    Visible: 'false', 'Visible Expression': `or(${NOT_SCHOOL.map((c) => `coachType = "${c}"`).join(', ')})`,
+  }),
+  checks('adaptiveTennisSpecialities', 'Adaptive Tennis Specialties', 'Which of the following have you coached?', ADAPTIVE, 'coachingSection', { Style: 'account-choices account-grid' }),
+  checks('spokenLanguages', 'Languages', 'Which of the following languages are you fluent in?', LANGUAGES, 'coachingSection', { Style: 'account-choices account-grid' }),
+  {
+    Name: 'save', Type: 'submit', Label: 'Save', Value: 'Updates saved',
+  },
+];
+
+await writeSheet('account-sample', account);
+await writeSheet('profile-sample', profile);
+// eslint-disable-next-line no-console
+console.log(`wrote ${account.length} + ${profile.length} rows`);

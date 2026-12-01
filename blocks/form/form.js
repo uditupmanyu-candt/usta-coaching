@@ -659,7 +659,7 @@ export async function renderForm(formDef, element) {
 // Form variants with their own stylesheet (blocks/form/{variant}.css). Loaded
 // only when a block uses the variant, so pages that just carry the footer
 // subscribe form don't download them.
-const VARIANT_STYLES = ['application'];
+const VARIANT_STYLES = ['application', 'account'];
 
 function loadVariantStyles(block) {
   const base = (window.hlx?.codeBasePath || '').replace(/\/$/, '');
