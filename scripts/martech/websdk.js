@@ -4,7 +4,12 @@
  * Analytics, A4T and the ECID all go through the one datastream (no at.js /
  * VisitorAPI / AppMeasurement).
  *
- * Martech module for the eager tab of the site config:
+ * Martech module. A tab is only fetched in its own phase, so rows are read when they
+ * are available: at start from the eager tab only (everything the Web SDK needs to
+ * start must be there — others fall back to the defaults below), and in the delayed
+ * phase from all three tabs merged (eager wins over lazy over delayed), so `launchUrl`,
+ * `consent.launch` and any consent row can sit in any tab; consent is re-sent if
+ * the merged rows change it.
  *
  *   websdk.enabled                 true | false
  *   websdk.datastreamId            AEP datastream id (Target + Analytics services on it)
@@ -33,6 +38,7 @@
  * `consent.update` (onetrust.js), mapped to Adobe's collect/personalize/marketing/share.
  */
 import { getMetadata } from '../aem.js';
+import { getSheet } from '../site-config.js';
 
 const TIMEOUT_MAX = 3000;
 const DEFAULT_TIMEOUT = 1000;
@@ -51,7 +57,13 @@ let plugin;
 let ready;
 /** Loader context, kept for the delayed phase. */
 let loaderCtx;
-let launchConsent;
+/** Adobe purpose → OneTrust groups; refreshed from all tabs in websdkDelayed. */
+let activeConsentMap = {};
+/**
+ * Tags container URLs. The plugin keeps this same array (it spreads the config by
+ * reference), so it is filled in websdkDelayed, once the delayed tab has arrived.
+ */
+const tagsUrls = [];
 
 const splitGroups = (value) => String(value || '')
   .split(/[|,]+/)
@@ -177,6 +189,17 @@ function applyConsent(consent) {
 }
 
 /**
+ * `websdk.*` rows of all three tabs, prefix stripped (the earlier tab wins).
+ * @returns {Promise<Record<string, string>>}
+ */
+async function tabSettings() {
+  const sheets = await Promise.all(['delayed', 'lazy', 'eager'].map((tab) => getSheet(tab)));
+  return Object.fromEntries(sheets.flatMap((sheet) => Object.entries(sheet))
+    .filter(([key]) => key.startsWith('websdk.'))
+    .map(([key, value]) => [key.slice('websdk.'.length), value]));
+}
+
+/**
  * @param {Record<string, string>} settings `websdk.*` rows without the prefix
  * @param {object} ctx loader context
  */
@@ -188,10 +211,10 @@ export default async function init(settings, ctx) {
     return;
   }
   loaderCtx = ctx;
-  launchConsent = config.launchConsent;
+  activeConsentMap = config.consentMap;
 
   const known = ctx.consentRequired ? currentGroups() : 'all';
-  const consent = known ? toAdobeConsent(known, config.consentMap) : null;
+  const consent = known ? toAdobeConsent(known, activeConsentMap) : null;
   const personalization = isTargetPage() && !!consent?.personalize;
 
   ready = (async () => {
@@ -206,14 +229,14 @@ export default async function init(settings, ctx) {
       {
         personalization,
         personalizationTimeout: config.personalizationTimeout,
-        launchUrls: config.launchUrls,
+        launchUrls: tagsUrls,
       },
     );
     if (consent) applyConsent(consent);
     if (ctx.consentRequired) {
       window.addEventListener('consent.update', () => {
         const groups = currentGroups();
-        if (groups) applyConsent(toAdobeConsent(groups, config.consentMap));
+        if (groups) applyConsent(toAdobeConsent(groups, activeConsentMap));
       });
     }
     await plugin.martechEager();
@@ -236,15 +259,22 @@ export async function websdkLazy() {
 }
 
 /**
- * Delayed phase: Tags (Launch). When consent is required, Tags waits for the
- * `websdk.consent.launch` groups — its non-Adobe tags are not covered by the
- * Web SDK's own consent.
+ * Delayed phase: Tags (Launch). The delayed tab has arrived, so the rows of all three
+ * tabs are read again: consent is re-sent if they changed it (applyConsent skips an
+ * identical one). When consent is required, Tags waits for the `websdk.consent.launch`
+ * groups — its non-Adobe tags are not covered by the Web SDK's own consent.
  */
 export async function websdkDelayed() {
   if (!ready) return;
   try {
     await ready;
-    if (loaderCtx.consentRequired) await loaderCtx.whenConsented(launchConsent);
+    const config = readConfig(await tabSettings(), loaderCtx.warn);
+    if (!config) return;
+    activeConsentMap = config.consentMap;
+    const groups = loaderCtx.consentRequired ? currentGroups() : 'all';
+    if (groups) applyConsent(toAdobeConsent(groups, activeConsentMap));
+    if (loaderCtx.consentRequired) await loaderCtx.whenConsented(config.launchConsent);
+    tagsUrls.push(...config.launchUrls);
     await plugin.martechDelayed();
   } catch (e) {
     loaderCtx?.warn(`delayed failed (${e.message})`);
