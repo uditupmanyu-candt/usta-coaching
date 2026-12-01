@@ -519,6 +519,123 @@ flowchart LR
   (`shippingAddress.zip`) into nested JSON. Today radio / checkbox groups are posted under an
   engine name (`id_name`) — map them to the sheet Name when wiring the API.
 
+### 10.1 The USTA endpoints behind each Submit (source site, read 2026-12-01)
+
+API hosts (the source's page settings `window.coaching.idpProperties`): **`apiEndpoint`
+https://services.usta.com/v1** (USTA customers / leads), **`coachingApiEndpoint`
+https://services.ustacoaching.com/v1** (all coaching account data), `quizApiEndpoint`
+https://i67zqs971d.execute-api.us-east-1.amazonaws.com/prod, sign-in https://account.usta.com.
+The source sends coaching calls through one client that adds **`Authorization: Bearer <access token>`**
+(`coaching.auth.getAccessHeaders()`); the lead forms use a plain client without a token.
+
+| Form (source) | Submit = method + endpoint | Host | Token sent | Other calls on the form |
+|---|---|---|---|---|
+| Subscribe "Get on the list" (footer / modal) | POST `/customers/subscriptions/leads` (new or `id` = update) | services.usta.com | **no** | GET `…/leads/interests?sourceCode=ustacoaching.com`, GET `…/leads?leadId=` |
+| Lead interests (settings, from e-mail) | POST `/customers/subscriptions/leads` with the lead `id` | services.usta.com | **no** | GET `…/leads?leadId=` (prefill by lead id) |
+| Unsubscribe / resubscribe | POST `…/leads/unsubscribe?leadId=&origin=` · PUT `…/leads/resubscribe?leadId=` | services.usta.com | **no** | — |
+| Flag profile, Equivalency applications | Formstack (`ustayeqzp.formstack.com`) — not a USTA API | Formstack | — | — |
+| Gallagher disclaimer ×4 | POST `/profile/insurance/agreement` → Stripe: POST `/commerce/checkout/session` | ustacoaching | yes | — |
+| Join wizard | PUT `/profile/me/pii` · PUT `/profile/me/shipping-address` · PUT `/profile/me/business-info` · PUT `/profile/me/referral` · PUT `/profile/me/coach-provider-types` | ustacoaching | yes | POST `/profile/address/validation`; GET `/profile/lightweight`, `/profile/referral-sources`, `/profile/coach-types` |
+| Quiz | PUT `/profile/coach/quiz/question/me` (per question) | ustacoaching | yes | GET `/profile/coach/quiz/me`, `…/me/recommended-package` |
+| Onboarding | PUT `/profile/coach/quiz/question/me` · PUT `/profile/me/onboarding/demographics` · PUT `/profile/coach/onboarding/me/certification` | ustacoaching | yes | GET `/profile/me/onboarding` |
+| Settings / Account | PUT `/profile/me/account` | ustacoaching | yes | GET `/profile/me/account`, `/profile/lightweight`; POST `/profile/address/validation` |
+| Edit Profile | PUT `/profile/me` · photo: `/profile/me/picture` | ustacoaching | yes | GET `/profile/me`, `/coach/facilities?search=`, `/lms/courses/me/achievements` |
+| Bring tennis to your school | PUT `/profile/me/account/onboard-school-partner` | ustacoaching | yes | GET `/profile/me/coaching` |
+| School Partner registration | POST `/school/me/partner/register` | ustacoaching | yes | GET `/profile/schoolPartner`, `/coach/facilities?search=` |
+| Add / Edit School Team | POST `/school/me/team/program` · PUT `/school/me/team/program/{id}` · add school: POST `/schools/registry` | ustacoaching | yes | GET `/schools/search/byText`, `/schools/{id}`, `/school/team/{role,gender,level,season}`, `/school/types` |
+| Add / Edit PE Class | POST `/school/me/programs/schools/pe` · PUT `/school/me/programs/schools/pe/{id}` · POST `/schools/registry` | ustacoaching | yes | GET `/schools/search/byText`, `/school/partner/search/{byName,byLocation}`, `/school/pe/{role,season}` |
+| My Schools (lists, invitations) | DELETE `/school/me/team/program/{id}`, `/school/me/programs/schools/pe/{id}` · Accept / Decline: `/profile/me/{school-partner,pe-teacher}/invitation/{id}/action` | ustacoaching | yes | GET lists + `/profile/me/school-partner/info` |
+| Membership | POST `/commerce/cancellation/session` (cancel), `/commerce/payment/session`, `/commerce/subscription/session` · PUT `/profile/membership/autorenew/toggle` | ustacoaching | yes | GET `/commerce/reference/cancellation-reason`, `/commerce/me/payment-method` |
+
+**What the APIs enforce today** (checked 2026-12-01 with GET requests without / with a fake token and
+CORS preflights only — no data was sent):
+
+| Host | Authentication | CORS (browser domain allow-list) |
+|---|---|---|
+| services.ustacoaching.com — every `/me` read tested (`/profile/lightweight`, `/profile/me`, `/profile/me/account`, `/profile/me/pii`, `/school/me/team/program`, `/profile/coach/quiz/me`, `/lms/courses/me/achievements`) | **required** — 401 without a token and with a fake token | **open**: `Access-Control-Allow-Origin: *` for any origin (incl. our aem.page hosts and an unknown domain) |
+| services.ustacoaching.com — reference lists (`/profile/coach-types`, `/school/*` lists…) | public (200) | open (`*`) |
+| services.usta.com — leads: subscribe, lead by id, unsubscribe, resubscribe | **none** (by design: a lead is identified by e-mail / leadId) | **allow-list**: only `https://www.ustacoaching.com`; aem.page + unknown origins → 403 |
+| services.usta.com — `/customers/me/*` | required (401) | — |
+| quiz API (AWS) | not checked (root path 403) | not checked |
+
+What this means for EDS:
+- Signed-in forms will work from the EDS hosts once our sign-in gives a USTA token — CORS already allows any origin.
+- The lead forms (subscribe, lead interests, unsubscribe) call services.usta.com **without** a token and are
+  protected only by the CORS allow-list → USTA must add the EDS hosts (`*.aem.page`, `*.aem.live`, the
+  final domain) for them to work outside www.ustacoaching.com (today the EDS unsubscribe block shows its error
+  message on aem.page for this reason). Note for USTA: a CORS allow-list only stops *browsers on other
+  sites*; it is not access control — a script or server can call these endpoints directly, so lead
+  endpoints that return data by `leadId` (e-mail + zip) should not rely on it alone (rate limits, unguessable ids).
+- Today our DA-sheet forms still post to the Adobe Forms submission service (§10), not to these endpoints —
+  wiring each form to its row above is the Phase 2 step (`prepareRequest()` in submit.js).
+
+### 10.2 Request bodies (from the source code, 2026-12-01)
+
+All coaching calls: `Content-Type: application/json`, `Authorization: Bearer <USTA access token>`,
+base `https://services.ustacoaching.com/v1`. No public API documentation is exposed (the usual
+OpenAPI / Swagger paths return 404 on both hosts) — ask USTA for the contract + lower environments.
+
+| Call | Body |
+|---|---|
+| **Form container** (Settings, Edit Profile, Gallagher, school forms, schools journey) — `PUT`/`POST`/`PATCH` its submit endpoint | the WHOLE form data object: the prefill `GET` response with every field written at its `element-name` path (`shippingAddress.zip` → `{ "shippingAddress": { "zip": … } }`), plus `additional-payload-mapping` values (e.g. the picked school: `searchData.id` → `schoolRegistry.id`). Errors: the response `errorCode` mapped by the form's error map (e.g. `50002`) |
+| Gallagher (Pro Plus) — `POST /profile/insurance/agreement` | `{ "tcAgreementAccepted": true }` (other tiers: their form data; no opt-in box) — then the checkout below |
+| Checkout — `POST /commerce/checkout/session` (no active membership) or `/commerce/subscription/session` (active → upgrade) | `{ "productCode": "BASELINE" \| "RALLY" \| "PRO" \| "PRO_PLUS", "locale": "en" }` → response `{ "url": <Stripe page> }` (the browser goes there) |
+| Join wizard — Personal step | 1) `PUT /profile/me/shipping-address` `{ addressLine1, addressLine2, city, state, zip, latitude, longitude, country: "US" }` 2) `PUT /profile/me/pii` `{ firstName, lastName, mobilePhone (digits only), coachContactEmail, dateOfBirth }` — after `POST /profile/address/validation` when the address changed (suggest / bad → the suggestion pop-up) |
+| Join wizard — Provider / School provider | `PUT /profile/me/coach-provider-types` (provider type + selected sub-types) |
+| Join wizard — Business | `PUT /profile/me/business-info` `{ businessName, addressLine1, addressLine2, city, state, zip, country: "US", businessPhone }` |
+| Join wizard — Referral | `PUT /profile/me/referral` `{ "code": "<referral source code>" }` |
+| Quiz / onboarding question | `PUT /profile/coach/quiz/question/me` — the question object from `GET /profile/coach/quiz/me` with each answer's `isSelected` set |
+| Onboarding demographics | `PUT /profile/me/onboarding/demographics` `{ "genderIdentity": "…", "ethnicity": "…" }` |
+| Onboarding fast-track | `PUT /profile/coach/onboarding/me/certification` `{ "rspa": "<number>", "ptr": "<number>" }` (HTTP 206 = number already registered) |
+| Subscribe / lead interests (no token, services.usta.com) | `POST /customers/subscriptions/leads` `{ email (lower-case), zipcode, source: "ustacoaching.com", sourceDetail, isQualified: true, interests: [ … ], id? }` → `{ id }` (error 5416 = e-mail problem) |
+| Unsubscribe / resubscribe (no token) | `POST …/leads/unsubscribe?leadId=…&origin=…` / `PUT …/leads/resubscribe?leadId=…`, empty body `{}` |
+
+### 10.3 USTA API contract (stage OpenAPI, read 2026-12-01)
+
+Documentation (provided by USTA): https://stage-services.ustacoaching.com/docs/swagger-ui/index.html —
+six OpenAPI 3.1 groups (Commerce, Datapump, Lms, Mailing, Profile, School; copies in
+`migration-work/account-forms/usta-openapi-stage/`, field lists in `request-schemas.txt`). Stage base URL
+**`https://stage-services.ustacoaching.com/v1`** (Commerce / School document their paths without `/v1`;
+the live site calls them under `/v1`). Every operation declares **`bearerAuth` (JWT)**; stage answers 401
+without a token and allows any origin (CORS `*`, incl. our aem.page hosts) — so stage is the place to wire
+and test the forms once our sign-in returns a stage token. The leads API (services.usta.com) is not in
+these specs.
+
+All 38 submit / lookup endpoints the source forms call exist in the specs. Corrections found: school
+search, partner search by name / location are **POST** with a body; invitation Accept / Decline is
+**POST**; the photo is **PUT** `/profile/me/picture`; Renew has its own endpoints
+(`PUT /school/me/team/program/{id}/renew`, `PUT /school/me/programs/schools/pe/{programId}/renew`).
+
+**Sheet Name ↔ API field — what changes when a sample sheet is wired to its endpoint**
+
+| Form → schema | Matches already | Needs a mapping / rename |
+|---|---|---|
+| Settings → `AccountUpdateRequest` | `shippingAddress.*`, `businessInfo.*`, `coachContactEmail`, `mobilePhone`, `raceEthnicity`, `genderIdentity`, `sexualOrientation`, `personWithDisabilities`, `veteranStatus`, `differentSexualOrientationTerm` | phones as **10 digits** (`^\d{10}$` — strip dashes before sending); the read-only member info (uaid, names, DOB, login e-mail) is not part of the update — don't send it |
+| Edit Profile → `ProfileUpdateDto` | `biography` (max 2000), `jobTitle` (max 100), `coachType`, `isPublic` | checkbox groups (`tennisExperiences`, `playerTypes`, `adaptiveTennisSpecialities`, `spokenLanguages`, `coachProviderTypes`) are arrays of `{ code, isSelected }` (the engine sends comma-separated text); `rspa` / `ptr` → `rspa.number` / `ptr.number`; `facilities` = `[{ id }]`; the sample's second sub-types group `coachProviderTypesPartner` → `coachProviderTypes`; `yearStartedPlaying` / `yearStartedCoaching` are objects (shape to confirm) |
+| Join → `ProfilePiiDto` · `ProfileShippingAddressRequest` · `ProfileBusinessInfoDto` · `PutReferralSourceRequest` · `CoachProviderTypeUpdateRequest` | names, `dateOfBirth`, address fields, business fields | one request **per step** with FLAT bodies (`shippingAddress.addressLine1` → `addressLine1`, `businessInfo.businessName` → `businessName`); `email` → `coachContactEmail`, `phone` → `mobilePhone` (10 digits); `referral.code` → `code`; `providerType` → `coachType` + `coachProviderTypes: [{ code, isSelected }]` |
+| Quiz / onboarding questions → `QuizQuestionAnswersRequest` | — | per question `{ code: "COACH_STATUS", answers: [{ code, isSelected }] }` (sample names `coachStatus`, `coachRole`, `courtTime`, `playerType` → the question codes) |
+| Onboarding → `DemographicsUpdateRequest`, `OnboardingCertificationRequest` | — | `demographics.genderIdentity` / `demographics.ethnicity` → `genderIdentity` / `ethnicity`; `certifications.rspa` / `.ptr` → `rspa` / `ptr` |
+| Bring tennis to your school → `AccountCreateRequest` | `firstName`, `lastName`, `email`, `dateOfBirth`, `shippingAddress.*`, `isTcAccepted` | `mobilePhone` 10 digits; `shippingAddress.country` = code (`US`), not "United States" |
+| School Partner → `SchoolPartnerRegistrationRequest` | `organizationName`, `isTcAccepted` | `facilities: [{ id }]` from the facility search; `uaid` from the profile |
+| School Team → `SchoolTeamProgramCreateRequest` | `address.*`, `role`, `gender`, `level`, `season`, `participantCount` (integer), `isNoCut` | `isNoCut` boolean (not "true"/"false" text); `schoolRegistry.id` + `address.id` from the picked school; `address.countryIso` = `US` |
+| PE Class → `SchoolProgramRequest` | `address.*`, `schoolPeRole`, `participantCount`, `schoolAdminEmail`, `tcAccepted` | `seasons: [{ code, isSelected }]`; `schoolRegistry` = the picked school's id (integer); `schoolPartnerIds: [ … ]` from the partner search |
+| Add a new school → `SchoolRegistryCreateRequest` | — | `newSchool.*` → `name`, `phone` (10 digits), `orgSubTypeCode`, `address.{address1, city, state (2 letters), zipcode}`, plus `sourceName: "USTACOACHING_COM"`; no `address2` |
+| Gallagher → `TcAgreementRequestDto` | — | `{ tcAgreementAccepted: true }`; then `CreateSessionRequest` `{ productCode, locale }` (checkout) or `StripeUpgradeSubscriptionSessionRequest` (+ `couponCode`) for an upgrade |
+| Cancel → `CancelSubscriptionRequest` | — | `{ locale }`; the reason list `GET /commerce/reference/cancellation-reason` |
+
+**Applied to the samples (2026-12-01):** quiz + onboarding answers are named by their question code
+(`COACH_STATUS`, `COACH_ROLE`, `COURT_TIME`, `PLAYER_TYPE` — the alternative-wording twin shares the
+Name, only one is enabled); Join `coachContactEmail`, `mobilePhone`, `coachType`,
+`businessInfo.businessPhone`; onboarding `genderIdentity`, `ethnicity`, `rspa`, `ptr`; Edit Profile
+`rspa.number`, `ptr.number`, both sub-type groups `coachProviderTypes`; new school hidden
+`newSchool.sourceName = USTACOACHING_COM`. Country stays a read-only "United States" text field —
+the mapping sends `US` (a read-only select renders disabled and is not submitted).
+
+The engine work this implies (Phase 2, in `submit.js`): per-form endpoint + method, nested JSON from
+dotted Names, checkbox groups → `[{ code, isSelected }]`, booleans / integers by field type, phone
+digits only, per-step saves for wizards, and an optional per-field "API name" when a sheet Name must
+differ from the API (e.g. a dot-free Name used in a rule).
+
 ---
 
 ## 11. Looks (form themes and options)

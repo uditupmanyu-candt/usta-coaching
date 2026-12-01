@@ -80,6 +80,10 @@ const schoolPicker = (searchName, searchLabel, placeholder, extraRows = []) => [
   {
     Name: 'newSchool.address.zipcode', Type: 'text', Label: 'Zip/Postal Code', Fieldset: 'newSchoolSection', 'Column Span': '4', Autocomplete: 'section-school postal-code', ...ZIP, ...REQUIRED,
   },
+  // SchoolRegistryCreateRequest.sourceName — where the new school was created
+  {
+    Name: 'newSchool.sourceName', Type: 'hidden', Value: 'USTACOACHING_COM', Fieldset: 'newSchoolSection',
+  },
   {
     Name: 'newSchool.orgSubTypeCode', Type: 'radio-group', Label: 'School Type', Fieldset: 'newSchoolSection', Style: 'account-choices account-grid', 'Column Span': '12', ...opts(SCHOOL_TYPES), ...REQUIRED,
   },

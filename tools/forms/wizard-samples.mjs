@@ -68,8 +68,8 @@ const PLAYERS = [
 ];
 // source (v-quiz showAlternativeLabel): the alternative wording is used for PAST_COACH and
 // INTERESTED_COACH — the coach wording only for CURRENT_COACH
-const IS_NEW = 'or(coachStatus = "PAST_COACH", coachStatus = "INTERESTED_COACH")';
-const IS_COACH = 'coachStatus = "CURRENT_COACH"';
+const IS_NEW = 'or(COACH_STATUS = "PAST_COACH", COACH_STATUS = "INTERESTED_COACH")';
+const IS_COACH = 'COACH_STATUS = "CURRENT_COACH"';
 
 const quiz = [
   {
@@ -88,7 +88,7 @@ const quiz = [
   },
   REQUIRED_INFO('statusRequired', 'statusStep'),
   {
-    Name: 'coachStatus',
+    Name: 'COACH_STATUS',
     Type: 'radio-group',
     Label: 'Coach or Not, What’s Your Current Tennis Vibe?',
     Mandatory: 'true',
@@ -107,7 +107,7 @@ const quiz = [
   },
   REQUIRED_INFO('roleRequired', 'roleStep'),
   {
-    Name: 'coachRole',
+    Name: 'COACH_ROLE',
     Type: 'checkbox-group',
     Label: 'What coaching role do you rock?',
     Mandatory: 'true',
@@ -126,7 +126,7 @@ const quiz = [
   },
   REQUIRED_INFO('roleNewRequired', 'roleStepNew'),
   {
-    Name: 'coachRoleNew',
+    Name: 'COACH_ROLE', // same question, alternative wording (only one is enabled)
     Type: 'checkbox-group',
     Label: 'What coaching role are you interested in rocking?',
     Mandatory: 'true',
@@ -145,7 +145,7 @@ const quiz = [
   },
   REQUIRED_INFO('courtRequired', 'courtStep'),
   {
-    Name: 'courtTime',
+    Name: 'COURT_TIME',
     Type: 'radio-group',
     Label: 'How Much Court Time Are You Putting In?',
     Mandatory: 'true',
@@ -164,7 +164,7 @@ const quiz = [
   },
   REQUIRED_INFO('courtNewRequired', 'courtStepNew'),
   {
-    Name: 'courtTimeNew',
+    Name: 'COURT_TIME', // same question, alternative wording (only one is enabled)
     Type: 'radio-group',
     Label: 'How Much Court Time do you want to put in?',
     Mandatory: 'true',
@@ -182,7 +182,7 @@ const quiz = [
   },
   REQUIRED_INFO('playerRequired', 'playerStep'),
   {
-    Name: 'playerType',
+    Name: 'PLAYER_TYPE',
     Type: 'checkbox-group',
     Label: 'Who’s On Your Tennis Dream Team?',
     Mandatory: 'true',
@@ -331,7 +331,7 @@ const joinWizard = [
   },
   ...address('shippingAddress', 'personalStep', true),
   {
-    Name: 'email',
+    Name: 'coachContactEmail',
     Type: 'email',
     Label: 'Email',
     Mandatory: 'true',
@@ -343,7 +343,7 @@ const joinWizard = [
     Description: 'Used by benefit partners and for player messages.',
   },
   {
-    Name: 'phone', Type: 'tel', Label: 'Phone', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '3', Autocomplete: 'tel', 'Required Error Message': 'Required field', ...PHONE,
+    Name: 'mobilePhone', Type: 'tel', Label: 'Phone', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '3', Autocomplete: 'tel', 'Required Error Message': 'Required field', ...PHONE,
   },
   // Step 2 — provider type (source: only for visitors WITHOUT an active membership)
   {
@@ -351,7 +351,7 @@ const joinWizard = [
   },
   REQUIRED_INFO('providerRequired', 'providerStep'),
   {
-    Name: 'providerType',
+    Name: 'coachType',
     Type: 'radio-group',
     Label: 'Choose your provider type',
     Mandatory: 'true',
@@ -366,7 +366,7 @@ const joinWizard = [
     Label: 'Choose your school provider type',
     Fieldset: 'join',
     Visible: 'false',
-    'Visible Expression': 'providerType = "SCHOOL_COACH"',
+    'Visible Expression': 'coachType = "SCHOOL_COACH"',
   },
   REQUIRED_INFO('schoolProviderRequired', 'schoolProviderStep'),
   {
@@ -391,7 +391,7 @@ const joinWizard = [
   },
   ...address('businessInfo', 'businessStep', false),
   {
-    Name: 'businessInfo.phone', Type: 'tel', Label: 'Phone', Fieldset: 'businessStep', 'Column Span': '3', Autocomplete: 'work tel', ...PHONE,
+    Name: 'businessInfo.businessPhone', Type: 'tel', Label: 'Phone', Fieldset: 'businessStep', 'Column Span': '3', Autocomplete: 'work tel', ...PHONE,
   },
   // Step 5 — referral (source: one choice required, options /profile/referral-sources)
   {
@@ -466,7 +466,7 @@ const onboarding = [
   },
   REQUIRED_INFO('obStatusRequired', 'obStatusStep'),
   {
-    Name: 'coachStatus',
+    Name: 'COACH_STATUS',
     Type: 'radio-group',
     Label: 'Coach or Not, What’s Your Current Tennis Vibe?',
     Mandatory: 'true',
@@ -484,7 +484,7 @@ const onboarding = [
   },
   REQUIRED_INFO('obRoleRequired', 'obRoleStep'),
   {
-    Name: 'coachRole',
+    Name: 'COACH_ROLE',
     Type: 'checkbox-group',
     Label: 'Tennis hat time. What role do you rock?',
     Mandatory: 'true',
@@ -503,7 +503,7 @@ const onboarding = [
   },
   REQUIRED_INFO('obRoleNewRequired', 'obRoleStepNew'),
   {
-    Name: 'coachRoleNew',
+    Name: 'COACH_ROLE', // same question, alternative wording (only one is enabled)
     Type: 'checkbox-group',
     Label: 'Tennis hat time. What role you are interested in rocking?',
     Mandatory: 'true',
@@ -521,7 +521,7 @@ const onboarding = [
   },
   REQUIRED_INFO('obCourtRequired', 'obCourtStep'),
   {
-    Name: 'courtTime',
+    Name: 'COURT_TIME',
     Type: 'radio-group',
     Label: 'How Much Court Time Are You Putting In?',
     Mandatory: 'true',
@@ -540,7 +540,7 @@ const onboarding = [
   },
   REQUIRED_INFO('obCourtNewRequired', 'obCourtStepNew'),
   {
-    Name: 'courtTimeNew',
+    Name: 'COURT_TIME', // same question, alternative wording (only one is enabled)
     Type: 'radio-group',
     Label: 'How Much Court Time do you want to put in?',
     Mandatory: 'true',
@@ -557,7 +557,7 @@ const onboarding = [
   },
   REQUIRED_INFO('obPlayerRequired', 'obPlayerStep'),
   {
-    Name: 'playerType',
+    Name: 'PLAYER_TYPE',
     Type: 'checkbox-group',
     Label: 'Who’s On Your Tennis Dream Team?',
     Mandatory: 'true',
@@ -575,7 +575,7 @@ const onboarding = [
   },
   REQUIRED_INFO('demographicsRequired', 'demographicsStep'),
   {
-    Name: 'demographics.genderIdentity',
+    Name: 'genderIdentity',
     Type: 'select',
     Label: 'Gender Identity',
     Placeholder: 'Select',
@@ -588,7 +588,7 @@ const onboarding = [
     ...opts(GENDERS),
   },
   {
-    Name: 'demographics.ethnicity',
+    Name: 'ethnicity',
     Type: 'select',
     Label: 'Race & Ethnicity',
     Placeholder: 'Select',
@@ -617,7 +617,7 @@ const onboarding = [
     Value: '<a href="/en/home/learning-pathway/usta-coaching-equivalency-application">Apply</a>',
   },
   {
-    Name: 'certifications.rspa',
+    Name: 'rspa',
     Type: 'text',
     Label: 'RSPA',
     Description: 'Please enter your RSPA member number.',
@@ -626,7 +626,7 @@ const onboarding = [
     Style: 'wizard-described',
   },
   {
-    Name: 'certifications.ptr',
+    Name: 'ptr',
     Type: 'text',
     Label: 'PTR Coaches',
     Description: 'Please enter your PTR member number.',

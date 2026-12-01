@@ -8925,3 +8925,54 @@ account Settings form (genderIdentity / raceEthnicity static options), step logi
   plan (⬜ Phase 2): user state once per page, page metadata gate (`Access`, `Membership`, `Safe Play`, `Gate Message`), openers
   (`#join`, `#join-<tier>`, `#quiz`, `#onboarding`, `#paid-only`, auto-open settings sheet), user rows + rules in the sheets, and
   per-package sheet lists in the Form block. Nothing new built in code this step.
+
+### 2026-12-01 (later) — 9 sample form sheets uploaded to DA + previewed (coaching-dev; user request; NOT published)
+- Uploaded `content/drafts/meet/forms/{quiz,join-wizard,onboarding,account,profile,schools-journey,partner-registration,
+  team-registration,pe-class-registration}-sample.json` to DA `usta-digital/coaching-dev/drafts/meet/forms/` (201 ×9) and
+  previewed them on `main--coaching-dev--usta-digital.aem.page` (200 ×9). The served JSON = the local files (every non-empty cell,
+  all rows). The 9 sample PAGES were already in DA + previewed (synced earlier), so they now load their forms on the preview.
+- **Code not pushed:** the preview runs the GitHub code, which has none of this session's form changes (wizard / terms
+  components, account.css, rules + transform fixes) → on aem.page the quiz shows all questions at once, the account / school
+  forms use the default theme, no scroll-to-accept, option labels with commas split. The samples render correctly only locally
+  until the code is pushed (feature branch preview or main). coaching-com (PROD): nothing uploaded.
+- **Correction (same day):** the form code IS online on the feature branch `complex-forms` (commit 5b632e5 "Add form block";
+  every form file on `complex-forms--coaching-dev--usta-digital.aem.page` = the workspace, byte for byte once un-gzipped — an
+  earlier "all different" check compared gzip bytes). All 9 samples work there with the uploaded sheets (same control counts as
+  local, wizards step, quiz rule switches, account look, terms locked); only `main--coaching-dev` lacks the code until the branch
+  is merged. Console 404s for `/content/nav.plain.html` + `/content/footer.plain.html` are the header / footer local-path lookup
+  (pre-existing, same on main; the fallback `/nav`, `/footer` loads).
+
+### 2026-12-01 (later) — USTA submit endpoints per form + auth / CORS check (user question; read-only)
+- Full map of every source form's submit + supporting calls → `blocks/form/README.md` §10.1. Hosts from the page settings:
+  services.usta.com/v1 (leads), services.ustacoaching.com/v1 (coaching), quiz on AWS API Gateway; the source's coaching client
+  adds `Authorization: Bearer` (`coaching.auth.getAccessHeaders`), the lead calls use a plain client (no token). Gallagher submit =
+  POST /profile/insurance/agreement → /commerce/checkout/session.
+- Checked with GETs (no token / fake token) + OPTIONS preflights only (no writes, no data sent): services.ustacoaching.com
+  `/me` endpoints → 401 without or with a fake token (authenticated); CORS `*` for any origin (no allow-list). services.usta.com
+  lead endpoints (leads, unsubscribe, resubscribe) → no token in the source code + CORS allow-list = only www.ustacoaching.com
+  (aem.page / unknown origin → 403) — matches the user's observation for the lead endpoints. Consequence: the EDS unsubscribe /
+  future subscribe calls need USTA to add the EDS origins; CORS is not access control (noted for USTA).
+- 2026-12-01 (later): request bodies of every submit recovered from the source bundle → README §10.2 (form container = the
+  whole prefilled data object at element-name paths + additional mappings; Gallagher Pro Plus `{ tcAgreementAccepted }` → checkout
+  `{ productCode, locale }` (subscription/session when active); Join step bodies; quiz question objects; demographics;
+  certification; leads). No public API docs (OpenAPI / Swagger paths 404 on both hosts — GET only). Contract, lower-environment
+  base URLs (Dev / Demo / Stage), test accounts and the EDS origins / sign-in return URLs still have to come from USTA.
+
+### 2026-12-01 (later) — USTA stage OpenAPI received (user link) → contract checked against the forms
+- https://stage-services.ustacoaching.com/docs/swagger-ui/index.html → 6 OpenAPI 3.1 groups (Commerce 21 ops, Datapump 1, Lms 21,
+  Mailing 34, Profile 100, School 32), all `bearerAuth` JWT. Saved to `migration-work/account-forms/usta-openapi-stage/` (+
+  `request-schemas.txt`). Stage base `https://stage-services.ustacoaching.com/v1`: 401 without token, CORS `*` (incl. aem.page) →
+  the environment to wire / test against (prod writes stay off-limits).
+- All 38 source submit / lookup calls found in the specs (Commerce / School paths documented without `/v1`). Corrections: school +
+  partner searches are POST with bodies; invitation actions POST; photo PUT; Renew = PUT `…/{id}/renew` (team + PE).
+- Field-name / format gaps between the sample sheets and the schemas → README §10.3 (phones `^\d{10}$`, checkbox groups as
+  `[{ code, isSelected }]`, Join = flat per-step bodies, rspa / ptr `.number`, school ids from the pickers, `sourceName:
+  USTACOACHING_COM` for a new school, booleans / integers). README §10.3 added; no code / sheet changed this step.
+- 2026-12-01 (later): sample sheets aligned with the API schema names (generators + local JSON; see README §10.3 "Applied to the
+  samples"): question-code names in quiz / onboarding (rules updated, alternative-wording twins share the Name), Join
+  `coachContactEmail` / `mobilePhone` / `coachType` / `businessInfo.businessPhone`, onboarding flat demographics + rspa / ptr,
+  Edit Profile `rspa.number` / `ptr.number` / one `coachProviderTypes` Name, hidden `newSchool.sourceName`. Gotcha: a ReadOnly
+  `select` renders DISABLED (not submitted) → country kept as read-only text, `US` set by the mapping. Verified locally (rules,
+  names, sourceName enabled only while adding a school, no script errors). DA re-upload of the 6 changed sheets (quiz,
+  join-wizard, onboarding, profile, team-registration, pe-class-registration) was BLOCKED by the remote-content guard (approval
+  via a question option is not enough) → DA / preview still hold the earlier versions until the user asks in a message.

@@ -307,10 +307,10 @@ const profile = [
     Name: 'affiliationsSection', Type: 'fieldset', Label: 'Affiliations and professional organizations', Style: 'account-section',
   },
   {
-    Name: 'rspa', Type: 'text', Label: 'Enter RSPA member number', Fieldset: 'affiliationsSection', 'Column Span': '6',
+    Name: 'rspa.number', Type: 'text', Label: 'Enter RSPA member number', Fieldset: 'affiliationsSection', 'Column Span': '6',
   },
   {
-    Name: 'ptr', Type: 'text', Label: 'Enter PTR member number', Fieldset: 'affiliationsSection', 'Column Span': '6',
+    Name: 'ptr.number', Type: 'text', Label: 'Enter PTR member number', Fieldset: 'affiliationsSection', 'Column Span': '6',
   },
   // Coaching experience
   {
@@ -331,7 +331,8 @@ const profile = [
   checks('coachProviderTypes', 'School Coach Sub-Types', SUBTYPES_DESC, SCHOOL_TYPES, 'coachingSection', {
     Mandatory: 'true', 'Required Error Message': 'Please select at least one option', Visible: 'false', 'Visible Expression': 'coachType = "SCHOOL_COACH"',
   }),
-  checks('coachProviderTypesPartner', 'School Coach Sub-Types', SUBTYPES_DESC, SCHOOL_TYPES.slice(2), 'coachingSection', {
+  // same API field as above — only one of the two groups is enabled at a time
+  checks('coachProviderTypes', 'School Coach Sub-Types', SUBTYPES_DESC, SCHOOL_TYPES.slice(2), 'coachingSection', {
     Visible: 'false', 'Visible Expression': `or(${NOT_SCHOOL.map((c) => `coachType = "${c}"`).join(', ')})`,
   }),
   checks('adaptiveTennisSpecialities', 'Adaptive Tennis Specialties', 'Which of the following have you coached?', ADAPTIVE, 'coachingSection', { Style: 'account-choices account-grid' }),
