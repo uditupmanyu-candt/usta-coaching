@@ -20,6 +20,27 @@
   color: #000;
 }
 
+/* the title is a link to the article (source: clickable tile title): it keeps the title's
+   colour (white, black on a background panel) and is underlined only while hovered or
+   keyboard-focused (source news listing + article footer, measured 2026-11-30) */
+.featured-article .columns.media.dark .columns-media-content h2 a {
+  display: block; /* the whole title box is the target, as the source's title <div> */
+  color: inherit;
+  text-decoration: none;
+}
+
+.featured-article .columns.media.dark .columns-media-content h2 a:hover,
+.featured-article .columns.media.dark .columns-media-content h2 a:focus-visible {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* the image links to the article as well: the link box is the media cell's box */
+.featured-article .featured-article-image-link {
+  display: block;
+  height: 100%;
+}
+
 @media (width >= 768px) {
   .featured-article.display .columns.media.dark .columns-media-content :is(h1, h2, h3) {
     font-family: var(--heading-font-family);

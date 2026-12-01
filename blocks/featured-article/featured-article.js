@@ -41,8 +41,13 @@ export default async function decorate(block) {
   }
 
   const picture = createOptimizedPicture(article.image, article.imageAlt, false, [{ width: '900' }]);
+  // the title links to the article too (source: the tile title is clickable and
+  // underlined while hovered — featured-article.css)
   const title = document.createElement('h2');
-  title.textContent = article.title;
+  const titleLink = document.createElement('a');
+  titleLink.href = article.path;
+  titleLink.textContent = article.title;
+  title.append(titleLink);
   const content = [title];
   if (article.description) {
     const p = document.createElement('p');
@@ -70,4 +75,18 @@ export default async function decorate(block) {
   block.append(tile);
   decorateBlock(tile);
   await loadBlock(tile);
+
+  // the image links to the article too (source: the tile image is clickable). Wrapped
+  // after the columns decoration, which reads a picture-only cell as the media cell.
+  // It repeats the title link, so it is kept out of the tab order and the a11y tree.
+  const media = tile.querySelector('.columns-media-media picture');
+  if (media) {
+    const imageLink = document.createElement('a');
+    imageLink.href = article.path;
+    imageLink.className = 'featured-article-image-link';
+    imageLink.tabIndex = -1;
+    imageLink.setAttribute('aria-hidden', 'true');
+    media.replaceWith(imageLink);
+    imageLink.append(media);
+  }
 }
