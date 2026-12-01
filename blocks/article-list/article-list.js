@@ -17,7 +17,8 @@ import {
  * | Count | 4     |  how many (default 4)
  *
  * Renders the site's `Cards (news)` grid (image, arrow, title link, date, description).
- * Nothing to show → the block removes itself.
+ * On the news listing page (theme `news-listing`) each card image also links to its
+ * article, as on the source. Nothing to show → the block removes itself.
  * @param {Element} block The block element
  */
 export default async function decorate(block) {
@@ -57,4 +58,20 @@ export default async function decorate(block) {
   block.append(cards);
   decorateBlock(cards);
   await loadBlock(cards);
+
+  // news listing only (source /en/home/news: the tile image opens the article). The
+  // image repeats the title link, so it is kept out of the tab order and the a11y tree.
+  if (!document.body.classList.contains('news-listing')) return;
+  cards.querySelectorAll('.cards-news-card').forEach((card) => {
+    const picture = card.querySelector('.cards-news-image picture');
+    const href = card.querySelector('.cards-news-title a')?.getAttribute('href');
+    if (!picture || !href) return;
+    const link = document.createElement('a');
+    link.href = href;
+    link.className = 'article-list-image-link';
+    link.tabIndex = -1;
+    link.setAttribute('aria-hidden', 'true');
+    picture.replaceWith(link);
+    link.append(picture);
+  });
 }
