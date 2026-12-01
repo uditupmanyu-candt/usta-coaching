@@ -322,3 +322,16 @@ body.news-article main > .section.bordered:last-child {
     font-size: 24px;
   }
 }
+
+/* lists in article rows: the source has a blank line (<p>&nbsp;</p>) before and after a
+   list, but Edge Delivery drops &nbsp;-only paragraphs — so the list keeps its 42px gaps
+   itself: the copy above keeps its 24px margin (+ the list's 18px padding), and the list
+   adds the blank line below (18 + 24px) unless a list, separator or blank line follows.
+   A person header keeps its own gap (columns.css) */
+body.news-article main .section :is(.columns.article, .columns.grid) .columns-article-content p:not(.columns-person-header-end):has(+ :is(ul, ol)) {
+  margin-bottom: 24px;
+}
+
+body.news-article main .section :is(.columns.article, .columns.grid) .columns-article-content :is(ul, ol):has(+ :not(ul, ol, hr, p.blank)) {
+  padding-bottom: 42px;
+}
