@@ -8660,3 +8660,8 @@ a preview mode on `/.da/library/*` pages (read from main--foundation-com--usta-d
   hero 7, columns 28, text-style 7 variants all framed + labelled, 0 library-metadata left, header hidden, no overflow
   375–1920, axe color-contrast on the frames 0. Lint 0 errors (8 pre-existing warnings in RuleEngine.js /
   a11y.test.js); breakpoint check passed.
+- 2026-12-01 (user decision): **frame interiors stay black.** Tried white interiors like foundation-com: a text-vs-
+  painted-background scan found ~50 of 102 variants with text under 3:1 on white (blocks set their own white / lime text:
+  cards media / stacked / text / news / course, most columns, all heroes, info banner, text-style, split video, …;
+  axe colour-contrast alone only caught 6 — it skips text near images). Reverted; foundation's white page, frames and
+  name tabs are kept, the coaching black stays inside each frame.
