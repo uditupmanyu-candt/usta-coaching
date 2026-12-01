@@ -1,11 +1,14 @@
 /* library-metadata — the variant label (name heading + description) that sits
    above each variant on a DA block-library page. Only library documents carry
-   this block, so none of this reaches site pages. Dark panel + lime accent bar
-   to match the site's dark theme; the label is deliberately smaller than the
-   site's display h2 so it reads as a caption, not page content. */
+   this block, so none of this reaches site pages. A LIGHT panel (near-white,
+   black text, blue accent bar — as on foundation-com) so it stands apart from
+   the dark site and reads as an editor caption, not page content (a dark panel
+   with a lime bar looked like one of the site's own cards). The name is
+   deliberately smaller than the site's display h2 for the same reason. */
 .library-metadata {
   --library-metadata-accent-width: 4px;
   --library-metadata-radius: 4px;
+  --library-metadata-muted-color: #4a4a4a;
 
   box-sizing: border-box;
 
@@ -16,14 +19,15 @@
      remove it. */
   margin-bottom: 16px;
   padding: 12px 16px;
-  border-left: var(--library-metadata-accent-width) solid var(--usta-lime);
+  border-left: var(--library-metadata-accent-width) solid var(--usta-blue);
   border-radius: var(--library-metadata-radius);
-  background-color: var(--usta-dark-panel);
-  color: var(--text-color);
+  background-color: var(--light-color);
+  color: var(--dark-color);
 }
 
 .library-metadata .library-metadata-name {
   margin: 0;
+  color: var(--dark-color);
   font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: var(--heading-font-size-m);
   line-height: 1.2;
@@ -32,6 +36,7 @@
 
 .library-metadata .library-metadata-description {
   margin: 6px 0 0;
+  color: var(--library-metadata-muted-color);
   font-size: var(--body-font-size-xs);
   line-height: 1.4;
 }

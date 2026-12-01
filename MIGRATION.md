@@ -7134,3 +7134,6 @@ inside one block document — modelled on usta-digital/foundation-com's library.
   DEV (main code) doesn't overflow. To investigate separately.
 - .eslintignore: added `migration-work` (the library generator scripts are Node CommonJS tooling, not site code).
 - Reaches the DA Library preview only once the code is on `main` (the panel previews main--coaching-dev…aem.page).
+- 2026-12-01 (user): label restyled **light** — `--light-color` (#f8f8f8) panel, black name, #4a4a4a description, 4px
+  `--usta-blue` accent bar (as on foundation-com). The dark grey panel + lime bar read like one of the site's own dark
+  cards / lime CTAs. axe on the labels: 0 violations (description #4a4a4a on #f8f8f8 ≈ 8.5:1).
