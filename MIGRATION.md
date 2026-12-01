@@ -7041,3 +7041,96 @@ footer (most pages show it), and a page can now turn it off.
   importer bundles rebuilt, and the 77 local pages' row renamed (no `Footer Form` left in content). Verified: fresh imports
   write `Subscribe Form | false` (coach-mentorship, a news article) and nothing on courses; rendering as before (form on
   home / courses / results, off on the 77 pages). Backup folder updated. Authoring: Metadata row `Subscribe Form | false`.
+
+### 2026-12-01 — DA block library list (`.da/library/blocks.json`, coaching-dev; local only)
+- **content/.da/library/blocks.json:** DA sheet (`name`, `path`) with **34 rows**, one per sample page in
+  `/drafts/block-samples/` on **coaching-dev** (the only site where they are in preview; coaching-com has none). Paths are
+  absolute `https://content.da.live/usta-digital/coaching-dev/drafts/block-samples/<page>`. Every row checked → 200 on
+  `main--coaching-dev--usta-digital.aem.page`.
+- Not in preview on DEV, so left out: accordion-courses, banner-events, banner-events-blue, columns-article-media-5,
+  columns-profile-spacing, intro-statement-32.
+- **Still to do in DA (on request only):** upload the sheet to `/.da/library/blocks` and add a `library` tab row to the
+  coaching-dev site config (da.live/config#/usta-digital/coaching-dev/): `title` = Blocks,
+  `path` = `https://content.da.live/usta-digital/coaching-dev/.da/library/blocks.json`. DA list/source returned 403 on
+  2026-12-01 (Adobe credentials opt-in off).
+- 2026-12-01 (user request): **uploaded** content/.da/library/blocks.json → DA `usta-digital/coaching-dev/.da/library/blocks.json`
+  (201; read back: 34 rows, identical to local). The coaching-dev site config `library` tab **already had** `Blocks` →
+  `https://content.da.live/usta-digital/coaching-dev/.da/library/blocks.json` (plus Templates, Environment Selector, Media
+  Library) — left unchanged. Not previewed / published.
+
+### 2026-12-01 — DA block library rebuilt: ONE document per block, all variants inside (foundation-com pattern; local only)
+User request: the library listed every variant separately; instead each block should appear once, with its variants
+inside one block document — modelled on usta-digital/foundation-com's library.
+- **foundation-com pattern (read from DA):** `/.da/library/blocks/<block>` documents, one section per variant = the block
+  + `library-metadata` (`name` = author-facing name e.g. "Banner Hero", `description` = "What it is. Use it to …"), real
+  content + images (in the doc's own `.<block>/` shadow folder); index `/.da/library/blocks.json` with columns `name`,
+  `path`, `styles` ("Label = token" list), `options` (modifier tokens), `content names`; separate
+  `/.da/library/templates.json` (key/value → `/.da/library/templates/<template>` full template pages).
+- **Built:** content/.da/library/blocks/<block>.plain.html — **27 documents, 102 variant sections** — from the 89 sample
+  docs in DA `coaching-dev/drafts/block-samples/` (only 34 of them are previewed). Blocks without a sample doc (article-list
+  / -results / -search, breadcrumb, featured-article, fragment) take their markup from the DEV pages that use them (news,
+  news/search-results, news articles); metadata, section-metadata and spacer docs added like foundation-com. Excluded:
+  header, footer, widget (not authored — the chat widget loads in code).
+- Size-only permutations are folded into the `options` column instead of separate items: columns article/person
+  `media-3…media-7`, image crops (`landscape-2/-3`, `portrait`, `portrait-2`, `image-center`, `image-bottom`), cards
+  `compact`. Locations accordion trimmed to 2 regions (source sample is 88 KB).
+- Images: 107 files downloaded from the samples' DA shadow folders to `content/media-da/.da/library/blocks/<block>/`
+  (local mirror convention) — on upload they belong in DA `.da/library/blocks/.<block>/`. `<source>` children stripped.
+- **Index:** content/.da/library/blocks.json — 27 rows (`name`, `path` → `https://content.da.live/usta-digital/coaching-dev/.da/library/blocks/<block>`,
+  `styles`, `options`), replacing the 34-row per-variant list locally. DA still holds the old 34-row sheet until re-uploaded.
+- Verified in preview (copies in a non-dot folder — the dev server 404s rendered pages under `/.da/`, `.plain.html` is
+  fine): every block loads (`data-block-status=loaded`), 0 broken images; only console 404s are site data absent from
+  this workspace (nav/footer, forms/*.json, news query-index, course-catalog) + the expected `library-metadata` block.
+  The scratch copies (content/library-probe/) could not be deleted (workspace guard) — not uploaded anywhere.
+- Generator: migration-work/block-library/{build,config,parse}.js (config = per-variant names/descriptions/source doc).
+- Not done yet: DA upload of the 27 docs + images + index (on request only); templates library (`templates.json` is in the
+  coaching-dev config but doesn't exist in DA).
+- 2026-12-01 (user request): **uploaded to DA coaching-dev** — 107 images → `.da/library/blocks/.<block>/<file>` (all 2xx),
+  27 docs → `.da/library/blocks/<block>.html` (201 ×27; upload files in migration-work/da-upload-2026-12-01/ = the local
+  `.plain.html` wrapped in body/main, with only `/media-da/.da/library/blocks/<block>/` → `content.da.live/…/.da/library/blocks/.<block>/`
+  rewritten), and the 27-row blocks.json (200). Read back: 27/27 docs identical, index 27 rows, 107/107 image refs exist.
+  Previous 34-row blocks.json backed up to migration-work/da-backup-2026-12-01/. Library config unchanged (Blocks entry
+  already points at the sheet). Not previewed / published. content/library-probe/ scratch copies were NOT uploaded.
+- 2026-12-01 (user request): **previewed + published** on coaching-dev — the 27 `.da/library/blocks/<block>` docs and
+  `.da/library/blocks.json` (preview 200 / live 200 ×28). Checked: all 27 docs serve their sections on aem.page and
+  aem.live, blocks.json live = 27 rows, images served from the media bus (200).
+
+### 2026-12-01 — DA templates library (foundation-com pattern) — uploaded, previewed + published on coaching-dev (user request)
+- **foundation-com pattern:** `/.da/library/templates.json` sheet with `key` (template name, e.g. "Who We Are Template",
+  "News Detail - Social Share") / `value` (`content.da.live/…/.da/library/templates/<slug>`); each template doc is a full
+  copy of a representative real page (all sections, section-metadata, Metadata block), images left pointing at the
+  source page's DA media folder.
+- **Built (22):** page types picked from the 96 DEV pages by template / theme meta — Home, About, Landing Page
+  (coaching-community), Program (coachtennis), Learning Pathway, Membership Benefits, Workshops, Courses Catalog, Event
+  (inclusion summit), FAQ, Application (equivalency), Locations (education centers), Quiz Result (guardian-coach),
+  Membership Disclaimer (Gallagher pro), Terms & Conditions, News Listing, News Search Results; news articles grouped by
+  block combination (60 pages) → News Detail - Article with Images / Text & Pull Quote / Coach Spotlights / Photo Grid /
+  LinkedIn Post Embed. List + source paths: migration-work/block-library/list.txt; generator build-templates.js.
+- Local: content/.da/library/templates/<slug>.plain.html (DA <main> verbatim; images → /media-da/<dir>/<page>/<file>
+  mirror, 175 files downloaded; round-trip back to DA URLs = byte-identical to the source docs) + templates.json.
+- DA: 22 docs 201 (read back identical), templates.json 201 (was 404 — the config's Templates entry pointed at a missing
+  sheet; config unchanged). Preview + live 200 ×23; 22/22 serve content on aem.live; no images uploaded (they already exist).
+- Templates are copies: later edits to the source pages don't flow into them (re-run build-templates.js to refresh).
+
+### 2026-12-01 — New block `library-metadata` (variant label on DA block-library pages; user request)
+- **Why:** the DA Library panel's preview renders the block doc page, so each variant's `library-metadata` rows showed as
+  raw "name / Accordion / description / …" text BELOW the example. User: the variant name should be a heading.
+- **blocks/library-metadata/** (pattern from foundation-com's block of the same name, adapted): decorate() reads the
+  `name` / `description` rows (case-insensitive keys, either optional; none → `hidden`), renders a real `<h2
+  class="library-metadata-name">` + `<p class="library-metadata-description">`, and moves its wrapper to the TOP of its
+  section so the label sits above the example. foundation-com uses a `<p>` for the name; here it is an h2 (user asked
+  for a heading; the a11y guidance says no fake headings). The DA panel still reads the rows from the source doc —
+  only the rendered preview changes. Only library docs carry this block, so no site page is affected.
+- **CSS:** dark panel (`--usta-dark-panel`), 4px lime left accent, name Graphik Semibold 24px (`--heading-font-size-m`,
+  deliberately not the display h2 scale), description 14px. The 16px gap to the example is a margin on the BLOCK (not its
+  wrapper) so it collapses with the example's own top margin — section rules that zero wrapper margins (hero video:
+  `main > .section.hero-container:has(.hero.video) > div { margin: 0 }`) don't remove it, and blocks with a designed
+  gap (cards text 108px, social / tags 36px) keep theirs instead of stacking.
+- Verified on local copies of the 27 library docs at 1440: label first in every section, h2 on every variant, gap 16px
+  except those designed gaps; axe (WCAG 2.0–2.2 A/AA) on the labels: 0 violations; no label overflow 375–1920.
+  `npm run test:a11y` / `check:overflow` couldn't launch here (their Chromium isn't installed) — axe was run in the MCP browser instead.
+- Found, NOT caused by this block: on the library columns doc the plain "Text & Image Columns" example's image column
+  overflows at 1024/1280 (right edge 1339 in a 1280 viewport) — unchanged with the label removed; the same sample on
+  DEV (main code) doesn't overflow. To investigate separately.
+- .eslintignore: added `migration-work` (the library generator scripts are Node CommonJS tooling, not site code).
+- Reaches the DA Library preview only once the code is on `main` (the panel previews main--coaching-dev…aem.page).
