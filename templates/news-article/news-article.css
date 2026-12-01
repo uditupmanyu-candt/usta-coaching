@@ -347,14 +347,15 @@ body.news-article main .social .social-link:hover {
 }
 
 /* lists in the article text: the source has a blank line (<p>&nbsp;</p>) before and after
-   a list, but Edge Delivery drops &nbsp;-only paragraphs — so the paragraph above adds the
-   blank line (12 + 24px padding + the list's 6px = 42px), and the list adds it below
-   (6 + 24px) unless a list, heading, separator or blank line follows */
-body.news-article main > .section.bordered > .default-content-wrapper p:not(.blank, li p):has(+ :is(ul, ol)) {
-  padding-bottom: 36px;
+   a list, but Edge Delivery drops &nbsp;-only paragraphs — so the paragraph or heading
+   above adds the 24px blank line below itself, and the list adds it below (6 + 24px) unless
+   another list, a separator or a blank line follows; also when the list ends the text */
+body.news-article main > .section.bordered > .default-content-wrapper :is(p, h2, h3, h4):not(.blank, li *):has(+ :is(ul, ol)) {
+  margin-bottom: 24px;
 }
 
-body.news-article main > .section.bordered > .default-content-wrapper :is(ul, ol):not(li *):has(+ :not(ul, ol, h2, h3, hr, p.blank)) {
+body.news-article main > .section.bordered > .default-content-wrapper :is(ul, ol):not(li *):has(+ :not(ul, ol, hr, p.blank)),
+body.news-article main > .section.bordered > .default-content-wrapper :is(ul, ol):not(li *, :has(~ *)) {
   padding-bottom: 30px;
 }
 
