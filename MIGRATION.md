@@ -8640,3 +8640,23 @@ inside one block document — modelled on usta-digital/foundation-com's library.
 - 2026-12-01 (user): label restyled **light** — `--light-color` (#f8f8f8) panel, black name, #4a4a4a description, 4px
   `--usta-blue` accent bar (as on foundation-com). The dark grey panel + lime bar read like one of the site's own dark
   cards / lime CTAs. axe on the labels: 0 violations (description #4a4a4a on #f8f8f8 ≈ 8.5:1).
+
+### 2026-12-01 — Block-library preview = foundation-com's `da-library-preview` (replaces the `library-metadata` block)
+User: make the Library panel preview look the same as foundation-com's. Foundation does NOT style a label block — it runs
+a preview mode on `/.da/library/*` pages (read from main--foundation-com--usta-digital.aem.live):
+- **tools/da-library-preview/da-library-preview.js** (ported verbatim): called from `loadEager()` in scripts.js before
+  `decorateMain()` when the path starts with `/.da/library/`; removes the `library-metadata` tables (and
+  `library-container-start/end` markers), adds `body.library-preview`, frames each variant section
+  (`library-variant(-start/-end)`, inline `margin: var(--library-variant-margin)`) and sets `data-library-label` = the
+  metadata name + an id.
+- **da-library-preview.css**: header/footer hidden, white page, 1px #ddd frame (6px radius) per variant, the name as a
+  tab on the top border (`::before`, `--light-color` bg). Coaching deviations: body `padding-top: 0` (the fixed-header
+  offset), tab text `--dark-color` (coaching `--text-color` is white), and the frames keep the sections' black
+  background — the coaching blocks are white-on-black, so a white interior (as on foundation) would hide them.
+- loadDelayed(): the Zendesk chat (delayed.js) is skipped on `/.da/library/` pages (its launcher covered the examples).
+- **blocks/library-metadata removed** (the tables are stripped before decoration, so the block never loads); its two
+  earlier entries above are superseded.
+- Verified locally (library docs presented at `/.da/library/blocks/<block>` in the test browser): cards 15, banner 12,
+  hero 7, columns 28, text-style 7 variants all framed + labelled, 0 library-metadata left, header hidden, no overflow
+  375–1920, axe color-contrast on the frames 0. Lint 0 errors (8 pre-existing warnings in RuleEngine.js /
+  a11y.test.js); breakpoint check passed.

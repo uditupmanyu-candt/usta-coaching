@@ -376,6 +376,12 @@ async function loadEager(doc) {
   if (main) {
     await loadTemplate(main);
     await loadTheme();
+    // DA block-library pages: strip the DA authoring artifacts and frame each
+    // variant before decoration (only loaded on those pages)
+    if (window.location.pathname.startsWith('/.da/library/')) {
+      const { default: decorateLibraryPreview } = await import('../tools/da-library-preview/da-library-preview.js');
+      decorateLibraryPreview(main);
+    }
     decorateMain(main);
     document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);
@@ -418,8 +424,11 @@ async function loadLazy(doc) {
  */
 function loadDelayed() {
   import('./consent-check.js');
-  // load third-party martech (chat, etc.) well after LCP — see scripts/delayed.js
-  window.setTimeout(() => import('./delayed.js'), 3000);
+  // load third-party martech (chat, etc.) well after LCP — see scripts/delayed.js.
+  // Not on DA block-library previews: the chat launcher would cover the examples.
+  if (!window.location.pathname.startsWith('/.da/library/')) {
+    window.setTimeout(() => import('./delayed.js'), 3000);
+  }
   // load anything that can be postponed to the latest here
 }
 
