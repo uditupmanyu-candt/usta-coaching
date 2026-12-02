@@ -120,3 +120,90 @@ export const RACES = [
   ['ETHNHAWA', 'Native Hawaiian or Other Pacific Islander'], ['ETHNOTHR', 'Other'],
   ['ETHNTWOM', 'Two or More Races'], ['ETHNOTSAY', 'Prefer Not to Say'],
 ];
+
+/**
+ * Address verification pop-up row (blocks/form/components/wizard/address-check.js): place it right
+ * ABOVE the address it checks. Wording = the source page's v-form-address-check attributes
+ * (forms) or the Join wizard's (wizard: no "a", "." and Accept instead of Continue).
+ */
+export const addressCheckRow = (Name, Fieldset, title, { wizard = false } = {}) => ({
+  Name,
+  Type: 'plain-text',
+  richText: 'true',
+  Fieldset,
+  Style: wizard ? 'wizard-address-check' : 'address-check',
+  Value: `<h2>${title}</h2><ul>${[
+    wizard ? 'We found similar address. Please verify your address below.' : 'We found a similar address. Please verify your address below.',
+    wizard ? 'No address found. Would you like to continue with this address.' : 'No address found. Would you like to continue with this address?',
+    'Use this address',
+    'Use the address you entered',
+    wizard ? 'Accept' : 'Continue',
+    'Cancel',
+  ].map((line) => `<li>${line}</li>`).join('')}</ul>`,
+});
+
+/**
+ * Page gate (source conditional containers, migration-work/source-logic/forms-and-gates.md): a
+ * white message card (Style `account-gate`) shown by a rule on the visitor's segment; with
+ * "leave out by user" (blocks/form/user-rules.js) only the matching card reaches the page.
+ */
+export const gateRow = (Name, expression, title, html, link) => ({
+  Name,
+  Type: 'plain-text',
+  richText: 'true',
+  Style: 'account-gate',
+  Visible: 'false',
+  'Visible Expression': expression,
+  Value: `<h2>${title}</h2>${html}${link ? `<p><a href="${link.href}">${link.label}</a></p>` : ''}`,
+});
+
+/** sign-in parked until USTA sign-in works on our site (Phase 2): signed-out visitors see forms */
+export const PARKED = 'signInParked = "yes"';
+export const parkedRow = {
+  Name: 'signInParked', Type: 'hidden', Value: 'yes', 'API Name': '-',
+};
+
+/**
+ * Top-level sections + submit of `rows` only when `expression` holds (or signed out + parked).
+ * A section's own rule (e.g. "Add School Information" = `addNewSchool = true()`) is kept: both
+ * must hold.
+ */
+export const gateContent = (rows, expression) => rows.map((r) => {
+  if (r.Fieldset || !(r.Style?.includes('account-section') || r.Type === 'submit')) return r;
+  const gate = `or(${expression}, and(userState = "signedout", ${PARKED}))`;
+  const own = r['Visible Expression'];
+  return { ...r, Visible: 'false', 'Visible Expression': own ? `and(${gate}, ${own})` : gate };
+});
+
+/* Safe Play pop-ups (blocks/form/safe-play.js) — wording = the source pages' attributes. The
+   rows need the hidden rows `userIsSafePlayApproved` (+ `userIsMember` for the approved one). */
+const USTA_SAFE_PLAY = 'https://www.usta.com/en/home/safe-play/check-your-status.html';
+export const safePlayRequiredRow = (Fieldset) => ({
+  Name: 'safePlayRequired',
+  Type: 'plain-text',
+  richText: 'true',
+  Fieldset,
+  Style: 'safe-play-required',
+  'Visible Expression': 'not(userIsSafePlayApproved = true())',
+  Value: [
+    '<h2>Safe Play Approval Required</h2>',
+    '<p><strong>In order to purchase a USTA Coaching Rally, Pro, or Pro Plus membership, you must first be Safe Play approved.</strong></p>',
+    '<p>After completing and receiving approval for Safe Play, you can return to purchase your package and unlock your USTA Coaching benefits.</p>',
+    `<ol>${['Visit www.usta.com/safeplay and log in, if necessary.', 'Watch Safe Sport course', 'Complete Background Check', 'Come back to USTACoaching.com to complete your membership purchase']
+      .map((step) => `<li>${step}</li>`).join('')}</ol>`,
+    `<p><a href="${USTA_SAFE_PLAY}">Get started with Safe Play</a></p>`,
+  ].join(''),
+});
+export const safePlayApprovedRows = (Fieldset) => [
+  { Name: 'userIsSafePlayApproved', Type: 'hidden', ...(Fieldset ? { Fieldset } : {}) },
+  { Name: 'userIsMember', Type: 'hidden', ...(Fieldset ? { Fieldset } : {}) },
+  {
+    Name: 'safePlayApproved',
+    Type: 'plain-text',
+    richText: 'true',
+    ...(Fieldset ? { Fieldset } : {}),
+    Style: 'safe-play-approved',
+    'Visible Expression': 'and(userIsSafePlayApproved = true(), not(userIsMember = true()))',
+    Value: '<h2>Safe Play Approved</h2><p><strong>Congratulations on your Safe Play approval</strong></p><p>You can now proceed to purchase a USTA Coaching package.</p><p><a href="/drafts/meet/wizard/join">Join</a></p>',
+  },
+];

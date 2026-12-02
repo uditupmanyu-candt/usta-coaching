@@ -18,7 +18,8 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-  ROOT, opts, writeSheet, apiMap, STATES, ZIP, PHONE,
+  ROOT, opts, writeSheet, apiMap, STATES, ZIP, PHONE, SOURCE,
+  addressCheckRow, gateRow, gateContent, parkedRow, PARKED, safePlayApprovedRows,
   // Node ESM needs the full file name of a local module
   // eslint-disable-next-line import/extensions
 } from './sheet-lib.mjs';
@@ -68,6 +69,8 @@ const schoolPicker = (searchName, searchLabel, placeholder, extraRows = []) => [
   {
     Name: 'newSchool.phone', Type: 'tel', Label: 'Phone Number', Fieldset: 'newSchoolSection', 'Column Span': '4', Autocomplete: 'section-school tel', ...PHONE, ...REQUIRED,
   },
+  // the source checks the new school's address (v-form-address-check in the Add-New-School form)
+  addressCheckRow('newSchoolAddressCheck', 'newSchoolSection', 'Address Verification'),
   {
     Name: 'newSchool.address.address1', Type: 'text', Label: 'School Address (P.O Box Addresses will not be accepted)', Fieldset: 'newSchoolSection', 'Column Span': '12', Style: 'account-row-start', Autocomplete: 'section-school address-line1', ...PHYSICAL, ...REQUIRED,
   },
@@ -148,6 +151,7 @@ const schoolsJourney = [
   {
     Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Fieldset: 'journeySection', 'Column Span': '4', Style: 'account-row-start', Autocomplete: 'bday', ...REQUIRED,
   },
+  addressCheckRow('shippingAddressCheck', 'journeySection', 'Shipping Address Verification'),
   {
     Name: 'shippingAddress.addressLine1', Type: 'text', Label: 'Mailing Address 1', Fieldset: 'journeySection', 'Column Span': '6', Style: 'account-row-start', Autocomplete: 'shipping address-line1', ...REQUIRED,
   },
@@ -185,6 +189,30 @@ const schoolsJourney = [
     Label: `I agree to USTA Coaching Program <a href="/en/home/membership-benefits/coaching-membership-terms-and-conditions">Terms and Conditions</a> and USTA <a href="${USTA}/en/home/about-usta/who-we-are/national/usta-privacy-policy.html">Privacy Policy</a>`,
   },
   { Name: 'bringTennis', Type: 'submit', Label: 'Bring tennis to your school' },
+];
+
+/* Page gates (source conditional containers on the My Schools pages, read 2026-12-02): the forms
+   need membership ACTIVE, CANCELED/PENDING_EXPIRATION or SUSPENDED (`userHasAccess`); otherwise
+   "USTA Coaching Package Required" with Renew (LAPSED) or Join. Partner registration also needs
+   Safe Play APPROVED, else the source's "Safe Play Required" steps. */
+const JOIN = { href: '/drafts/meet/wizard/join', label: 'Join' };
+const RENEW = { href: `${SOURCE}/en/home/account/mymembership.html`, label: 'Renew' };
+const PACKAGE_REQUIRED = 'USTA Coaching Package Required';
+const ACCESS = 'userHasAccess = true()';
+const gates = (prefix, text) => [
+  { Name: 'userState', Type: 'hidden' },
+  { Name: 'userHasAccess', Type: 'hidden' },
+  parkedRow,
+  ...safePlayApprovedRows(), // + userIsSafePlayApproved / userIsMember (source: My Schools pages)
+  gateRow(`${prefix}GateSignedOut`, `and(userState = "signedout", not(${PARKED}))`, 'Sign in', '<p>Sign in to continue.</p>', { href: `${SOURCE}/en/home/account/dashboard.html`, label: 'Sign In' }),
+  gateRow(`${prefix}GateLapsed`, 'userState = "lapsed"', PACKAGE_REQUIRED, `<p>${text}</p>`, RENEW),
+  gateRow(`${prefix}GateNoPackage`, 'userState = "none"', PACKAGE_REQUIRED, `<p>${text}</p>`, JOIN),
+];
+const SAFE_PLAY_STEPS = [
+  `Visit <a href="${USTA}/">USTA.com</a> and log in to your account (same credentials)`,
+  'Navigate to Safe Play Program section',
+  'Complete Safesport and background check',
+  'Return to “My Schools” and complete registration',
 ];
 
 /* --------------------------------------------------- School Partner registration -- */
@@ -275,7 +303,16 @@ await writeSheet('schools-journey-sample', apiMap(schoolsJourney, {
   noSend: ['shippingAddress.country'],
   constants: [{ Name: 'shippingAddress.country', Value: 'US', in: 'journeySection' }],
 }));
-await writeSheet('partner-registration-sample', apiMap(partnerRegistration, {
+const partnerGated = [
+  ...gates('partner', 'You need an active membership package in order to be a USTA School Partner. Click the Join button below in order to get started.'),
+  gateRow('partnerGateSafePlay', `and(${ACCESS}, not(userIsSafePlayApproved = true()))`, 'Safe Play Required', [
+    '<p>In order to be a registered school partner you have to be Safe Play approved.</p>',
+    '<p>Once your Safe Play certification is complete and approved, you’ll be ready to register as a School Partner.</p>',
+    `<ol>${SAFE_PLAY_STEPS.map((step) => `<li>${step}</li>`).join('')}</ol>`,
+  ].join(''), { href: `${USTA}/safeplay`, label: 'Get started with Safe Play' }),
+  ...gateContent(partnerRegistration, `and(${ACCESS}, userIsSafePlayApproved = true())`),
+];
+await writeSheet('partner-registration-sample', apiMap(partnerGated, {
   requests: [{ value: 'POST /v1/school/me/partner/register' }],
   noSend: ['firstName', 'lastName', 'email', 'facilitySearch'],
 }));
@@ -287,7 +324,15 @@ const schoolApi = (request, extraNoSend = []) => ({
   noSend: [...['state', 'schoolSearch', 'addNewSchool', 'address.countryIso'], ...extraNoSend],
   constants: [{ Name: 'address.countryIso', Value: 'US', in: 'shippingSection' }],
 });
-await writeSheet('team-registration-sample', apiMap(teamRegistration, schoolApi('POST /v1/school/me/team/program')));
-await writeSheet('pe-class-registration-sample', apiMap(peClassRegistration, schoolApi('POST /v1/school/me/programs/schools/pe', ['partnerSearchBy', 'partnerByName', 'partnerByLocation'])));
+const teamGated = [
+  ...gates('team', 'You need an active membership to view the My Schools page and your School Teams.'),
+  ...gateContent(teamRegistration, ACCESS),
+];
+const peGated = [
+  ...gates('pe', 'You need an active membership to view the My Schools page and your PE Classes.'),
+  ...gateContent(peClassRegistration, ACCESS),
+];
+await writeSheet('team-registration-sample', apiMap(teamGated, schoolApi('POST /v1/school/me/team/program')));
+await writeSheet('pe-class-registration-sample', apiMap(peGated, schoolApi('POST /v1/school/me/programs/schools/pe', ['partnerSearchBy', 'partnerByName', 'partnerByLocation'])));
 // eslint-disable-next-line no-console
 console.log(`wrote ${schoolsJourney.length} + ${partnerRegistration.length} + ${teamRegistration.length} + ${peClassRegistration.length} rows`);

@@ -27,6 +27,8 @@ Contents
 13. [Samples, generators and testing](#13-samples-generators-and-testing)
 14. [Gotchas](#14-gotchas)
 15. [Demo — forms that change with the signed-in user](#15-demo--forms-that-change-with-the-signed-in-user-10-minutes)
+16. [Open questions for USTA](#16-open-questions-for-usta)
+17. [The source's complete form logic, and "leave out by user"](#17-the-sources-complete-form-logic-and-leave-out-by-user)
 
 ---
 
@@ -420,9 +422,71 @@ flowchart TD
 | different wording by an earlier answer | two steps with opposite Visible Expressions (quiz Q2 / Q3) |
 | closing / result screen | step Style `wizard-result` |
 | buttons that leave the wizard (Apply, Select, Get Started) | plain-text richText links, Style `wizard-links` (`wizard-links-quiet` = text link) |
-| package cards | plain-text rows, Style `wizard-tier`, Column Span 3 |
+| package cards | plain-text rows, Style `wizard-tier` (4 / 2 / 1 across). Card markup: `<h3>title</h3>`, `<p><strong>price</strong></p>`, `<p><b>Best for:</b> …</p>`, `<ul>` benefits, `<p><a>Select</a></p>`; optional promo `<p><i>…</i></p>` (lime corner tag); add Style `wizard-tier-recommended` + `<p><em>Recommended</em></p>` for the lime recommended card (from the quiz result in Phase 2) |
+| a short note under a group (mailing-address line) | plain-text row, Style `wizard-note` (14px, source `__additional-text`) |
+| five equal fields in one row (business city · state · zip · country · phone) | Style `wizard-fifth` on each (instead of Column Span) |
+| address verification pop-up | plain-text row **above the address**, Style `wizard-address-check` (wizard, on Next) or `address-check` (any form, on Save): `<h2>title</h2>` + a list of 6 lines (suggestion text · no-address text · "Use this address" · "Use the address you entered" · Accept / Continue · Cancel) (§8.1) |
+| Safe Play Required pop-up on a paid package | plain-text row Style `safe-play-required` (rule `not(userIsSafePlayApproved = true())`) + Style `wizard-tier-paid` on the Rally / Pro / Pro Plus cards (§17.4) |
 | final submit | a `submit` row inside the wizard (quiz) — or none (onboarding / join save per step) |
 | Enter key | moves to the next step, never submits early |
+| "* Please complete required fields to continue" | wizard row `Step Error Message`; shown on every step that has required fields (as on the source), not on optional steps |
+
+### 8.1 The look and the address check (source parity, 2026-12-02)
+
+Every value comes from the source's own CSS (`clientlib-vue`): Join = `v-wizard`, quiz = `v-quiz`
+(wizard Style `wizard-quiz`), onboarding = `v-onboarding` (`wizard-onboarding`), the package cards =
+`v-tiers-card`, the pop-up = `v-wizard-suggestion-modal`.
+
+| Element | Phone (<768) | Tablet (768) | 1024 | 1280+ |
+|---|---|---|---|---|
+| card | white, 20px corners, 40px 24px padding, max 1312px | same | same | same |
+| step title (USTA Sans) | 24px | 32px | 28px | 28px |
+| Join sub-line | 13px Semibold uppercase | same | same | same |
+| quiz / onboarding sub-line | 14px | 16px | 18px | 24px |
+| field label | 14px / 24px Semibold uppercase, red `*` | same | same | same |
+| field | 18px / 24px, 16px 20px padding, 1px #383838, read-only #878787 | same | same | same |
+| counter "0 / 50" | 14px #484848, top right | same | same | same |
+| Join answer card | 20px Semibold, 30px dot, 20px corners | same | same | same |
+| "How did you hear about us?" | 1 column | 2 | 2 | 4 |
+| quiz / onboarding answer | 16px | 24px | 28px | 28px |
+| quiz / onboarding tiles | 2 columns | 2 | 170 × 120px, centred | same |
+| Back / Next | 18px Semibold + arrow; dots 16px, 16px apart (onboarding phones: 4px) | same | same | same |
+| quiz result title | 28px | 40px | 40px | 64px |
+| package cards | 1 column | 2 | 2 | 4; title 40px, price 28px, blue ticks |
+| address pop-up title | 22px | 28px | 28px | 28px |
+
+Field layout: Column Span on a 12-column grid with 22px gaps from 1024. On tablets the source stacks
+its field groups, so spans double there: 2 → a third, 3 / 4 → a half, 6 → full row.
+
+**Deviations** (kept on purpose):
+- **Red text is #c8102e**, the source's quiz / onboarding red. The Join wizard's #ff2e2e is 3.7:1 on
+  white, below WCAG AA; the error borders keep #ff2e2e.
+- **Back / Next keep a 44px tap height**; the source uses 24px.
+- **The email help text sits under the field** instead of the source's (i) tooltip.
+- **Date of birth is one date field**, where the source has month / day / year selects.
+- **The card sits in the page column.** The source opens it as a full-screen pop-up 24px from the
+  edges, so ours is 32px narrower on phones.
+
+**Address check** (`components/wizard/address-check.js`, the source's `v-form-address-check`; updated 2026-12-02).
+- **Where it runs:** wizard steps on Next; any other form (Settings, schools journey, "Add a new school" on Team / PE) on Save, every check in order.
+- **The call:** `POST /v1/profile/address/validation`. The answer's `matchedAddress.status` decides (no status = GOOD):
+  - `GOOD`: the matched address, and latitude / longitude when the form has them, silently replaces the typed one;
+  - `SUGGEST`: the pop-up offers the suggested address (default) or the entered one;
+  - `BAD`: "No address found…". A matched state that isn't in the form's State list is also treated as BAD.
+- **Accept / Continue** goes on (a chosen suggestion fills the fields). **Cancel** stays and saves nothing.
+- Empty addresses, and addresses unchanged since the form loaded or last passed, aren't checked.
+- **Authoring:** a plain-text row with Style `address-check` (wizard: `wizard-address-check`), placed right **above** the address it checks.
+  - The address is the next fields named `….addressLine1 / address1`, `addressLine2 / address2`, `city`, `state`, `zip / zipcode`.
+  - The row is read once and taken out of the page.
+- **The call needs the user's token (⬜ Phase 2),** so until then the check is skipped.
+- **QA on preview hosts:** `?address-check=none` or `?address-check=suggest`, e.g. `/drafts/meet/account-forms/settings?as=pro&address-check=suggest`.
+- **Pop-up:** `form-modal.js` (shared with Safe Play). It covers the wizard card or, on other forms, the page. Tab stays inside, Escape = Cancel, and focus returns afterwards.
+
+**Phone numbers** format as `325-888-3284` while typing on every form (source
+`getValidUsMobilePhone`); the USTA request still gets digits only.
+
+**Join personal step:** first name, last name and date of birth are editable with the source's name
+rules. Phase 2 prefills them from USTA and then locks them, as the source does.
 
 The source's wizards mapped: Quiz = 4 questions → results page; Join = Personal → Provider type (no
 active membership only) → School provider type (School Coach only) → Business (optional) → Referral →
@@ -430,9 +494,16 @@ Choose your package (under 18: Baseline only; paid tier without Safe Play → Sa
 pop-up); Onboarding = unanswered questions → Demographics → Fast-Track → School Partner (not for
 existing partners) → Thanks.
 
-⬜ Still to add for full parity: opening a wizard in a pop-up (link / button, or automatically after
-sign-in — the quiz opens up to 3 times, counted in localStorage), saving each step to the API,
-skipping already-answered steps, Next hidden until answered (quiz / onboarding), grouped answers.
+⬜ Still to add for full parity:
+- opening a wizard in a pop-up (link / button, or automatically after sign-in; the quiz opens up to 3
+  times, counted in localStorage);
+- saving each step to the API;
+- skipping already-answered steps;
+- Next hidden until answered (quiz / onboarding), and grouped answers;
+- the Join provider-type cards (source `v-wizard-provider-type`: 3 centred cards with a description);
+- the quiz result screen (title = the coach type USTA's quiz API recommends, Discover My Pathway +
+  Start Over), which needs that API (Phase 2);
+- recommended package cards from the quiz result.
 
 ---
 
@@ -716,6 +787,8 @@ differ from the API (e.g. a dot-free Name used in a rule).
 
 ### 10.4 The API mapping in the sheets + the offline check (built 2026-12-02)
 
+> Open points for USTA (year fields, school picker, prod vs stage schemas, sign-in, CORS) are in §16.
+
 `blocks/form/api-request.js` turns a rendered form — or one wizard step — into its USTA requests;
 sending them (base URL, user token) is the Phase 2 step in submit.js. Authored in the sheet:
 
@@ -841,3 +914,160 @@ preview and on `*.aem.page` previews that run the form code with `scripts/user-c
 
 Talking points for "how do I add one?": add a hidden row with the segment name, put a Visible
 Expression on the field / step / panel, preview the sheet — and test it with `?as=` personas.
+
+---
+
+## 16. Open questions for USTA
+
+Sent on 2026-12-02; first answers received 2026-12-02 (questions 2–9). Record each answer here with its date, and update the sections it affects.
+
+**Environments (confirmed):** there are two.
+
+| Site | Environment | Calls |
+|---|---|---|
+| `coaching-dev` | stage | `stage-services.ustacoaching.com` |
+| `coaching-com` | production | `services.ustacoaching.com` |
+
+### A. Blocking
+
+Without these answers we can't wire sign-in, prefill and sending (Phase 2, §1.1), or fix the last 3 schema failures (§10.4).
+
+| # | Question | Affects | Answer |
+|---|---|---|---|
+| 1 | **Stage test accounts:** one for each user state: no membership, Baseline, Rally, Pro, Pro Plus, lapsed, suspended (Safe Play pending), under 18, school partner. No test accounts on production. | Testing every form by user (§9) | open: not answered yet (2026-12-02). No test accounts on production: we do not register dummy users on www.ustacoaching.com |
+| 2 | **Stage vs production schemas:** are the stage Swagger schemas (Profile, School, Commerce, Lms, Mailing, Datapump) the same in production? If not, please share the production specs or the differences. | §10.3, `check:forms-api` | 2026-12-02: **not the same, but stage is the most recent** → build against stage; re-check against production before go-live |
+| 3 | **Sign-in:** please register our sites with account.usta.com (redirect URIs for `*.aem.page`, `*.aem.live` and the final production domain). Please also share the client ID and say whether PKCE is required. | `scripts/usta-account.js` (stage 1) | 2026-12-02: EDS domains may not be allow-listed, **USTA domains can be** → sign-in works on the production USTA domain; `*.aem.page` / `*.aem.live` keep the test personas |
+| 4 | **User token:** where is it stored (cookie domain or browser storage), how long does it last, how is it refreshed, and how does sign-out work? | `user-context.js`, `submit.js` (stages 2, 9) | 2026-12-02: see USTA's Authentication document (shared with the team, not in this repo yet). Client side (source, read from its JS): tokens in localStorage `access_token_<clientId>` / `refresh_token_<clientId>` / `id_token_<clientId>`, refreshed when ≤ 300 s remain; any API call without valid tokens signs the visitor out and sends them to sign-in (source-logic/forms-and-gates.md) |
+| 5 | **CORS:** please allow our sites on `services.usta.com` (leads), which today only allows www.ustacoaching.com. Will `services.ustacoaching.com` stay open to all sites? | Lead forms; every signed-in Save | 2026-12-02: **USTA services allow USTA domains only**; other domains possible via the BE team but still need authentication → the forms call the APIs from the production USTA domain |
+| 6 | **Year fields:** in `PUT /v1/profile/me`, should `yearStartedPlaying` and `yearStartedCoaching` be a plain number (e.g. `2015`) or a `{ value, leap }` object? | Edit Profile (1 failing check) | 2026-12-02: **plain value** (e.g. `2015`) — what the sheet sends (`API Type` integer). Asked because the stage OpenAPI documents a Java `Year` object `{ value, leap }`; that check is a known documentation mismatch |
+| 7 | **School picker:** which endpoint returns `schoolRegistry` and `address.id` for Team and PE class registration, and what's the request format? | Team / PE forms (2 failing checks) | 2026-12-02: USTA asked "for which case?" — answered from the source JS instead: Team / PE class registration pick a school with `v-form-search` (source-logic/forms-and-gates.md); PE sends `schoolRegistry` as a plain id, Team as `schoolRegistry.id`; a picked school copies its address but keeps the form's own `address.id` |
+
+### B. Confirmations
+
+| # | Question | Affects | Answer |
+|---|---|---|---|
+| 8 | **Profile fields:** which fields of `GET /v1/profile/lightweight` give membership status, package, Safe Play status, age and school partner? | `contextFromProfile()` (§9) | 2026-12-02: **`membership.status`, `membership.packageCode`, `safePlayStatus`, `dateOfBirth`**; no school-partner flag (the source reads it from `GET /profile/me/school-partner/info`) → `scripts/user-context.js` |
+| 9 | **Membership rules:** does "active" mean ACTIVE or CANCELED/PENDING_EXPIRATION? Does Baseline count as active? Are under-18 visitors limited to Baseline only? | User rules in Edit Profile and Join | 2026-12-02: **depends on the case** — sometimes active only, sometimes also canceled/pending and suspended; Baseline counts as active when its status is active; **under 18 = Baseline only**. The source's exact cases are in §17 (`userIsMember` vs `userHasAccess` vs `userHasMembership`) |
+| 10 | **Join wizard:** is saving after each step correct (pii → shipping address → provider types → business info → referral)? Which call completes the join, and where does checkout happen (Commerce)? | Join wizard | open |
+| 11 | **Errors:** what is the error format? Does it name the field, so the message can show next to it? | `submit.js`, `error-modal.js` | open |
+| 12 | **Profile photo:** multipart or base64, what size limit, and which file types? | Edit Profile photo | open |
+| 13 | **Quiz API (AWS):** what are the stage and production addresses, does it need sign-in, and is it open to our sites? | Quiz, onboarding | open |
+| 14 | **Option lists:** can we keep the lists copied into the sheets (states, coach types, school types, gender, race…), or should we read them live from USTA's reference endpoints? | Every sheet (§5) | open |
+
+---
+
+## 17. The source's complete form logic, and "leave out by user"
+
+**Where the logic comes from.** Everything the source decides per user runs in the browser, in its
+public scripts. So it was read from them, without signing in and without any account on production
+(2026-12-02):
+- `clientlib-vue` (wizards, quiz, onboarding, every `v-form-*` component);
+- `clientlib-usta-proxy` and `usta/components/common` (the page gates and their condition operators);
+- `clientlib-auth`.
+
+The copies are in `migration-work/source-js/`. What was found, with byte-offset evidence for every
+rule:
+
+| File (`migration-work/source-logic/`) | Covers |
+|---|---|
+| `wizard-and-packages.md` | Join wizard: steps and when each is skipped, prefill / read-only, saves, address verification, under 18, Safe Play, Gallagher; package cards (current / upgrade / renew / recommended); welcome / payment pop-ups; how wizards open. 32 rules |
+| `quiz-onboarding-safeplay.md` | Quiz: auto-open counter, branching, result; onboarding: teaser, steps, fast-track, school partner; Safe Play pop-ups; every "active" predicate. 24 rules |
+| `forms-and-gates.md` | Page gates (all 93 conditional containers, per page, with the confirmed operators); every form component: conditional blocks, address check on Settings and "Add a new school", school picker, pro number, directory listing, photo upload, terms; sign-in tokens. 46 rules |
+| `gap-analysis.md` | The 102 rules against this build: built / partly / missing / Phase 2, with the work for each |
+| `page-conditional-containers.json` | The raw gate inventory |
+
+**Status against the 102 source rules** (2026-12-02):
+
+| Status | Rules |
+|---|---|
+| BUILT | 11 |
+| PARTLY | 32 |
+| MISSING | 35 |
+| PHASE 2 (sign-in / API) | 23 |
+| N/A (AEM authoring only) | 1 |
+
+### 17.1 User values a sheet can use (hidden rows, `scripts/user-context.js`)
+
+The source uses three different meanings of "active", plus a few other values:
+
+| Row Name | Value | Source meaning, and where it is used |
+|---|---|---|
+| `userState` | `signedout` / `none` / `active` / `lapsed` / `suspended` | the page gate's states |
+| `userIsMember` | ACTIVE or CANCELED/PENDING_EXPIRATION | purchase, benefits, the Join provider steps, Edit Profile / Achievements |
+| `userHasAccess` | the above **or SUSPENDED** | learning, My Schools, Team / PE / Partner pages |
+| `userHasMembership` | any membership record (even LAPSED / INACTIVE) | onboarding teaser |
+| `userMembershipStatus` | the raw `membership.status` | special cases |
+| `userPackage` / `userTierOrder` | `packageCode` / 0 Baseline … 3 Pro Plus, -1 none | package cards, downgrade guard |
+| `userIsPaid` | (active or SUSPENDED) and Rally / Pro / Pro Plus | paid-package gates |
+| `userSafePlay` / `userIsSafePlayApproved` | raw `safePlayStatus` / APPROVED | Safe Play pop-ups, partner registration, directory listing |
+| `userAge` / `userIsUnder18` | whole years since `dateOfBirth` (local calendar) / under 18 | under 18 = Baseline only; 13+ schools journey; 18+ directory |
+| `userCoachType` | `coachType` | recommended packages |
+| `userIsSchoolPartner` | Phase 2: from `GET /profile/me/school-partner/info` (not in lightweight) | onboarding last step, My Schools |
+
+### 17.2 "Leave out by user" (decided 2026-12-02)
+
+The customer doesn't want features a user can't use switched off with CSS. Like the source, they
+are not put on the page at all (`blocks/form/user-rules.js`, run before the form is drawn).
+
+A Visible Expression that depends only on `user…` rows and on fixed hidden rows (`signInParked`) is
+worked out once:
+- false: the field, group or wizard step and everything in it is left out of the page;
+- true: it is simply shown.
+
+`and(…)` / `or(…)` are decided when their user part settles them. For example,
+`and(not(userIsMember = true()), coachType = "SCHOOL_COACH")` is left out for members.
+
+Rules that read the visitor's own answers (School Coach sub-types, "I use a different term",
+"Add a new school") still show and hide live as they fill the form.
+
+Checked with the personas:
+- Edit Profile for lapsed, suspended or no-membership visitors contains only their message and no
+  form controls;
+- a Pro member's Join wizard contains no provider-type steps ("1 / 3").
+
+Authors write the rules exactly as before.
+
+### 17.3 Biggest gaps still open (from `gap-analysis.md`)
+
+✅ Built since (§17.4): the address check on Settings / schools journey / "Add a new school" with the source's statuses, gates on Team / PE / Partner, and both Safe Play pop-ups.
+
+- **Address verification on Settings, schools journey and "Add a new school"** (the source checks
+  there too). Ours only runs in the Join wizard, and the result is read in the wrong shape:
+  `matchedAddress.status` `GOOD` / `SUGGEST` / `BAD`. A GOOD result must also apply the matched
+  address, and a state outside the allowed list counts as BAD.
+- **Page gates on Team / PE / Partner registration:** `userHasAccess`; partner also needs Safe Play
+  APPROVED.
+- **Safe Play Required pop-up** when a paid tier is chosen without approval, and **Safe Play
+  Approved pop-up** on page load (7-day snooze).
+- **Opening wizards and the quiz as pop-ups** from any `Join` / `Take Quiz` button, including after
+  sign-in.
+- **Quiz result screen** (title from `recommended-package`) and onboarding's school-partner ending.
+- **Package cards by user** (current / upgrade / renew / recommended by coach type).
+- **Form behaviours:**
+  - "appear in directory" forced off unless Safe Play approved, 18+ and a linked facility;
+  - the photo saves on its own (square crop, 800px, 500 KB);
+  - Settings mustn't empty itself after Save;
+  - edit links pass the record id in the URL hash (`#?id=123`).
+
+### 17.4 Built 2026-12-02: address check everywhere, school-form gates, Safe Play pop-ups
+
+| What | How (sheet) | Source |
+|---|---|---|
+| Address check on Settings (shipping, then business), schools journey and "Add a new school" (Team / PE) | `address-check` rows above each address (§8.1); Settings checks both before Save | `v-form-address-check` |
+| Gates on Team / PE / Partner registration | hidden `userState`, `userHasAccess`, `signInParked` rows. Messages: "USTA Coaching Package Required" + **Renew** (lapsed) or **Join** (no membership). Every section + Save: `or(userHasAccess = true(), signed out + parked)` | page conditional containers: ACTIVE / CANCELED/PENDING_EXPIRATION / SUSPENDED pass |
+| Partner needs Safe Play | message "Safe Play Required" with the 4 steps + "Get started with Safe Play" when `and(userHasAccess, not(userIsSafePlayApproved))`; the form only when approved | partner page conditional containers |
+| Safe Play Required pop-up | Join package step: `safe-play-required` row + `wizard-tier-paid` on paid cards → Select opens the pop-up instead of the disclaimer page; the button opens USTA Safe Play in a new tab | `v-safe-play-required-modal` (wizard `checkSafePlay`) |
+| Safe Play Approved pop-up | `safe-play-approved` row (rule `and(userIsSafePlayApproved = true(), not(userIsMember = true()))`) on Settings, Edit Profile, Partner / Team / PE. Opens on load; any close snoozes it 7 days (`localStorage.safePlayModalDismissedUntil`); Join → the Join wizard | `v-safe-play-approved-modal` |
+
+Shared sheet helpers in `tools/forms/sheet-lib.mjs`: `addressCheckRow`, `gateRow`, `gateContent`,
+`parkedRow`, `safePlayRequiredRow`, `safePlayApprovedRows`.
+
+Checked with personas:
+
+| Form | Persona → result |
+|---|---|
+| Team | no membership → Join card · lapsed → Renew card (+ Approved pop-up, as that persona is approved) · suspended / Pro → the form |
+| Partner | Baseline / suspended (not approved) → Safe Play Required · Rally → the form |
+| Settings | Cancel stops the save; Continue runs shipping, then business, then saves |
+| Join | no membership + Rally → the pop-up · Pro → the disclaimer page |
+

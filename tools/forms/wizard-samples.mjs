@@ -25,6 +25,7 @@
  */
 import {
   OUT, SOURCE, opts, writeSheet, apiMap, STATES, ZIP, PHONE, COACH_TYPES, GENDERS, RACES,
+  addressCheckRow, safePlayRequiredRow,
   // Node ESM needs the full file name of a local module
   // eslint-disable-next-line import/extensions
 } from './sheet-lib.mjs';
@@ -198,8 +199,17 @@ const quiz = [
 
 /* -------------------------------------------------------- join wizard -- */
 
+// source name rules (wizard personal information: letters, - ' and space; last name also .)
+const NAME_RULE = (Pattern) => ({
+  Pattern, 'Pattern Error Message': 'Please enter a valid name', 'Required Error Message': 'Required field',
+});
+
+const addressCheck = (step, title) => addressCheckRow(`${step}AddressCheck`, step, title, { wizard: true });
+
 const address = (prefix, step, required) => {
   const req = required ? { Mandatory: 'true', 'Required Error Message': 'Required field' } : {};
+  // the business step lays city · state · zip · country · phone out as five equal fields (source)
+  const span = (n) => (prefix === 'businessInfo' ? { Style: 'wizard-fifth' } : { 'Column Span': n });
   // `work` is only valid before tel / email tokens — the business address is its own section
   const ac = prefix === 'shippingAddress' ? 'shipping' : 'section-business';
   return [
@@ -210,16 +220,16 @@ const address = (prefix, step, required) => {
       Name: `${prefix}.addressLine2`, Type: 'text', Label: 'Address Line 2', Fieldset: step, 'Column Span': '6', Autocomplete: `${ac} address-line2`,
     },
     {
-      Name: `${prefix}.city`, Type: 'text', Label: 'City', Fieldset: step, 'Column Span': '2', Autocomplete: `${ac} address-level2`, ...req,
+      Name: `${prefix}.city`, Type: 'text', Label: 'City', Fieldset: step, ...span('2'), Autocomplete: `${ac} address-level2`, ...req,
     },
     {
-      Name: `${prefix}.state`, Type: 'select', Label: 'State', Placeholder: 'State', Fieldset: step, 'Column Span': '2', ...opts(STATES), ...req,
+      Name: `${prefix}.state`, Type: 'select', Label: 'State', Placeholder: 'State', Fieldset: step, ...span('2'), ...opts(STATES), ...req,
     },
     {
-      Name: `${prefix}.zip`, Type: 'text', Label: 'Zip Code', Fieldset: step, 'Column Span': '2', Autocomplete: `${ac} postal-code`, ...ZIP, ...req,
+      Name: `${prefix}.zip`, Type: 'text', Label: 'Zip Code', Fieldset: step, ...span('2'), Autocomplete: `${ac} postal-code`, ...ZIP, ...req,
     },
     {
-      Name: `${prefix}.country`, Type: 'text', Label: 'Country', Value: 'United States', ReadOnly: 'true', Fieldset: step, 'Column Span': prefix === 'shippingAddress' ? '6' : '3',
+      Name: `${prefix}.country`, Type: 'text', Label: 'Country', Value: 'United States', ReadOnly: 'true', Fieldset: step, ...span('6'),
     },
   ];
 };
@@ -242,7 +252,11 @@ const REFERRALS = [
 ];
 // "Choose your package" = the source tiers XF inside v-wizard (:cards); Select → the tier's
 // Gallagher disclaimer page (source :gallagher-pages-map — migrated pages)
-const PROMO = 'LAUNCH OFFER! Use Promo Code: USTACOACHING20 for 20% off!';
+// promo banner (`v-tiers-card__banner`) is switched off on the live site (2026-12-02); to show it,
+// add e.g. `promo: 'LAUNCH OFFER! Use Promo Code: USTACOACHING20 for 20% off!'` to a tier — it
+// renders as the lime corner tag. Card markup: <p><i>promo</i></p> <h3>title</h3>
+// <p><strong>price</strong></p> <p><b>Best for:</b> …</p> <ul>benefits</ul> <p><a>Select</a></p>;
+// Style `wizard-tier-recommended` + <p><em>Recommended</em></p> = the lime recommended card
 const TIER_BASE = ['20% gear discount (with prerequisites)', 'Serve Tennis Software'];
 const TIER_SHARED = ['IHG Exclusive Travel Discounts', 'Exclusive Hyperice Discounts (Up to 25% Off)'];
 const TIER_EXTRA = ['McDavid Discounts (40% Off)', 'Dermasport Discounts (30% Off)'];
@@ -259,7 +273,6 @@ const TIERS = [
     code: 'rally',
     title: 'Rally',
     price: '$49/year',
-    promo: PROMO,
     bestFor: 'School coaches, emerging coaches, and part-time professionals (Safe Play approval required)',
     items: [...PAID_START, 'Serve Tennis Software', 'TennisDrills.TV', 'Full access to the USTA Coaching Online Learning Hub', 'Alternative medicine discounts', 'Exclusive Events', ...TIER_SHARED, 'Access to Marketing Generator', ...TIER_EXTRA, '15% Discount to the USTA Coaching Shop'],
   },
@@ -267,7 +280,6 @@ const TIERS = [
     code: 'pro',
     title: 'Pro',
     price: '$149/year',
-    promo: PROMO,
     bestFor: 'College coaches, part-time and full-time professionals (Safe Play approval required)',
     items: [...PAID_START, '50% gear discount (with prerequisites)', 'Serve Tennis Software', 'TennisDrills.TV', 'Full access to the USTA Coaching Online Learning Hub', 'Accident & disability insurance', 'Alternative medicine discounts', 'Exclusive Events', ...TIER_SHARED, 'Access to Marketing Generator', ...TIER_EXTRA, '20% Discount to the USTA Coaching Shop'],
   },
@@ -275,7 +287,6 @@ const TIERS = [
     code: 'pro-plus',
     title: 'Pro Plus',
     price: '$249/year',
-    promo: PROMO,
     bestFor: 'Professional coaches who want liability insurance (Safe Play approval required)',
     items: [...PAID_START, '50% gear discount (with prerequisites)', 'Serve Tennis Software', 'TennisDrills.TV', 'Full access to the USTA Coaching Online Learning Hub', 'General liability insurance plus unlimited additionally insured facilities', 'Accident & disability insurance', 'Alternative medicine discounts', 'Exclusive Events', ...TIER_SHARED, 'Access to Marketing Generator', ...TIER_EXTRA, '20% Discount to the USTA Coaching Shop'],
   },
@@ -285,13 +296,14 @@ const tierRow = (t, step = 'packageStep') => ({
   Type: 'plain-text',
   richText: 'true',
   Fieldset: step,
-  Style: 'wizard-tier',
+  // paid packages need Safe Play approval first (source checkSafePlay → Safe Play Required pop-up)
+  Style: t.code === 'baseline' ? 'wizard-tier' : 'wizard-tier wizard-tier-paid',
   'Column Span': '3',
   Value: [
-    t.promo ? `<p><strong>${t.promo}</strong></p>` : '',
+    t.promo ? `<p><i>${t.promo}</i></p>` : '',
     `<h3>${t.title}</h3>`,
-    `<p><b>${t.price}</b></p>`,
-    `<p>Best for: ${t.bestFor}</p>`,
+    `<p><strong>${t.price}</strong></p>`,
+    `<p><b>Best for:</b> ${t.bestFor}</p>`,
     `<ul>${t.items.map((i) => `<li>${i.replaceAll('&', '&amp;')}</li>`).join('')}</ul>`,
     `<p><a href="/en/home/membership-benefits/gallagher-disclaimer-${t.code}">Select</a></p>`,
   ].join(''),
@@ -303,7 +315,7 @@ const tierRow = (t, step = 'packageStep') => ({
 const userRows = (...names) => names.map((Name) => ({ Name, Type: 'hidden' }));
 
 const joinWizard = [
-  ...userRows('userIsMember', 'userIsUnder18'),
+  ...userRows('userIsMember', 'userIsUnder18', 'userIsSafePlayApproved'),
   {
     Name: 'join',
     Type: 'fieldset',
@@ -320,13 +332,14 @@ const joinWizard = [
   },
   REQUIRED_INFO('personalRequired', 'personalStep'),
   {
-    Name: 'firstName', Type: 'text', Label: 'First Name', Value: 'Sample', ReadOnly: 'true', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '3', Autocomplete: 'given-name',
+    // editable like the source; Phase 2 prefills them from USTA and locks them (source isReadonly)
+    Name: 'firstName', Type: 'text', Label: 'First Name', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '3', Autocomplete: 'given-name', ...NAME_RULE("^[a-zA-Z\\-' ]+$"),
   },
   {
-    Name: 'lastName', Type: 'text', Label: 'Last Name', Value: 'Coach', ReadOnly: 'true', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '3', Autocomplete: 'family-name',
+    Name: 'lastName', Type: 'text', Label: 'Last Name', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '3', Autocomplete: 'family-name', ...NAME_RULE("^[a-zA-Z\\-' .]+$"),
   },
   {
-    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Value: '1990-11-27', ReadOnly: 'true', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '6', Autocomplete: 'bday',
+    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '6', Autocomplete: 'bday', 'Required Error Message': 'Required field',
   },
   {
     Name: 'shippingNote',
@@ -335,6 +348,7 @@ const joinWizard = [
     Style: 'wizard-note',
     Value: 'Please provide your preferred mailing address. Your USTA Coaching welcome gifts will be delivered to this address. (Note: We can only ship to U.S. addresses at this time)',
   },
+  addressCheck('personalStep', 'Shipping Address Verification'),
   ...address('shippingAddress', 'personalStep', true),
   {
     Name: 'coachContactEmail',
@@ -346,7 +360,8 @@ const joinWizard = [
     Autocomplete: 'email',
     'Required Error Message': 'Required field',
     'Pattern Error Message': 'Please enter a valid email address',
-    Description: 'Used by benefit partners and for player messages.',
+    // the source shows this as an (i) tooltip next to the label (Join wizard :email-tooltip)
+    Description: 'This email address will be used for communication for the public coach profile and can be updated in your settings any time.',
   },
   {
     Name: 'mobilePhone', Type: 'tel', Label: 'Phone', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '3', Autocomplete: 'tel', 'Required Error Message': 'Required field', ...PHONE,
@@ -395,9 +410,10 @@ const joinWizard = [
   {
     Name: 'businessInfo.businessName', Type: 'text', Label: 'Business Name', Max: '50', Fieldset: 'businessStep', 'Column Span': '12', Autocomplete: 'organization',
   },
+  addressCheck('businessStep', 'Business Address Verification'),
   ...address('businessInfo', 'businessStep', false),
   {
-    Name: 'businessInfo.businessPhone', Type: 'tel', Label: 'Phone', Fieldset: 'businessStep', 'Column Span': '3', Autocomplete: 'work tel', ...PHONE,
+    Name: 'businessInfo.businessPhone', Type: 'tel', Label: 'Phone', Fieldset: 'businessStep', Style: 'wizard-fifth', Autocomplete: 'work tel', ...PHONE,
   },
   // Step 5 — referral (source: one choice required, options /profile/referral-sources)
   {
@@ -438,6 +454,7 @@ const joinWizard = [
     Value: '<a href="/drafts/meet/wizard/quiz">Take Quiz</a>',
   },
   ...TIERS.map((t) => tierRow(t)),
+  safePlayRequiredRow('packageStep'),
   {
     Name: 'packageBack',
     Type: 'plain-text',

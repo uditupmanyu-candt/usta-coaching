@@ -15,6 +15,7 @@
  */
 import {
   opts, writeSheet, apiMap, SOURCE, STATES, ZIP, PHONE, COACH_TYPES, SCHOOL_TYPES, GENDERS, RACES,
+  addressCheckRow, safePlayApprovedRows,
   // Node ESM needs the full file name of a local module
   // eslint-disable-next-line import/extensions
 } from './sheet-lib.mjs';
@@ -100,6 +101,7 @@ const account = [
     Name: 'contactSection', Type: 'fieldset', Label: 'Contact Information', Style: 'account-section',
   },
   sub('mailingHeading', 'Mailing Address', 'contactSection'),
+  addressCheckRow('shippingAddressCheck', 'contactSection', 'Shipping Address Verification'),
   ...address('shippingAddress', 'contactSection', true, 'shipping'),
   {
     Name: 'coachContactEmail',
@@ -137,6 +139,7 @@ const account = [
     Description: 'Tell us if you work with a business or USTA organization so we can provide you with relevant resources and opportunities.',
   },
   sub('businessHeading', 'Business Address', 'contactSection'),
+  addressCheckRow('businessAddressCheck', 'contactSection', 'Business Address Verification'),
   ...address('businessInfo', 'contactSection', false, 'section-business'),
   {
     Name: 'businessInfo.businessPhone',
@@ -342,7 +345,8 @@ const profile = [
   },
 ];
 
-await writeSheet('account-sample', apiMap(account, {
+// the source's Safe Play Approved pop-up is on the account pages (v-safe-play-approved-modal)
+await writeSheet('account-sample', apiMap([...safePlayApprovedRows(), ...account], {
   requests: [{ value: 'PUT /v1/profile/me/account' }],
   noSend: ['uaid', 'firstName', 'lastName', 'dateOfBirth', 'email'],
 }));
@@ -368,12 +372,13 @@ const gateNote = (Name, state, title, text, link) => ({
 const PACKAGE_REQUIRED = 'USTA Coaching Package Required';
 const profileGated = [
   { Name: 'userState', Type: 'hidden' },
+  ...safePlayApprovedRows(),
   { Name: 'signInParked', Type: 'hidden', Value: 'yes' },
   gateNote('gateSignedOut', 'signedout', 'Sign in', 'Sign in to edit your coach profile.', { href: `${SOURCE}/en/home/account/dashboard.html`, label: 'Sign In' }),
   gateNote('gateNoPackage', 'none', PACKAGE_REQUIRED, 'You must have an active USTA Coaching package to access the Edit Profile page.', { href: '/drafts/meet/wizard/join', label: 'Join' }),
   gateNote('gateLapsed', 'lapsed', PACKAGE_REQUIRED, 'You must have an active USTA Coaching package to access the Edit Profile page.', { href: `${SOURCE}/en/home/account/mymembership.html`, label: 'Renew' }),
   gateNote('gateSuspended', 'suspended', PACKAGE_REQUIRED, 'You must be Safe Play approved to access the Edit Profile page.', { href: `${USTA}/en/home/safe-play/check-your-status.html`, label: 'Start Safe Play' }),
-  // every top-level panel + Save: only for an active member (or anyone signed out while sign-in is parked)
+  // every top-level panel + Save: only for an active member (or signed out while sign-in is parked)
   ...profile.map((r) => (r.Fieldset || !(r.Style === 'account-section' || r.Type === 'submit') ? r : {
     ...r, Visible: 'false', 'Visible Expression': `or(userState = "active", and(userState = "signedout", ${PARKED}))`,
   })),

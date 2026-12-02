@@ -196,6 +196,26 @@ function decorateCharCounter(input, element) {
   element.append(counter);
 }
 
+/**
+ * US phone numbers read like the source while typing: digits only, grouped 325-888-3284
+ * (source `getValidUsMobilePhone`: at most 10 digits, dashes added as the groups fill). The USTA
+ * request still gets the digits only (api-request.js).
+ * @param {HTMLInputElement} input
+ */
+function decoratePhone(input) {
+  if (input.type !== 'tel' || input.dataset.phoneFormat) return;
+  input.dataset.phoneFormat = 'us';
+  const format = (value) => value.replace(/\D/g, '').slice(0, 10)
+    .replace(/(\d{3})(\d{0,3})(\d{0,4})/, (all, a, b, c) => [a, b, c].filter(Boolean).join('-'));
+  input.addEventListener('input', (e) => {
+    // keep deleting a dash possible: only regroup when digits were typed or pasted
+    if (e.inputType?.startsWith('delete')) return;
+    const formatted = format(input.value);
+    if (formatted !== input.value) input.value = formatted;
+  });
+  if (input.value) input.value = format(input.value);
+}
+
 function inputDecorator(field, element) {
   const input = element?.querySelector('input,textarea,select');
   if (input) {
@@ -275,6 +295,7 @@ function inputDecorator(field, element) {
     setConstraintsMessage(element, field.constraintMessages);
     element.dataset.required = field.required;
     decorateCharCounter(input, element);
+    decoratePhone(input);
   }
 }
 
@@ -655,11 +676,21 @@ async function setupForm(formDef, { pathname, block, editMode = false } = {}) {
 
   if (isDocumentBasedForm(formDef)) {
     def = new DocBasedFormToAF().transform(formDef, { block });
+    // leave out what this visitor's segment may not use (never rendered) — user-rules.js
+    def = await (await import('./user-rules.js')).default(def);
     loadFormCustomStyles(def);
     form = (await createForm(def, null, 'sheet'))?.form;
     const docRuleEngine = await import('./rules-doc/index.js');
     const ruleEngine = await docRuleEngine.default(def, form);
     await applyUserContext(form, ruleEngine);
+    // address verification rows (Style `address-check`): checked on Submit / wizard Next
+    if (form.querySelector('.address-check, .wizard-address-check')) {
+      (await import('./components/wizard/address-check.js')).attachAddressChecks(form);
+    }
+    // Safe Play pop-ups (Styles `safe-play-required` / `safe-play-approved`)
+    if (form.querySelector('.safe-play-required, .safe-play-approved')) {
+      (await import('./safe-play.js')).default(form);
+    }
     form.dataset.source = 'sheet';
     form.dataset.rules = false;
   } else {

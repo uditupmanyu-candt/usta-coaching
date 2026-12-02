@@ -1,20 +1,24 @@
 /**
  * Form wizard (sheet `Custom Type: wizard` on a fieldset row) — the source's multi-step
  * modals (Join wizard, quiz, onboarding): "QUESTION 1 / 3", one step at a time, Back / Next,
- * step dots, per-step validation and a caption while the step is incomplete.
+ * step dots, per-step validation and the source caption on every step with required fields.
  *
  * Contract (same shape as upstream aem-boilerplate-forms `wizard` and our `accordion`):
  * - each CHILD fieldset of the wizard (rows whose Fieldset = the wizard's Name) is one step;
  *   its Label is the step title, its Description the line under the title;
  * - a submit row inside the wizard (after the steps) replaces Next on the last step;
  * - wizard-row columns: `Step Label` (counter word), `Back Label`, `Next Label`,
- *   `Step Error Message` (caption shown while the current step is incomplete);
+ *   `Step Error Message` (caption under the answers on every step that has required fields,
+ *   as on the source);
  * - steps hidden by a Visible / Visible Expression rule are skipped and disabled (their
  *   fields are neither validated nor submitted); the counter and dots count visible steps;
  * - a step with Style `wizard-result` (e.g. "Thanks for sharing") is a closing screen: not
- *   counted, no counter / dots / Back / Next.
+ *   counted, no counter / dots / Back / Next;
+ * - a step with a plain-text row Style `wizard-address-check` (or `address-check`) verifies its
+ *   address on Next (the source's address verification pop-up — see address-check.js).
  */
 import { checkValidation } from '../../util.js';
+import { checkAddresses } from './address-check.js';
 
 // source wording, used only when the sheet leaves a label column empty
 const DEFAULT_LABELS = { step: 'Question', back: 'Back', next: 'Next' };
@@ -49,6 +53,12 @@ function isStepComplete(step) {
     // shows an error for each — on every keystroke and on arrival at a step
     .every((control) => control.disabled || control.validity.valid);
   return groupsComplete && controlsValid;
+}
+
+/** Does the step ask for anything (a required control or required group that is not hidden)? */
+function hasRequired(step) {
+  return [...step.querySelectorAll('[required], .field-wrapper[data-required="true"]')]
+    .some((el) => !el.closest('[data-visible="false"]'));
 }
 
 /** Show the inline messages for every invalid control of the step; focus the first one. */
@@ -160,9 +170,10 @@ export default function decorate(panel, fd) {
     next.hidden = last || onResult;
     submitWrappers.forEach((wrapper) => { wrapper.hidden = !last || onResult; });
 
+    // the caption reads like the source: on every step with required fields, complete or not
     const complete = isStepComplete(current);
-    caption.textContent = complete ? '' : labels.error;
-    caption.hidden = complete || !labels.error || onResult;
+    caption.textContent = labels.error;
+    caption.hidden = !labels.error || !hasRequired(current) || onResult;
     [next, ...submitWrappers.map((w) => w.querySelector('button'))].forEach((button) => {
       if (!button) return;
       button.setAttribute('aria-disabled', String(!complete));
@@ -183,10 +194,19 @@ export default function decorate(panel, fd) {
     }));
   }
 
-  function forward() {
+  let moving = false;
+  async function forward() {
+    if (moving) return false;
     if (!isStepComplete(current)) {
       revealErrors(current);
       return false;
+    }
+    // a step with Style `wizard-address-check` row: USTA address verification first (pop-up)
+    moving = true;
+    try {
+      if (!await checkAddresses(current, panel)) return false;
+    } finally {
+      moving = false;
     }
     const visible = visibleSteps(panel);
     goTo(visible[visible.indexOf(current) + 1]);
@@ -211,6 +231,7 @@ export default function decorate(panel, fd) {
   // Enter in a text field moves to the next step instead of submitting the whole form
   panel.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || !e.target.matches('input:not([type="checkbox"], [type="radio"])')) return;
+    if (e.target.closest('.form-modal')) return;
     const visible = visibleSteps(panel);
     if (visible.indexOf(current) < visible.length - 1) {
       e.preventDefault();
