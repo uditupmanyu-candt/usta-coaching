@@ -18,7 +18,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-  ROOT, opts, writeSheet, STATES, ZIP, PHONE,
+  ROOT, opts, writeSheet, apiMap, STATES, ZIP, PHONE,
   // Node ESM needs the full file name of a local module
   // eslint-disable-next-line import/extensions
 } from './sheet-lib.mjs';
@@ -270,9 +270,24 @@ const peClassRegistration = [
   },
 ];
 
-await writeSheet('schools-journey-sample', schoolsJourney);
-await writeSheet('partner-registration-sample', partnerRegistration);
-await writeSheet('team-registration-sample', teamRegistration);
-await writeSheet('pe-class-registration-sample', peClassRegistration);
+await writeSheet('schools-journey-sample', apiMap(schoolsJourney, {
+  requests: [{ value: 'PUT /v1/profile/me/account/onboard-school-partner' }],
+  noSend: ['shippingAddress.country'],
+  constants: [{ Name: 'shippingAddress.country', Value: 'US', in: 'journeySection' }],
+}));
+await writeSheet('partner-registration-sample', apiMap(partnerRegistration, {
+  requests: [{ value: 'POST /v1/school/me/partner/register' }],
+  noSend: ['firstName', 'lastName', 'email', 'facilitySearch'],
+}));
+const schoolApi = (request, extraNoSend = []) => ({
+  requests: [
+    { value: `${request} | body=-newSchool` },
+    { value: 'POST /v1/schools/registry | body=newSchool', in: 'newSchoolSection' },
+  ],
+  noSend: [...['state', 'schoolSearch', 'addNewSchool', 'address.countryIso'], ...extraNoSend],
+  constants: [{ Name: 'address.countryIso', Value: 'US', in: 'shippingSection' }],
+});
+await writeSheet('team-registration-sample', apiMap(teamRegistration, schoolApi('POST /v1/school/me/team/program')));
+await writeSheet('pe-class-registration-sample', apiMap(peClassRegistration, schoolApi('POST /v1/school/me/programs/schools/pe', ['partnerSearchBy', 'partnerByName', 'partnerByLocation'])));
 // eslint-disable-next-line no-console
 console.log(`wrote ${schoolsJourney.length} + ${partnerRegistration.length} + ${teamRegistration.length} + ${peClassRegistration.length} rows`);

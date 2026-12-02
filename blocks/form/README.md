@@ -12,6 +12,7 @@ the show / hide rules and submits it. No AEM Forms, no build step.
 Contents
 0. [For authors — what's new](#0-for-authors--whats-new)
 1. [How a form works](#1-how-a-form-works)
+   - 1.1 [How a signed-in form works — from sign-in to submit, file by file](#11-how-a-signed-in-form-works--from-sign-in-to-submit-file-by-file) (flowchart)
 2. [Every form on the site](#2-every-form-on-the-site)
 3. [Authoring a form sheet](#3-authoring-a-form-sheet)
 4. [Field types](#4-field-types)
@@ -25,6 +26,7 @@ Contents
 12. [Components](#12-components)
 13. [Samples, generators and testing](#13-samples-generators-and-testing)
 14. [Gotchas](#14-gotchas)
+15. [Demo — forms that change with the signed-in user](#15-demo--forms-that-change-with-the-signed-in-user-10-minutes)
 
 ---
 
@@ -100,6 +102,68 @@ block reads the text. A block option (`Form (application)`, `Form (account)`) pi
 
 **Sheet:** one row per field, top to bottom = order on the page. A row whose `Fieldset` names another
 row puts it inside that group; groups can nest (that is how accordions and wizards are built).
+
+### 1.1 How a signed-in form works — from sign-in to submit, file by file
+
+The same ten stages are animated in the demo video (the "How a signed-in form works" chapter right
+after the title) and in `migration-work/demo/forms-flow.html`, which you can open in a browser.
+There are three questions. **A:** who is the visitor? **B:** what do they see? This is where the form
+changes. **C:** what is sent? This never changes the form.
+
+```mermaid
+flowchart TB
+  subgraph A["A · Who is the visitor?"]
+    direction LR
+    S1["① Visitor signs in<br><code>scripts/usta-account.js</code><br>USTA sign-in · account.usta.com"]
+    S2["② Read who they are<br><code>scripts/user-context.js</code><br>GET /v1/profile/lightweight<br>(test personas ?as=… today)"]
+    S3["③ Work out the segment<br><code>user-context.js · contextFromProfile()</code><br>userState · userPackage · userIsMember<br>userIsPaid · userSafePlay · userIsUnder18"]
+    S1 --> S2 --> S3
+  end
+  subgraph B["B · What do they see? (the form changes)"]
+    direction LR
+    S4["④ Draw the form from its DA sheet<br><code>blocks/form/form.js</code> + <code>transform.js</code><br>/forms/name.json · 1 row = 1 field / step"]
+    S5["⑤ Apply the sheet's user rules<br><code>form.js · applyUserContext()</code><br><code>rules-doc/RuleEngine.js · setValues()</code><br>e.g. not(userIsMember = true()) → step skipped"]
+    S6["⑥ Prefill their details<br>user-context.js → form.js<br>GET /v1/profile/me/…"]
+    S7["⑦ Fill in, step by step<br><code>components/wizard/wizard.js</code><br><code>util.js</code> (field messages) · <code>components/terms/terms.js</code>"]
+    S4 --> S5 --> S6 --> S7
+  end
+  subgraph C["C · What is sent? (the form does not change)"]
+    direction LR
+    S8["⑧ Build the USTA request<br><code>blocks/form/api-request.js</code><br>api.request rows · API Name / API Type<br>20 of 23 match the stage API"]
+    S9["⑨ Send with the visitor's token<br><code>blocks/form/submit.js</code><br>services.ustacoaching.com/v1 · Bearer token"]
+    S10["⑩ Show the result<br><code>submit.js</code> thank-you message<br><code>error-modal.js</code> 'Oops! Something went wrong'"]
+    S8 --> S9 --> S10
+  end
+  A --> B
+  B --> C
+  classDef built fill:#e8f8ee,stroke:#2ecc71,stroke-width:2px,color:#062b14
+  classDef preview fill:#eaf4ff,stroke:#5ab0ff,stroke-width:2px,color:#0b2b4a
+  classDef phase2 fill:#fff6e5,stroke:#ffb020,stroke-width:2px,stroke-dasharray:5 4,color:#4a3200
+  class S3,S4,S5,S7,S8,S10 built
+  class S2 preview
+  class S1,S6,S9 phase2
+```
+
+Green means built. Blue means it works with test personas today. Dashed amber means Phase 2, which waits for USTA sign-in on our site.
+
+| # | Stage | JS file — what it does | Status |
+|---|---|---|---|
+| 1 | Visitor signs in | `scripts/usta-account.js`: `isSignedIn()` and `signInUrl()`. Today it links to the source site's sign-in. | ⬜ Phase 2 (USTA sign-in on our site) |
+| 2 | Read who they are | `scripts/user-context.js`: `getUserContext()`, one cached `GET /v1/profile/lightweight` per page. | 🟢 test personas `?as=…` on preview hosts; ⬜ the real call is Phase 2 |
+| 3 | Work out the segment | `scripts/user-context.js`: `contextFromProfile()` turns the profile into `userIsSignedIn`, `userState`, `userPackage`, `userIsMember`, `userIsPaid`, `userSafePlay`, `userIsUnder18` and `userIsSchoolPartner` (§9). These are segments, never one person. | 🟢 built |
+| 4 | Draw the form | `blocks/form/form.js` fetches `/forms/<name>.json`. `transform.js` turns rows into fields, groups and steps. `components/*` decorate wizard, terms, accordion and repeat. | ✅ / 🟢 built |
+| 5 | Apply the user rules | `form.js` `applyUserContext()` fills the sheet's hidden `user…` rows and adds the "Previewing as" note. `rules-doc/RuleEngine.js` `setValues()` reruns only the dependent `Visible Expression`s: steps, panels and gate messages show or hide. A field hidden by a rule is not validated or submitted. | 🟢 built |
+| 6 | Prefill their details | Planned in `user-context.js` (fetch) and `form.js` (fill): `GET /v1/profile/me/…` fills name, address and phone. | ⬜ Phase 2 |
+| 7 | Fill in, step by step | `components/wizard/wizard.js`: steps, counter, dots, Back/Next, per-step checks. `util.js`: field messages. `components/terms/terms.js`: scroll to accept. | 🟢 built |
+| 8 | Build the USTA request | `blocks/form/api-request.js` `buildApiRequests()` turns the sheet's `api.request` rows, `API Name` and `API Type` into method, path and JSON body (§10.4). It reads the form and never changes it. | 🟢 built and checked offline (`npm run check:forms-api`: 20 of 23 match). The forms don't call it yet; it is wired in together with stage 9. |
+| 9 | Send with the token | `blocks/form/submit.js`: on Save, Next or Submit it calls `api-request.js` and sends each request to `services.ustacoaching.com/v1` with the visitor's token. No form data goes through AEM. | ⬜ Phase 2 |
+| 10 | Show the result | `submit.js`: the sheet's thank-you message (or a redirect). `blocks/form/error-modal.js`: the source's "Oops! Something went wrong". | ✅ built (the screens) |
+
+**What changes the form:** `user-context.js` (who the visitor is), plus `form.js` and
+`RuleEngine.js` (they run the rules written in the DA sheet). Authors change the behaviour in the
+sheet, so no form needs its own code.
+**What sends the data:** `api-request.js` builds the request and `submit.js` sends it. Neither one
+changes what the visitor sees.
 
 ---
 
@@ -431,7 +495,21 @@ flowchart TD
 | **School partner** | Register to be a School Partner | onboarding School Partner step, dashboard banner, My Schools | sign-in | **Package Required + Join** | form **only if Safe Play approved**, else "SAFE PLAY REQUIRED" steps | lapsed: Renew · suspended: Safe Play panel | re-register every two years |
 | **Membership** | Cancellation, Checkout / Renewal | My Membership (Cancel, Renew), after Gallagher | sign-in | Choose Membership | Cancel (reasons, required) | Renew | Stripe; "subscription still processing" pop-up |
 
-### 9.4 How this is done on EDS (⬜ Phase 2 — needs the USTA sign-in on our sites)
+### 9.4 How this is done on EDS
+
+**Built (2026-12-01, local + samples):** the in-form part works end to end —
+`scripts/user-context.js` derives the segment values from a `/profile/lightweight`-shaped profile with
+the source's rules; `form.js` fills a sheet's hidden `user…` rows, marks them so `submit.js` never
+sends them, and runs the rules that use them once at load (`RuleEngine.setValues`); a field hidden
+inside a group stays off when the group appears. Until the USTA sign-in works on our hosts, the
+profile comes from a **"preview as" persona** (`?as=signed-out | no-membership | baseline | rally |
+pro | pro-plus | lapsed | suspended | under-18 | school-partner`, `?as=off` clears; local and
+`*.aem.page` only, never `.aem.live` / production; kept for the browser session; a "Previewing as"
+note shows on the form). Samples: Edit Profile gated in the sheet, Join wizard by member / age —
+see §15. **Still ⬜ Phase 2:** the real profile call after sign-in, the page-level gate metadata,
+the openers (`#join`, `#quiz`…).
+
+#### Design (all four mechanisms)
 
 Four simple mechanisms cover every row of the table. Only the Gallagher sign-in step and the footer
 `Subscribe Form` switch exist today.
@@ -636,6 +714,38 @@ dotted Names, checkbox groups → `[{ code, isSelected }]`, booleans / integers 
 digits only, per-step saves for wizards, and an optional per-field "API name" when a sheet Name must
 differ from the API (e.g. a dot-free Name used in a rule).
 
+### 10.4 The API mapping in the sheets + the offline check (built 2026-12-02)
+
+`blocks/form/api-request.js` turns a rendered form — or one wizard step — into its USTA requests;
+sending them (base URL, user token) is the Phase 2 step in submit.js. Authored in the sheet:
+
+| Sheet row / column | Meaning | Example |
+|---|---|---|
+| hidden row `api.request` | one request: `METHOD /path` + options. In a wizard step (Fieldset = the step) it is that step's save; in a group that can be hidden it only applies while shown | `PUT /v1/profile/me/account` |
+| `… \| body=<path>` | send only that part of the data | `PUT /v1/profile/me/shipping-address \| body=shippingAddress` |
+| `… \| body=-<path>` | send everything except that part | `POST /v1/school/me/team/program \| body=-newSchool` |
+| `… \| body=question` | quiz / onboarding answer `{ code, answers: [{ code, isSelected }] }` | `PUT /v1/profile/coach/quiz/question/me \| body=question` |
+| `… \| with=<Name>` | add a field from another step | `PUT /v1/profile/me/coach-provider-types \| with=coachType` |
+| column `API Name` | the API path when it differs from the Name, or `-` = not sent | `-` on read-only member info, search boxes, the "Add a new school" switch |
+| column `API Type` | `integer` / `number` / `boolean` / `digits` / `string` override | `integer` on Year Started … |
+| hidden rows with a Value | fixed values | `shippingAddress.country = US`, `newSchool.sourceName = USTACOACHING_COM` |
+
+Automatic: dotted Names → nested JSON; checkbox group → `[{ code, isSelected }]` (every option);
+radio → its value (`true` / `false` → boolean); single checkbox → boolean; number → number; tel →
+digits only; hidden / disabled fields and the `user…` / `api.request` rows are never included.
+
+**Offline check — `npm run check:forms-api`** (dev server running; nothing is sent to USTA): opens
+every sample form, fills valid sample values, walks the wizard steps, builds the requests with
+api-request.js and validates each body against the stage OpenAPI schema (required, types, enums,
+patterns, lengths, date format, unknown fields). Result 2026-12-02: **20 of 23 requests match their
+schema**; the remaining errors are known gaps, not mapping bugs —
+- Edit Profile `yearStartedPlaying` / `yearStartedCoaching`: sent as a number, the docs show Java
+  `Year` as `{ value, leap }` → **confirm the JSON format with USTA**;
+- School Team / PE Class: `schoolRegistry` (+ `address.id` for teams) come from the school picker
+  (not built yet — the search is a plain field in the samples).
+Also checked by hand: the Join school step sends `{ coachType, coachProviderTypes: [...] }`; Settings
+sends `differentSexualOrientationTerm` only while it is shown.
+
 ---
 
 ## 11. Looks (form themes and options)
@@ -695,3 +805,32 @@ in `VARIANT_STYLES` (form.js) or Style classes; never put form-specific rules in
 - `stripTags` (rich-text rows) keeps attributes on allowed tags: fine for sheet copy, never feed it
   user / API HTML.
 - reCAPTCHA: 3 sheets hold Google's public TEST key — replace with the production key.
+
+---
+
+## 15. Demo — forms that change with the signed-in user (10 minutes)
+
+Start page: **`/drafts/meet/forms-demo`** (persona links for every step below). Works on the local
+preview and on `*.aem.page` previews that run the form code with `scripts/user-context.js`.
+
+1. **The idea (1 min).** Forms differ by segment — membership status, package, Safe Play, age —
+   never per person; the person's own values are prefilled from the API. One DA sheet per form.
+2. **Edit Profile — who may use it (3 min).** Click through the six personas:
+   signed out → sign-in message · no membership → *USTA Coaching Package Required* + **Join** ·
+   lapsed → + **Renew** · suspended → *You must be Safe Play approved…* + **Start Safe Play** ·
+   Baseline → the form (Baseline counts as an active membership, as on the source) · Pro Plus → the
+   form. Point at the "Previewing as" note each time.
+3. **Show the sheet (2 min).** `/drafts/meet/forms/profile-sample.json` in DA: the hidden row
+   `userState`, four message rows with `Visible Expression` `userState = "none"` / `"lapsed"` /
+   `"suspended"` / `"signedout"`, and every panel + Save with `userState = "active"`. That is the
+   whole "personalisation" — no code, no per-package copies.
+4. **Join wizard — which steps (3 min).** No membership → Personal, Provider type, Business, Referral
+   (4 steps) → all four packages · Pro member → the provider steps are skipped (3 steps, the source's
+   "1 / 3") · Under 18 → the closing screen becomes *Age eligible packages* with Baseline only. In the
+   sheet: `userIsMember`, `userIsUnder18` rows; `not(userIsMember = true())` on the provider step;
+   `userIsUnder18 = true()` / `not(…)` on the two package screens.
+5. **Safety (1 min).** The segment rows are never submitted; personas only exist on preview hosts;
+   the USTA APIs (bearer token, 401 without) still enforce every rule.
+
+Talking points for "how do I add one?": add a hidden row with the segment name, put a Visible
+Expression on the field / step / panel, preview the sheet — and test it with `?as=` personas.

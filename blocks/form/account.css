@@ -392,6 +392,52 @@ main .form.account.block form .account-photo .file-drag-area {
   color: #fff;
 }
 
+/* membership gate (plain-text rows, Style `account-gate`): the source's white "Package Required"
+   card — display heading, short copy, one lime action (Join / Renew / Start Safe Play / Sign In) */
+main .form.account.block form .field-wrapper.account-gate {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 40px 24px;
+  background-color: #fff;
+  border-radius: 24px;
+  text-align: center;
+}
+
+main .form.account.block form .plain-text-wrapper.field-wrapper.account-gate :is(h2, p) {
+  margin: 0 0 16px;
+  color: #000;
+}
+
+main .form.account.block form .plain-text-wrapper.field-wrapper.account-gate h2 {
+  font-family: var(--heading-font-family);
+  font-size: 32px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+main .form.account.block form .plain-text-wrapper.field-wrapper.account-gate a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 12px 32px;
+  background-color: var(--usta-lime);
+  color: #000;
+  border: 2px solid #000;
+  border-radius: 12px;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+main .form.account.block form .plain-text-wrapper.field-wrapper.account-gate a:hover {
+  text-decoration: underline;
+}
+
+main .form.account.block form .plain-text-wrapper.field-wrapper.account-gate a:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+
 /* Save — lime pill, sticky at the bottom of the viewport like the source */
 main .form.account.block form .field-wrapper.submit-wrapper {
   position: sticky;
@@ -427,6 +473,10 @@ main .form.account.block form .button-wrapper.submit-wrapper button.button:hover
 }
 
 @media (width >= 768px) {
+  main .form.account.block form .plain-text-wrapper.field-wrapper.account-gate h2 {
+    font-size: 48px;
+  }
+
   main .form.account.block form .account-section fieldset.account-choices.account-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

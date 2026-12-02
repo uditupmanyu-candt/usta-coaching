@@ -24,7 +24,7 @@
  * Usage: node tools/forms/wizard-samples.mjs
  */
 import {
-  OUT, SOURCE, opts, writeSheet, STATES, ZIP, PHONE, COACH_TYPES, GENDERS, RACES,
+  OUT, SOURCE, opts, writeSheet, apiMap, STATES, ZIP, PHONE, COACH_TYPES, GENDERS, RACES,
   // Node ESM needs the full file name of a local module
   // eslint-disable-next-line import/extensions
 } from './sheet-lib.mjs';
@@ -280,11 +280,11 @@ const TIERS = [
     items: [...PAID_START, '50% gear discount (with prerequisites)', 'Serve Tennis Software', 'TennisDrills.TV', 'Full access to the USTA Coaching Online Learning Hub', 'General liability insurance plus unlimited additionally insured facilities', 'Accident & disability insurance', 'Alternative medicine discounts', 'Exclusive Events', ...TIER_SHARED, 'Access to Marketing Generator', ...TIER_EXTRA, '20% Discount to the USTA Coaching Shop'],
   },
 ];
-const tierRow = (t) => ({
-  Name: `tier-${t.code}`,
+const tierRow = (t, step = 'packageStep') => ({
+  Name: `${step}-tier-${t.code}`,
   Type: 'plain-text',
   richText: 'true',
-  Fieldset: 'packageStep',
+  Fieldset: step,
   Style: 'wizard-tier',
   'Column Span': '3',
   Value: [
@@ -297,7 +297,13 @@ const tierRow = (t) => ({
   ].join(''),
 });
 
+// User context (blocks/form/form.js applyUserContext ← scripts/user-context.js): hidden rows the
+// rules below use; filled from the signed-in profile (Phase 2) or a "preview as" persona; never
+// submitted. Source rules: members skip the provider steps; under 18 → Baseline only.
+const userRows = (...names) => names.map((Name) => ({ Name, Type: 'hidden' }));
+
 const joinWizard = [
+  ...userRows('userIsMember', 'userIsUnder18'),
   {
     Name: 'join',
     Type: 'fieldset',
@@ -320,7 +326,7 @@ const joinWizard = [
     Name: 'lastName', Type: 'text', Label: 'Last Name', Value: 'Coach', ReadOnly: 'true', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '3', Autocomplete: 'family-name',
   },
   {
-    Name: 'dateOfBirth', Type: 'text', Label: 'Date of Birth', Value: 'November 27, 1990', ReadOnly: 'true', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '6', Autocomplete: 'bday',
+    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Value: '1990-11-27', ReadOnly: 'true', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '6', Autocomplete: 'bday',
   },
   {
     Name: 'shippingNote',
@@ -347,7 +353,7 @@ const joinWizard = [
   },
   // Step 2 — provider type (source: only for visitors WITHOUT an active membership)
   {
-    Name: 'providerStep', Type: 'fieldset', Label: 'Choose your provider type', Fieldset: 'join',
+    Name: 'providerStep', Type: 'fieldset', Label: 'Choose your provider type', Fieldset: 'join', 'Visible Expression': 'not(userIsMember = true())',
   },
   REQUIRED_INFO('providerRequired', 'providerStep'),
   {
@@ -366,7 +372,7 @@ const joinWizard = [
     Label: 'Choose your school provider type',
     Fieldset: 'join',
     Visible: 'false',
-    'Visible Expression': 'coachType = "SCHOOL_COACH"',
+    'Visible Expression': 'and(not(userIsMember = true()), coachType = "SCHOOL_COACH")',
   },
   REQUIRED_INFO('schoolProviderRequired', 'schoolProviderStep'),
   {
@@ -421,6 +427,7 @@ const joinWizard = [
     Fieldset: 'join',
     Style: 'wizard-result wizard-package',
     Description: 'Choose your USTA Coaching package to proceed. Can’t decide? Find your perfect fit.',
+    'Visible Expression': 'not(userIsUnder18 = true())',
   },
   {
     Name: 'packageQuiz',
@@ -430,12 +437,32 @@ const joinWizard = [
     Style: 'wizard-links',
     Value: '<a href="/drafts/meet/wizard/quiz">Take Quiz</a>',
   },
-  ...TIERS.map(tierRow),
+  ...TIERS.map((t) => tierRow(t)),
   {
     Name: 'packageBack',
     Type: 'plain-text',
     richText: 'true',
     Fieldset: 'packageStep',
+    Style: 'wizard-links wizard-links-quiet',
+    Value: `<a href="${SOURCE}/en/home/account/mybenefits.html">Back to benefits</a>`,
+  },
+  // under 18 (source: age-eligible-title / -description): Baseline only
+  {
+    Name: 'packageStepUnder18',
+    Type: 'fieldset',
+    Label: 'Age eligible packages',
+    Fieldset: 'join',
+    Style: 'wizard-result wizard-package',
+    Description: 'Heads up! Based on your age, Baseline is the only package available for you.',
+    Visible: 'false',
+    'Visible Expression': 'userIsUnder18 = true()',
+  },
+  tierRow(TIERS[0], 'packageStepUnder18'),
+  {
+    Name: 'packageBackUnder18',
+    Type: 'plain-text',
+    richText: 'true',
+    Fieldset: 'packageStepUnder18',
     Style: 'wizard-links wizard-links-quiet',
     Value: `<a href="${SOURCE}/en/home/account/mybenefits.html">Back to benefits</a>`,
   },
@@ -673,8 +700,31 @@ const onboarding = [
   },
 ];
 
-await writeSheet('quiz-sample', quiz);
-await writeSheet('join-wizard-sample', joinWizard);
-await writeSheet('onboarding-sample', onboarding);
+// USTA API (stage OpenAPI): each answered question is saved on Next
+await writeSheet('quiz-sample', apiMap(quiz, {
+  requests: ['statusStep', 'roleStep', 'roleStepNew', 'courtStep', 'courtStepNew', 'playerStep'].map((step) => ({ value: 'PUT /v1/profile/coach/quiz/question/me | body=question', in: step })),
+}));
+await writeSheet('join-wizard-sample', apiMap(joinWizard, {
+  requests: [
+    { value: 'PUT /v1/profile/me/shipping-address | body=shippingAddress', in: 'personalStep' },
+    { value: 'PUT /v1/profile/me/pii | body=-shippingAddress', in: 'personalStep' },
+    { value: 'PUT /v1/profile/me/coach-provider-types', in: 'providerStep' },
+    { value: 'PUT /v1/profile/me/coach-provider-types | with=coachType', in: 'schoolProviderStep' },
+    { value: 'PUT /v1/profile/me/business-info | body=businessInfo', in: 'businessStep' },
+    { value: 'PUT /v1/profile/me/referral | body=referral', in: 'referralStep' },
+  ],
+  noSend: ['shippingAddress.country', 'businessInfo.country'],
+  constants: [
+    { Name: 'shippingAddress.country', Value: 'US', in: 'personalStep' },
+    { Name: 'businessInfo.country', Value: 'US', in: 'businessStep' },
+  ],
+}));
+await writeSheet('onboarding-sample', apiMap(onboarding, {
+  requests: [
+    ...['obStatusStep', 'obRoleStep', 'obRoleStepNew', 'obCourtStep', 'obCourtStepNew', 'obPlayerStep'].map((step) => ({ value: 'PUT /v1/profile/coach/quiz/question/me | body=question', in: step })),
+    { value: 'PUT /v1/profile/me/onboarding/demographics', in: 'demographicsStep' },
+    { value: 'PUT /v1/profile/coach/onboarding/me/certification', in: 'fastTrackStep' },
+  ],
+}));
 // eslint-disable-next-line no-console
 console.log(`wrote ${quiz.length} + ${joinWizard.length} + ${onboarding.length} rows to ${OUT}`);

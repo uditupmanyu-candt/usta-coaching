@@ -8976,3 +8976,85 @@ account Settings form (genderIdentity / raceEthnicity static options), step logi
   names, sourceName enabled only while adding a school, no script errors). DA re-upload of the 6 changed sheets (quiz,
   join-wizard, onboarding, profile, team-registration, pe-class-registration) was BLOCKED by the remote-content guard (approval
   via a question option is not enough) → DA / preview still hold the earlier versions until the user asks in a message.
+- 2026-12-01 (later, user request "go ahead and upload"): the 6 aligned sheets (quiz, join-wizard, onboarding, profile,
+  team-registration, pe-class-registration) uploaded to DA `usta-digital/coaching-dev/drafts/meet/forms/` (200 ×6); read back =
+  local, row for row. NOT previewed or published by me — the user previews / publishes. Until then the EDS preview still serves
+  the earlier versions.
+
+### 2026-12-01 (later) — forms by user SEGMENT: user context + "preview as" + demo (local)
+- **New `scripts/user-context.js`:** segment values from a /profile/lightweight-shaped profile with the source's rules
+  (`userIsSignedIn`, `userState` signedout / none / active / lapsed / suspended, `userPackage`, `userIsMember`, `userIsPaid`,
+  `userSafePlay`, `userIsUnder18`, `userIsSchoolPartner`). Phase 2 = the real profile after sign-in; until then "preview as"
+  personas (`?as=…`, 10 personas, `?as=off`; localhost + *.aem.page only, never .aem.live / prod; sessionStorage).
+- **Engine:** `form.js applyUserContext` fills hidden `user…` rows, marks them `data-user-context` (submit.js skips them), calls
+  new `RuleEngine.setValues` (runs ONLY the rules depending on those values — running all rules at load would hide e.g. the
+  quiz's step 2 before an answer); rules-doc/index.js returns the engine; "Previewing as: …" note (preview only). Fix:
+  `setHiddenControlsDisabled` no longer re-enables a field that is still hidden inside a group being shown (sub-types inside
+  a gated panel). form.css: hidden-row wrappers take no grid space.
+- **Sheets:** Join (`join-wizard-sample`, 45 rows): `userIsMember` / `userIsUnder18` rows; provider + school steps
+  `not(userIsMember = true())`; package screen `not(userIsUnder18 = true())` + new "Age eligible packages" screen (Baseline
+  only) `userIsUnder18 = true()`. Edit Profile (`profile-sample`, 35): `userState` row, 4 gate cards (Style `account-gate`,
+  source copy for no package / lapsed / suspended; "Sign in to edit your coach profile." = sample copy) and every panel +
+  Save `userState = "active"` (hidden by default = safe default).
+- **Demo:** `content/drafts/meet/forms-demo.plain.html` (persona links) + README §15 (10-minute script) + §9.4 "Built" status.
+- Verified (local preview): Edit Profile × 6 personas, Join × 3 (4 / 3 steps, under-18 Baseline only), user rows never sent,
+  nested sub-types stay off, quiz unaffected, `?as=off` clears; axe 0 + overflow 0 (gate @360 / 768 / 1440, Join @1440 / 375);
+  lint 0 errors · breakpoints ✓. NOT in DA / not pushed: the 2 changed sheets, forms-demo + edit-profile pages, the new code.
+
+### 2026-12-02 — demo video (MP4) + two form-engine fixes found while recording
+- **Video:** `migration-work/demo/usta-forms-demo.mp4` (2:04, 1280×720, H.264, 6.8 MB, captions on screen, no audio). Recorded
+  from the local preview with `migration-work/demo/record-demo.mjs` (Chrome DevTools screencast → frames → ffmpeg H.264; the
+  project's Playwright 1.55 built-in recorder writes no file with the installed Chromium 1254 / ffmpeg build). Scenes: sheet view
+  (quiz rows) → quiz wording rule → Join × no membership / Pro / under 18 → Edit Profile gate sheet rows → Edit Profile × 5
+  personas + sub-types rule → Settings conditional field → PE Class (state → school search, Add a new school, terms unlock).
+- **Fix 1 — wizard showed errors too early** (`components/wizard/wizard.js`): the step-complete check used `checkValidity()`,
+  which fires `invalid` events → the engine painted an error on every keystroke (phone) and on ARRIVAL at a step with required
+  choices. Now `validity.valid` (no events); errors appear only after Next / Submit.
+- **Fix 2 — choice-group errors landed on the parent** (`util.js getFieldContainer`): for radios / checkboxes the engine jumped
+  to the wrapper's parent fieldset (`dataset.fieldset`), so a group inside a wizard step / account panel put its error on the
+  STEP (replacing the step description, generic "Please fill in this field."). Now the group itself (its Required Error
+  Message). Live sheets unchanged (all their choice fields are top-level — Equivalency `acknowledgement` still shows "Required
+  field" on its group; Gallagher opt-in is a top-level single checkbox). Wizard answer cards keep the group message for screen
+  readers only (the step caption is the visible cue, as on the source).
+- lint 0 errors (8 old warnings) · breakpoints ✓. Local only (code not pushed; video not uploaded).
+- 2026-12-02 (user request): demo video uploaded to DA `usta-digital/coaching-dev/drafts/meet/media/usta-forms-demo.mp4` (201);
+  read back = local file (size + SHA-1). Not previewed / published by me.
+
+### 2026-12-02 — USTA API mapping in the sheets + offline schema check (nothing sent to USTA)
+- **`blocks/form/api-request.js`** (new): builds a form's / wizard step's USTA requests from sheet rows — hidden `api.request`
+  rows (`METHOD /path | body=<path> | body=-<path> | body=question | with=<Name>`), columns `API Name` (path or `-`) and
+  `API Type`; automatic nested JSON, checkbox groups → `[{ code, isSelected }]`, radio true/false → boolean, single checkbox →
+  boolean, numbers, phone digits only; hidden / disabled / user / config rows excluded. form.js copies API Name / Type onto the
+  wrappers; submit.js never sends `api.request` rows. Not wired to send yet (needs the user token — Phase 2).
+- **Sheets:** `tools/forms/sheet-lib.mjs apiMap()` adds the mapping per generator (36 `api.request` rows across the 9 samples:
+  quiz + onboarding per question, Join per step incl. two saves on step 1, Settings, Edit Profile, schools journey, partner,
+  team / PE + the add-a-school registry); Join DOB now a real date (1990-11-27); constants `…country = US`,
+  `newSchool.sourceName`.
+- **`tools/forms/check-api-requests.mjs`** (`npm run check:forms-api`): fills every sample form, walks wizard steps, validates
+  each request body against the stage OpenAPI request schema. **20 of 23 requests match**; the 3 failing = known gaps:
+  Edit Profile year fields (docs show Java `Year` `{ value, leap }` — we send the number; confirm with USTA) and Team / PE
+  `schoolRegistry` (+ team `address.id`) from the school picker (not built). Output saved:
+  `migration-work/account-forms/usta-openapi-stage/check-api-requests-2026-12-02.txt`. Hand-checked: Join school step body
+  `{ coachType, coachProviderTypes }`, Settings sends the preferred term only while shown.
+- Regression: no layout / counter change (hidden rows take no space), live forms have no API rows, no script errors; lint 0
+  errors · breakpoints ✓. Local only — sheets / code not uploaded or pushed. README §10.4.
+
+### 2026-12-02 — "How a signed-in form works" flowchart (video chapter + README §1.1)
+- **Flowchart:** `migration-work/demo/forms-flow.html`, a standalone animated 1280×720 page that also opens in a browser. It has 10
+  stages in three phases: A who is the visitor (`usta-account.js`, `user-context.js` + `contextFromProfile()`), B what they see,
+  where the form changes (`form.js` + `transform.js`, `applyUserContext()` + `RuleEngine.js setValues()`, prefill,
+  `wizard.js` / `util.js` / `terms.js`), and C what is sent, which never changes the form (`api-request.js`, `submit.js` + token,
+  thank-you / `error-modal.js`). The stages light up in turn and a dot travels the connectors. Each card shows its file(s), a
+  sample value and a status chip: BUILT (6), PERSONAS TODAY (1), PHASE 2 (3). It closes on two takeaways: what changes the form,
+  and what sends the data.
+- **Video:** `migration-work/demo/usta-forms-demo.mp4` re-recorded with the flowchart as the chapter after the title card
+  (3:16, 1280×720, H.264, 9.6 MB). Recorder: `migration-work/demo/record-demo.mjs`. **DA still has the older 2:04 video.**
+  Not re-uploaded; it will be uploaded on request.
+- **README:** new §1.1 has the same flowchart as Mermaid (three stacked phases, green built / blue personas / dashed amber
+  Phase 2). All 8 README Mermaid diagrams parse with mermaid 11. It also has a stage-by-file table.
+- **Correction:** `api-request.js` is built and checked offline (20 of 23), but the forms **do not call it yet**. It is wired into
+  Save / Next / Submit together with the Phase 2 send in `submit.js`. Earlier wording said it ran on Save / Next. The README
+  and flowchart now say this.
+- 2026-12-02 (user request): the new 3:16 video (with the flowchart chapter) was uploaded to DA
+  `usta-digital/coaching-dev/drafts/meet/media/usta-forms-demo.mp4` and replaced the 2:04 one. DA answered 200. The read-back
+  matches the local file (9,566,428 bytes, SHA-1 53d5a0cc…). I did not preview or publish it.

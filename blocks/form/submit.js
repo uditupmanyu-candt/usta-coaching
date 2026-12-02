@@ -101,7 +101,10 @@ function getFieldValue(fe, payload) {
 function constructPayload(form) {
   const payload = { __id__: generateUnique() };
   [...form.elements].forEach((fe) => {
-    if (fe.name && !fe.matches('button') && !fe.disabled && fe.tagName !== 'FIELDSET') {
+    // user-context rows (userState…) only drive rules — never submitted (form.js applyUserContext)
+    // … nor the USTA API request rows (`api.request`, api-request.js)
+    if (fe.name && !fe.matches('button') && !fe.disabled && fe.tagName !== 'FIELDSET'
+      && !fe.dataset.userContext && fe.name !== 'api.request') {
       const value = getFieldValue(fe, payload);
       if (fe.closest('.repeat-wrapper')) {
         payload[fe.name] = payload[fe.name] ? `${payload[fe.name]},${fe.value}` : value;

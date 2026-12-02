@@ -45,7 +45,9 @@ function isStepComplete(step) {
     .every((group) => group.querySelector('input[type="checkbox"]:checked'));
   const controlsValid = [...step.querySelectorAll(CONTROLS)]
     .filter((control) => !control.closest('[data-visible="false"]'))
-    .every((control) => control.disabled || control.checkValidity());
+    // validity.valid, not checkValidity(): the latter fires `invalid` events, and the form engine
+    // shows an error for each — on every keystroke and on arrival at a step
+    .every((control) => control.disabled || control.validity.valid);
   return groupsComplete && controlsValid;
 }
 
@@ -57,7 +59,7 @@ function revealErrors(step) {
   const firstInvalid = controls.find((control) => {
     const group = control.closest('.checkbox-group-wrapper[data-required="true"]');
     if (group) return !group.querySelector('input[type="checkbox"]:checked');
-    return !control.checkValidity();
+    return !control.validity.valid;
   });
   firstInvalid?.focus();
 }

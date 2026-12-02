@@ -329,6 +329,9 @@ export async function generateFormRendition(panel, container, formId, getItems =
     if (field.appliedCssClassNames) {
       element.className += ` ${field.appliedCssClassNames}`;
     }
+    // USTA API mapping columns (api-request.js): `API Name` (path or "-"), `API Type`
+    if (field['API Name']) element.dataset.apiName = field['API Name'];
+    if (field['API Type']) element.dataset.apiType = field['API Type'];
     colSpanDecorator(field, element);
     if (field?.fieldType === 'panel') {
       await generateFormRendition(field, element, formId, getItems);
@@ -598,6 +601,38 @@ function loadFormCustomStyles(formDef) {
   }
 }
 
+/**
+ * Forms that differ by user SEGMENT (membership status, package, Safe Play, age, school partner):
+ * the sheet has hidden rows named after the user-context values (`userState`, `userPackage`,
+ * `userIsMember`, `userIsPaid`, `userSafePlay`, `userIsUnder18`, `userIsSchoolPartner`,
+ * `userIsSignedIn`); this fills them from scripts/user-context.js and runs the rules that use them
+ * (Visible Expressions such as `not(userIsMember = true())`). The rows are never submitted.
+ * Forms without such rows are untouched (the context module isn't even loaded).
+ * @param {HTMLFormElement} form
+ * @param {object|null} ruleEngine the doc rule engine (null when the sheet has no rules)
+ */
+async function applyUserContext(form, ruleEngine) {
+  const rows = [...form.querySelectorAll('input[type="hidden"][name^="user"]')];
+  if (!rows.length) return;
+  const { getUserContext } = await import('../../scripts/user-context.js');
+  const { values, persona } = await getUserContext();
+  const used = {};
+  rows.forEach((input) => {
+    if (!(input.name in values)) return;
+    input.value = String(values[input.name]);
+    input.dataset.userContext = 'true';
+    used[input.name] = values[input.name];
+  });
+  ruleEngine?.setValues(used);
+  if (persona) {
+    // preview / QA only (local + *.aem.page): say which segment this form is rendered for
+    const note = document.createElement('p');
+    note.className = 'form-preview-as';
+    note.textContent = `Previewing as: ${persona.label}`;
+    form.prepend(note);
+  }
+}
+
 function shouldRouteToSubmissionService(actionType) {
   return SUPPORTED_SUBMISSION_ACTION_TYPES.includes(actionType);
 }
@@ -623,7 +658,8 @@ async function setupForm(formDef, { pathname, block, editMode = false } = {}) {
     loadFormCustomStyles(def);
     form = (await createForm(def, null, 'sheet'))?.form;
     const docRuleEngine = await import('./rules-doc/index.js');
-    docRuleEngine.default(def, form);
+    const ruleEngine = await docRuleEngine.default(def, form);
+    await applyUserContext(form, ruleEngine);
     form.dataset.source = 'sheet';
     form.dataset.rules = false;
   } else {

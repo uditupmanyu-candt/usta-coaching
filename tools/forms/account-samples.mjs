@@ -14,7 +14,7 @@
  * Usage: node tools/forms/account-samples.mjs
  */
 import {
-  opts, writeSheet, STATES, ZIP, PHONE, COACH_TYPES, SCHOOL_TYPES, GENDERS, RACES,
+  opts, writeSheet, apiMap, SOURCE, STATES, ZIP, PHONE, COACH_TYPES, SCHOOL_TYPES, GENDERS, RACES,
   // Node ESM needs the full file name of a local module
   // eslint-disable-next-line import/extensions
 } from './sheet-lib.mjs';
@@ -342,7 +342,42 @@ const profile = [
   },
 ];
 
-await writeSheet('account-sample', account);
-await writeSheet('profile-sample', profile);
+await writeSheet('account-sample', apiMap(account, {
+  requests: [{ value: 'PUT /v1/profile/me/account' }],
+  noSend: ['uaid', 'firstName', 'lastName', 'dateOfBirth', 'email'],
+}));
+// Edit Profile is gated by membership state, as on the source (conditional containers on
+// account/edit-profile, read 2026-12-01): ACTIVE / CANCELED-PENDING_EXPIRATION → the form; no
+// membership → Package Required + Join; LAPSED → + Renew; SUSPENDED → Safe Play approval needed.
+// The hidden user rows are filled by form.js from scripts/user-context.js (real profile in Phase 2,
+// "preview as" persona for demo / QA) and never submitted. Panels start hidden (safe default).
+const gateNote = (Name, state, title, text, link) => ({
+  Name,
+  Type: 'plain-text',
+  richText: 'true',
+  Style: 'account-gate',
+  Visible: 'false',
+  'Visible Expression': `userState = "${state}"`,
+  Value: `<h2>${title}</h2><p>${text}</p><p><a href="${link.href}">${link.label}</a></p>`,
+});
+const PACKAGE_REQUIRED = 'USTA Coaching Package Required';
+const profileGated = [
+  { Name: 'userState', Type: 'hidden' },
+  gateNote('gateSignedOut', 'signedout', 'Sign in', 'Sign in to edit your coach profile.', { href: `${SOURCE}/en/home/account/dashboard.html`, label: 'Sign In' }),
+  gateNote('gateNoPackage', 'none', PACKAGE_REQUIRED, 'You must have an active USTA Coaching package to access the Edit Profile page.', { href: '/drafts/meet/wizard/join', label: 'Join' }),
+  gateNote('gateLapsed', 'lapsed', PACKAGE_REQUIRED, 'You must have an active USTA Coaching package to access the Edit Profile page.', { href: `${SOURCE}/en/home/account/mymembership.html`, label: 'Renew' }),
+  gateNote('gateSuspended', 'suspended', PACKAGE_REQUIRED, 'You must be Safe Play approved to access the Edit Profile page.', { href: `${USTA}/en/home/safe-play/check-your-status.html`, label: 'Start Safe Play' }),
+  // every top-level panel + Save: only for an active member
+  ...profile.map((r) => (r.Fieldset || !(r.Style === 'account-section' || r.Type === 'submit') ? r : {
+    ...r, Visible: 'false', 'Visible Expression': 'userState = "active"',
+  })),
+];
+
+await writeSheet('profile-sample', apiMap(profileGated, {
+  requests: [{ value: 'PUT /v1/profile/me' }],
+  noSend: ['fullName', 'facilitySearch', 'picture'],
+  // docs show Java `Year` as { value, leap }; the JSON is most likely the number — confirm (USTA)
+  types: { yearStartedPlaying: 'integer', yearStartedCoaching: 'integer' },
+}));
 // eslint-disable-next-line no-console
-console.log(`wrote ${account.length} + ${profile.length} rows`);
+console.log(`wrote ${account.length} + ${profileGated.length} rows`);

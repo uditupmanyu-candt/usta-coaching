@@ -116,7 +116,9 @@ function setHiddenControlsDisabled(wrapper, hidden) {
     if (hidden && !control.disabled) {
       control.disabled = true;
       control.dataset.ruleDisabled = 'true';
-    } else if (!hidden && control.dataset.ruleDisabled) {
+    } else if (!hidden && control.dataset.ruleDisabled
+      // a field inside the shown group that is still hidden by its own rule stays off
+      && !control.closest('[data-visible="false"]')) {
       control.disabled = false;
       delete control.dataset.ruleDisabled;
     }
@@ -265,6 +267,20 @@ export default class RuleEngine {
       return [...this.getRules(group.dataset.id), ...this.getRules(group.name)];
     }
     return field.name && field.name !== field.id ? this.getRules(field.name) : [];
+  }
+
+  /**
+   * Project (2026-12-01): set values that don't come from a visitor change — the user context
+   * (`userState`, `userPackage`…, scripts/user-context.js) — and run the rules that depend on them.
+   * Only those rules run, so rules about form answers keep their initial state until answered.
+   * @param {Record<string, string|boolean>} values sheet Name → value
+   */
+  setValues(values) {
+    const rules = Object.entries(values).flatMap(([name, value]) => {
+      this.data[name] = coerceValue(String(value));
+      return this.getRules(name);
+    });
+    this.applyRules([...new Set(rules)]);
   }
 
   enable() {

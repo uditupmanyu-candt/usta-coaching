@@ -16,7 +16,39 @@ export const COLUMNS = ['Name', 'Type', 'Label', 'Mandatory', 'Options', 'Option
   'Min Error Message', 'Style',
   'Fieldset', 'Custom Type', 'Column Span', 'Description', 'Placeholder', 'Autocomplete', 'Input Mode',
   'ReadOnly', 'Visible', 'Visible Expression', 'Accept', 'maxFileSize', 'Step Label', 'Back Label',
-  'Next Label', 'Step Error Message'];
+  'Next Label', 'Step Error Message', 'API Name', 'API Type'];
+
+/**
+ * Adds the USTA API mapping to a sheet (read by blocks/form/api-request.js):
+ * - requests: [{ value: 'PUT /v1/…[ | body=… | with=…]', in: '<fieldset Name>' | undefined }]
+ * - noSend:   field Names that are not part of the request (API Name "-")
+ * - constants:[{ Name, Value, in }] hidden fixed values (e.g. a country code)
+ * - types:    { <Name>: 'integer' | 'boolean' | … } (API Type)
+ * Hidden rows go right after their fieldset row (or first, for the whole form).
+ */
+export function apiMap(rows, {
+  requests = [], noSend = [], constants = [], types = {},
+} = {}) {
+  const out = rows.map((r) => ({
+    ...r,
+    ...(noSend.includes(r.Name) && r.Type !== 'fieldset' ? { 'API Name': '-' } : {}),
+    ...(types[r.Name] ? { 'API Type': types[r.Name] } : {}),
+  }));
+  const hidden = [
+    ...requests.map((q) => ({
+      Name: 'api.request', Type: 'hidden', Value: q.value, Fieldset: q.in,
+    })),
+    ...constants.map((c) => ({
+      Name: c.Name, Type: 'hidden', Value: c.Value, Fieldset: c.in,
+    })),
+  ];
+  hidden.forEach((h) => {
+    const at = h.Fieldset ? out.findIndex((r) => r.Name === h.Fieldset && r.Type === 'fieldset') : -1;
+    if (h.Fieldset && at < 0) throw new Error(`apiMap: no fieldset ${h.Fieldset}`);
+    out.splice(at + 1, 0, h);
+  });
+  return out;
+}
 
 export const row = (fields) => Object.fromEntries(COLUMNS.map((c) => [c, fields[c] ?? '']));
 

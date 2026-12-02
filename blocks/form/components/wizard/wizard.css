@@ -270,6 +270,17 @@ main .form.block form .wizard.panel-wrapper .wizard-choices :is(.radio-wrapper, 
   inset: 0;
 }
 
+/* an unanswered answer group: the step's red caption is the visible cue (source); the group's own
+   message stays for screen readers (aria-describedby) */
+main .form.block form .wizard.panel-wrapper .wizard-choices.field-invalid > .field-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* tile layout for long multi-select lists (Style `wizard-tiles`) */
 main .form.block form .wizard.panel-wrapper .wizard-choices.wizard-tiles {
   display: grid;
