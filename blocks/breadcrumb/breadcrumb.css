@@ -3,8 +3,10 @@
    white (lime on hover, no underline), current item lime; separator " > " white,
    nowrap. Content sits on the shared grid: 16 / 40 / 48 / 64 from the edge
    (8/28/36/52 container gutter + the component's 12px padding, 8px on mobile),
-   1536-capped. Source quirk NOT reproduced: its nowrap row overflows the phone
-   viewport with long titles — here the current item ends in an ellipsis. */
+   1536-capped. Source quirk NOT reproduced: its nowrap row runs past the phone
+   viewport with long titles (cut off at the screen edge) — here a long current
+   title wraps onto the next line instead, so it is never cut (user decision
+   2026-12-01: no ellipsis). */
 
 /* 24px above = the source's in-flow header placeholder (a 24px-tall
    experience-fragment row above the breadcrumb); 12px below = its gap to the
@@ -30,8 +32,6 @@ main > .section.breadcrumb-container > div {
 }
 
 .breadcrumb ol {
-  display: flex;
-  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -40,12 +40,16 @@ main > .section.breadcrumb-container > div {
   font-weight: 400;
   line-height: normal;
   letter-spacing: normal;
-  white-space: nowrap;
 }
 
+/* inline items: a title that does not fit wraps as running text after "News Home  >" */
 .breadcrumb li {
-  flex: 0 0 auto;
+  display: inline;
   color: #fff;
+}
+
+.breadcrumb li:not(:last-child) {
+  white-space: nowrap;
 }
 
 /* source: the home link ends in a space, then the item's "  >  " ::after */
@@ -55,10 +59,6 @@ main > .section.breadcrumb-container > div {
 }
 
 .breadcrumb li[aria-current="page"] {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   color: var(--usta-lime);
 }
 

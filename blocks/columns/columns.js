@@ -340,6 +340,14 @@ function decorateProfile(block) {
     }
   });
 
+  // spacing hooks as classes (not sibling selectors — the DA editor wraps each paragraph):
+  // the paragraph right after the name, and every role line that follows another role line
+  const afterName = name?.parentElement === card ? name.nextElementSibling : null;
+  if (afterName?.tagName === 'P') afterName.classList.add('columns-profile-after-name');
+  card.querySelectorAll('p.columns-profile-role').forEach((p) => {
+    if (p.previousElementSibling?.classList.contains('columns-profile-role')) p.classList.add('columns-profile-role-cont');
+  });
+
   // Tags: a trailing bullet list becomes outlined pills.
   const list = card.querySelector('ul, ol');
   if (list) {
@@ -366,6 +374,18 @@ function linkedInEmbedSrc(href) {
   const act = href.match(/(?:activity[-:])(\d{6,})/i);
   if (act) return `https://www.linkedin.com/embed/feed/update/urn:li:activity:${act[1]}`;
   return null;
+}
+
+/**
+ * A blank line that ends its container right after a list (the importer's component-edge
+ * blank) is hidden by the CSS; marked by class, not a sibling selector, so the same rule
+ * holds in the DA editor (which wraps every paragraph and list on its own).
+ * @param {Element} root The cell / copy element
+ */
+function markListEndBlanks(root) {
+  root.querySelectorAll('p.blank').forEach((p) => {
+    if (!p.nextElementSibling && p.previousElementSibling?.matches('ul, ol')) p.classList.add('blank-list-end');
+  });
 }
 
 /*
@@ -437,6 +457,7 @@ function decorateArticle(block) {
       cell.querySelectorAll('p').forEach((p) => {
         if (!p.textContent.trim() && !p.querySelector('img, picture, a')) p.classList.add('blank');
       });
+      markListEndBlanks(cell);
     }
   });
 }
@@ -818,6 +839,7 @@ function decorateGrid(block) {
     copy.querySelectorAll('p').forEach((p) => {
       if (!p.textContent.trim() && !p.querySelector('img, picture, a')) p.classList.add('blank');
     });
+    markListEndBlanks(copy);
   });
 }
 

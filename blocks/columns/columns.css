@@ -52,7 +52,8 @@
   margin: 0 0 66px; /* 12px + 42px separator + 12px */
 }
 
-.columns.block:not(.media, .feature, .quote, .events, .profile, .article, .list, .embed, .text, .promo, .grid, .checklist, .cta, .photos) > div > div > p {
+.columns.block:not(.media, .feature, .quote, .events, .profile, .article, .list, .embed, .text, .promo, .grid, .checklist, .cta, .photos) > div > div > p,
+.columns.block:not(.media, .feature, .quote, .events, .profile, .article, .list, .embed, .text, .promo, .grid, .checklist, .cta, .photos) > div > div > .prosemirror-editor p {
   margin: 0;
 }
 
@@ -146,7 +147,8 @@ main > .section.columns-container:has(.columns.media) > div {
 .columns.media .columns-media-content h1,
 .columns.media .columns-media-content h2,
 .columns.media .columns-media-content h3,
-.columns.media .columns-media-content p:first-child {
+.columns.media .columns-media-content p:first-child,
+.columns.media .columns-media-content .prosemirror-editor:first-child p {
   margin: 0 0 16px;
   font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
@@ -158,13 +160,15 @@ main > .section.columns-container:has(.columns.media) > div {
 
 /* the CTA: a lone link in the content card becomes the lime button. It's pinned
    to the bottom of the card (source uses space-between), so push it down. */
-.columns.media .columns-media-content p:last-child {
+.columns.media .columns-media-content p:last-child,
+.columns.media .columns-media-content .prosemirror-editor:last-child p {
   margin: 0;
   margin-top: auto;
   padding-top: 24px;
 }
 
-.columns.media .columns-media-content p:last-child a {
+.columns.media .columns-media-content p:last-child a,
+.columns.media .columns-media-content .prosemirror-editor:last-child p a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -182,7 +186,8 @@ main > .section.columns-container:has(.columns.media) > div {
   color: #000;
 }
 
-.columns.media .columns-media-content p:last-child a:hover {
+.columns.media .columns-media-content p:last-child a:hover,
+.columns.media .columns-media-content .prosemirror-editor:last-child p a:hover {
   opacity: 0.9;
   color: #000;
   text-decoration: none;
@@ -265,7 +270,8 @@ main > .section.columns-container:has(.columns.media) > div {
   .columns.media .columns-media-content h1,
   .columns.media .columns-media-content h2,
   .columns.media .columns-media-content h3,
-  .columns.media .columns-media-content p:first-child {
+  .columns.media .columns-media-content p:first-child,
+  .columns.media .columns-media-content .prosemirror-editor:first-child p {
     font-size: 40px;
   }
 
@@ -293,7 +299,8 @@ main > .section.columns-container:has(.columns.media) > div {
   .columns.media .columns-media-content h1,
   .columns.media .columns-media-content h2,
   .columns.media .columns-media-content h3,
-  .columns.media .columns-media-content p:first-child {
+  .columns.media .columns-media-content p:first-child,
+  .columns.media .columns-media-content .prosemirror-editor:first-child p {
     font-size: 64px;
   }
 
@@ -329,7 +336,8 @@ main > .section:has(> .columns-wrapper > .columns.media.columns-media-lead) {
 }
 
 .columns.media:not(.dark) .columns-media-content :is(h1, h2, h3),
-.columns.media:not(.dark) .columns-media-content p:first-child {
+.columns.media:not(.dark) .columns-media-content p:first-child,
+.columns.media:not(.dark) .columns-media-content .prosemirror-editor:first-child p {
   max-width: none;
   margin: 0 0 24px;
 }
@@ -338,7 +346,8 @@ main > .section:has(> .columns-wrapper > .columns.media.columns-media-lead) {
   margin: 0;
 }
 
-.columns.media:not(.dark, :has(.columns-media-content :is(h1, h2, h3))) .columns-media-content > p:not(:first-child, :last-child) {
+.columns.media:not(.dark, :has(.columns-media-content :is(h1, h2, h3))) .columns-media-content p:not(:first-child, :last-child),
+.columns.media:not(.dark, :has(.columns-media-content :is(h1, h2, h3))) .columns-media-content > .prosemirror-editor:not(:first-child, :last-child) p {
   max-width: none;
 }
 
@@ -356,25 +365,29 @@ main > .section:has(> .columns-wrapper > .columns.media.columns-media-lead) {
 }
 
 /* the CTA paragraph: Safe Play — a fixed gap under the copy; quiz — pinned bottom */
-.columns.media:not(.dark) .columns-media-content p:last-child {
+.columns.media:not(.dark) .columns-media-content p:last-child,
+.columns.media:not(.dark) .columns-media-content .prosemirror-editor:last-child p {
   max-width: none;
   margin: 0;
   padding: 110px 0 4px;
 }
 
-.columns.media:not(.dark, :has(.columns-media-content :is(h1, h2, h3))) .columns-media-content p:last-child {
+.columns.media:not(.dark, :has(.columns-media-content :is(h1, h2, h3))) .columns-media-content p:last-child,
+.columns.media:not(.dark, :has(.columns-media-content :is(h1, h2, h3))) .columns-media-content .prosemirror-editor:last-child p {
   margin-top: auto;
   padding: 0;
 }
 
-.columns.media:not(.dark) .columns-media-content p:last-child a {
+.columns.media:not(.dark) .columns-media-content p:last-child a,
+.columns.media:not(.dark) .columns-media-content .prosemirror-editor:last-child p a {
   height: 48px;
   padding: 0 22px;
   font-size: 16px;
   letter-spacing: normal;
 }
 
-.columns.media:not(.dark) .columns-media-content p:last-child a:only-child {
+.columns.media:not(.dark) .columns-media-content p:last-child a:only-child,
+.columns.media:not(.dark) .columns-media-content .prosemirror-editor:last-child p a:only-child {
   display: flex;
   width: 100%;
 }
@@ -414,19 +427,24 @@ main > .section:has(> .columns-wrapper > .columns.media.columns-media-lead) {
   /* on the card's 5 of 6 inner columns: the heading, and the quiz copy */
   .columns.media:not(.dark) .columns-media-content :is(h1, h2, h3),
   .columns.media:not(.dark) .columns-media-content p:first-child,
-  .columns.media:not(.dark, :has(.columns-media-content :is(h1, h2, h3))) .columns-media-content > p:not(:first-child, :last-child) {
+  .columns.media:not(.dark, :has(.columns-media-content :is(h1, h2, h3))) .columns-media-content p:not(:first-child, :last-child),
+  .columns.media:not(.dark) .columns-media-content .prosemirror-editor:first-child p,
+  .columns.media:not(.dark, :has(.columns-media-content :is(h1, h2, h3))) .columns-media-content > .prosemirror-editor:not(:first-child, :last-child) p {
     width: calc((100% + 24px) * 5 / 6 - 24px);
   }
 
-  .columns.media:not(.dark) .columns-media-content p:last-child {
+  .columns.media:not(.dark) .columns-media-content p:last-child,
+  .columns.media:not(.dark) .columns-media-content .prosemirror-editor:last-child p {
     padding: 102px 0 8px;
   }
 
-  .columns.media:not(.dark, :has(.columns-media-content :is(h1, h2, h3))) .columns-media-content p:last-child {
+  .columns.media:not(.dark, :has(.columns-media-content :is(h1, h2, h3))) .columns-media-content p:last-child,
+  .columns.media:not(.dark, :has(.columns-media-content :is(h1, h2, h3))) .columns-media-content .prosemirror-editor:last-child p {
     padding: 0;
   }
 
-  .columns.media:not(.dark) .columns-media-content p:last-child a:only-child {
+  .columns.media:not(.dark) .columns-media-content p:last-child a:only-child,
+  .columns.media:not(.dark) .columns-media-content .prosemirror-editor:last-child p a:only-child {
     display: inline-flex;
     width: auto;
   }
@@ -457,11 +475,13 @@ main > .section:has(> .columns-wrapper > .columns.media.columns-media-lead) {
 }
 
 @media (width >= 1024px) {
-  .columns.media:not(.dark) .columns-media-content p:last-child {
+  .columns.media:not(.dark) .columns-media-content p:last-child,
+  .columns.media:not(.dark) .columns-media-content .prosemirror-editor:last-child p {
     padding: 110px 0 4px;
   }
 
-  .columns.media:not(.dark) .columns-media-content p:last-child a {
+  .columns.media:not(.dark) .columns-media-content p:last-child a,
+  .columns.media:not(.dark) .columns-media-content .prosemirror-editor:last-child p a {
     height: 50px;
     font-size: 18px;
   }
@@ -480,11 +500,13 @@ main > .section:has(> .columns-wrapper > .columns.media.columns-media-lead) {
     padding: 49px 25px;
   }
 
-  .columns.media:not(.dark) .columns-media-content p:last-child {
+  .columns.media:not(.dark) .columns-media-content p:last-child,
+  .columns.media:not(.dark) .columns-media-content .prosemirror-editor:last-child p {
     padding: 120px 0 0;
   }
 
-  .columns.media:not(.dark) .columns-media-content p:last-child a {
+  .columns.media:not(.dark) .columns-media-content p:last-child a,
+  .columns.media:not(.dark) .columns-media-content .prosemirror-editor:last-child p a {
     height: 56px;
     font-size: 24px;
   }
@@ -524,11 +546,13 @@ main > .section:has(> .columns-wrapper > .columns.media.columns-media-lead) {
   color: #fff;
 }
 
-.columns.media.dark .columns-media-content p:last-child {
+.columns.media.dark .columns-media-content p:last-child,
+.columns.media.dark .columns-media-content .prosemirror-editor:last-child p {
   padding-top: 0;
 }
 
-.columns.media.dark .columns-media-content p:last-child a {
+.columns.media.dark .columns-media-content p:last-child a,
+.columns.media.dark .columns-media-content .prosemirror-editor:last-child p a {
   padding: 16px 24px;
   text-align: center; /* source CTA is a <button>: centred label */
   font-size: 24px;
@@ -685,7 +709,11 @@ main > .section.bordered .columns-wrapper:has(> .columns.feature:not(.unframed))
   color: #fff;
 }
 
-.columns.feature .columns-feature-card p + p {
+.columns.feature .columns-feature-card p:has(+ p) {
+  margin-bottom: 24px;
+}
+
+.columns.feature .columns-feature-card .prosemirror-editor:has(p) + .prosemirror-editor:has(p) {
   margin-top: 24px;
 }
 
@@ -1591,7 +1619,8 @@ main > .section.columns-container.cards-container:has(.columns.profile):has(.car
   padding: 20px 16px; /* phones: the text columns are padded 12px 8px */
 }
 
-.columns.profile .columns-profile-card > .columns-profile-name + p {
+.columns.profile .columns-profile-card p.columns-profile-after-name,
+.columns.profile .columns-profile-card > .prosemirror-editor:has(.columns-profile-after-name) {
   margin-top: auto;
 }
 
@@ -1631,7 +1660,7 @@ main > .section.columns-container.cards-container:has(.columns.profile):has(.car
 }
 
 /* consecutive role lines (multi-line role) hug together: 0 gap between them */
-.columns.profile p.columns-profile-role + p.columns-profile-role {
+.columns.profile p.columns-profile-role.columns-profile-role-cont {
   margin-top: 0;
 }
 
@@ -1933,8 +1962,22 @@ main > .section.columns-container:has(.columns.article):not(.bordered) > div {
     margin: 0;
   }
 
+  /* `stack-md` SECTION style (source: every person photo is `desktop-small--12`, e.g.
+     women-coaches-on-the-mentors…): at 1024–1279 the rows stay stacked like phones —
+     text, then the photo full width; side by side again from 1280 (rules below) */
+  main > .section.stack-md .columns.article.person > div {
+    display: flex;
+  }
+
+  main > .section.stack-md .columns.article.person .columns-article-media {
+    float: none;
+    width: auto;
+    margin: 0;
+  }
+
   .columns.article.person .columns-article-content > :is(p, hr),
-  .columns.article.person .columns-article-content blockquote > p {
+  .columns.article.person .columns-article-content blockquote > p,
+  .columns.article.person .columns-article-content blockquote > .prosemirror-editor p {
     display: flow-root;
   }
 
@@ -2001,7 +2044,7 @@ main > .section.columns-container:has(.columns.article):not(.bordered) > div {
 /* the importer's component-edge blank lines around a list are already covered in
    a cell: above it by the paragraph margin, at the end of the cell by its padding */
 :is(.columns.article, .columns.grid) .columns-article-content p.blank:has(+ :is(ul, ol)),
-:is(.columns.article, .columns.grid) .columns-article-content :is(ul, ol) + p.blank:last-child {
+:is(.columns.article, .columns.grid) .columns-article-content p.blank.blank-list-end {
   display: none;
 }
 
@@ -3225,11 +3268,13 @@ main > .section.columns-container:has(.columns.promo) > div {
   padding: 12px 8px;
 }
 
-.columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content p:last-child {
+.columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content p:last-child,
+.columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content .prosemirror-editor:last-child p {
   margin-top: auto;
 }
 
-.columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content p:last-child a {
+.columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content p:last-child a,
+.columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content .prosemirror-editor:last-child p a {
   width: 100%;
   height: 48px;
   font-size: 16px; /* the label: 16 → 18 (1024) → 24 (1280), source `button--font-size--24` */
@@ -3266,7 +3311,8 @@ main > .section.columns-container:has(.columns.promo) > div {
     font-size: 32px;
   }
 
-  .columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content p:last-child a {
+  .columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content p:last-child a,
+  .columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content .prosemirror-editor:last-child p a {
     width: 280px;
   }
 
@@ -3281,7 +3327,8 @@ main > .section.columns-container:has(.columns.promo) > div {
     font-size: 40px;
   }
 
-  .columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content p:last-child a {
+  .columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content p:last-child a,
+  .columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content .prosemirror-editor:last-child p a {
     height: 50px;
     font-size: 18px;
   }
@@ -3300,7 +3347,8 @@ main > .section.columns-container:has(.columns.promo) > div {
     font-size: 64px;
   }
 
-  .columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content p:last-child a {
+  .columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content p:last-child a,
+  .columns.media.lime:not(.dark):has(.columns-media-content) .columns-media-content .prosemirror-editor:last-child p a {
     height: 56px;
     font-size: 24px;
   }
