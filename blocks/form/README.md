@@ -29,6 +29,8 @@ Contents
 15. [Demo — forms that change with the signed-in user](#15-demo--forms-that-change-with-the-signed-in-user-10-minutes)
 16. [Open questions for USTA](#16-open-questions-for-usta)
 17. [The source's complete form logic, and "leave out by user"](#17-the-sources-complete-form-logic-and-leave-out-by-user)
+18. [Sign-in and USTA API calls (USTA Authentication document)](#18-sign-in-and-usta-api-calls-usta-authentication-document)
+19. [Status and next steps](#19-status-and-next-steps)
 
 ---
 
@@ -938,8 +940,8 @@ Without these answers we can't wire sign-in, prefill and sending (Phase 2, §1.1
 |---|---|---|---|
 | 1 | **Stage test accounts:** one for each user state: no membership, Baseline, Rally, Pro, Pro Plus, lapsed, suspended (Safe Play pending), under 18, school partner. No test accounts on production. | Testing every form by user (§9) | open: not answered yet (2026-12-02). No test accounts on production: we do not register dummy users on www.ustacoaching.com |
 | 2 | **Stage vs production schemas:** are the stage Swagger schemas (Profile, School, Commerce, Lms, Mailing, Datapump) the same in production? If not, please share the production specs or the differences. | §10.3, `check:forms-api` | 2026-12-02: **not the same, but stage is the most recent** → build against stage; re-check against production before go-live |
-| 3 | **Sign-in:** please register our sites with account.usta.com (redirect URIs for `*.aem.page`, `*.aem.live` and the final production domain). Please also share the client ID and say whether PKCE is required. | `scripts/usta-account.js` (stage 1) | 2026-12-02: EDS domains may not be allow-listed, **USTA domains can be** → sign-in works on the production USTA domain; `*.aem.page` / `*.aem.live` keep the test personas |
-| 4 | **User token:** where is it stored (cookie domain or browser storage), how long does it last, how is it refreshed, and how does sign-out work? | `user-context.js`, `submit.js` (stages 2, 9) | 2026-12-02: see USTA's Authentication document (shared with the team, not in this repo yet). Client side (source, read from its JS): tokens in localStorage `access_token_<clientId>` / `refresh_token_<clientId>` / `id_token_<clientId>`, refreshed when ≤ 300 s remain; any API call without valid tokens signs the visitor out and sends them to sign-in (source-logic/forms-and-gates.md) |
+| 3 | **Sign-in:** please register our sites with account.usta.com (redirect URIs for `*.aem.page`, `*.aem.live` and the final production domain). Please also share the client ID and say whether PKCE is required. | `scripts/usta-account.js` (stage 1) | 2026-12-02: EDS domains may not be allow-listed; **USTA domains can** (e.g. `dev.ustacoaching.com`). The Authentication document confirms: redirect URIs must be allow-listed in Okta; idp, client id and API base per environment (§18) |
+| 4 | **User token:** where is it stored (cookie domain or browser storage), how long does it last, how is it refreshed, and how does sign-out work? | `user-context.js`, `submit.js` (stages 2, 9) | 2026-12-02: **USTA Authentication document received** — see §18 (tokens in localStorage, access 24 h / refresh 30 d, refresh ≤ 300 s before expiry via a back-end call, soft + SSO logout) |
 | 5 | **CORS:** please allow our sites on `services.usta.com` (leads), which today only allows www.ustacoaching.com. Will `services.ustacoaching.com` stay open to all sites? | Lead forms; every signed-in Save | 2026-12-02: **USTA services allow USTA domains only**; other domains possible via the BE team but still need authentication → the forms call the APIs from the production USTA domain |
 | 6 | **Year fields:** in `PUT /v1/profile/me`, should `yearStartedPlaying` and `yearStartedCoaching` be a plain number (e.g. `2015`) or a `{ value, leap }` object? | Edit Profile (1 failing check) | 2026-12-02: **plain value** (e.g. `2015`) — what the sheet sends (`API Type` integer). Asked because the stage OpenAPI documents a Java `Year` object `{ value, leap }`; that check is a known documentation mismatch |
 | 7 | **School picker:** which endpoint returns `schoolRegistry` and `address.id` for Team and PE class registration, and what's the request format? | Team / PE forms (2 failing checks) | 2026-12-02: USTA asked "for which case?" — answered from the source JS instead: Team / PE class registration pick a school with `v-form-search` (source-logic/forms-and-gates.md); PE sends `schoolRegistry` as a plain id, Team as `schoolRegistry.id`; a picked school copies its address but keeps the form's own `address.id` |
@@ -1072,4 +1074,111 @@ Checked with personas:
 | Partner | Baseline / suspended (not approved) → Safe Play Required · Rally → the form |
 | Settings | Cancel stops the save; Continue runs shipping, then business, then saves |
 | Join | no membership + Rally → the pop-up · Pro → the disclaimer page |
+
+---
+
+## 18. Sign-in and USTA API calls (USTA Authentication document)
+
+USTA's "Coaching Authentication Breakdown" was received on 2026-12-02. A plain-text copy is in
+`migration-work/account-forms/auth/coaching-authentication-breakdown.md`. Checked against the
+source site's own sign-in code (`migration-work/source-logic/forms-and-gates.md` §4), it
+**matches**: same token keys, same 300 s refresh rule, same sign-in, sign-up and logout URLs, and
+`NO_CUSTOMER` = sign-up.
+
+### 18.1 The flow
+
+```mermaid
+flowchart TD
+  A["Join / Sign In click<br>remember the page"] --> B["Redirect to USTA Okta (Auth0)<br>/authorize?scope=openid offline_access email<br>&response_type=code&client_id&audience=coaching<br>&redirect_uri=…/en/login.html&state"]
+  B --> C["Okta: sign in or sign up"]
+  C --> D["/en/login.html (spinner)<br>check error + state cookie"]
+  D -->|invalid| E["/en/errors/auth-error"]
+  D -->|ok| F["BACK END: exchange the code<br>POST {idp}/oauth/token with the client SECRET<br>→ access + id token, refresh token encrypted (salt in a secure cookie)"]
+  F --> G{"id_token uaid"}
+  G -->|NO_CUSTOMER| H["sign-up: POST /profile (onboard)<br>then refresh tokens"]
+  G -->|number| I["sign-in"]
+  H --> J["localStorage: access_token_, id_token_, refresh_token_ + clientId<br>→ back to the remembered page"]
+  I --> J
+  J --> K["Every gated API call: expires in ≤ 300 s?<br>→ BACK END refresh (M2M) → new tokens<br>fails → soft logout + sign-in"]
+  K --> L["Authorization: Bearer access_token<br>{API base}/profile/lightweight …"]
+```
+
+### 18.2 Per environment (from the document)
+
+| | Dev | QA | Stage | Prod |
+|---|---|---|---|---|
+| IdP | `dev-account-auth0.usta.com` | `qa-account-auth0.usta.com` | `stage-account-auth0.usta.com` | `account.usta.com` |
+| Client id (public) | `y0nbcap…onag` | `Cfil3Cd…936yv` | `MXOgrJ7…Nei7` | `JpSsD7m…d0msr` |
+| API base | `dev-services.ustacoaching.com/dev/v1` | `dev-services.ustacoaching.com/qa/v1` | `stage-services.ustacoaching.com/v1` | `services.ustacoaching.com/v1` |
+
+The full ids are in the document. Client ids are public, but **the client secret is not**: it stays on
+the back end and must never be in our code or sheets.
+
+Token lifetimes: access 24 h, refresh 30 d. Signed in = access **and** refresh token both present.
+
+Logout:
+- **soft:** clear the 3 keys + the back-end logout call (clears the secure cookies);
+- **SSO:** `{idp}/v2/logout?client_id=…&returnTo=<home page>`.
+
+### 18.3 What this means for us (validation)
+
+| # | Finding | Impact |
+|---|---|---|
+| 1 | **Three steps need a back end with the client secret:** code → tokens, refresh, logout (cookies). On the source these are AEM servlets: `/etc/usta/idpcoderesponse…`, `/etc/usta/getrefreshtoken.secure.coaching.json`, `/etc/usta/logout.usta.json`. **Edge Delivery has no AEM back end**, so these need a new home. | **Decision needed (USTA + Adobe):** USTA's back-end team adds 3 endpoints on a USTA domain, or a small serverless function (e.g. Adobe App Builder, or an edge worker in the USTA CDN in front of EDS) holds the secret. Phase 2 is blocked until this is decided. |
+| 2 | Okta redirect URIs and the USTA APIs only allow-list **USTA domains** (the document's notes and USTA's answer). | Real sign-in and API tests need EDS served on a USTA domain, e.g. `dev.ustacoaching.com` → coaching-dev (stage) and `www.ustacoaching.com` → coaching-com. `*.aem.page` / `*.aem.live` keep the test personas. That matches our design (`previewAllowed()`, `signInParked`). |
+| 3 | The document says "gated pages and API calls … should not be performed in da.live … fall back to static mock content … probably the same for EDS preview and published pages". | **Already how we built it:** on preview hosts the "preview as" personas stand in for the profile, and nothing calls USTA (`validateAddress`, `getQuizResult` return null / simulated). |
+| 4 | API base per environment, added automatically ("so that we don't need to specify this part in each block"). | Our sheets already write only the path (`api.request` = `PUT /v1/profile/me/pii`); Phase 2 adds one host → base map in one place (`scripts/usta-account.js`). |
+| 5 | Pages call the same endpoint many times, so responses are cached. | `getUserContext()` already makes one cached call per page; Phase 2 keeps one shared cache for all API reads. |
+| 6 | Needed pages: `/en/login.html` (spinner, the redirect URI) and `/en/errors/auth-error`. | To build in Phase 2 (2 simple pages + `usta-account.js`). |
+| 7 | **Document inconsistencies to confirm:** the example "Lightweight endpoint in the DEV environment" uses `…/qa/v1`, while the table gives `…/dev/v1`. The state is "a timestamp" in the document, but the source uses a random value in cookie `oauth_state_<clientId>`. | Ask USTA which is right (§19.3). |
+| 8 | The document's `isAboutToExpire()` decodes the token with `atob(token.split('.')[1])`. JWTs are **base64url**, so a payload containing `-` or `_` throws. | Our implementation will convert base64url first. Worth telling USTA's FE team. |
+| 9 | Tokens live in localStorage (readable by any script on the page). This is the source's design. | Keep it for parity, but our forms sanitise all authored HTML (§ Security) and load no third-party script into forms. |
+
+---
+
+## 19. Status and next steps
+
+*As of 2026-12-02.*
+
+### 19.1 Done
+
+| Area | What is built (sections) |
+|---|---|
+| Authoring | Every form, wizard step, rule, option list and message is a DA sheet. Generators in `tools/forms/`, 9 samples in DA (§0–§8, §13) |
+| Look | Source CSS values at 375 / 768 / 1024 / 1440 for the Join wizard, quiz, onboarding, account and school forms, package cards, gate card, and pop-ups (§8.1) |
+| Wizards | Pop-up presentation (`wizard-modal`), steps / counter / dots / Back / Next, quiz Q2 in titled groups, quiz result screens with Discover My Pathway + Start Over, package screen + under-18 Baseline only (§8, §17) |
+| By user | "Leave out by user": what a visitor may not use is never on the page. Source user values incl. the 3 meanings of "active". Gates on Edit Profile, Partner, Team, PE; sign-in parked (§9, §17) |
+| Pop-ups | Address verification (wizard + Settings + schools journey + Add a new school), Safe Play Required + Safe Play Approved (§8.1, §17.4) |
+| USTA API | Field → request mapping in the sheets, checked offline against the stage OpenAPI: 20 of 23 match (§10) |
+| Source logic | The source's complete client-side logic extracted (102 rules) + a gap analysis (§17, `migration-work/source-logic/`) |
+| Sign-in design | Validated against USTA's Authentication document (§18) |
+
+Gap analysis: 11 built, 39 partly, 40 not built, 11 only need Phase 2, 1 N/A. This is a strict reading:
+a rule counts as built only if every part of it matches the source.
+
+### 19.2 Next steps
+
+| Batch | What | Needs USTA? | Size |
+|---|---|---|---|
+| **2: fixes on existing forms** | address check lat/long + business skip rule; Join: under-18 from the entered date of birth, save order, provider save, "Back to benefits" only for under 18, business-name message; onboarding school-partner ending + Baseline note + empty RSPA/PTR; zip format, trimmed required, capitalised names, 13+ on schools journey, lock-if-filled; hide Next until answered, twin-answer sync; Settings keeps values + "Updates saved", Save disabled until changed, source error texts; personas for pending expiration / inactive / cancelled / approved-no-membership / coach types | No | ≈ 1–1.5 weeks |
+| **3: entry points and user-aware screens** | Join / Take Quiz buttons open the pop-ups (`#join`, `#join-<tier>` preselect, downgrade notice); package cards Current / Upgrade / Expired / Recommended; header Join / Upgrade / Renew; Safe Play Approved on every account page | No | ≈ 3 weeks |
+| **4: school and profile components** | school picker + create-and-select, partner search (name / location), facility search, directory eligibility, pro number, photo upload, edit links `#?id=` | No (built against the stage API contract) | ≈ 4–5 weeks |
+| **5: other account pages** | dashboard, learning, My Schools lists / tabs / invitations, Safe Play banners, onboarding teaser, membership tiles | No | M–L |
+| **Phase 2: sign-in + real data** | `/en/login.html` + `/en/errors/auth-error`, `usta-account.js` sign-in / sign-up / refresh / logout, the per-environment API base, real `/profile/lightweight` → user values, prefill, sending every save, the address check, quiz result, school-partner status | **Yes** (§19.3) | after the back-end decision |
+
+### 19.3 Waiting on USTA
+
+| # | Ask | Why |
+|---|---|---|
+| 1 | **Where do the 3 secret-holding calls live on EDS** (code → tokens, refresh, logout)? A USTA back-end endpoint, or a serverless function we deploy? | Blocks Phase 2 sign-in (§18.3 #1) |
+| 2 | **A USTA test domain** for the dev site (e.g. `dev.ustacoaching.com` → coaching-dev), allow-listed in Okta (redirect `/en/login.html`, logout return) and on the stage APIs | Real sign-in and API tests only work on USTA domains |
+| 3 | **Stage test accounts**, one per state: no membership, Baseline, Rally, Pro, Pro Plus, lapsed, suspended, under 18, school partner, Safe Play approved without a membership | Test every user case end to end; nothing on production |
+| 4 | Do address validation, the quiz's recommended package and school search work on stage for those accounts? | Phase 2 tests |
+| 5 | Confirm the three "active" rules found in the source (§17.1) | Answer 9 said "it depends" |
+| 6 | School partner: confirm `GET /profile/me/school-partner/info` (not in lightweight) | Onboarding ending, My Schools |
+| 7 | School picker (their "for which case?"): Team / PE class registration. Confirm the source's `v-form-search` endpoint and `schoolRegistry` shapes | Batch 4 |
+| 8 | Year fields: plain number confirmed. The stage docs show a Java `Year` object, so the docs need fixing | Closes 1 of the 3 check mismatches |
+| 9 | Document clarifications: dev API base (`/dev/v1` vs the example's `/qa/v1`); state = timestamp or random | §18.3 #7 |
+| 10 | Payments on stage (Stripe checkout from the Gallagher pages) without real charges? | Package purchase tests |
+| 11 | Go-live: does production run on `www.ustacoaching.com`? | Sign-in and APIs work there without extra allow-listing |
 

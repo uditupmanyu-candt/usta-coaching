@@ -9291,3 +9291,26 @@ account Settings form (genderIdentity / raceEthnicity static options), step logi
   - axe ✓ on the Join states incl. the address pop-up; a11y + overflow ✓ on quiz / join / onboarding;
   - lint 0 errors; breakpoints ✓; check:forms-api 20 / 23; 8 other forms show no errors.
 - **Local only:** DA needs quiz / join / onboarding sheets; the code needs a push.
+- 2026-12-02 (user request): quiz (44 rows), join-wizard (57) and onboarding (44) sheets uploaded to DA
+  `usta-digital/coaching-dev/drafts/meet/forms/`. All returned 200 and each read-back is identical to local. I did not preview
+  or publish them.
+
+### 2026-12-02 — USTA Authentication document received and validated; README §18–§19
+- **Copy saved:** `migration-work/account-forms/auth/coaching-authentication-breakdown.md` (plain text; no secrets — the client
+  ids are public, the client secret is provided separately).
+- **Validated against the source's sign-in code** (`source-logic/forms-and-gates.md` §4): it matches — the localStorage token
+  keys, the 300 s refresh, the authorize / sign-up (`screen_hint=signup`) / `v2/logout` URLs, and `NO_CUSTOMER` = sign-up.
+- **Key finding:** code → token exchange, refresh and logout need a back end with the client secret (AEM servlets
+  `/etc/usta/*` on the source). EDS has none, so it must be decided: a USTA back-end endpoint, or a serverless function / CDN
+  edge worker on the USTA domain. This blocks Phase 2.
+- **Other findings:**
+  - sign-in and APIs only work on USTA domains → a `dev.ustacoaching.com`-style test domain is needed;
+  - the document says EDS preview hosts should use mock content — that is our persona design already;
+  - document inconsistencies to confirm (dev API `/dev/v1` vs the example's `/qa/v1`; state = timestamp vs the source's random
+    `oauth_state_` cookie);
+  - its `isAboutToExpire` uses `atob` on a base64url JWT, which breaks on `-` / `_`.
+- **README:**
+  - §16 Q3 / Q4 answers;
+  - new §18 (flow diagram, per-environment table, 9 validation findings);
+  - new §19 (done / next batches 2–5 + Phase 2 / 11 asks for USTA).
+- **Checked:** all 9 README diagrams render.
