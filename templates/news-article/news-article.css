@@ -369,3 +369,23 @@ body.news-article main .section :is(.columns.article, .columns.grid) .columns-ar
 body.news-article main .section :is(.columns.article, .columns.grid) .columns-article-content :is(ul, ol):has(+ :not(ul, ol, hr, p.blank)) {
   padding-bottom: 42px;
 }
+
+/* `media-centered` (Columns article option): the photo shows at 60% of its column, centred —
+   the source's centred image component (new-usta-coaching-upgrades: the app screenshot) */
+body.news-article main > .section.bordered .columns.article.media-centered .columns-article-media img {
+  width: 60%;
+  margin-inline: auto;
+}
+
+/* 1024–1279 the source also narrows the column to 8/12: 60% of that = 40% − 4.8px of ours */
+@media (width >= 1024px) {
+  body.news-article main > .section.bordered .columns.article.media-centered .columns-article-media img {
+    width: calc(40% - 4.8px);
+  }
+}
+
+@media (width >= 1280px) {
+  body.news-article main > .section.bordered .columns.article.media-centered .columns-article-media img {
+    width: 60%;
+  }
+}
