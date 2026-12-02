@@ -389,3 +389,20 @@ body.news-article main > .section.bordered .columns.article.media-centered .colu
     width: 60%;
   }
 }
+
+/* `media-first` (Columns article option): when the row stacks (<1280) the photo comes before
+   the text, per row as on the source (default: text first); from 1280 the row's side-by-side
+   order (media-left / media-right) applies again */
+body.news-article main > .section.bordered .columns.article.media-first .columns-article-media {
+  order: -1;
+}
+
+@media (width >= 1280px) {
+  body.news-article main > .section.bordered .columns.article.media-first .columns-article-media {
+    order: 1;
+  }
+
+  body.news-article main > .section.bordered .columns.article.media-first.media-left .columns-article-media {
+    order: 0;
+  }
+}
