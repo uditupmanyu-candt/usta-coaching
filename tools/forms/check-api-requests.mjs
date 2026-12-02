@@ -134,7 +134,7 @@ for (const [label, path] of FORMS) {
   // eslint-disable-next-line no-await-in-loop
   await page.goto(`${base}/${path}`);
   // eslint-disable-next-line no-await-in-loop
-  await page.waitForSelector('main form', { timeout: 15000 });
+  await page.waitForSelector('main form', { state: 'attached', timeout: 15000 });
   // eslint-disable-next-line no-await-in-loop
   await page.waitForTimeout(1200);
   const requests = [];

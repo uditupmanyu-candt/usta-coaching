@@ -9262,3 +9262,32 @@ account Settings form (genderIdentity / raceEthnicity static options), step logi
 - **Known difference:** the title wraps to 4 lines instead of 3 at 1440, because the card sits in the page column (1216px),
   not the source's 1312px pop-up.
 - **Local only:** DA needs `quiz-sample.json`; the code needs a push.
+- 2026-12-02 (user request): `quiz-sample.json` (40 rows, 7 result steps) uploaded to DA `usta-digital/coaching-dev/drafts/meet/forms/`.
+  DA answered 200 and the read-back matches local. I did not preview or publish it.
+
+### 2026-12-02 — Quiz / Join / onboarding as the source's pop-up; Q2 answer groups; result screen centred (user screenshots)
+- **Pop-up** (wizard row Style `wizard-modal`, wizard.js `setupModal` + wizard.css), from `v-quiz` / `v-wizard` / `v-onboarding`:
+  - fixed card over a 50% black veil, up to 1312px, 24px from the screen edges, min-height 795, scrolls inside;
+  - × 48px at top / right 24; × or Escape closes; a `#<Name>` link reopens; focus trap; page scroll locked;
+  - `role="dialog"` labelled by the current step title.
+  - Gotchas: the wizard is decorated before the form is in the page, so the veil is inserted once it is (rAF).
+  - Also: the panel must be `flex-flow: column nowrap`, or a tall step wraps the counter / step / footer into columns.
+  - Also: form.js names the form after its first heading **outside** the wizard (the result heading is a step title).
+- **Q2 grouped** as the source:
+  - School Coach Stars (4) · Parents and Volunteer Heroes (4) · Professional Coaches (3);
+  - 3 `checkbox-group` rows, Style `wizard-group`, API Name `COACH_ROLE`, in quiz + onboarding, both wordings;
+  - wizard: any tick in any group answers the step;
+  - api-request `body=question` merges the groups (11 answers, one request);
+  - CSS: the group is `display: block` (a floated title in a flex box pushed the answers aside); title 24 / 28 / 32px.
+- **Result screens:**
+  - the legend became an `<h2>` with no focus ring (tabindex -1);
+  - the content sits in `.wizard-result-inner` (min-height 700, centred), because a fieldset's content box doesn't take its
+    min-height;
+  - the title is now at the vertical centre and wraps on 3 lines in the 1312px card, as on the source.
+- `tools/forms/check-api-requests.mjs` waits for the form to be attached (a pop-up wizard leaves the form with no height).
+- **Verified:**
+  - 1440: card 1312×795 centred, groups at 88 / 517 / 945, result title 186px down; × / Escape / `#quiz` OK;
+  - 375: card 327px wide, groups stacked;
+  - axe ✓ on the Join states incl. the address pop-up; a11y + overflow ✓ on quiz / join / onboarding;
+  - lint 0 errors; breakpoints ✓; check:forms-api 20 / 23; 8 other forms show no errors.
+- **Local only:** DA needs quiz / join / onboarding sheets; the code needs a push.

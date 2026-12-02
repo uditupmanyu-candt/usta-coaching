@@ -69,6 +69,25 @@ const PLAYERS = [
 ];
 // source (v-quiz showAlternativeLabel): the alternative wording is used for PAST_COACH and
 // INTERESTED_COACH — the coach wording only for CURRENT_COACH
+// Q2's answers come in three titled groups on the source (v-quiz__group / v-onboarding__group);
+// one question for the API: every group sends as COACH_ROLE (API Name), at least one tick overall
+const ROLE_GROUPS = [
+  ['COACH_ROLE_SCHOOL', 'School Coach Stars', ['SCHOOL_COACH_PE', 'SCHOOL_COACH_TEAM', 'SCHOOL_COACH_AFTERSCHOOL', 'COLLEGE_COACH']],
+  ['COACH_ROLE_COMMUNITY', 'Parents and Volunteer Heroes', ['COMMUNITY_COACH_VOLUNTEER', 'PARENT_GUARDIAN_COACH', 'COMMUNITY_COACH_FRIENDS', 'JUNIOR_TEAM_TENNIS_CAPTAIN']],
+  ['COACH_ROLE_PRO', 'Professional Coaches', ['PROFESSIONAL_SELF_EMPLOYED', 'PROFESSIONAL_CLUB_EMPLOYED', 'TENNIS_ENTHUSIAST_PART_TIME']],
+];
+const roleGroups = (step, alternative) => ROLE_GROUPS.map(([Name, Label, codes]) => ({
+  Name,
+  Type: 'checkbox-group',
+  Label,
+  Fieldset: step,
+  Style: 'wizard-choices wizard-group',
+  'API Name': 'COACH_ROLE',
+  ...opts(codes.map((code) => {
+    const [, label, alt] = ROLES.find(([c]) => c === code);
+    return [code, alternative ? alt : label];
+  })),
+}));
 const IS_NEW = 'or(COACH_STATUS = "PAST_COACH", COACH_STATUS = "INTERESTED_COACH")';
 const IS_COACH = 'COACH_STATUS = "CURRENT_COACH"';
 
@@ -88,7 +107,7 @@ const quiz = [
     Name: 'quiz',
     Type: 'fieldset',
     'Custom Type': 'wizard',
-    Style: 'wizard-quiz',
+    Style: 'wizard-quiz wizard-modal',
     'Step Label': 'Question',
     'Back Label': 'Back',
     'Next Label': 'Next',
@@ -118,15 +137,7 @@ const quiz = [
     'Visible Expression': IS_COACH,
   },
   REQUIRED_INFO('roleRequired', 'roleStep'),
-  {
-    Name: 'COACH_ROLE',
-    Type: 'checkbox-group',
-    Label: 'What coaching role do you rock?',
-    Mandatory: 'true',
-    Fieldset: 'roleStep',
-    Style: 'wizard-choices',
-    ...opts(ROLES.map(([c, l]) => [c, l])),
-  },
+  ...roleGroups('roleStep', false),
   {
     Name: 'roleStepNew',
     Type: 'fieldset',
@@ -137,15 +148,7 @@ const quiz = [
     'Visible Expression': IS_NEW,
   },
   REQUIRED_INFO('roleNewRequired', 'roleStepNew'),
-  {
-    Name: 'COACH_ROLE', // same question, alternative wording (only one is enabled)
-    Type: 'checkbox-group',
-    Label: 'What coaching role are you interested in rocking?',
-    Mandatory: 'true',
-    Fieldset: 'roleStepNew',
-    Style: 'wizard-choices',
-    ...opts(ROLES.map(([c, , a]) => [c, a])),
-  },
+  ...roleGroups('roleStepNew', true),
   // Q3 — same pattern
   {
     Name: 'courtStep',
@@ -356,7 +359,7 @@ const joinWizard = [
     Name: 'join',
     Type: 'fieldset',
     'Custom Type': 'wizard',
-    Style: 'wizard-join',
+    Style: 'wizard-join wizard-modal',
     'Step Label': 'Question',
     'Back Label': 'Back',
     'Next Label': 'Next',
@@ -534,7 +537,7 @@ const onboarding = [
     Name: 'onboarding',
     Type: 'fieldset',
     'Custom Type': 'wizard',
-    Style: 'wizard-onboarding',
+    Style: 'wizard-onboarding wizard-modal',
     'Step Label': 'Question',
     'Back Label': 'Back',
     'Next Label': 'Next',
@@ -563,15 +566,7 @@ const onboarding = [
     'Visible Expression': IS_COACH,
   },
   REQUIRED_INFO('obRoleRequired', 'obRoleStep'),
-  {
-    Name: 'COACH_ROLE',
-    Type: 'checkbox-group',
-    Label: 'Tennis hat time. What role do you rock?',
-    Mandatory: 'true',
-    Fieldset: 'obRoleStep',
-    Style: 'wizard-choices',
-    ...opts(ROLES.map(([c, l]) => [c, l])),
-  },
+  ...roleGroups('obRoleStep', false),
   {
     Name: 'obRoleStepNew',
     Type: 'fieldset',
@@ -582,15 +577,7 @@ const onboarding = [
     'Visible Expression': IS_NEW,
   },
   REQUIRED_INFO('obRoleNewRequired', 'obRoleStepNew'),
-  {
-    Name: 'COACH_ROLE', // same question, alternative wording (only one is enabled)
-    Type: 'checkbox-group',
-    Label: 'Tennis hat time. What role you are interested in rocking?',
-    Mandatory: 'true',
-    Fieldset: 'obRoleStepNew',
-    Style: 'wizard-choices',
-    ...opts(ROLES.map(([c, , a]) => [c, a])),
-  },
+  ...roleGroups('obRoleStepNew', true),
   {
     Name: 'obCourtStep',
     Type: 'fieldset',

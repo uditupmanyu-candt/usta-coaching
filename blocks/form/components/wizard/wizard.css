@@ -24,7 +24,7 @@ main .form.block form .wizard.panel-wrapper {
 
   position: relative; /* the address-check pop-up (form-modal.js) covers the card */
   display: flex;
-  flex-direction: column;
+  flex-flow: column nowrap; /* never wrap into columns when a step is taller than the pop-up */
   gap: 0;
   grid-column: span 12;
   box-sizing: border-box;
@@ -67,7 +67,7 @@ main .form.block form .wizard.panel-wrapper > .wizard-step {
   color: var(--wizard-ink);
 }
 
-main .form.block form .wizard.panel-wrapper .wizard-step > legend.wizard-step-title {
+main .form.block form .wizard.panel-wrapper :is(.wizard-step, .wizard-result-inner) > .wizard-step-title {
   float: left; /* a floated legend sits inside the fieldset, not on its border */
   width: 100%;
   margin: 0 0 8px;
@@ -81,16 +81,17 @@ main .form.block form .wizard.panel-wrapper .wizard-step > legend.wizard-step-ti
   text-transform: uppercase;
 }
 
-main .form.block form .wizard.panel-wrapper .wizard-step > legend.wizard-step-title:focus {
+main .form.block form .wizard.panel-wrapper :is(.wizard-step, .wizard-result-inner) > .wizard-step-title:focus {
   outline: none;
 }
 
-main .form.block form .wizard.panel-wrapper .wizard-step > legend.wizard-step-title:focus-visible {
-  outline: 2px solid var(--wizard-ink);
-  outline-offset: 4px;
+/* the title only receives focus programmatically (tabindex -1, for screen readers on step
+   change); it is not a control, so no focus ring (the source shows none) */
+main .form.block form .wizard.panel-wrapper :is(.wizard-step, .wizard-result-inner) > .wizard-step-title:focus-visible {
+  outline: none;
 }
 
-main .form.block form .wizard.panel-wrapper .wizard-step > .field-description {
+main .form.block form .wizard.panel-wrapper :is(.wizard-step, .wizard-result-inner) > .field-description {
   clear: both;
   margin: 0;
   padding: 0 0 24px;
@@ -548,12 +549,12 @@ main .form.block form .wizard.panel-wrapper.wizard-quiz .wizard-counter {
   line-height: normal;
 }
 
-main .form.block form .wizard.panel-wrapper.wizard-quiz .wizard-step > legend.wizard-step-title {
+main .form.block form .wizard.panel-wrapper.wizard-quiz :is(.wizard-step, .wizard-result-inner) > .wizard-step-title {
   margin-bottom: 24px;
   padding: 0;
 }
 
-main .form.block form .wizard.panel-wrapper:is(.wizard-quiz, .wizard-onboarding) .wizard-step > .field-description {
+main .form.block form .wizard.panel-wrapper:is(.wizard-quiz, .wizard-onboarding) :is(.wizard-step, .wizard-result-inner) > .field-description {
   padding: 0;
   font-family: var(--body-font-family);
   font-size: 14px;
@@ -568,7 +569,7 @@ main .form.block form .wizard.panel-wrapper.wizard-onboarding .wizard-counter {
   line-height: normal;
 }
 
-main .form.block form .wizard.panel-wrapper.wizard-onboarding .wizard-step > legend.wizard-step-title {
+main .form.block form .wizard.panel-wrapper.wizard-onboarding :is(.wizard-step, .wizard-result-inner) > .wizard-step-title {
   margin-bottom: 24px;
   padding: 0;
 }
@@ -653,27 +654,32 @@ main .form.block form .wizard.panel-wrapper .wizard-step .wizard-links.wizard-li
 /* Style `wizard-result`: closing screen (`v-quiz-result` / `v-onboarding-result`) — centred
    title, 24px copy, buttons side by side; no counter, dots or Back / Next */
 main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result {
+  padding: 0;
+  text-align: center;
+}
+
+main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result > .wizard-result-inner {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   min-height: 700px;
-  padding: 0;
-  text-align: center;
 }
 
 main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result[hidden] {
   display: none;
 }
 
-main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result > legend.wizard-step-title {
+main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result .wizard-result-inner > .wizard-step-title {
   float: none;
+  width: auto;
   margin: 0 0 24px;
   padding: 0;
   font-size: 28px;
+  letter-spacing: normal;
 }
 
-main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result > .field-description {
+main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result .wizard-result-inner > .field-description {
   margin: 0;
   padding: 0;
   font-family: var(--body-font-family);
@@ -682,25 +688,27 @@ main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result > .fiel
   text-transform: none;
 }
 
-main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result > .wizard-step-body {
+main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result .wizard-result-inner > .wizard-step-body {
   justify-content: center;
   width: 100%;
   padding-top: 48px;
 }
 
+
 /* Choose your package (`v-wizard-confirm-package` + `v-tiers`): title, 24px Semibold line, Take
    Quiz, then the cards 4 / 2 / 1 across */
-main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package {
+main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package > .wizard-result-inner {
   justify-content: flex-start;
+  align-items: stretch;
   min-height: 0;
 }
 
-main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package > legend.wizard-step-title {
+main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package .wizard-result-inner > .wizard-step-title {
   margin: 0;
   padding: 54px 0 16px;
 }
 
-main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package > .field-description {
+main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package .wizard-result-inner > .field-description {
   padding-top: 24px;
   font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
   font-size: 24px;
@@ -708,22 +716,22 @@ main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package > .fie
   letter-spacing: -0.03em;
 }
 
-main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package > .wizard-step-body {
+main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package .wizard-result-inner > .wizard-step-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   padding-top: 24px;
 }
 
-main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package > .wizard-step-body > .field-wrapper:not(.wizard-tier) {
+main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package .wizard-result-inner > .wizard-step-body > .field-wrapper:not(.wizard-tier) {
   grid-column: 1 / -1;
 }
 
-main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package > .wizard-step-body > .wizard-tier {
+main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package .wizard-result-inner > .wizard-step-body > .wizard-tier {
   grid-column: auto; /* the form theme spans every field 12 columns */
 }
 
-main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package > .wizard-step-body > .wizard-links:not(.wizard-links-quiet) {
+main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package .wizard-result-inner > .wizard-step-body > .wizard-links:not(.wizard-links-quiet) {
   margin-bottom: 24px;
 }
 
@@ -887,15 +895,116 @@ main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier.wizard-tie
   background-color: #000;
 }
 
+/* Style `wizard-group` (quiz / onboarding Q2, `v-quiz__group`): one question in titled groups —
+   bordered boxes, side by side from 1024, title 24 / 28 / 32px, 16px answers */
+main .form.block form .wizard.panel-wrapper .wizard-choices.wizard-group {
+  display: block; /* the title is a floated legend (inside the box): a flex box would sit the
+                     answers next to it */
+  box-sizing: border-box;
+  padding: 24px 16px;
+  border: 1px solid var(--wizard-ink);
+  border-radius: 24px;
+}
+
+main .form.block form .wizard.panel-wrapper .wizard-choices.wizard-group > legend.field-label {
+  position: static;
+  float: left;
+  width: 100%;
+  height: auto;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  clip-path: none;
+  color: var(--wizard-ink);
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: none;
+  white-space: normal;
+}
+
+main .form.block form .wizard.panel-wrapper .wizard-choices.wizard-group > :is(.radio-wrapper, .checkbox-wrapper) {
+  clear: both;
+  margin-top: 24px;
+}
+
+main .form.block form .wizard.panel-wrapper .wizard-choices.wizard-group > legend.field-label::before,
+main .form.block form .wizard.panel-wrapper .wizard-choices.wizard-group > legend.field-label::after {
+  content: none;
+}
+
+main .form.block form .wizard.panel-wrapper:is(.wizard-quiz, .wizard-onboarding) .wizard-choices.wizard-group :is(.radio-wrapper, .checkbox-wrapper) label {
+  font-size: 16px;
+}
+
+/* Style `wizard-modal`: the source's pop-up — fixed over the page (50% black veil), the card
+   centred, up to 1312px, 24px from the screen edges, scrolling inside; × top right */
+main .form.block form .wizard-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2999;
+  background-color: rgb(0 0 0 / 50%);
+}
+
+main .form.block form .wizard-backdrop[hidden],
+main .form.block form .wizard.panel-wrapper.wizard-modal[hidden] {
+  display: none;
+}
+
+main .form.block form .wizard.panel-wrapper.wizard-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 3000;
+  width: calc(100% - 48px);
+  max-height: calc(100% - 48px);
+  min-height: min(795px, calc(100% - 48px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  transform: translate(-50%, -50%);
+}
+
+main .form.block form .wizard.panel-wrapper.wizard-modal > .wizard-close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  background: #fff url("data:image/svg+xml,%3csvg width='14' height='13' viewBox='0 0 14 13' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M11.8138 12.7416L0.500093 1.42789L1.91431 0.0136719L13.228 11.3274L11.8138 12.7416Z' fill='black'/%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M13.6422 1.42789L2.32849 12.7416L0.914276 11.3274L12.228 0.0136719L13.6422 1.42789Z' fill='black'/%3e%3c/svg%3e") no-repeat center;
+  border: 2px solid var(--wizard-ink);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+main .form.block form .wizard.panel-wrapper.wizard-modal > .wizard-close:hover {
+  background-color: var(--usta-lime);
+}
+
+main .form.block form .wizard.panel-wrapper.wizard-modal > .wizard-close:focus-visible {
+  outline: 2px solid var(--wizard-focus);
+  outline-offset: 2px;
+}
+
 /* long step introductions (onboarding) */
-main .form.block form .wizard.panel-wrapper.wizard-onboarding > .wizard-step > .field-description {
+main .form.block form .wizard.panel-wrapper.wizard-onboarding > :is(.wizard-step, .wizard-result-inner) > .field-description {
   max-width: 960px;
   margin: 0 auto;
 }
 
 @media (width >= 768px) {
-  main .form.block form .wizard.panel-wrapper .wizard-step > legend.wizard-step-title {
+  main .form.block form .wizard.panel-wrapper :is(.wizard-step, .wizard-result-inner) > .wizard-step-title {
     font-size: 32px;
+  }
+
+  main .form.block form .wizard.panel-wrapper .wizard-choices.wizard-group > legend.field-label {
+    min-height: 76px;
+    margin-bottom: 24px;
+    font-size: 28px;
   }
 
   /* tablets: the source stacks its field groups (`__group-container` column ≤1023) while each
@@ -919,7 +1028,7 @@ main .form.block form .wizard.panel-wrapper.wizard-onboarding > .wizard-step > .
     font-size: 14px;
   }
 
-  main .form.block form .wizard.panel-wrapper:is(.wizard-quiz, .wizard-onboarding) .wizard-step > .field-description {
+  main .form.block form .wizard.panel-wrapper:is(.wizard-quiz, .wizard-onboarding) :is(.wizard-step, .wizard-result-inner) > .field-description {
     font-size: 16px;
   }
 
@@ -935,12 +1044,12 @@ main .form.block form .wizard.panel-wrapper.wizard-onboarding > .wizard-step > .
     padding: 0 100px;
   }
 
-  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result > legend.wizard-step-title {
+  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result .wizard-result-inner > .wizard-step-title {
     padding: 0 50px;
     font-size: 40px;
   }
 
-  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result > .field-description {
+  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result .wizard-result-inner > .field-description {
     font-size: 18px;
   }
 
@@ -948,12 +1057,12 @@ main .form.block form .wizard.panel-wrapper.wizard-onboarding > .wizard-step > .
     padding: 0;
   }
 
-  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package > legend.wizard-step-title {
+  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package .wizard-result-inner > .wizard-step-title {
     padding: 16px 0;
     font-size: 32px;
   }
 
-  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package > .wizard-step-body {
+  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package .wizard-result-inner > .wizard-step-body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -964,8 +1073,17 @@ main .form.block form .wizard.panel-wrapper.wizard-onboarding > .wizard-step > .
 }
 
 @media (width >= 1024px) {
-  main .form.block form .wizard.panel-wrapper .wizard-step > legend.wizard-step-title {
+  main .form.block form .wizard.panel-wrapper :is(.wizard-step, .wizard-result-inner) > .wizard-step-title {
     font-size: 28px;
+  }
+
+  /* the groups side by side (source `__answers:has(.__group)` row from 1024) */
+  main .form.block form .wizard.panel-wrapper .wizard-step-body > .wizard-group {
+    flex: 1 1 0;
+  }
+
+  main .form.block form .wizard.panel-wrapper .wizard-choices.wizard-group > legend.field-label {
+    font-size: 32px;
   }
 
   /* Column Span on the 12-column grid (22px gaps); Style `wizard-fifth` = one fifth */
@@ -980,7 +1098,7 @@ main .form.block form .wizard.panel-wrapper.wizard-onboarding > .wizard-step > .
     font-size: 28px;
   }
 
-  main .form.block form .wizard.panel-wrapper:is(.wizard-quiz, .wizard-onboarding) .wizard-step > .field-description {
+  main .form.block form .wizard.panel-wrapper:is(.wizard-quiz, .wizard-onboarding) :is(.wizard-step, .wizard-result-inner) > .field-description {
     font-size: 18px;
   }
 
@@ -1000,11 +1118,11 @@ main .form.block form .wizard.panel-wrapper.wizard-onboarding > .wizard-step > .
     font-size: 14px;
   }
 
-  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result > legend.wizard-step-title {
+  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result .wizard-result-inner > .wizard-step-title {
     font-size: 40px;
   }
 
-  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package > legend.wizard-step-title {
+  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package .wizard-result-inner > .wizard-step-title {
     font-size: 28px;
   }
 }
@@ -1014,20 +1132,20 @@ main .form.block form .wizard.panel-wrapper.wizard-onboarding > .wizard-step > .
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  main .form.block form .wizard.panel-wrapper:is(.wizard-quiz, .wizard-onboarding) .wizard-step > .field-description {
+  main .form.block form .wizard.panel-wrapper:is(.wizard-quiz, .wizard-onboarding) :is(.wizard-step, .wizard-result-inner) > .field-description {
     font-size: 24px;
   }
 
-  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result > .field-description {
+  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-result .wizard-result-inner > .field-description {
     font-size: 24px;
   }
 
   /* the quiz result title is the biggest (64px); onboarding's stays 40px */
-  main .form.block form .wizard.panel-wrapper.wizard-quiz > .wizard-step.wizard-result > legend.wizard-step-title {
+  main .form.block form .wizard.panel-wrapper.wizard-quiz > .wizard-step.wizard-result .wizard-result-inner > .wizard-step-title {
     font-size: 64px;
   }
 
-  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package > .wizard-step-body {
+  main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package .wizard-result-inner > .wizard-step-body {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

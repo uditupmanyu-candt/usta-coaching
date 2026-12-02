@@ -46,10 +46,17 @@ function visibleSteps(panel) {
  * @param {HTMLFieldSetElement} step
  * @returns {boolean}
  */
+/** Style `wizard-group`: one question split into titled groups — answered when any group is */
+function groupedAnswered(step) {
+  const groups = [...step.querySelectorAll('.wizard-group')].filter(isVisible);
+  return !groups.length || groups.some((group) => group.querySelector('input:checked'));
+}
+
 function isStepComplete(step) {
   const groupsComplete = [...step.querySelectorAll('.checkbox-group-wrapper[data-required="true"]')]
     .filter((group) => isVisible(group))
-    .every((group) => group.querySelector('input[type="checkbox"]:checked'));
+    .every((group) => group.querySelector('input[type="checkbox"]:checked'))
+    && groupedAnswered(step);
   const controlsValid = [...step.querySelectorAll(CONTROLS)]
     .filter((control) => !control.closest('[data-visible="false"]'))
     // validity.valid, not checkValidity(): the latter fires `invalid` events, and the form engine
@@ -60,7 +67,7 @@ function isStepComplete(step) {
 
 /** Does the step ask for anything (a required control or required group that is not hidden)? */
 function hasRequired(step) {
-  return [...step.querySelectorAll('[required], .field-wrapper[data-required="true"]')]
+  return [...step.querySelectorAll('[required], .field-wrapper[data-required="true"], .wizard-group')]
     .some((el) => !el.closest('[data-visible="false"]'));
 }
 
@@ -74,7 +81,7 @@ function revealErrors(step) {
     if (group) return !group.querySelector('input[type="checkbox"]:checked');
     return !control.validity.valid;
   });
-  firstInvalid?.focus();
+  (firstInvalid || (!groupedAnswered(step) && step.querySelector('.wizard-group input')))?.focus();
 }
 
 function createNavButton(className, text) {
@@ -83,6 +90,64 @@ function createNavButton(className, text) {
   button.className = `wizard-button ${className}`;
   button.textContent = text;
   return button;
+}
+
+/**
+ * Style `wizard-modal`: the source opens its wizards as pop-ups (v-quiz / v-wizard / v-onboarding:
+ * a fixed layer over the page, 50% black veil, card up to 1312px, × top right). Shown on load;
+ * × or Escape closes it (focus returns, page scroll comes back); any link to `#<wizard Name>`
+ * opens it again. Focus stays inside while it is open.
+ * @returns {{ labelWith: (id: string) => void }}
+ */
+function setupModal(panel, name) {
+  const backdrop = document.createElement('div');
+  backdrop.className = 'wizard-backdrop';
+  // the wizard is decorated before the form is on the page: add the veil once it is
+  const attach = () => {
+    if (backdrop.isConnected) return;
+    if (panel.parentElement) panel.before(backdrop);
+    else requestAnimationFrame(attach);
+  };
+  attach();
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'wizard-close';
+  close.setAttribute('aria-label', 'Close');
+  panel.prepend(close);
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'true');
+
+  let opener = null;
+  const setOpen = (open) => {
+    panel.hidden = !open;
+    backdrop.hidden = !open;
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  };
+  const shut = () => {
+    setOpen(false);
+    opener?.focus?.({ preventScroll: true });
+  };
+  close.addEventListener('click', shut);
+  panel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !e.target.closest('.form-modal')) { e.preventDefault(); shut(); return; }
+    if (e.key !== 'Tab' || e.target.closest('.form-modal')) return;
+    const focusable = [...panel.querySelectorAll('a[href], button, input, select, textarea')]
+      .filter((el) => !el.disabled && el.offsetParent);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest(`a[href="#${name}"]`);
+    if (!link) return;
+    e.preventDefault();
+    opener = link;
+    setOpen(true);
+    panel.querySelector('.current-wizard-step .wizard-step-title')?.focus({ preventScroll: true });
+  });
+  setOpen(true);
+  return { labelWith: (id) => panel.setAttribute('aria-labelledby', id) };
 }
 
 export default function decorate(panel, fd) {
@@ -108,7 +173,14 @@ export default function decorate(panel, fd) {
   steps.forEach((step, index) => {
     step.classList.add('wizard-step');
     step.dataset.index = index;
-    const legend = step.querySelector(':scope > legend');
+    let legend = step.querySelector(':scope > legend');
+    if (legend && isResult(step)) {
+      // closing screens have no fields: a heading, centred with the rest (source result screens)
+      const heading = document.createElement('h2');
+      heading.textContent = legend.textContent;
+      legend.replaceWith(heading);
+      legend = heading;
+    }
     if (legend) {
       legend.classList.add('wizard-step-title');
       legend.id = legend.id || `${step.id || `${uid}-step-${index}`}-title`;
@@ -120,6 +192,13 @@ export default function decorate(panel, fd) {
     body.className = 'wizard-step-body';
     body.append(...[...step.children].filter((child) => child !== legend && child !== description));
     step.append(...[description, body].filter(Boolean));
+    if (isResult(step)) {
+      // a fieldset's content box does not take its min-height: centre the screen in a wrapper
+      const inner = document.createElement('div');
+      inner.className = 'wizard-result-inner';
+      inner.append(...step.children);
+      step.append(inner);
+    }
   });
 
   // footer: Back · dots · Next / Submit, the incomplete-step caption above Next
@@ -189,7 +268,7 @@ export default function decorate(panel, fd) {
     if (!step || step === current) return;
     current = step;
     render();
-    current.querySelector(':scope > legend')?.focus({ preventScroll: true });
+    current.querySelector('.wizard-step-title')?.focus({ preventScroll: true });
     panel.scrollIntoView?.({ block: 'nearest' });
     panel.dispatchEvent(new CustomEvent('wizard:navigate', {
       bubbles: true,
@@ -260,6 +339,17 @@ export default function decorate(panel, fd) {
   panel.addEventListener('change', () => setTimeout(render));
   const observer = new MutationObserver(render);
   steps.forEach((step) => observer.observe(step, { attributes: true, attributeFilter: ['data-visible'] }));
+
+  // the source's pop-up presentation (Style `wizard-modal`)
+  if (panel.classList.contains('wizard-modal')) {
+    const modal = setupModal(panel, panel.getAttribute('name') || uid);
+    const label = () => {
+      const title = current?.querySelector('.wizard-step-title');
+      if (title) modal.labelWith(title.id);
+    };
+    panel.addEventListener('wizard:navigate', label);
+    label();
+  }
 
   render();
   return panel;

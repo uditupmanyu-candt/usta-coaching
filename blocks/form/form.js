@@ -440,7 +440,9 @@ export async function createForm(formDef, data, source = 'aem') {
   await generateFormRendition(formDef, form, formId);
 
   // Name the form after its first heading (e.g. the application title).
-  const title = form.querySelector('h2, h3, h4, h5, h6');
+  // (not a wizard's step heading: that names its own screen, e.g. a quiz result)
+  const title = [...form.querySelectorAll('h2, h3, h4, h5, h6')]
+    .find((heading) => !heading.closest('.wizard'));
   if (title?.id) {
     form.setAttribute('aria-labelledby', title.id);
   }

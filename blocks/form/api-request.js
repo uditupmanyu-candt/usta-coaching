@@ -8,7 +8,8 @@
  *     `| body=<path>`    send only that part of the data (e.g. `shippingAddress`)
  *     `| body=-<path>`   send everything except that part (e.g. `-newSchool`)
  *     `| body=question`  quiz / onboarding answer:
- *                        `{ code: <group Name>, answers: [{ code, isSelected }] }`
+ *                        `{ code: <group API Name / Name>, answers: [{ code, isSelected }] }`
+ *                        (groups with the same API Name in the step = one question)
  *     `| with=<Name>`    add a field from elsewhere in the form (a previous wizard step)
  *   Put the row in a wizard step (Fieldset = the step) for a per-step save; in a group that can be
  *   hidden, it only applies while the group is shown. Rows are never submitted as data.
@@ -125,10 +126,16 @@ export function buildApiRequests(scope, form = scope.closest('form') || scope) {
     const data = collectApiData(scope);
     let body = data;
     if (cfg.body === 'question') {
-      const group = [...scope.querySelectorAll('.radio-group-wrapper, .checkbox-group-wrapper')].find((g) => !g.closest('[data-visible="false"]'));
-      body = group ? {
-        code: fieldInfo(group).apiName || group.name,
-        answers: [...group.querySelectorAll('input')].map((i) => ({ code: i.value, isSelected: i.checked })),
+      // the question = the step's first visible group, plus every other group with the same code
+      // (one question split into titled groups, Style `wizard-group`)
+      const groups = [...scope.querySelectorAll('.radio-group-wrapper, .checkbox-group-wrapper')]
+        .filter((g) => !g.closest('[data-visible="false"]'));
+      const code = groups[0] ? fieldInfo(groups[0]).apiName || groups[0].name : '';
+      const same = groups.filter((g) => (fieldInfo(g).apiName || g.name) === code);
+      body = same.length ? {
+        code,
+        answers: same.flatMap((g) => [...g.querySelectorAll('input')])
+          .map((i) => ({ code: i.value, isSelected: i.checked })),
       } : {};
     } else if (cfg.body.startsWith('-')) {
       body = { ...data };
