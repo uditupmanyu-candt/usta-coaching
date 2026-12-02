@@ -72,6 +72,17 @@ const PLAYERS = [
 const IS_NEW = 'or(COACH_STATUS = "PAST_COACH", COACH_STATUS = "INTERESTED_COACH")';
 const IS_COACH = 'COACH_STATUS = "CURRENT_COACH"';
 
+// quiz results: code (recommended-package) · coach type (/profile/coach-types) · results page
+// (source :results-urls)
+const QUIZ_RESULTS = [
+  ['FT_PROF_COACH', 'Full-time Professional Coach (30+ hours)', 'ft-pro-coach'],
+  ['PT_PROF_COACH', 'Part-Time Professional Coach (< 30 hours)', 'pt-pro-coach'],
+  ['COLLEGE_COACH', 'College Coach', 'college-coach'],
+  ['SCHOOL_COACH', 'School Coach', 'school-coach'],
+  ['VOLUNTEER_OR_EMERGING_COACH', 'Volunteer or Emerging Coach', 'volunteer-emerging-coach'],
+  ['PARENT_GUARDIAN_COACH', 'Parent / Guardian Coach', 'guardian-coach'],
+];
+const QUIZ_RESULT_TEXT = 'Congrats! Based on your answers, we’ve matched you to your perfect membership package and learning pathway. Keep exploring, growing, and making a difference on the court. Ready to unlock even more resources and tools tailored just for you?';
 const quiz = [
   {
     Name: 'quiz',
@@ -191,10 +202,35 @@ const quiz = [
     Style: 'wizard-choices wizard-tiles',
     ...opts(PLAYERS),
   },
-  // Submit — the real quiz posts the answers to the quiz API and opens the matching /results/* page
+  // Result (source VQuizResult): after Next on the last question, USTA's recommended-package
+  // answer picks the screen — title = the coach type, Discover My Pathway → its results page,
+  // Start Over → question 1 (answers kept). components/wizard/quiz-result.js fills `quizResult`
+  // (Phase 2: the USTA call; preview: ?quiz-result=<CODE>). Without an answer the source shows
+  // the screen with no title — the `quizResult = ""` step.
   {
-    Name: 'discover', Type: 'submit', Label: 'Discover My Pathway', Fieldset: 'quiz',
+    Name: 'quizResult', Type: 'hidden', Fieldset: 'quiz', 'API Name': '-',
   },
+  ...[['', ''], ...QUIZ_RESULTS].flatMap(([code, title, page]) => [
+    {
+      Name: `result${code ? code.replace(/_/g, '') : 'None'}`,
+      Type: 'fieldset',
+      Label: title,
+      Fieldset: 'quiz',
+      Style: 'wizard-result',
+      Description: QUIZ_RESULT_TEXT,
+      // the no-result screen starts shown (quizResult starts empty), so the last question has Next
+      ...(code ? { Visible: 'false' } : {}),
+      'Visible Expression': `quizResult = "${code}"`,
+    },
+    {
+      Name: `result${code ? code.replace(/_/g, '') : 'None'}Links`,
+      Type: 'plain-text',
+      richText: 'true',
+      Fieldset: `result${code ? code.replace(/_/g, '') : 'None'}`,
+      Style: 'wizard-links',
+      Value: `${page ? `<a href="/en/home/results/${page}">Discover My Pathway</a>` : ''}<a href="#wizard-start">Start Over</a>`,
+    },
+  ]),
 ];
 
 /* -------------------------------------------------------- join wizard -- */

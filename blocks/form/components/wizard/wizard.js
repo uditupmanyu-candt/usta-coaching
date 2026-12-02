@@ -13,12 +13,15 @@
  * - steps hidden by a Visible / Visible Expression rule are skipped and disabled (their
  *   fields are neither validated nor submitted); the counter and dots count visible steps;
  * - a step with Style `wizard-result` (e.g. "Thanks for sharing") is a closing screen: not
- *   counted, no counter / dots / Back / Next;
+ *   counted, no counter / dots / Back / Next; a `#wizard-start` link on it goes back to the
+ *   first question (Start Over); with a hidden `quizResult` row the result is fetched first
+ *   (quiz-result.js) so rules on it pick the screen;
  * - a step with a plain-text row Style `wizard-address-check` (or `address-check`) verifies its
  *   address on Next (the source's address verification pop-up — see address-check.js).
  */
 import { checkValidation } from '../../util.js';
 import { checkAddresses } from './address-check.js';
+import resolveQuizResult from './quiz-result.js';
 
 // source wording, used only when the sheet leaves a label column empty
 const DEFAULT_LABELS = { step: 'Question', back: 'Back', next: 'Next' };
@@ -208,10 +211,23 @@ export default function decorate(panel, fd) {
     } finally {
       moving = false;
     }
-    const visible = visibleSteps(panel);
+    let visible = visibleSteps(panel);
+    // leaving the last question for the result screen: the quiz result picks which one (source)
+    if (isResult(visible[visible.indexOf(current) + 1]) && panel.querySelector('input[name="quizResult"]')) {
+      await resolveQuizResult(panel.closest('form'));
+      visible = visibleSteps(panel);
+    }
     goTo(visible[visible.indexOf(current) + 1]);
     return true;
   }
+
+  // a `#wizard-start` link (result screen "Start Over") goes back to the first question; the
+  // answers stay (source startOver)
+  panel.addEventListener('click', (e) => {
+    if (!e.target.closest('a[href="#wizard-start"]')) return;
+    e.preventDefault();
+    goTo(visibleSteps(panel).find((step) => !isResult(step)));
+  });
 
   back.addEventListener('click', () => {
     const visible = visibleSteps(panel);

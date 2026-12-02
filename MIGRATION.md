@@ -9235,3 +9235,30 @@ account Settings form (genderIdentity / raceEthnicity static options), step logi
   `addNewSchool = true()`, so members always saw the new-school fields and Save was blocked. It now ANDs the gate with the
   section's own rule. Verified: Pro → hidden until the toggle, then shown; lapsed → not in the page. check:forms-api 20 / 23.
 - Address check: country "USA" on non-wizard forms, "US" in the Join wizard (as the source sends).
+- 2026-12-02 (user request): the 7 changed sheets (join-wizard, account, profile, schools-journey, partner, team, pe) were
+  uploaded to DA `usta-digital/coaching-dev/drafts/meet/forms/`. All returned 200 and each read-back is identical to local.
+  The code was already pushed by the user and verified identical on the branch. I did not preview or publish the sheets.
+
+### 2026-12-02 — Quiz: the source's result screen (user screenshots: result vs our last step)
+- **Before:** the last question had a "Discover My Pathway →" submit in the footer, squeezed next to the dots (it posted to
+  Adobe Forms). There was no result screen.
+- **Now, as the source (`VQuizResult`):**
+  - the last question has Next;
+  - Next fills the hidden `quizResult` row (new `components/wizard/quiz-result.js`; Phase 2 =
+    `GET /v1/profile/coach/quiz/me/recommended-package` `code`; preview hosts `?quiz-result=<CODE>`);
+  - the rule `quizResult = "<CODE>"` shows one of 6 result steps: the title is the coach type from /profile/coach-types,
+    followed by the source's "Congrats!…" text;
+  - Discover My Pathway → `/en/home/results/<page>` (source :results-urls) and Start Over (`#wizard-start` → question 1,
+    answers kept);
+  - with no answer, the no-title screen with Start Over (the source shows an empty title when the API fails).
+- **wizard.js:** `#wizard-start` links; resolve the quiz result before leaving the last question.
+- **wizard.css:** a submit row in the footer is sized to its button at the right end (the old bug was a 100% flex-basis).
+- **Quiz sheet:** 40 rows; `discover` submit removed.
+- **Verified** (Q1 → Q4 → result):
+  - with `?quiz-result=PT_PROF_COACH` → "Part-Time Professional Coach (< 30 hours)" at 64px + the 2 buttons;
+  - without it → the no-title screen;
+  - Start Over → Q1 with answers kept;
+  - a11y ✓ · overflow ✓ · lint 0 errors · check:forms-api 20 / 23 (quiz 4 requests, `quizResult` not sent).
+- **Known difference:** the title wraps to 4 lines instead of 3 at 1440, because the card sits in the page column (1216px),
+  not the source's 1312px pop-up.
+- **Local only:** DA needs `quiz-sample.json`; the code needs a push.

@@ -427,7 +427,8 @@ flowchart TD
 | five equal fields in one row (business city · state · zip · country · phone) | Style `wizard-fifth` on each (instead of Column Span) |
 | address verification pop-up | plain-text row **above the address**, Style `wizard-address-check` (wizard, on Next) or `address-check` (any form, on Save): `<h2>title</h2>` + a list of 6 lines (suggestion text · no-address text · "Use this address" · "Use the address you entered" · Accept / Continue · Cancel) (§8.1) |
 | Safe Play Required pop-up on a paid package | plain-text row Style `safe-play-required` (rule `not(userIsSafePlayApproved = true())`) + Style `wizard-tier-paid` on the Rally / Pro / Pro Plus cards (§17.4) |
-| final submit | a `submit` row inside the wizard (quiz) — or none (onboarding / join save per step) |
+| quiz result screen | hidden row `quizResult` + one `wizard-result` step per coach-type code with rule `quizResult = "<CODE>"` (Label = the coach type, Description = the "Congrats!…" text, `wizard-links`: Discover My Pathway → `/en/home/results/<page>`, Start Over = `<a href="#wizard-start">`) + a `quizResult = ""` step for no answer. On Next from the last question, `components/wizard/quiz-result.js` fills `quizResult` from USTA `GET /v1/profile/coach/quiz/me/recommended-package` (⬜ Phase 2; preview: `?quiz-result=PT_PROF_COACH`) |
+| final submit | none in the source's wizards (each step saves). A `submit` row would replace Next on the last step |
 | Enter key | moves to the next step, never submits early |
 | "* Please complete required fields to continue" | wizard row `Step Error Message`; shown on every step that has required fields (as on the source), not on optional steps |
 
@@ -501,8 +502,7 @@ existing partners) → Thanks.
 - skipping already-answered steps;
 - Next hidden until answered (quiz / onboarding), and grouped answers;
 - the Join provider-type cards (source `v-wizard-provider-type`: 3 centred cards with a description);
-- the quiz result screen (title = the coach type USTA's quiz API recommends, Discover My Pathway +
-  Start Over), which needs that API (Phase 2);
+- ~~the quiz result screen~~ built 2026-12-02 (§8 table); the USTA answer that picks it is Phase 2;
 - recommended package cards from the quiz result.
 
 ---

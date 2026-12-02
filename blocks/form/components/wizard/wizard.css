@@ -113,7 +113,6 @@ main .form.block form .wizard.panel-wrapper .wizard-step-body {
   padding-top: 48px;
 }
 
-main .form.block form .wizard.panel-wrapper .wizard-actions .field-wrapper,
 main .form.block form .wizard.panel-wrapper .wizard-step-body > .field-wrapper {
   box-sizing: border-box;
   flex: 0 0 100%;
@@ -459,6 +458,14 @@ main .form.block form .wizard.panel-wrapper .wizard-actions {
   display: flex;
   grid-area: 1 / 3;
   justify-content: flex-end;
+}
+
+/* a submit row in place of Next: sized to its button, at the right end like Next */
+main .form.block form .wizard.panel-wrapper .wizard-actions .field-wrapper {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  padding: 0;
 }
 
 main .form.block form .wizard.panel-wrapper .wizard-dot {
