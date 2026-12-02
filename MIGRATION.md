@@ -9083,3 +9083,10 @@ account Settings form (genderIdentity / raceEthnicity static options), step logi
   `usta-digital/coaching-dev/drafts/meet/forms/`. DA answered 200, and the read-back of all 37 rows matches local. I did not
   preview or publish it. The user decided the `forms-demo` page is **not maintained** any more: it was not uploaded, and the
   local wording edit stays local only. Link the form pages directly, with `?as=<persona>` on `.aem.page`.
+
+### 2026-12-02 — Environments confirmed (user)
+- There are 2 environments. **coaching-dev = stage**, which calls `stage-services.ustacoaching.com`; **coaching-com = production**,
+  which calls `services.ustacoaching.com`. The open questions for USTA (test accounts, prod vs stage schemas, sign-in, CORS,
+  data rules, year fields, school picker, Join save order, errors, photo, quiz API, option lists) went to the user to send.
+- README §16 "Open questions for USTA" added: the confirmed environments, 7 blocking questions and 7 confirmations, each with
+  the parts it affects and an Answer column to fill in as USTA replies. §10.4 points to it.
