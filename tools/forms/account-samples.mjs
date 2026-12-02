@@ -351,31 +351,37 @@ await writeSheet('account-sample', apiMap(account, {
 // membership → Package Required + Join; LAPSED → + Renew; SUSPENDED → Safe Play approval needed.
 // The hidden user rows are filled by form.js from scripts/user-context.js (real profile in Phase 2,
 // "preview as" persona for demo / QA) and never submitted. Panels start hidden (safe default).
+// Sign-in is PARKED until USTA sign-in works on our site (Phase 2): the hidden row `signInParked`
+// (Value `yes`) shows the form to signed-out visitors instead of the Sign in card. Authors set it
+// to `no` in the sheet to turn the sign-in gate back on — no code change. The package / lapsed /
+// Safe Play messages are not affected.
+const PARKED = 'signInParked = "yes"';
 const gateNote = (Name, state, title, text, link) => ({
   Name,
   Type: 'plain-text',
   richText: 'true',
   Style: 'account-gate',
   Visible: 'false',
-  'Visible Expression': `userState = "${state}"`,
+  'Visible Expression': state === 'signedout' ? `and(userState = "signedout", not(${PARKED}))` : `userState = "${state}"`,
   Value: `<h2>${title}</h2><p>${text}</p><p><a href="${link.href}">${link.label}</a></p>`,
 });
 const PACKAGE_REQUIRED = 'USTA Coaching Package Required';
 const profileGated = [
   { Name: 'userState', Type: 'hidden' },
+  { Name: 'signInParked', Type: 'hidden', Value: 'yes' },
   gateNote('gateSignedOut', 'signedout', 'Sign in', 'Sign in to edit your coach profile.', { href: `${SOURCE}/en/home/account/dashboard.html`, label: 'Sign In' }),
   gateNote('gateNoPackage', 'none', PACKAGE_REQUIRED, 'You must have an active USTA Coaching package to access the Edit Profile page.', { href: '/drafts/meet/wizard/join', label: 'Join' }),
   gateNote('gateLapsed', 'lapsed', PACKAGE_REQUIRED, 'You must have an active USTA Coaching package to access the Edit Profile page.', { href: `${SOURCE}/en/home/account/mymembership.html`, label: 'Renew' }),
   gateNote('gateSuspended', 'suspended', PACKAGE_REQUIRED, 'You must be Safe Play approved to access the Edit Profile page.', { href: `${USTA}/en/home/safe-play/check-your-status.html`, label: 'Start Safe Play' }),
-  // every top-level panel + Save: only for an active member
+  // every top-level panel + Save: only for an active member (or anyone signed out while sign-in is parked)
   ...profile.map((r) => (r.Fieldset || !(r.Style === 'account-section' || r.Type === 'submit') ? r : {
-    ...r, Visible: 'false', 'Visible Expression': 'userState = "active"',
+    ...r, Visible: 'false', 'Visible Expression': `or(userState = "active", and(userState = "signedout", ${PARKED}))`,
   })),
 ];
 
 await writeSheet('profile-sample', apiMap(profileGated, {
   requests: [{ value: 'PUT /v1/profile/me' }],
-  noSend: ['fullName', 'facilitySearch', 'picture'],
+  noSend: ['fullName', 'facilitySearch', 'picture', 'signInParked'],
   // docs show Java `Year` as { value, leap }; the JSON is most likely the number — confirm (USTA)
   types: { yearStartedPlaying: 'integer', yearStartedCoaching: 'integer' },
 }));

@@ -816,7 +816,8 @@ preview and on `*.aem.page` previews that run the form code with `scripts/user-c
 1. **The idea (1 min).** Forms differ by segment — membership status, package, Safe Play, age —
    never per person; the person's own values are prefilled from the API. One DA sheet per form.
 2. **Edit Profile — who may use it (3 min).** Click through the six personas:
-   signed out → sign-in message · no membership → *USTA Coaching Package Required* + **Join** ·
+   signed out → the form while sign-in is parked (the *Sign in* message once `signInParked` is `no`) ·
+   no membership → *USTA Coaching Package Required* + **Join** ·
    lapsed → + **Renew** · suspended → *You must be Safe Play approved…* + **Start Safe Play** ·
    Baseline → the form (Baseline counts as an active membership, as on the source) · Pro Plus → the
    form. Point at the "Previewing as" note each time.
@@ -824,6 +825,12 @@ preview and on `*.aem.page` previews that run the form code with `scripts/user-c
    `userState`, four message rows with `Visible Expression` `userState = "none"` / `"lapsed"` /
    `"suspended"` / `"signedout"`, and every panel + Save with `userState = "active"`. That is the
    whole "personalisation" — no code, no per-package copies.
+   **Sign-in parked (Phase 1):** USTA sign-in does not work on our site yet, so a hidden row
+   `signInParked` (Value `yes`) shows the form to signed-out visitors instead of the Sign in
+   message. The signed-out message's rule is `and(userState = "signedout", not(signInParked = "yes"))`
+   and each panel and Save use `or(userState = "active", and(userState = "signedout", signInParked = "yes"))`.
+   When sign-in is live, change that one cell to `no` in DA and publish the sheet. No code change.
+   The package, lapsed and Safe Play messages are not affected. The row is never sent (API Name `-`).
 4. **Join wizard — which steps (3 min).** No membership → Personal, Provider type, Business, Referral
    (4 steps) → all four packages · Pro member → the provider steps are skipped (3 steps, the source's
    "1 / 3") · Under 18 → the closing screen becomes *Age eligible packages* with Baseline only. In the
