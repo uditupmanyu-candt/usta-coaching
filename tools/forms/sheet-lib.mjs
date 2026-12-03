@@ -214,6 +214,6 @@ export const safePlayApprovedRows = (Fieldset) => [
     ...(Fieldset ? { Fieldset } : {}),
     Style: 'safe-play-approved',
     'Visible Expression': 'and(userIsSafePlayApproved = true(), not(userIsMember = true()))',
-    Value: '<h2>Safe Play Approved</h2><p><strong>Congratulations on your Safe Play approval</strong></p><p>You can now proceed to purchase a USTA Coaching package.</p><p><a href="/drafts/meet/wizard/join">Join</a></p>',
+    Value: '<h2>Safe Play Approved</h2><p><strong>Congratulations on your Safe Play approval</strong></p><p>You can now proceed to purchase a USTA Coaching package.</p><p><a href="#join">Join</a></p>',
   },
 ];

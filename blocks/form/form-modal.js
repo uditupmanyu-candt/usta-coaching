@@ -20,10 +20,12 @@ let cssLoaded;
  * @param {boolean} [options.closeButton] show an × button
  * @param {HTMLElement} [options.host] cover this element instead of the page
  * @param {string} [options.variant] extra class, e.g. `form-modal-safeplay`
+ * @param {boolean} [options.dismissible] false: only its buttons close it (no Escape / veil click)
  * @returns {Promise<any>}
  */
 export default async function openFormModal({
   title, body = [], actions = [], cancelValue = null, closeButton = false, host = null, variant = '',
+  dismissible = true,
 }) {
   if (!cssLoaded) cssLoaded = loadCSS(`${window.hlx?.codeBasePath || ''}/blocks/form/form-modal.css`);
   await cssLoaded;
@@ -78,7 +80,11 @@ export default async function openFormModal({
     overlay.append(dialog);
 
     overlay.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); close(cancelValue); return; }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (dismissible) close(cancelValue);
+        return;
+      }
       if (e.key !== 'Tab') return;
       const focusable = [...dialog.querySelectorAll('a[href], button, input')];
       const first = focusable[0];
@@ -86,7 +92,7 @@ export default async function openFormModal({
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
-    if (!host) {
+    if (!host && dismissible) {
       overlay.addEventListener('click', (e) => { if (e.target === overlay) close(cancelValue); });
     }
 

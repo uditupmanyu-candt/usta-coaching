@@ -96,12 +96,17 @@ function createNavButton(className, text) {
 
 /**
  * Style `wizard-modal`: the source opens its wizards as pop-ups (v-quiz / v-wizard / v-onboarding:
- * a fixed layer over the page, 50% black veil, card up to 1312px, × top right). Shown on load;
+ * a fixed layer over the page, 50% black veil, card up to 1312px, × top right). Shown on load —
+ * except when scripts/wizard-links.js loaded it on demand (section `.wizard-host`): then it opens
+ * on the `wizard:open` event (detail { name, tier }), back at the first question like the source.
  * × or Escape closes it (focus returns, page scroll comes back); any link to `#<wizard Name>`
- * opens it again. Focus stays inside while it is open.
+ * opens it again; another wizard opening closes it. Focus stays inside while it is open.
+ * @param {HTMLElement} panel
+ * @param {string} name
+ * @param {() => void} restart back to the first question
  * @returns {{ labelWith: (id: string) => void }}
  */
-function setupModal(panel, name) {
+function setupModal(panel, name, restart) {
   const backdrop = document.createElement('div');
   backdrop.className = 'wizard-backdrop';
   // the wizard is decorated before the form is on the page: add the veil once it is
@@ -125,9 +130,39 @@ function setupModal(panel, name) {
     backdrop.hidden = !open;
     document.documentElement.style.overflow = open ? 'hidden' : '';
   };
-  const shut = () => {
+  const hide = () => {
     setOpen(false);
     opener?.focus?.({ preventScroll: true });
+  };
+  // a plain-text row Style `wizard-exit` (source "BEFORE YOU GO"): closing asks first — its first
+  // link returns to the questions, the second leaves (the source reloads the page)
+  const exitRow = panel.querySelector('.wizard-exit');
+  const exit = exitRow && {
+    title: exitRow.querySelector('h1, h2, h3, h4')?.textContent.trim() || '',
+    text: [...exitRow.querySelectorAll('p:not(:has(> a))')].map((p) => p.textContent.trim()),
+    links: [...exitRow.querySelectorAll('a')].map((a) => a.textContent.trim()),
+  };
+  exitRow?.remove();
+  const shut = async () => {
+    if (!exit) { hide(); return; }
+    const { default: openFormModal } = await import('../../form-modal.js');
+    const body = exit.text.map((line) => {
+      const p = document.createElement('p');
+      p.className = 'form-modal-description';
+      p.textContent = line;
+      return p;
+    });
+    const leave = await openFormModal({
+      title: exit.title,
+      body,
+      host: panel,
+      cancelValue: false,
+      actions: [
+        { label: exit.links[0] || 'Back', value: false, primary: true },
+        { label: exit.links[1] || 'Close', value: true },
+      ],
+    });
+    if (leave) window.location.reload();
   };
   close.addEventListener('click', shut);
   panel.addEventListener('keydown', (e) => {
@@ -140,15 +175,37 @@ function setupModal(panel, name) {
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
+  const show = (from) => {
+    opener = from;
+    setOpen(true);
+    panel.querySelector('.current-wizard-step .wizard-step-title')?.focus({ preventScroll: true });
+  };
   document.addEventListener('click', (e) => {
     const link = e.target.closest(`a[href="#${name}"]`);
     if (!link) return;
     e.preventDefault();
-    opener = link;
-    setOpen(true);
-    panel.querySelector('.current-wizard-step .wizard-step-title')?.focus({ preventScroll: true });
+    // like every source open: no package chosen, back at the first question
+    panel.dataset.tier = '';
+    restart();
+    show(link);
   });
-  setOpen(true);
+  document.addEventListener('wizard:open', (e) => {
+    if (e.detail?.name !== name) {
+      if (!panel.hidden) setOpen(false); // another wizard takes over (Take Quiz)
+      return;
+    }
+    // #join-<package>: the package to go to at the end (components/wizard/tiers.js)
+    panel.dataset.tier = e.detail.tier || '';
+    const from = document.activeElement;
+    restart();
+    show(from);
+  });
+  setOpen(false);
+  const whenConnected = () => {
+    if (!panel.isConnected) { requestAnimationFrame(whenConnected); return; }
+    if (!panel.closest('.wizard-host')) setOpen(true);
+  };
+  whenConnected();
   return { labelWith: (id) => panel.setAttribute('aria-labelledby', id) };
 }
 
@@ -241,8 +298,9 @@ export default function decorate(panel, fd) {
       step.disabled = !isVisible(step);
     });
     counter.textContent = `${labels.step} ${counted.indexOf(current) + 1} / ${counted.length}`;
-    counter.hidden = onResult;
-    dots.hidden = onResult;
+    // a one-question pop-up (school provider types) has no counter / dots, like the source
+    counter.hidden = onResult || counted.length < 2;
+    dots.hidden = counter.hidden;
     dots.replaceChildren(...counted.map((step) => {
       const dot = document.createElement('li');
       dot.className = step === current ? 'wizard-dot wizard-dot-active' : 'wizard-dot';
@@ -362,7 +420,10 @@ export default function decorate(panel, fd) {
 
   // the source's pop-up presentation (Style `wizard-modal`)
   if (panel.classList.contains('wizard-modal')) {
-    const modal = setupModal(panel, panel.getAttribute('name') || uid);
+    const modal = setupModal(panel, panel.getAttribute('name') || uid, () => {
+      current = visibleSteps(panel).find((step) => !isResult(step)) || current;
+      render();
+    });
     const label = () => {
       const title = current?.querySelector('.wizard-step-title');
       if (title) modal.labelWith(title.id);

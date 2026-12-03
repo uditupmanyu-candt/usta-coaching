@@ -218,21 +218,25 @@ var CustomImportScript = (() => {
 
   // tools/importer/parsers/columns-quote.js
   function parse6(element, { document: document2 }) {
-    const imgs = [...element.querySelectorAll("img")];
-    const portrait = imgs.find((img) => {
+    const grid = element.parentElement || element;
+    const scope = grid.querySelector("img") ? grid : element;
+    const imgs = [...scope.querySelectorAll("img")];
+    const isQuoteGlyph = (img) => {
       const src = (img.getAttribute("src") || "").toLowerCase();
       const alt = (img.getAttribute("alt") || "").toLowerCase();
-      return !src.includes("quote") && !alt.includes("quote");
-    });
-    const imageEl = portrait || imgs[0] || null;
-    const imageCell = imageEl ? imageEl.closest("picture") || imageEl : "";
+      return src.includes("quote") || alt.includes("quote");
+    };
+    const portrait = imgs.find((img) => !isQuoteGlyph(img));
+    const glyph = imgs.find((img) => isQuoteGlyph(img));
+    const photoCell = portrait ? portrait.closest("picture") || portrait : "";
     const paras = [...element.querySelectorAll(".cmp-text p, p")].filter((p) => p.textContent.trim());
-    if (!imageCell && !paras.length) {
+    const glyphEl = glyph ? glyph.closest("picture") || glyph : null;
+    const cardCell = [glyphEl, ...paras].filter(Boolean);
+    if (!photoCell && !cardCell.length) {
       element.replaceWith(...element.childNodes);
       return;
     }
-    const bodyCell = paras.length ? paras : "";
-    const cells = [[imageCell, bodyCell]];
+    const cells = [[photoCell, cardCell.length ? cardCell : ""]];
     const block = WebImporter.Blocks.createBlock(document2, { name: "columns-quote", cells });
     element.replaceWith(block);
   }
@@ -244,8 +248,8 @@ var CustomImportScript = (() => {
     items.forEach((item) => {
       const button = item.querySelector(".cmp-accordion__button, h1, h2, h3, h4, h5, h6");
       const labelText = button ? button.textContent.trim() : "";
-      const label = document2.createElement("p");
-      label.textContent = labelText;
+      const title = document2.createElement("p");
+      title.textContent = labelText;
       const panel = item.querySelector(".cmp-accordion__panel");
       const bodyEls = [];
       if (panel) {
@@ -259,7 +263,7 @@ var CustomImportScript = (() => {
         }
       }
       if (labelText || bodyEls.length) {
-        cells.push([label, bodyEls.length ? bodyEls : ""]);
+        cells.push([title, bodyEls.length ? bodyEls : ""]);
       }
     });
     if (!cells.length) {
@@ -414,6 +418,77 @@ var CustomImportScript = (() => {
     }
   }
 
+  // tools/importer/transformers/coaching-usta-page-corrections.js
+  var PACKAGE_SLUGS = { baseline: "baseline", rally: "rally", pro: "pro", "pro plus": "pro-plus" };
+  var wizardLinks = (main) => {
+    main.querySelectorAll("table").forEach((table) => {
+      var _a;
+      const name = ((_a = table.querySelector("tr")) == null ? void 0 : _a.textContent.trim()) || "";
+      if (!/^cards\s*\(\s*pricing/i.test(name)) return;
+      table.querySelectorAll("td").forEach((cell) => {
+        const heading = cell.querySelector("h1, h2, h3, h4, h5, h6");
+        const slug = PACKAGE_SLUGS[((heading == null ? void 0 : heading.textContent) || "").trim().toLowerCase()];
+        const links = [...cell.querySelectorAll("a")];
+        if (slug && links.length) links[links.length - 1].setAttribute("href", `#join-${slug}`);
+      });
+    });
+    main.querySelectorAll("a").forEach((a) => {
+      if (/^(start the quiz|iniciar el cuestionario)$/i.test(a.textContent.trim())) a.setAttribute("href", "#quiz");
+    });
+  };
+  var CORRECTIONS = {
+    // '<page URL: origin and path, no trailing slash, query or hash>': [(main, document) => { ... }],
+    "https://www.ustacoaching.com/en/home/learning-pathway.html": [
+      // The "Delivering Competition" course badge: the source SVG is 91 KB (DA preview rejects
+      // SVGs over 40 KB) → its 2x PNG raster (svg-assets converter, 300×300, 27 KB), already in
+      // content/media-da/en/home/learning-pathway/ (2026-11-29).
+      (main) => main.querySelectorAll('img[src$="/delivering-competition.svg"]').forEach((img) => {
+        img.setAttribute("src", "/media-da/en/home/learning-pathway/delivering-competition-683260c0.png");
+      }),
+      wizardLinks
+    ],
+    "https://www.ustacoaching.com/en/home.html": [wizardLinks],
+    "https://www.ustacoaching.com": [wizardLinks],
+    "https://www.ustacoaching.com/en/home/results/guardian-coach.html": [wizardLinks],
+    "https://www.ustacoaching.com/en/home/results/ft-pro-coach.html": [wizardLinks],
+    "https://www.ustacoaching.com/en/home/results/volunteer-emerging-coach.html": [wizardLinks],
+    "https://www.ustacoaching.com/en/home/results/pt-pro-coach.html": [wizardLinks],
+    "https://www.ustacoaching.com/en/home/results/school-coach.html": [wizardLinks],
+    "https://www.ustacoaching.com/en/home/results/college-coach.html": [wizardLinks]
+  };
+  var FRAGMENT_CORRECTIONS = {
+    // '<fragment document path, e.g. fragments/authors/jane-doe>': [(fragment, document) => { ... }],
+  };
+  var pageKey = (u) => {
+    try {
+      const { origin, pathname } = new URL(u);
+      return `${origin}${pathname.replace(/\/$/, "")}`;
+    } catch (e) {
+      return u;
+    }
+  };
+  var fragmentKey = (p) => String(p).replace(/\\/g, "/").replace(/\.plain\.html$/, "").split("/").reduce((parts, part) => {
+    if (part === "..") parts.pop();
+    else if (part && part !== ".") parts.push(part);
+    return parts;
+  }, []).join("/");
+  function applyCorrections(element, payload, pageCorrections, fragmentCorrections) {
+    const { document: document2, params } = payload || {};
+    if (!document2 || !params) return;
+    if (element === document2.body) {
+      if (!params.originalURL) return;
+      (pageCorrections[pageKey(params.originalURL)] || []).forEach((fix) => fix(element, document2));
+      return;
+    }
+    const fragment = (params.fragments || []).find((f) => f.element === element);
+    if (!fragment || typeof fragment.path !== "string") return;
+    (fragmentCorrections[fragmentKey(fragment.path)] || []).forEach((fix) => fix(element, document2));
+  }
+  function transform3(hookName, element, payload) {
+    if (hookName !== "afterTransform") return;
+    applyCorrections(element, payload, CORRECTIONS, FRAGMENT_CORRECTIONS);
+  }
+
   // tools/importer/import-home.js
   var parsers = {
     "hero-video": parse,
@@ -452,9 +527,11 @@ var CustomImportScript = (() => {
       { id: 10, name: "Newsletter signup form", selector: [".v-leads"], style: "dark", blocks: ["form"], defaultContent: [] }
     ]
   };
+  var correctionTransformers = [transform3];
   var transformers = [
     transform,
-    ...PAGE_TEMPLATE.sections && PAGE_TEMPLATE.sections.length > 1 ? [transform2] : []
+    ...PAGE_TEMPLATE.sections && PAGE_TEMPLATE.sections.length > 1 ? [transform2] : [],
+    ...correctionTransformers
   ];
   function executeTransformers(hookName, element, payload) {
     const enhancedPayload = __spreadProps(__spreadValues({}, payload), { template: PAGE_TEMPLATE });

@@ -315,3 +315,43 @@
     font-size: 24px;
   }
 }
+
+/* `form-modal-notice` — the downgrade notice (source `v-30day-modal`, light): one sentence and
+   Close; the sentence is the dialog's title, set like body copy */
+.form-modal.form-modal-notice .form-modal-content .form-modal-title {
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: none;
+}
+
+/* `form-modal-dark` — the source's dark `v-modal` (e.g. PE "School Saved!"): black card, grey
+   border, white centred title (20px) and subtitle (18px Semibold), lime button */
+.form-modal.form-modal-dark .form-modal-content {
+  max-width: 566px;
+  padding: 20px;
+  background-color: #000;
+  border-color: #878787;
+  color: #fff;
+  text-align: center;
+}
+
+.form-modal.form-modal-dark .form-modal-content .form-modal-title {
+  margin: 20px 0 0;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.form-modal.form-modal-page.form-modal-dark .form-modal-content .form-modal-body p {
+  margin: 0;
+  color: #fff;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.form-modal.form-modal-dark .form-modal-content .form-modal-actions {
+  justify-content: center;
+}

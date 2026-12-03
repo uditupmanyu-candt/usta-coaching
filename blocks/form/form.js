@@ -776,6 +776,10 @@ async function setupForm(formDef, { pathname, block, editMode = false } = {}) {
     const ruleEngine = await docRuleEngine.default(def, form);
     await applyUserContext(form, ruleEngine);
     lockFilledFields(form);
+    // package cards by visitor: Current / Upgrade / Expired / Recommended (Join wizard)
+    if (form.querySelector('.wizard-tier')) {
+      await (await import('./components/wizard/tiers.js')).default(form);
+    }
     // address verification rows (Style `address-check`): checked on Submit / wizard Next
     if (form.querySelector('.address-check, .wizard-address-check')) {
       (await import('./components/wizard/address-check.js')).attachAddressChecks(form);

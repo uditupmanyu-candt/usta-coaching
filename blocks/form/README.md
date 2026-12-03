@@ -1166,7 +1166,7 @@ Logout:
 
 ## 19. Status and next steps
 
-*As of 2026-12-02.*
+*As of 2026-12-03.*
 
 ### 19.1 Done
 
@@ -1181,6 +1181,7 @@ Logout:
 | Source logic | The source's complete client-side logic extracted (102 rules) + a gap analysis (§17, `migration-work/source-logic/`) |
 | Sign-in design | Validated against USTA's Authentication document (§18) |
 | Batch 2 (2026-12-02) | Address check lat/long + business rule; Join: under 18 from the typed date of birth, shipping before pii, no provider save for School Coach, "Back to benefits" only for under 18, business-name message, trimmed / capitalised / lockable names; quiz + onboarding: Next hidden until answered, twin answers kept; onboarding: school partners end on the result, others on the school-partner screen, Baseline notice, RSPA / PTR sent empty; ZIP mask, spaces-only = empty, 13+ on schools journey; sticky Save (Settings, Edit Profile), Save disabled until changed (school forms), error maps; personas pending-expiration, inactive, canceled, approved-no-membership + coach types (§8.0) |
+| Batch 3 (2026-12-03) | Entry points and user-aware screens, site-wide (§19.4): `#join` / `#join-<package>` / `#quiz` / `#onboarding` links open the pop-ups on any page (loaded on demand; signed out → USTA sign-in, reopened after); package preselect skips the package screen; downgrade notice; Take Quiz closes Join and opens the quiz; package cards Current package / Upgrade / Expired / Recommended (by coach type, under 18 = Baseline) in the wizard and on the home + Benefits cards; header Join / Upgrade / Renew / none; Safe Play Approved on every page; schools journey → provider-type pop-up + "Before you go"; PE "School Saved!" pop-up; gate Join / Renew → the wizard |
 
 Gap analysis: 11 built, 39 partly, 40 not built, 11 only need Phase 2, 1 N/A. This is a strict reading:
 a rule counts as built only if every part of it matches the source.
@@ -1190,7 +1191,7 @@ a rule counts as built only if every part of it matches the source.
 | Batch | What | Needs USTA? | Size |
 |---|---|---|---|
 | ~~**2: fixes on existing forms**~~ | ✅ **done 2026-12-02** (§8.0, §19.1) | No | done |
-| **3: entry points and user-aware screens** | Join / Take Quiz buttons open the pop-ups (`#join`, `#join-<tier>` preselect, downgrade notice); package cards Current / Upgrade / Expired / Recommended; header Join / Upgrade / Renew; Safe Play Approved on every account page | No | ≈ 3 weeks |
+| ~~**3: entry points and user-aware screens**~~ | ✅ **done 2026-12-03** (§19.4). Left: Spanish package labels (an `es` site-messages sheet); `check-paid-package` (no saved source page uses it) | No | done |
 | **4: school and profile components** | school picker + create-and-select, partner search (name / location), facility search, directory eligibility, pro number, photo upload, edit links `#?id=` | No (built against the stage API contract) | ≈ 4–5 weeks |
 | **5: other account pages** | dashboard, learning, My Schools lists / tabs / invitations, Safe Play banners, onboarding teaser, membership tiles | No | M–L |
 | **Phase 2: sign-in + real data** | `/en/login.html` + `/en/errors/auth-error`, `usta-account.js` sign-in / sign-up / refresh / logout, the per-environment API base, real `/profile/lightweight` → user values, prefill, sending every save, the address check, quiz result, school-partner status | **Yes** (§19.3) | after the back-end decision |
@@ -1210,4 +1211,46 @@ a rule counts as built only if every part of it matches the source.
 | 9 | Document clarifications: dev API base (`/dev/v1` vs the example's `/qa/v1`); state = timestamp or random | §18.3 #7 |
 | 10 | Payments on stage (Stripe checkout from the Gallagher pages) without real charges? | Package purchase tests |
 | 11 | Go-live: does production run on `www.ustacoaching.com`? | Sign-in and APIs work there without extra allow-listing |
+
+### 19.4 Batch 3: how the entry points work (2026-12-03)
+
+```mermaid
+flowchart LR
+  L["Link #join / #join-pro / #quiz / #onboarding<br/>(header, package card, pop-up, any authored button)"] --> W{"wizard-links.js"}
+  W -- signed out --> S["USTA sign-in<br/>(sessionStorage wizard / quiz / onboarding)"] --> B["back, signed in → opens"]
+  W -- "#join-&lt;package&gt; ≤ current, active member" --> D["Downgrade notice"]
+  W -- otherwise --> F["load the wizard's sheet on demand<br/>(WIZARD_FORMS in membership.js)"] --> O["wizard:open → first question"]
+  O --> P{"package screen"}
+  P -- "package preselected, 18+" --> G["that package's Select:<br/>Safe Play pop-up or Gallagher page"]
+  P -- otherwise --> C["cards by visitor (tiers.js)"]
+```
+
+| Piece | File | Authoring |
+|---|---|---|
+| Site-wide links | `scripts/wizard-links.js` (loaded from `scripts.js` lazy) | links `#join`, `#join-baseline` … `#join-pro-plus`, `#quiz`, `#onboarding`, `#schoolProviderType` |
+| Package rules, header rule, wording | `scripts/membership.js` | DA sheet `site-messages.json` (`tools/forms/site-messages.mjs`): `currentPackageLabel`, `upgradeLabel`, `expiredLabel`, `recommendedLabel`, `renewLabel`, `downgradeNotice`, `safePlayApproved` |
+| Cards in the Join wizard | `blocks/form/components/wizard/tiers.js` | rows `<step>-tier-<package>` Style `wizard-tier`; the under-18 screen Style `wizard-age-eligible` |
+| Cards on pages | `blocks/cards/cards.js` (`pricing`) | the card's button links to `#join-<package>` |
+| Header | `blocks/header/header.js` (JavaScript only) | the nav's first action (Join) |
+| Safe Play Approved, every page | `scripts/delayed.js` → `safe-play.js` `openSafePlayApproved` | `site-messages` row `safePlayApproved` (one per page: a form row and the site-wide one never both open) |
+| Pop-up after a save | `submit.js` | submit row Value `#<wizard>` (schools journey → `#schoolProviderType`) |
+| Success pop-up | `submit.js` `openSuccessModal`, `form-modal.css` `form-modal-dark` | submit row Style `success-modal`, Value `<h2>…</h2><p>…</p><p><a href>Continue</a></p>` (only Continue closes it) |
+| "Before you go" | `wizard.js` | plain-text row Style `wizard-exit` in the wizard: `<h2>`, text, two links (stay / leave = reload) |
+| One-question pop-up | `wizard.js` | no counter / dots when only one question counts |
+
+Rules (source, `wizard-and-packages.md`):
+
+| Visitor | Header | Current card | Higher cards | Recommended |
+|---|---|---|---|---|
+| signed out | Join (sign-in link) | — | Select | — |
+| no membership | Join → wizard | — | Select | by coach type (wizard answer, else profile); under 18 Baseline |
+| ACTIVE / CANCELED-PENDING below Pro Plus | Upgrade | "Current package" | Upgrade | — |
+| Pro Plus | none | "Current package" | — | — |
+| SUSPENDED | none | "Current package" | Upgrade | — |
+| LAPSED | Renew | lime + "Expired" + Select | Upgrade | — |
+| INACTIVE / CANCELED | Join | plain | Select | — |
+
+Try it on a preview host with `?as=<persona>` (§15): e.g. the home page `?as=rally` (Upgrade, Current package; Select
+Baseline → downgrade notice; Upgrade on Pro → wizard, then straight to Pro), `?as=lapsed`, `?as=approved-no-membership`
+(Safe Play Approved pop-up → Join).
 

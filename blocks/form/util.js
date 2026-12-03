@@ -22,7 +22,7 @@ export function stripTags(input, allowd = allowedTags) {
     .trim();
 }
 
-const SAFE_TAGS = new Set(['A', 'B', 'BR', 'EM', 'I', 'LI', 'OL', 'P', 'S', 'STRONG', 'SUB', 'SUP', 'U', 'UL']);
+const SAFE_TAGS = new Set(['A', 'B', 'BR', 'EM', 'H2', 'H3', 'H4', 'I', 'LI', 'OL', 'P', 'S', 'STRONG', 'SUB', 'SUP', 'U', 'UL']);
 
 /**
  * Sanitizes author (sheet) HTML before it is injected: keeps a small set of

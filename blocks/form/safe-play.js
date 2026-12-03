@@ -51,6 +51,35 @@ const snooze = () => {
   } catch { /* private mode */ }
 };
 
+// one Safe Play Approved pop-up per page (a form row and the site-wide one, scripts/delayed.js)
+let approvedShown = false;
+
+function openApproved(copy) {
+  if (approvedShown || snoozed()) return;
+  approvedShown = true;
+  openFormModal({
+    title: copy.title,
+    body: [copy.body],
+    variant: 'form-modal-safeplay form-modal-approved',
+    closeButton: true,
+    actions: copy.button ? [{
+      label: copy.button.label, href: copy.button.href, primary: true, value: true,
+    }] : [],
+  }).then(snooze);
+}
+
+/**
+ * The site-wide Safe Play Approved pop-up (source v-safe-play-approved-modal on every page):
+ * the row's wording as HTML (site-messages sheet). The caller checks who gets it.
+ * @param {string} html `<h2>…</h2><p>…</p>…<p><a href="#join">Join</a></p>`
+ */
+export function openSafePlayApproved(html) {
+  if (approvedShown || snoozed()) return;
+  const row = document.createElement('div');
+  row.append(sanitizeHTML(html));
+  openApproved(readRow(row));
+}
+
 /**
  * @param {HTMLFormElement} form
  */
@@ -83,19 +112,7 @@ export default function prepareSafePlay(form) {
   if (approvedRow) {
     const copy = readRow(approvedRow);
     approvedRow.remove();
-    if (!snoozed()) {
-      // after the form is on the page
-      requestAnimationFrame(() => {
-        openFormModal({
-          title: copy.title,
-          body: [copy.body],
-          variant: 'form-modal-safeplay form-modal-approved',
-          closeButton: true,
-          actions: copy.button ? [{
-            label: copy.button.label, href: copy.button.href, primary: true, value: true,
-          }] : [],
-        }).then(snooze);
-      });
-    }
+    // after the form is on the page
+    requestAnimationFrame(() => openApproved(copy));
   }
 }

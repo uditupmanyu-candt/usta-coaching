@@ -9366,3 +9366,89 @@ account Settings form (genderIdentity / raceEthnicity static options), step logi
 - **Still open (not Batch 2):** the wizard's per-step server-error line (needs the per-step send, Phase 2); the Edit Profile
   RSPA / PTR Baseline note (the pro-number component, Batch 4).
 - **Local only.** DA needs the changed sheets; the code needs a push.
+- 2026-12-03 (user request): the 9 Batch 2 sheets were uploaded to DA `usta-digital/coaching-dev/drafts/meet/forms/` (account 43,
+  join 58, onboarding 47, partner 21, pe 46, profile 40, quiz 44, schools-journey 19, team 41 rows). All returned 200 and each
+  read-back is identical to local. I did not preview or publish them. The code was pushed by the user.
+
+### 2026-12-03 — Forms Batch 3: entry points and user-aware screens (site-wide)
+
+Scope chosen by the user: "Everything" (forms + `scripts.js` link handler + header JavaScript + site-wide Safe Play Approved +
+package cards on home / Benefits). Source rules: `migration-work/source-logic/wizard-and-packages.md` §1.1, §1.10–1.11, §2–3, §6.3,
+§7; `forms-and-gates.md` §3.18–3.19. Details + diagram: `blocks/form/README.md` §19.4.
+
+- **Finding:** on the source the Join wizard, the quiz and the Safe Play Approved pop-up are mounted on the home and Benefits pages
+  too (not only account pages), so all of this is site-wide.
+- **New:**
+  - `scripts/membership.js`: tier order, `tierStates()` (the v-tiers decision table), `isDowngrade()`, `headerAction()`,
+    `WIZARD_FORMS` (where each pop-up's sheet lives — move with the forms out of /drafts), `getSiteMessages()`.
+  - `scripts/wizard-links.js` (from `loadLazy`): `#join`, `#join-<package>`, `#quiz`, `#onboarding`, `#schoolProviderType` links on any
+    page; loads the form on demand into `main > .section.wizard-host`; signed out → `signInUrl()` + sessionStorage
+    `wizard` / `quiz` / `onboarding`, reopened on return; downgrade notice for an active member's own / lower package.
+  - `blocks/form/components/wizard/tiers.js`: Current package / Upgrade / Expired / Recommended (coach-type answer, else
+    profile; under 18 Baseline) on `wizard-tier` cards; `#join-<package>` preselect clicks that package's Select on arrival
+    at the package screen (18+ only).
+  - DA sheets: `site-messages.json` (`tools/forms/site-messages.mjs`, labels + downgrade notice + Safe Play Approved) and
+    `school-provider-type-sample.json` (in `school-samples.mjs`).
+- **Changed:**
+  - `wizard.js`:
+    - a loaded-on-demand wizard waits for `wizard:open`;
+    - every open restarts at the first question and clears the package (bug found in testing: header Join after a card
+      click kept "Pro");
+    - another wizard opening closes it;
+    - Style `wizard-exit` row = the "Before you go" confirmation;
+    - no counter / dots for a one-question pop-up.
+  - `submit.js`:
+    - submit Value `#<wizard>` → opens that pop-up (`transform.js` accepts it as a redirect);
+    - Style `success-modal` → `openSuccessModal` (dark `v-modal`, only Continue closes it; `form-modal.js` `dismissible: false`).
+  - `safe-play.js`: `openSafePlayApproved(html)`, one approved pop-up per page.
+  - `delayed.js`: Safe Play Approved on every page (signed in + APPROVED + not active + not snoozed).
+  - `header.js`: Join / Upgrade / Renew / none on the first action (JavaScript only, signed-in visitors only).
+  - `cards.js` / `cards.css` `pricing`: the same card states for signed-in visitors (lime `is-selected`, pill, "Current
+    package"), phone tab opens on the current / recommended card.
+  - `wizard.css`: the lime-card rules now also take `wizard-tier-selected`; the pill `em` colour; the "Current package" line.
+  - `form-modal.css`: `form-modal-notice`, `form-modal-dark`.
+  - `util.js` `sanitizeHTML`: h2–h4 allowed (headings were stripped, so the Safe Play Approved title was empty).
+  - `usta-account.js`: its own locale test instead of importing `scripts.js` (import cycle via `wizard-links.js`).
+  - Sheets:
+    - Join: "Take Quiz" → `#quiz`, under-18 screen `wizard-age-eligible`;
+    - Safe Play Approved Join → `#join`;
+    - school gates Join / Renew → `#join`;
+    - schools journey submit Value `#schoolProviderType`;
+    - PE save `success-modal` + "School Saved!" HTML.
+- **Content (local edits to imported pages, user-approved):** the package Select links (`href="/"` after import — the source's
+  wizard action was lost) → `#join-<package>`, "Start the Quiz" / "Iniciar el cuestionario" → `#quiz`, on 11 pages: `en/home`,
+  `index`, `en/home/membership-benefits`, `en/home/learning-pathway`, `es/home` and the 6 `en/home/results/*` pages.
+  `cards.js` reads the package from the `#join-<package>` link first (the Spanish cards are titled Línea / Reunión /
+  Profesional).
+- **Persisted in the import** (excat-persist-content-edit, backup `migration-work/persist-edit/20261203-080438/`):
+  - `coaching-usta-page-corrections.js` `wizardLinks` (cards matched by package heading, quiz button by text) for the 9 pages
+    with an import report; `import-home.js` now runs the corrections file; home / landing / quiz-results rebundled.
+  - Candidate imports reproduce the links on all 9. Learning Pathway + 5 results pages match apart from asset paths (the
+    finalize step) → baselines recorded + reports copied.
+  - `en/home`, `index`, guardian-coach: a fresh import also differs for other reasons (source now has a Black Friday promo;
+    local hero video block; guardian's "Baseline package" link) → the user chose to keep the correction and leave these
+    pages as they are (no baseline).
+  - Membership & Benefits and the Spanish home have no import report (no import writes them): their edits just stay.
+  - Gotcha: report templates and `page-templates.json` disagree (`en/home` report = home, list = landing-page;
+    guardian-coach report = landing-page, list = quiz-results); the local pages match the list's importer.
+- **Not localized yet:** the package labels on the Spanish home are the English `site-messages` wording (needs an `es` copy of
+  the sheet + a locale lookup).
+- **Not built:** `check-paid-package` — no saved source page uses it (only the "Rally or above" badge text).
+- **Verified:**
+  - personas in the preview — the Join wizard cards for rally / lapsed / pro-plus / no-membership / inactive / signed-out
+    (source table);
+  - recommended for PT Pro = Rally + Pro; under 18 = Baseline;
+  - home header + cards for 6 personas;
+  - downgrade notice;
+  - on-demand wizard with package;
+  - Take Quiz switches wizards;
+  - preselect → Safe Play pop-up / Gallagher Pro / ignored under 18;
+  - Safe Play Approved → Join → wizard + 7-day snooze, none for members;
+  - provider-type pop-up (request body = source payload) + Before you go (stay / reload);
+  - School Saved! (Escape and veil click don't close);
+  - lint 0 errors; breakpoints ✓; overflow ✓ on 6 pages; a11y ✓ on 5 pages + axe ✓ on 5 open pop-ups; typography ✓;
+  - `check:forms-api` 20 / 23 (unchanged);
+  - all 10 README diagrams parse (mermaid 11).
+- **Local only.** DA needs: `site-messages.json` (new), `school-provider-type-sample.json` (new), and the changed `join-wizard`,
+  `account`, `profile`, `team-registration`, `pe-class-registration`, `partner-registration`, `schools-journey` sheets (checked
+  against the dev preview: quiz + onboarding unchanged); plus the 11 edited pages. The code needs a push.

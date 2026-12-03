@@ -497,7 +497,8 @@ const joinWizard = [
     richText: 'true',
     Fieldset: 'packageStep',
     Style: 'wizard-links',
-    Value: '<a href="/drafts/meet/wizard/quiz">Take Quiz</a>',
+    // source: Take Quiz closes the wizard and opens the quiz (scripts/wizard-links.js)
+    Value: '<a href="#quiz">Take Quiz</a>',
   },
   ...TIERS.map((t) => tierRow(t)),
   safePlayRequiredRow('packageStep'),
@@ -508,7 +509,7 @@ const joinWizard = [
     Type: 'fieldset',
     Label: 'Age eligible packages',
     Fieldset: 'join',
-    Style: 'wizard-result wizard-package',
+    Style: 'wizard-result wizard-package wizard-age-eligible',
     Description: 'Heads up! Based on your age, Baseline is the only package available for you.',
     Visible: 'false',
     'Visible Expression': UNDER_18,

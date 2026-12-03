@@ -42,13 +42,47 @@ function endSubmitting(form) {
   if (button) button.disabled = false;
 }
 
+/**
+ * The thank-you message as a pop-up that only its button closes (source `disable-close`): the
+ * submit row's Value `<h2>title</h2><p>…</p><p><a href="next page">Continue</a></p>`.
+ * @param {HTMLFormElement} form
+ * @param {string} html
+ */
+async function openSuccessModal(form, html) {
+  const holder = document.createElement('div');
+  holder.append(sanitizeHTML(html));
+  const heading = holder.querySelector('h1, h2, h3, h4');
+  const link = [...holder.querySelectorAll('p > a:only-child')].pop();
+  link?.parentElement.remove();
+  heading?.remove();
+  const body = document.createElement('div');
+  body.className = 'form-modal-body';
+  body.append(...holder.childNodes);
+  const { default: openFormModal } = await import('./form-modal.js');
+  openFormModal({
+    title: heading?.textContent.trim() || '',
+    body: [body],
+    variant: 'form-modal-dark',
+    dismissible: false,
+    actions: [link
+      ? { label: link.textContent.trim(), href: link.getAttribute('href'), primary: true }
+      : { label: 'OK', value: true, primary: true }],
+  });
+}
+
 export function submitSuccess(e, form) {
   const { payload } = e;
   const redirectUrl = form.dataset.redirectUrl || payload?.body?.redirectUrl;
   const thankYouMsg = form.dataset.thankYouMsg || payload?.body?.thankYouMessage;
   clearFormMessages(form);
-  if (redirectUrl) {
+  if (redirectUrl?.startsWith('#')) {
+    // `#<wizard>`: the next pop-up (schools journey → provider type), source post-submit event
+    import('../../scripts/wizard-links.js').then(({ openWizard }) => openWizard(redirectUrl.slice(1)));
+  } else if (redirectUrl) {
     window.location.assign(encodeURI(redirectUrl));
+  } else if (form.querySelector('.submit-wrapper.success-modal')) {
+    // submit row Style `success-modal` (source v-modal on success, e.g. PE "School Saved!")
+    openSuccessModal(form, thankYouMsg || DEFAULT_THANK_YOU_MESSAGE);
   } else if (stickySaveDone(form)) {
     // account forms (sticky Save): "Updates saved" on the bar, the values stay (source)
   } else {

@@ -868,19 +868,19 @@ main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier a {
 
 /* recommended card (Style `wizard-tier-recommended`, from the quiz result in Phase 2) = lime card,
    black text, "Recommended" pill (`<em>Recommended</em>`) next to the price, black Select */
-main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier.wizard-tier-recommended {
+main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier:is(.wizard-tier-recommended, .wizard-tier-selected) {
   background-color: var(--usta-lime);
   color: #000;
   border-color: #000;
 }
 
-main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier.wizard-tier-recommended p:has(> strong:only-child) {
+main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier:is(.wizard-tier-recommended, .wizard-tier-selected) p:has(> strong:only-child) {
   order: 2;
   margin-top: 0;
   font-size: 24px;
 }
 
-main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier.wizard-tier-recommended p:has(> em:only-child) {
+main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier:is(.wizard-tier-recommended, .wizard-tier-selected) p:has(> em:only-child) {
   order: 2;
   align-self: flex-start;
   margin: 8px;
@@ -891,24 +891,40 @@ main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier.wizard-tie
   font-style: normal;
 }
 
-main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier.wizard-tier-recommended p:not(:has(> strong:only-child, > em:only-child, > a, > i:only-child)) {
+main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier:is(.wizard-tier-recommended, .wizard-tier-selected) p:not(:has(> strong:only-child, > em:only-child, > a, > i:only-child)) {
   order: 4;
   margin-bottom: 16px;
 }
 
-main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier.wizard-tier-recommended ul {
+main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier:is(.wizard-tier-recommended, .wizard-tier-selected) ul {
   order: 3;
 }
 
-main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier.wizard-tier-recommended a {
+main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier:is(.wizard-tier-recommended, .wizard-tier-selected) a {
   background-color: #000;
   color: #fff;
   border-color: #000;
 }
 
-main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier.wizard-tier-recommended a:hover {
+main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier:is(.wizard-tier-recommended, .wizard-tier-selected) a:hover {
   color: var(--usta-lime);
   background-color: #000;
+}
+
+/* the "Recommended" / "Expired" pill (tiers.js): black text on the lime card (the site's lime
+   `em` accent does not apply here) */
+main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier.wizard-tier-selected p.wizard-tier-badge > em {
+  color: inherit;
+  font-style: normal;
+}
+
+/* the visitor's package (tiers.js, source `v-tiers-card__current-package`): text, no button */
+main .form.block form .wizard.panel-wrapper .wizard-step .wizard-tier.wizard-tier-selected.wizard-tier-current p.wizard-tier-current-label {
+  order: 5;
+  margin: auto 0 0;
+  padding: 16px 0;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 18px;
 }
 
 /* Style `wizard-group` (quiz / onboarding Q2, `v-quiz__group`): one question in titled groups —

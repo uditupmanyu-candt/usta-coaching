@@ -5,6 +5,7 @@
  *   partner-registration-sample.json — Register to be a School Partner (myschools/add/partner-…)
  *   team-registration-sample.json    — Add / Edit a School Team (myschools/add|edit/team-…)
  *   pe-class-registration-sample.json — Add / Edit a PE Class (myschools/add|edit/pe-class-…)
+ *   school-provider-type-sample.json — the provider-type pop-up after the schools journey
  *
  * Fields, titles, messages and conditions come from the source pages' form definitions
  * (migration-work/account-forms/source-html/); option lists from the public USTA reference APIs
@@ -194,7 +195,8 @@ const schoolsJourney = [
     Label: `I agree to USTA Coaching Program <a href="/en/home/membership-benefits/coaching-membership-terms-and-conditions">Terms and Conditions</a> and USTA <a href="${USTA}/en/home/about-usta/who-we-are/national/usta-privacy-policy.html">Privacy Policy</a>`,
   },
   {
-    Name: 'bringTennis', Type: 'submit', Label: 'Bring tennis to your school', Style: 'save-when-changed', 'Error Map': '50002 = Account already exists, Please sign in.',
+    // after the save the source asks for the school provider types (pop-up, then My Schools)
+    Name: 'bringTennis', Type: 'submit', Label: 'Bring tennis to your school', Style: 'save-when-changed', Value: '#schoolProviderType', 'Error Map': '50002 = Account already exists, Please sign in.',
   },
 ];
 
@@ -202,8 +204,9 @@ const schoolsJourney = [
    need membership ACTIVE, CANCELED/PENDING_EXPIRATION or SUSPENDED (`userHasAccess`); otherwise
    "USTA Coaching Package Required" with Renew (LAPSED) or Join. Partner registration also needs
    Safe Play APPROVED, else the source's "Safe Play Required" steps. */
-const JOIN = { href: '/drafts/meet/wizard/join', label: 'Join' };
-const RENEW = { href: `${SOURCE}/en/home/account/mymembership.html`, label: 'Renew' };
+// source: the gate buttons open the Join wizard (button-action wizard) — scripts/wizard-links.js
+const JOIN = { href: '#join', label: 'Join' };
+const RENEW = { href: '#join', label: 'Renew' };
 const PACKAGE_REQUIRED = 'USTA Coaching Package Required';
 const ACCESS = 'userHasAccess = true()';
 const gates = (prefix, text) => [
@@ -305,9 +308,63 @@ const peClassRegistration = [
   },
   ...termsGroup('tcAccepted'),
   {
-    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', Value: 'School Saved! A USTA Coaching invitation was sent to your School Partner, if added.', 'Error Map': SCHOOL_EXISTS,
+    // source v-modal "School Saved!" (dark, no close): Continue → My Schools, PE classes tab
+    Name: 'save',
+    Type: 'submit',
+    Label: 'Save',
+    Style: 'save-when-changed success-modal',
+    Value: `<h2>School Saved!</h2><p>A USTA Coaching invitation was sent to your School Partner, if added.</p><p><a href="${SOURCE}/en/home/account/myschools.html#tab=mypeclasses">Continue</a></p>`,
+    'Error Map': SCHOOL_EXISTS,
   },
 ];
+
+/* School provider types (source v-school-provider-type-modal on account/schools-journey): opens
+   after the journey form is saved (its submit Value `#schoolProviderType`), one question, Next =
+   PUT the types with coachType SCHOOL_COACH, then My Schools. × asks "BEFORE YOU GO" first. */
+const PROVIDER_TYPES = [
+  ['PE_TEACHER', 'PE Teacher: Access free standards-based curricula and equipment to help grow tennis in your PE classes.'],
+  ['TEAM_COACH', 'Team Coach: Access free practice plans and additional resources to help your team succeed.'],
+  ['SCHOOL_PARTNER', 'School Partner: Become a school partner and grow the game of tennis — and your business.'],
+];
+const schoolProviderType = [
+  {
+    Name: 'schoolProviderType',
+    Type: 'fieldset',
+    'Custom Type': 'wizard',
+    Style: 'wizard-join wizard-modal',
+    'Next Label': 'Next',
+    'Step Error Message': 'Please complete required fields to continue',
+  },
+  {
+    Name: 'providerTypeStep', Type: 'fieldset', Label: 'Choose your provider type', Fieldset: 'schoolProviderType',
+  },
+  {
+    Name: 'coachProviderTypes',
+    Type: 'checkbox-group',
+    Label: 'Choose your provider type',
+    Mandatory: 'true',
+    Fieldset: 'providerTypeStep',
+    Style: 'wizard-choices',
+    ...opts(PROVIDER_TYPES),
+  },
+  {
+    Name: 'coachType', Type: 'hidden', Value: 'SCHOOL_COACH', Fieldset: 'providerTypeStep',
+  },
+  {
+    Name: 'providerTypeExit',
+    Type: 'plain-text',
+    richText: 'true',
+    Fieldset: 'schoolProviderType',
+    Style: 'wizard-exit',
+    Value: '<h2>Before you go</h2><p>Required information has not yet been submitted. If you exit now, your input will be discarded and you will be returned to the registration page. To continue registering, please make your selections and click ‘Next’ to continue to submit and create USTA Coaching Dashboard.</p><p><a href="#continue">Complete Registration</a> <a href="#exit">Cancel and exit now</a></p>',
+  },
+  {
+    Name: 'providerTypeNext', Type: 'submit', Label: 'Next', Fieldset: 'schoolProviderType', Value: `${SOURCE}/en/home/account/myschools.html`,
+  },
+];
+await writeSheet('school-provider-type-sample', apiMap(schoolProviderType, {
+  requests: [{ value: 'PUT /v1/profile/me/coach-provider-types' }],
+}));
 
 await writeSheet('schools-journey-sample', apiMap(schoolsJourney, {
   requests: [{ value: 'PUT /v1/profile/me/account/onboard-school-partner' }],
