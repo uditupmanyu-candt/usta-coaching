@@ -8666,6 +8666,23 @@ a preview mode on `/.da/library/*` pages (read from main--foundation-com--usta-d
   axe colour-contrast alone only caught 6 — it skips text near images). Reverted; foundation's white page, frames and
   name tabs are kept, the coaching black stays inside each frame.
 
+### 2026-12-03 — social block: share URLs + icon alt text (news articles)
+
+- **Bug:** on the EDS preview the Facebook / X / LinkedIn links shared the dev host
+  (`develop--coaching-dev--usta-digital.aem.page/...`) — the canonical URL there is the preview host — and the icons
+  had `alt=""` (name only via `aria-label` on the link). The source shares `window.location.href` (the public
+  `https://www.ustacoaching.com/….html` page) and gives each icon `alt`/`title` "Share via Facebook / X / LinkedIn".
+- **Fix (blocks/social/social.js):** on `*.aem.page|live`, `*.hlx.page|live` and localhost the share URL is
+  `PRODUCTION_ORIGIN` (`https://www.ustacoaching.com`) + path + `.html` (the extensionless path 404s on the current
+  AEM site; the local `/content/` prefix is stripped). On any other host (production after cutover) the canonical URL
+  is used unchanged. Icon `alt` + link `title` = "Share via Facebook / X / LinkedIn", exactly the source's
+  wording (confirmed in the source DOM: `alt` and `title` both "Share via …"). The link's `aria-label` was dropped:
+  the image alt is now its accessible name.
+- **Deviation (Localization Rule), justified:** the "Share via" prefix is a code default (`DEFAULT_SHARE_VIA`) because
+  the source hard-codes the same English string on every locale (lift-and-shift parity). The placeholder
+  **`Share Via`** overrides it per locale (e.g. add it to `/es/placeholders` for a Spanish label) — no code change.
+- **After cutover:** if www.ustacoaching.com serves EDS with extensionless paths, the canonical branch is taken, so no
+  code change is needed — revisit only if a production host matches `NON_PRODUCTION_HOST`.
 ### 2026-12-01 — news-article validation on `develop` (coaching-dev) vs source — batch 1 of 4 (5 pages)
 User request: validate 18 EN news articles on `https://develop--coaching-dev--usta-digital.aem.live/en/home/news/…`
 against `www.ustacoaching.com`, content + styling, in batches of 5. Tooling (not committed; scratch):
