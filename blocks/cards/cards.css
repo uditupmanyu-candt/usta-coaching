@@ -576,57 +576,48 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   display: none;
 }
 
-/* ---- OPEN state: hover (desktop) or .is-open (tap toggle) ----
+/* ---- OPEN state: .is-open, set by cards.js like the source's `--hover` class: mouse
+   enter / keyboard focus open it, mouse leave / blur close it, click / tap / Enter toggle
+   it (so a click on an open card closes it even under the mouse, as on the source) ----
    Only the image height animates (0.3s); the panel grows via flex to fill the
    fixed card, and its bg/border/text colour cross-fade over the same 0.3s. The
    text swap (short↔full bio, Bio label) is an instant display change, clipped by
    the panel's overflow:hidden so it reveals cleanly as the panel expands. */
-.cards.profile .cards-profile-card:hover .cards-profile-image,
 .cards.profile .cards-profile-card.is-open .cards-profile-image {
   height: var(--profile-open-image, 240px);
 }
 
 /* the photo zooms out with the box (source --hover: background-size auto 320px) */
-.cards.profile .cards-profile-card:hover .cards-profile-image img,
 .cards.profile .cards-profile-card.is-open .cards-profile-image img {
   height: 320px;
 }
 
-.cards.profile .cards-profile-card:hover .cards-profile-body,
 .cards.profile .cards-profile-card.is-open .cards-profile-body {
   border-color: transparent;
   background-color: var(--usta-lime);
 }
 
 /* the + affordance disappears once open (matches source) */
-.cards.profile .cards-profile-card:hover .cards-profile-body::after,
 .cards.profile .cards-profile-card.is-open .cards-profile-body::after {
   display: none;
 }
 
-.cards.profile .cards-profile-card:hover .cards-profile-name,
 .cards.profile .cards-profile-card.is-open .cards-profile-name,
-.cards.profile .cards-profile-card:hover .cards-profile-role,
 .cards.profile .cards-profile-card.is-open .cards-profile-role,
-.cards.profile .cards-profile-card:hover .cards-profile-desc-short,
 .cards.profile .cards-profile-card.is-open .cards-profile-desc-short,
-.cards.profile .cards-profile-card:hover .cards-profile-desc-full,
 .cards.profile .cards-profile-card.is-open .cards-profile-desc-full {
   color: #000;
 }
 
 /* on open: reveal the "Bio" label + full bio, hide the short bio (display swap) */
-.cards.profile .cards-profile-card:hover .cards-profile-bio-label,
 .cards.profile .cards-profile-card.is-open .cards-profile-bio-label {
   display: block;
 }
 
-.cards.profile .cards-profile-card:hover .cards-profile-desc-short,
 .cards.profile .cards-profile-card.is-open .cards-profile-desc-short {
   display: none;
 }
 
-.cards.profile .cards-profile-card:hover .cards-profile-desc-full,
 .cards.profile .cards-profile-card.is-open .cards-profile-desc-full {
   display: block;
 }
@@ -635,12 +626,10 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    min-height 40px) and the role moves up right under it, taking the free space with its
    text at the top (source title: flex 1, align-items flex-start) — so the "Bio" label
    and full bio sit at the bottom of the lime panel, as on the source */
-.cards.profile .cards-profile-card:hover .cards-profile-name,
 .cards.profile .cards-profile-card.is-open .cards-profile-name {
   min-height: 40px;
 }
 
-.cards.profile .cards-profile-card:hover .cards-profile-role,
 .cards.profile .cards-profile-card.is-open .cards-profile-role {
   flex: 1 1 0;
   align-items: flex-start;
@@ -688,7 +677,6 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   .cards-container:has(.cards.profile) { padding-inline: 64px; }
 
   /* source: the open photo is drawn 340px tall from 1280 */
-  .cards.profile .cards-profile-card:hover .cards-profile-image img,
   .cards.profile .cards-profile-card.is-open .cards-profile-image img { height: 340px; }
 }
 

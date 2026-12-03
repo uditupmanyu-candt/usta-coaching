@@ -380,22 +380,35 @@ function decorateProfile(block) {
       if (room < 240) card.style.setProperty('--profile-open-image', `${Math.round(room)}px`);
       else card.style.removeProperty('--profile-open-image');
     };
-    card.addEventListener('pointerenter', fitOpen);
-    card.addEventListener('focus', fitOpen);
 
     // make the card an interactive toggle (touch: tap; desktop also has :hover)
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
     card.setAttribute('aria-expanded', 'false');
-    const toggle = () => {
-      if (!card.classList.contains('is-open')) fitOpen();
-      const open = card.classList.toggle('is-open');
+    // open/close like the source person card (its `--hover` class): mouse enter opens it,
+    // mouse leave closes it; keyboard focus opens it, blur closes it; click / tap / Enter /
+    // Space toggle it — so a click on an open card closes it even under the mouse
+    const setOpen = (open) => {
+      if (open) fitOpen();
+      card.classList.toggle('is-open', open);
       card.setAttribute('aria-expanded', open ? 'true' : 'false');
     };
+    const toggle = () => setOpen(!card.classList.contains('is-open'));
     card.addEventListener('click', toggle);
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
     });
+    card.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') setOpen(true);
+    });
+    card.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') setOpen(false);
+    });
+    // only keyboard focus opens it: a tap also focuses the card, and its click toggles
+    card.addEventListener('focus', () => {
+      if (card.matches(':focus-visible')) setOpen(true);
+    });
+    card.addEventListener('blur', () => setOpen(false));
 
     card.append(body);
     li.append(card);
