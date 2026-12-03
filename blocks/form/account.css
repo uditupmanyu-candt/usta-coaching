@@ -7,11 +7,12 @@
    (`.form.block form .field-wrapper` …) so @import / load order never decides. */
 
 main .form.account.block {
+  /* source form-text-input: editable #000 + #878787 line, read-only #383838, errors #ff2e2e */
   --account-panel: #1d1d1d;
-  --account-field: #3a3a3a;
+  --account-field: #000;
   --account-line: #878787;
-  --account-readonly: #4a4a4a;
-  --account-error: #ff5a5a;
+  --account-readonly: #383838;
+  --account-error: #ff2e2e;
 
   padding: 16px;
   border: 1px solid #fff;
@@ -28,10 +29,10 @@ main .form.account.block form .field-wrapper.account-section {
   scroll-margin-top: calc(var(--usta-header-height, 90px) + 16px); /* "Link Facility" jump */
   min-width: 0;
   margin: 0;
-  padding: 24px 16px;
+  padding: 20px 16px;
   background-color: var(--account-panel);
   border: 0;
-  border-radius: 16px;
+  border-radius: 20px;
 }
 
 main .form.account.block form .account-section > legend {
@@ -40,7 +41,7 @@ main .form.account.block form .account-section > legend {
   margin: 0 0 24px;
   padding: 0;
   font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
-  font-size: 24px;
+  font-size: 28px; /* source h2: 28px below 1024, 32px from 1024 */
   line-height: 1.2;
   text-transform: none;
   color: #fff;
@@ -78,13 +79,14 @@ main .form.account.block form .account-section .field-wrapper > :is(label.field-
   font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
   font-size: 14px;
   font-weight: 400;
-  line-height: 20px;
+  line-height: 24px;
   text-transform: uppercase;
   color: #fff;
 }
 
 main .form.account.block form .account-section .field-wrapper[data-required="true"] > :is(label.field-label, legend.field-label)::before {
-  content: "* ";
+  content: "*";
+  margin-right: 3px;
   color: var(--account-error);
 }
 
@@ -95,8 +97,8 @@ main .form.account.block form .account-section .field-wrapper[data-required="tru
 main .form.account.block form .account-section .field-wrapper > .field-description {
   margin: 8px 0 0;
   font-size: 14px;
-  line-height: 1.4;
-  color: #c6c6c6;
+  line-height: 20px;
+  color: #fff;
 }
 
 main .form.account.block form .account-section .field-wrapper > .field-description a {
@@ -146,8 +148,7 @@ main .form.account.block form .account-section textarea {
 
 main .form.account.block form .account-section :is(input, select, textarea)[readonly] {
   background-color: var(--account-readonly);
-  color: #c6c6c6;
-  border-color: var(--account-readonly);
+  color: #fff;
 }
 
 main .form.account.block form .account-section :is(input, select, textarea):focus-visible {
@@ -164,8 +165,8 @@ main .form.account.block form .account-section .form-char-counter {
   top: 0;
   right: 0;
   font-size: 14px;
-  line-height: 20px;
-  color: #c6c6c6;
+  line-height: 18px;
+  color: var(--account-line);
 }
 
 main .form.account.block form .field-wrapper.account-section .field-wrapper:has(> .form-char-counter) {
@@ -578,12 +579,25 @@ main .form.account.block form .sticky-save .sticky-save-done {
     border-radius: 32px;
   }
 
+  /* 12 columns from 768 too: everything full width, except State + Zip side by side (Style
+     `account-half`, source tablet 6 + 6); from 1024 the sheet's Column Span takes over */
   main .form.account.block form .field-wrapper.account-section {
-    padding: 32px;
+    padding: 24px 32px;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
   }
 
-  main .form.account.block form .account-section > legend {
-    font-size: 32px;
+  main .form.account.block form .field-wrapper.account-section > :is(legend, .field-description, .field-wrapper) {
+    grid-column: 1 / -1;
+  }
+
+  main .form.account.block form .field-wrapper.account-section > .field-wrapper.account-half {
+    grid-column: span 6;
+  }
+
+  main .form.account.block form .field-wrapper.account-section > .field-wrapper.account-half.account-row-start {
+    grid-column: 1 / span 6;
   }
 }
 
@@ -594,14 +608,11 @@ main .form.account.block form .sticky-save .sticky-save-done {
   }
 
   main .form.account.block form .field-wrapper.account-section {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 24px;
+    padding: 30px 48px;
   }
 
-  main .form.account.block form .field-wrapper.account-section > legend,
-  main .form.account.block form .account-section > .field-description {
-    grid-column: 1 / -1;
+  main .form.account.block form .account-section > legend {
+    font-size: 32px;
   }
 
   main .form.account.block form .field-wrapper.account-section > .field-wrapper.col-2 { grid-column: span 2; }
@@ -644,3 +655,365 @@ main .form.account.block form .sticky-save .sticky-save-done {
     height: 56px;
   }
 }
+
+/* The Settings rules below target their own rows (cards, link rows, tooltips, date boxes):
+   stylelint compares them with gate / choice / counter selectors for other elements. */
+/* stylelint-disable no-descending-specificity */
+
+/* ------------------------------------------------------------------------------------------
+   Settings (source account.html, read 2026-12-03): three white-outlined cards — member
+   information · the three USTA account links · contact + private profile — instead of one frame.
+   A card = a fieldset row with Style `account-card`; its sections are the dark panels.
+   Source container--outer-gutter-paddings (24px apart) + container--padding--default-outer
+   (32 24 / 24 16 / 12 10) + container--border--white + radius 32; panels 16px apart. */
+
+/* the cards sit on the site content width, aligned with the header (source: 16/343 @375 ·
+   40/688 @768 · 48/928 @1024 · 64/1152 @1280 · 64/1312 @1440 · capped 1408 at 1536+), not on the
+   newsletter form band (subscribe.css: 24 / 32px wrapper padding, a fixed 112px from 1280) */
+main .section.form-container:has(.form.account .account-card) {
+  /* the source's title → first card gap: 48 (to 1023) / 56 (1024) / 72px (1280+) — the title
+     section's standard 48px bottom padding + the title's own margin make 68 / 71 / 75 / 77px */
+  margin-top: -20px;
+  padding-inline: 16px;
+}
+
+main .section.form-container:has(.form.account .account-card) div.form-wrapper {
+  max-width: none;
+  padding: 0;
+}
+
+main .form.account.block:has(.account-card) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+main .form.account.block form .field-wrapper.account-card {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 10px;
+  border: 1px solid #fff;
+  border-radius: 32px;
+}
+
+/* contact + private profile: one panel pair, square where they meet (source radius top / bottom) */
+main .form.account.block form .field-wrapper.account-section.account-section-top {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+main .form.account.block form .field-wrapper.account-section.account-section-bottom {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* intro lines (source text--font-size--18px-16px, narrow): 16px, 18px from 1280 */
+main .form.account.block form .account-section .field-wrapper:is(.account-intro, .account-note) p {
+  margin: 0;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+main .form.account.block form .account-section .field-wrapper:is(.account-intro, .account-note) p + p {
+  margin-top: 1.2em; /* the source's empty paragraph between the lines */
+}
+
+main .form.account.block form .account-section .field-wrapper:is(.account-intro, .account-note) a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* "* Required fields" (source text--font-size--small): 14px, red asterisk */
+main .form.account.block form .account-section .account-required-note p {
+  margin: 0;
+  color: #fff;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+main .form.account.block form .account-section .account-required-note p::first-letter {
+  color: var(--account-error);
+}
+
+/* Mailing / Business Address (source h3, text--font-size--24px-16px): 16 / 18 from 1024 / 24 from
+   1280, after the source separator */
+main .form.account.block form .account-card .account-subheading p {
+  margin: 24px 0 0;
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+/* the three link rows (plain-text Style `account-link-row`, source inner containers with
+   display--flex, space-between, vertical on phones): title + line left, the lime button right */
+main .form.account.block form .field-wrapper.account-link-row {
+  margin: 0;
+  padding: 20px 16px;
+  background-color: var(--account-panel);
+  border-radius: 20px;
+}
+
+main .form.account.block form .account-link-row > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+main .form.account.block form .account-link-row :is(h2, p) {
+  margin: 0;
+  color: #fff;
+}
+
+main .form.account.block form .account-link-row h2 {
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+main .form.account.block form .account-link-row p:not(:has(> a)) {
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+/* source cmp-button: lime, 1px #1d1d1d line, 14px 24px, radius 12, 18px, external-link icon;
+   hover white */
+main .form.account.block form .account-link-row p > a:only-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 56px;
+  padding: 14px 24px;
+  background-color: var(--usta-lime);
+  color: #000;
+  border: 2px solid var(--account-panel);
+  border-radius: 12px;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 18px;
+  line-height: 20px;
+  letter-spacing: 1px;
+  text-decoration: none;
+}
+
+main .form.account.block form .account-link-row p > a:only-child::after {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background-color: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M16 10v6a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h6v2H2v12h12v-6h2ZM10 0v2h4.586L6.793 9.793l1.414 1.414L16 3.414V8h2V0h-8Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+main .form.account.block form .account-link-row p > a:only-child:hover {
+  background-color: #fff;
+  border-color: #fff;
+}
+
+main .form.account.block form .account-link-row p > a:only-child:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* read-only date of birth as the source's Month / Day / Year boxes (account-ui.js) */
+main .form.account.block form .account-date-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* (i) help next to a label (Style `field-tooltip`, source v-tooltip, account-ui.js): the field's
+   help text in a white bubble — under the label across the field below 1024, to the right of the
+   icon from 1024 (source left 48px, 340px wide) */
+main .form.account.block form .account-section .field-wrapper.field-tooltip {
+  position: relative;
+}
+
+main .form.account.block form .account-section .field-wrapper.field-tooltip > label.field-label {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* the counter's reserved space ("0 / 50") goes after the (i), not between the label and it */
+main .form.account.block form .field-wrapper.account-section .field-wrapper.field-tooltip:has(> .form-char-counter) > label.field-label {
+  padding-right: 0;
+}
+
+main .form.account.block form .account-section .field-tooltip-anchor {
+  display: inline-block;
+  margin: 0 0 8px;
+  vertical-align: middle;
+}
+
+main .form.account.block form .account-section .field-tooltip-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 0 0 5px;
+  padding: 0;
+  background: none;
+  color: #fff;
+  border: 0;
+  cursor: pointer;
+}
+
+main .form.account.block form .account-section .field-tooltip-button:is(:hover, [aria-expanded="true"]) {
+  color: var(--usta-lime);
+}
+
+main .form.account.block form .account-section .field-tooltip-button:focus-visible {
+  outline: 2px solid var(--usta-lime);
+  outline-offset: 1px;
+}
+
+main .form.account.block form .account-section .field-tooltip-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+main .form.account.block form .account-section .field-tooltip-bubble {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 340px;
+  padding: 16px 48px 16px 16px;
+  background-color: #fff;
+  color: #000;
+  border-radius: 16px;
+  font-family: var(--body-font-family);
+  font-size: 14px;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+main .form.account.block form .account-section .field-tooltip-bubble[hidden] {
+  display: none;
+}
+
+main .form.account.block form .account-section .field-tooltip-bubble .field-description {
+  margin: 0;
+  color: #000;
+}
+
+main .form.account.block form .account-section .field-tooltip-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  color: #000;
+  border: 0;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+main .form.account.block form .account-section .field-tooltip-close:focus-visible {
+  outline: 2px solid #0373f3;
+}
+
+@media (width >= 768px) {
+  main .section.form-container:has(.form.account .account-card) {
+    margin-top: -23px;
+    padding-inline: 40px;
+  }
+
+  main .form.account.block form .field-wrapper.account-card {
+    padding: 24px 16px;
+  }
+
+  main .form.account.block form .field-wrapper.account-link-row {
+    padding: 24px 32px;
+  }
+
+  main .form.account.block form .account-link-row > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 24px;
+    align-items: center;
+  }
+
+  main .form.account.block form .account-link-row > div > :not(p:has(> a)) {
+    grid-column: 1;
+  }
+
+  main .form.account.block form .account-link-row > div > p:has(> a) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  main .form.account.block form .account-date-parts {
+    flex-direction: row;
+  }
+
+  main .form.account.block form .account-date-parts > input {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+@media (width >= 1024px) {
+  main .section.form-container:has(.form.account .account-card) {
+    margin-top: -19px;
+    padding-inline: 48px;
+  }
+
+  main .form.account.block form .field-wrapper.account-card {
+    padding: 32px 24px;
+  }
+
+  main .form.account.block form .field-wrapper.account-link-row {
+    padding: 30px 48px;
+  }
+
+  main .form.account.block form .account-link-row h2 {
+    font-size: 32px;
+  }
+
+  main .form.account.block form .account-card .account-subheading p {
+    font-size: 18px;
+  }
+
+  main .form.account.block form .account-section .field-tooltip-anchor {
+    position: relative;
+  }
+
+  main .form.account.block form .account-section .field-tooltip-bubble {
+    top: 0;
+    left: 48px;
+    width: 340px;
+  }
+}
+
+@media (width >= 1280px) {
+  main .section.form-container:has(.form.account .account-card) {
+    margin-top: -5px;
+    padding-inline: 64px;
+  }
+
+  main .form.account.block form .account-section .field-wrapper:is(.account-intro, .account-note) p,
+  main .form.account.block form .account-link-row p:not(:has(> a)) {
+    font-size: 18px;
+  }
+
+  main .form.account.block form .account-card .account-subheading p {
+    font-size: 24px;
+  }
+}
+/* stylelint-enable no-descending-specificity */

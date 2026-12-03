@@ -1322,3 +1322,57 @@ Test links:
   before uploading.
 - The upload check rejects a page whose links 404: fix the link, don't skip the check.
 - The Spanish home's card labels ("Current package", "Upgrade") are English until an `es` copy of `site-messages` exists.
+
+### 19.6 Where the forms live (moved out of drafts, 2026-12-03)
+
+The site's forms are DA sheets in **`/forms/`**, next to the existing `subscribe`, `lead-interests`, `flag-form` and
+`gallagher-disclaimer-*` sheets. Their pages are at the source paths.
+
+| Form | Sheet | Page |
+|---|---|---|
+| Settings | `/forms/account.json` | `/en/home/account` (title "Account", heading "Settings") |
+| Edit Profile | `/forms/profile.json` | `/en/home/account/edit-profile` |
+| Schools journey | `/forms/schools-journey.json` | `/en/home/account/schools-journey` |
+| Add a School Team | `/forms/team-registration.json` | `/en/home/account/myschools/add/team-registration` |
+| Add a PE Class | `/forms/pe-class-registration.json` | `/en/home/account/myschools/add/pe-class-registration` |
+| School Partner registration | `/forms/partner-registration.json` | `/en/home/account/myschools/add/partner-registration` |
+| Join wizard | `/forms/join-wizard.json` | none: a pop-up on any page (`#join`, `scripts/membership.js` `WIZARD_FORMS`) |
+| Quiz | `/forms/quiz.json` | none: pop-up (`#quiz`) |
+| Onboarding | `/forms/onboarding.json` | none: pop-up (`#onboarding`) |
+| School provider types | `/forms/school-provider-type.json` | none: pop-up after the schools journey |
+| Site wording | `/forms/site-messages.json` | none (package labels, downgrade notice, Safe Play Approved) |
+
+- **Generators** (`tools/forms/*.mjs`, `sheet-lib.mjs` `writeSheet`) write every sheet twice:
+  - `content/forms/<name>.json`, without `-sample` (the site copy);
+  - `content/drafts/meet/forms/<name>-sample.json`, the test copy, unchanged.
+  In the site copy the drafts-only Join page link becomes `#join`. The generator fails if any `/drafts/` link would reach
+  `/forms/`.
+- **Drafts** (`/drafts/meet/...` pages and `-sample` sheets) are kept for testing, and `npm run check:forms-api` still uses them.
+- **Pages:** each page is the source title + heading + the `Form (account)` block, with `Subscribe Form: false` (the source
+  account pages have no lead form).
+- **Still to do:**
+  - The schools journey's marketing content above the form (the "TENNIS IN SCHOOLS…" hero and benefit sections) is not on
+    the page yet: it needs importing.
+  - The edit pages (`…/myschools/edit/team-registration`, `…/pe-class-registration`, prefilled by `#?id=`) come with
+    Batch 4.
+- **Status:** the 11 sheets and 6 pages are uploaded to DA `coaching-dev` (read-back identical) and previewed; not published.
+  The code switch (`membership.js` → `/forms/…`) takes effect when pushed. Until then the branch still loads the drafts
+  sheets, which keep working.
+
+### 19.7 Settings: source layout (2026-12-03)
+
+The Settings page follows the source's three white cards at the source widths (the site content width, like the header:
+64 / 1312 at 1440). Sheet Styles used:
+
+| Style | Row | What it does |
+|---|---|---|
+| `account-card` | fieldset | A white-outlined card (radius 32, padding 12/10 · 24/16 · 32/24, 24px apart); its sections are the dark panels. A form with cards sits on the site content width. |
+| `account-section-top` / `account-section-bottom` | fieldset (section) | Two panels that touch: square corners where they meet |
+| `account-date-split` | read-only date | Month / Day / Year boxes (source v-form-date) |
+| `field-tooltip` | any field with a Description | An (i) after the label opens the description in a white bubble (source v-tooltip) |
+| `account-link-row` | plain-text `<h2>…</h2><p>…</p><p><a>…</a></p>` | Dark row, title + line left, lime button with external-link icon right, opens in a new tab |
+| `account-intro` / `account-note` / `account-required-note` | plain-text | Intro copy (16 / 18px), note copy, "* Required fields" (14px, red asterisk) |
+| `account-half` | State / Zip | Side by side from 768 (6 + 6), 4 + 4 from 1024 with Column Span 4 |
+
+Page title: section style `center, heading-64` (the source h1 scale 28 / 40 / 56 / 64).
+

@@ -27,23 +27,25 @@ const sub = (name, label, section) => ({
 });
 
 /* ------------------------------------------------------------ Settings -- */
+// source spans (aem-GridColumn--default--8 / tablet 12; State + Zip 4 + 4, tablet 6 + 6); the
+// source ZIP has no character counter (no max-length: the ZIP mask keeps it to 10 characters)
 const address = (prefix, section, required, ac) => {
   const req = required ? REQUIRED : {};
   return [
     {
-      Name: `${prefix}.addressLine1`, Type: 'text', Label: 'Address line 1', Fieldset: section, 'Column Span': '6', Style: 'account-row-start', Autocomplete: `${ac} address-line1`, ...req,
+      Name: `${prefix}.addressLine1`, Type: 'text', Label: 'Address line 1', Fieldset: section, 'Column Span': '8', Style: 'account-row-start', Autocomplete: `${ac} address-line1`, ...req,
     },
     {
-      Name: `${prefix}.addressLine2`, Type: 'text', Label: 'Address line 2', Fieldset: section, 'Column Span': '6', Autocomplete: `${ac} address-line2`,
+      Name: `${prefix}.addressLine2`, Type: 'text', Label: 'Address line 2', Fieldset: section, 'Column Span': '8', Style: 'account-row-start', Autocomplete: `${ac} address-line2`,
     },
     {
-      Name: `${prefix}.city`, Type: 'text', Label: 'City', Fieldset: section, 'Column Span': '4', Style: 'account-row-start', Autocomplete: `${ac} address-level2`, ...req,
+      Name: `${prefix}.city`, Type: 'text', Label: 'City', Fieldset: section, 'Column Span': '8', Style: 'account-row-start', Autocomplete: `${ac} address-level2`, ...req,
     },
     {
-      Name: `${prefix}.state`, Type: 'select', Label: 'State', Placeholder: 'State', Fieldset: section, 'Column Span': '4', ...opts(STATES), ...req,
+      Name: `${prefix}.state`, Type: 'select', Label: 'State', Placeholder: 'State', Fieldset: section, 'Column Span': '4', Style: 'account-row-start account-half', ...opts(STATES), ...req,
     },
     {
-      Name: `${prefix}.zip`, Type: 'text', Label: prefix === 'businessInfo' ? 'Zip code' : 'Zip Code', Fieldset: section, 'Column Span': '4', Autocomplete: `${ac} postal-code`, ...ZIP, ...req,
+      Name: `${prefix}.zip`, Type: 'text', Label: prefix === 'businessInfo' ? 'Zip code' : 'Zip Code', Fieldset: section, 'Column Span': '4', Style: 'account-half', Autocomplete: `${ac} postal-code`, ...ZIP, Max: '', ...req,
     },
   ];
 };
@@ -62,19 +64,23 @@ const choice = (name, label, description, options, span, extra = {}) => ({
 });
 
 const ANSWERS = [['YES', 'Yes'], ['NO', 'No'], ['PREFER_NOT_TO_ANSWER', 'Prefer not to answer']];
+// the source's three link rows to the USTA account (usta.com): one dark panel each — title, an
+// optional line, the lime button with the external-link icon on the right (new tab)
 const linkCard = (name, title, text, cta, href) => ({
   Name: name,
   Type: 'plain-text',
   richText: 'true',
-  Fieldset: 'linksSection',
-  Style: 'account-links',
-  'Column Span': '4',
-  Value: `<h3>${title}</h3>${text ? `<p>${text}</p>` : ''}<p><a href="${href}">${cta}</a></p>`,
+  Fieldset: 'linksCard',
+  Style: 'account-link-row',
+  Value: `<h2>${title}</h2>${text ? `<p>${text}</p>` : ''}<p><a href="${href}">${cta}</a></p>`,
 });
+// a card = the source's white-outlined outer container; its sections are the dark panels
+const card = (Name) => ({ Name, Type: 'fieldset', Style: 'account-card' });
 
 const account = [
+  card('memberCard'),
   {
-    Name: 'memberSection', Type: 'fieldset', Label: 'Member Information (Read Only)', Style: 'account-section',
+    Name: 'memberSection', Type: 'fieldset', Label: 'Member Information (Read Only)', Style: 'account-section', Fieldset: 'memberCard',
   },
   {
     Name: 'uaid', Type: 'text', Label: 'USTA Number', Value: '2001234567', ReadOnly: 'true', Fieldset: 'memberSection', 'Column Span': '8',
@@ -86,19 +92,50 @@ const account = [
     Name: 'lastName', Type: 'text', Label: 'Last Name', Value: 'Coach', ReadOnly: 'true', Fieldset: 'memberSection', 'Column Span': '5', Autocomplete: 'family-name',
   },
   {
-    Name: 'dateOfBirth', Type: 'text', Label: 'Date of Birth', Value: 'November 27, 1990', ReadOnly: 'true', Fieldset: 'memberSection', 'Column Span': '8', Style: 'account-row-start', Autocomplete: 'bday',
+    // source v-form-date (read-only): Month / Day / Year boxes (Style `account-date-split`)
+    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Value: '1990-11-27', ReadOnly: 'true', Fieldset: 'memberSection', 'Column Span': '8', Style: 'account-row-start account-date-split', Autocomplete: 'bday',
   },
   {
     Name: 'email', Type: 'email', Label: 'Email (Login Credential)', Value: 'sample.coach@example.com', ReadOnly: 'true', Fieldset: 'memberSection', 'Column Span': '8', Style: 'account-row-start', Autocomplete: 'email',
   },
-  // the source's three link cards to the USTA account (usta.com)
-  { Name: 'linksSection', Type: 'fieldset', Style: 'account-section' },
+  {
+    Name: 'memberHelp',
+    Type: 'plain-text',
+    richText: 'true',
+    Fieldset: 'memberSection',
+    'Column Span': '8',
+    Style: 'account-row-start account-note',
+    Value: '<p>As per USTA policy, Name, Date of Birth cannot be changed online.</p><p>Need help? Contact <a href="mailto:coachcare@usta.com">coachcare@usta.com</a>.</p>',
+  },
+  card('linksCard'),
   linkCard('accountSettings', 'Update Account Settings', 'Update settings such as your email, phone number, or address.', 'Update', `${USTA}/en/home/myaccount/profile.html`),
   linkCard('communicationPreferences', 'Update Communication Preferences', '', 'Update', `${USTA}/en/home/myaccount/notifications.html`),
   linkCard('dataPrivacy', 'Data Privacy', '', 'View', `${USTA}/en/home/myaccount/data-privacy.html`),
+  card('contactCard'),
   // Contact Information — saved with PUT /profile/me/account
   {
-    Name: 'contactSection', Type: 'fieldset', Label: 'Contact Information', Style: 'account-section',
+    Name: 'contactSection', Type: 'fieldset', Label: 'Contact Information', Style: 'account-section account-section-top', Fieldset: 'contactCard',
+  },
+  {
+    Name: 'contactIntro',
+    Type: 'plain-text',
+    richText: 'true',
+    Fieldset: 'contactSection',
+    'Column Span': '8',
+    Style: 'account-row-start account-intro',
+    Value: '<p>Before you can save, make sure all required fields are completed in the Contact Information and Private Profile sections below.</p>',
+  },
+  {
+    Name: 'shippingNote',
+    Type: 'plain-text',
+    richText: 'true',
+    Fieldset: 'contactSection',
+    'Column Span': '8',
+    Style: 'account-row-start account-note',
+    Value: '<p>Please provide your preferred mailing address. Your USTA Coaching welcome gifts will be delivered to this address.</p><p>(Note: We can only ship to U.S. addresses at this time)</p>',
+  },
+  {
+    Name: 'requiredNote', Type: 'plain-text', Fieldset: 'contactSection', 'Column Span': '8', Style: 'account-row-start account-required-note', Value: '* Required fields',
   },
   sub('mailingHeading', 'Mailing Address', 'contactSection'),
   addressCheckRow('shippingAddressCheck', 'contactSection', 'Shipping Address Verification'),
@@ -110,8 +147,8 @@ const account = [
     Type: 'email',
     Label: 'Contact Email Address',
     Fieldset: 'contactSection',
-    'Column Span': '6',
-    Style: 'account-row-start',
+    'Column Span': '8',
+    Style: 'account-row-start field-tooltip',
     Autocomplete: 'email',
     'Pattern Error Message': 'Please enter a valid email address',
     ...REQUIRED,
@@ -122,8 +159,10 @@ const account = [
     Type: 'tel',
     Label: 'Mobile Phone Number',
     Fieldset: 'contactSection',
-    'Column Span': '6',
+    'Column Span': '8',
+    Style: 'account-row-start field-tooltip',
     Autocomplete: 'tel',
+    Max: '12', // the source counter (12 / 12, the 10 digits + 2 dashes of the phone mask)
     ...PHONE,
     ...REQUIRED,
     Description: 'Your mobile phone number will not appear on your public profile.',
@@ -135,8 +174,8 @@ const account = [
     Max: '50',
     'Max Error Message': 'Business Names must be 50 characters or less. Please edit and Save.',
     Fieldset: 'contactSection',
-    'Column Span': '12',
-    Style: 'account-row-start',
+    'Column Span': '8',
+    Style: 'account-row-start field-tooltip',
     Autocomplete: 'organization',
     Description: 'Tell us if you work with a business or USTA organization so we can provide you with relevant resources and opportunities.',
   },
@@ -148,21 +187,31 @@ const account = [
     Type: 'tel',
     Label: 'Business Phone Number',
     Fieldset: 'contactSection',
-    'Column Span': '6',
-    Style: 'account-row-start',
+    'Column Span': '8',
+    Style: 'account-row-start field-tooltip',
     Autocomplete: 'work tel',
+    Max: '12', // the source counter (12 / 12, the 10 digits + 2 dashes of the phone mask)
     ...PHONE,
     Description: 'Your business phone number will not appear on your public profile.',
   },
   // Profile Information (Private) — demographics, all required
   {
-    Name: 'privateSection', Type: 'fieldset', Label: 'Profile Information (Private)', Style: 'account-section',
+    Name: 'privateSection', Type: 'fieldset', Label: 'Profile Information (Private)', Style: 'account-section account-section-bottom', Fieldset: 'contactCard',
+  },
+  {
+    Name: 'privateIntro',
+    Type: 'plain-text',
+    richText: 'true',
+    Fieldset: 'privateSection',
+    'Column Span': '12',
+    Style: 'account-row-start account-intro',
+    Value: '<p>The following fields are for USTA use only and will not appear on your public profile page. As the National Governing Body for tennis, our mission is to promote an inclusive, welcoming, and fun environment for the growth of the sport and all its participants. The USTA believes that tennis is for everyone and the more diverse our sport is, the better off we would be. Help us more fully understand the make-up of our sport by answering a few questions.</p><p>We’ll keep your responses confidential and secure and we will never share or sell this information with third-party companies.</p>',
   },
   choice('raceEthnicity', 'Race and Ethnicity', 'Which of the following best describes your racial or ethnic heritage?', RACES, '6', { Style: 'account-choices account-row-start' }),
   choice(
     'genderIdentity',
     'Gender Identity',
-    `Which of the following best describes your Gender Identity? (This is separate from the competition category in which you compete. USTA recreational play in USTA-sanctioned tournaments and/or USTA Leagues requires that a player declare whether they will compete in the female or male competition category and must remain in that category for a minimum of two years. For more information on our Transgender Inclusion Policy <a href="${USTA}/en/home/about-usta/who-we-are/national/transgender-inclusion-policy.html">click here</a>.)`,
+    `Which of the following best describes your Gender Identity?<br><br>(This is separate from the competition category in which you compete. USTA recreational play in USTA-sanctioned tournaments and/or USTA Leagues requires that a player declare whether they will compete in the female or male competition category and must remain in that category for a minimum of two years. For more information on our Transgender Inclusion Policy <a href="${USTA}/en/home/about-usta/who-we-are/national/transgender-inclusion-policy.html">click here</a>.)`,
     GENDERS,
     '6',
   ),

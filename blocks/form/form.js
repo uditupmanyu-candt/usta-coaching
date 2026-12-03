@@ -192,7 +192,8 @@ function decorateCharCounter(input, element) {
   counter.setAttribute('aria-hidden', 'true');
   const update = () => { counter.textContent = `${input.value.length} / ${max}`; };
   update();
-  input.addEventListener('input', update);
+  // after the whole input event: the phone / ZIP masks rewrite the value in their own listener
+  input.addEventListener('input', () => setTimeout(update));
   element.append(counter);
 }
 
@@ -776,6 +777,10 @@ async function setupForm(formDef, { pathname, block, editMode = false } = {}) {
     const ruleEngine = await docRuleEngine.default(def, form);
     await applyUserContext(form, ruleEngine);
     lockFilledFields(form);
+    // Settings: Month / Day / Year boxes, (i) help bubbles, usta.com link rows (account-ui.js)
+    if (form.querySelector('.account-date-split, .field-tooltip, .account-link-row')) {
+      (await import('./account-ui.js')).default(form);
+    }
     // package cards by visitor: Current / Upgrade / Expired / Recommended (Join wizard)
     if (form.querySelector('.wizard-tier')) {
       await (await import('./components/wizard/tiers.js')).default(form);

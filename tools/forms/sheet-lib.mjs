@@ -72,9 +72,23 @@ export const opts = (pairs) => ({
   OptionNames: pairs.map(([, label]) => label).join('\n'),
 });
 
+// The site's forms folder (DA `/forms/`, next to subscribe / gallagher / lead-interests): every sheet is
+// also written there without the `-sample` suffix (e.g. /forms/join-wizard.json). The drafts copies
+// stay as they are (test pages); in the /forms copy the drafts-only Join page link becomes the
+// site-wide `#join` pop-up (scripts/wizard-links.js).
+export const FORMS_OUT = join(ROOT, 'content', 'forms');
+const DRAFT_LINKS = [['/drafts/meet/wizard/join', '#join']];
+const forSite = (rows) => rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [
+  k, typeof v === 'string' ? DRAFT_LINKS.reduce((t, [from, to]) => t.split(from).join(to), v) : v,
+])));
+
 export async function writeSheet(name, rows) {
   await mkdir(OUT, { recursive: true });
   await writeFile(join(OUT, `${name}.json`), `${JSON.stringify(sheet(rows), null, 2)}\n`);
+  await mkdir(FORMS_OUT, { recursive: true });
+  const siteRows = forSite(rows);
+  if (JSON.stringify(siteRows).includes('/drafts/')) throw new Error(`${name}: a /drafts/ link would reach /forms/`);
+  await writeFile(join(FORMS_OUT, `${name.replace(/-sample$/, '')}.json`), `${JSON.stringify(sheet(siteRows), null, 2)}\n`);
 }
 
 export const STATES = [

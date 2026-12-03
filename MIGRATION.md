@@ -9492,3 +9492,46 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
 - 2026-12-03 (user request): the 13 pages were published live (all 200). On `main--` and `complex-forms--coaching-dev…aem.live`
   every page serves the `#join-…` / `#quiz` links with no `href="/"` Select left, and every PDF link (`/assets/docs/…`) opens
   (200). `/` returns a 301 to `/en/home`.
+- 2026-12-03 (user request: forms out of drafts, into `/forms/`; real pages; drafts kept; upload + preview):
+  - **Sheets:** `sheet-lib.mjs` `writeSheet` also writes `content/forms/<name>.json` (no `-sample`). The site copy turns the
+    drafts-only Join link into `#join`, and the generator fails on any `/drafts/` link. The drafts copies are byte-identical.
+  - **Code:** `scripts/membership.js` `SITE_MESSAGES` / `WIZARD_FORMS` → `/forms/…`.
+  - **Pages:** `en/home/account`, `…/edit-profile`, `…/schools-journey`, `…/myschools/add/{team,pe-class,partner}-registration`.
+    Each is the source title + h1 + `Form (account)`, with `Subscribe Form: false`.
+  - **Verified:** locally every page renders its form; the on-demand Join wizard loads `/forms/join-wizard.json` +
+    `/forms/site-messages.json`; a11y + overflow ✓ on the 6 pages; lint 0 errors.
+  - **DA:** 11 sheets → `coaching-dev/forms/` and 6 pages uploaded (all 201, nothing overwritten). Read-backs are identical;
+    all 17 previewed (200); not published.
+  - **Still to do:** the schools-journey marketing content (needs import); the edit pages (Batch 4); push the code.
+- 2026-12-03 (user: Settings vs source screenshots, baseline user; use existing section styles; form width at every viewport):
+  - **Method:** measured the SOURCE layout by rendering the saved `account.html` with the source CSS, with no scripts (the
+    containers render; the Vue fields don't, so field widths come from the source grid maths).
+  - **Width:** the source cards are the site content width (16/343 @375 · 40/688 @768 · 48/928 @1024 · 64/1152 @1280 ·
+    64/1312 @1440 · 256/1408 @1920). Ours was the newsletter band (subscribe.css: 24 / 32px wrapper padding, a fixed 112px
+    from 1280).
+    - `account.css`: `.section.form-container:has(.form.account .account-card)` → site gutters 16/40/48/64, no wrapper
+      padding.
+    - Cards, panels and fields now equal the source at every width (e.g. 1440: USTA number 769, first name 274, state 373,
+      race 571).
+  - **Structure (Settings sheet):**
+    - 3 white cards (fieldset Style `account-card`: radius 32, padding 12/10 · 24/16 · 32/24, 24px apart);
+    - member: 8 + 3/5 columns, date of birth as Month / Day / Year read-only boxes (`account-date-split`), the two help
+      lines;
+    - links: 3 dark rows (`account-link-row`: title 28/32, line, lime 56px button with the external icon, new tab);
+    - contact: intro, address note, "* Required fields", Mailing / Business Address 16/18/24, every field 8 columns,
+      State + Zip 4 + 4 (6 + 6 tablet, `account-half`), (i) tooltips (`field-tooltip`), phone counters 12, no ZIP counter;
+    - private profile: intro paragraph, contact / private panels square where they meet.
+  - **Shared account-form values (source form-text-input):** editable #000, read-only #383838, error / asterisk #ff2e2e,
+    label line 24, help #fff, counter #878787, panel radius 20 + padding 20/16 · 24/32 · 30/48, titles 28/32, a 12-column
+    grid from 768. Edit Profile and the school forms checked: same layout, the source input colours.
+  - **Page title:** existing section styles `center, heading-64` on the 6 account pages. `heading-64` now also sizes a
+    default-content h1 (styles.css; it was landing-template / h2 only) = the source h1 28/40/56/64. Title → first card
+    48/48/56/72 (source).
+  - **New:** `blocks/form/account-ui.js` (date split, tooltip disclosure: Escape / × / outside click, focus back,
+    aria-describedby kept; link rows open in a new tab).
+  - **Fix:** the character counter now updates after the phone / ZIP masks (it showed 10 / 12).
+  - **Verified:** lint 0 errors; breakpoints ✓; a11y + overflow ✓ on the 6 account pages + the Join wizard; typography ✓;
+    check:forms-api Settings ✓ (20 / 23 unchanged).
+  - **Not matched:** the source `select` arrow (a small filled triangle) — ours keeps the site select chevron.
+  - **Local only:** needs DA `forms/account.json` (+ drafts `account-sample`), the 6 account pages (section style), and a
+    code push.

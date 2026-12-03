@@ -13,14 +13,15 @@
 // the source's tier order (`X0.TIER_ORDER`, weights BASELINE 1 … PRO_PLUS 4)
 export const TIERS = ['BASELINE', 'RALLY', 'PRO', 'PRO_PLUS'];
 
-// Where the site-wide pop-ups live (DA sheets). Move with the forms when they leave /drafts.
-export const SITE_MESSAGES = '/drafts/meet/forms/site-messages.json';
+// Where the site-wide pop-ups live (DA sheets in the site's /forms/ folder; drafts copies in
+// /drafts/meet/forms/ are test-only).
+export const SITE_MESSAGES = '/forms/site-messages.json';
 export const WIZARD_FORMS = {
-  join: '/drafts/meet/forms/join-wizard-sample.json',
-  quiz: '/drafts/meet/forms/quiz-sample.json',
-  onboarding: '/drafts/meet/forms/onboarding-sample.json',
+  join: '/forms/join-wizard.json',
+  quiz: '/forms/quiz.json',
+  onboarding: '/forms/onboarding.json',
   // after the schools journey form (its submit row Value `#schoolProviderType`)
-  schoolProviderType: '/drafts/meet/forms/school-provider-type-sample.json',
+  schoolProviderType: '/forms/school-provider-type.json',
 };
 
 // source labels (v-tiers / header attributes) — used only when the sheet has no such row
