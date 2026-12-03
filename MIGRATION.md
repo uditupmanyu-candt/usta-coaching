@@ -9836,3 +9836,68 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
   the R. Local; needs DA `forms/account.json` (+ drafts copy) and a code push.
 - 2026-12-03 (user request): Settings sheets uploaded to DA coaching-dev — `forms/account.json` and `drafts/meet/forms/account-sample.json`
   (both 200, 50 rows each, read-back identical, incl. `<p><em>*</em> Required fields</p>`). Not previewed or published.
+- 2026-12-03: the work moved to branch `complex-formsv2` (created from `develop` after complex-forms was merged; preview
+  `https://complex-formsv2--coaching-dev--usta-digital.aem.page`). Checked: complex-forms is fully contained; develop adds only
+  image-helper changes in 9 other files (`replaceWithOptimizedPicture`), no overlap with the forms work; lint 0 errors,
+  breakpoints ✓; the branch preview serves the latest code.
+  - Settings: cards 64/1312 ×3, DOB boxes, 4 tooltips, source dropdown arrow, red `<em>*</em>`, header Upgrade.
+  - Home `?as=rally`: Select Baseline | Current package | Upgrade | Upgrade; `#join-pro` → wizard (package PRO); Take Quiz →
+    quiz "Question 1 / 4".
+  - Edit Profile `?as=no-membership` → "USTA Coaching Package Required"; sheets from `/forms/`.
+  Git access was off (fetch: "could not read Username"): this was checked against the local branch + its preview host.
+- 2026-12-03 (Batch 4, branch `complex-formsv2`, local): school and profile components, from the source's clientlib-vue
+  (forms-and-gates.md §3.11–3.15). Full authoring contract: `blocks/form/README.md` §19.8.
+  - **Searches** (`blocks/form/components/search/`, sheet column `Search` = school | partner-name | partner-location |
+    facility, plus `No Results Message` / `Change Label` / `Item Lines`): Team / PE school picker (state → byText, fills
+    `schoolRegistry(.id)` + `address.*`), PE partner by name / by location, Edit Profile + Partner facility search (hidden
+    `facilities`, API Type `json`). "Add a new school" (Style `search-add-school`) posts the registry and auto-picks it.
+  - **Google Places** (`places.js`): loaded on first use with `/forms/site-messages.json` `googleMapsApiKey`; the source's key
+    is refused on our hosts (RefererNotAllowedMapError) → USTA question 15. Preview hosts use a sample place (Orlando).
+  - **USTA calls** all go through `blocks/form/usta-api.js`; on local / `*.aem.page` they answer from `samples.js` (schools,
+    partners, facilities, Team 3101 / PE 5201 records); `?usta-api=live` sends the real call. Never sampled on aem.live.
+  - **Edit Profile** (`account-ui.js`, `account.css`): directory switch disabled + forced off unless 18+ / Safe Play approved /
+    a facility; eligibility chips grouped (green met, white missing), side by side with the switch from 1280 (source
+    default--6 pair); RSPA / PTR status pills (Labels column), edit → Pending; the Baseline note under each filled number.
+    Pro numbers are now Column Span 12 (source: input half width, pills beside it from 1280).
+  - **Photo upload** (`components/photo-upload/`, Style `account-photo-upload`): GET / PUT / DELETE `/v1/profile/me/picture`,
+    the source default avatar (copied, 2.4 KB), 116px circle, text buttons, black crop pop-up (canvas crop instead of
+    Cropper.js: no dependency), ≤ 800px JPEG, ≤ 500 KB, `updateProfilePhoto` event. The file row's label is dropped (the
+    section heading names it, as on the source).
+  - **Edit pages** (`api-load.js`, `api.load` row; `{name}` path params from `#?id=`): `/en/home/account/myschools/edit/
+    team-registration` + `pe-class-registration`, sheets `/forms/*-registration-edit.json` (generator `editSheet`). The
+    save sends the loaded record with the edits (source: the whole store), so `address.id` round-trips. Components push
+    their prefill work to `api:loaded` `detail.pending`, so Save's "unchanged" snapshot comes after (Save starts disabled).
+  - **Gotchas:** an element screenshot of a long form repeats the sticky header / Save (artifact only); a hash-only
+    navigation (same path, new `#?id=`) does not reload the page, so the record is not loaded (as on the source); the
+    shared plain-checkbox label rule outranked the switch label (fixed with a more specific selector); the crop box must be
+    placed with a ResizeObserver (the photo has no size before the pop-up's CSS is in).
+  - **Verified:** lint 0 errors; breakpoints ✓; overflow ✓ + a11y ✓ on Edit Profile (Pro Plus, Baseline), both edit pages,
+    Add Team, Settings; `check:forms-api` 22 requests, the same 3 known schema errors.
+  - **Local only:** DA uploads (site-messages, profile, team / pe / partner + the 2 edit sheets and their drafts copies, the
+    2 edit pages) on request; code push by the user.
+- 2026-12-03 (Batch 4 re-check, independent code review + re-test, local): 7 bugs found and fixed.
+  - **Search (search.js):**
+    - page-2 rows got wrong indexes (a click picked the wrong item or threw) → index = position in the list;
+    - infinite scroll could skip a page → in-flight guard, page counted only on success;
+    - a pick did not cancel the pending search (the list reopened under the picked school) → `cancel()` on pick / unpick /
+      short text;
+    - the highlighted option survived a new list (Enter picked an unseen item) → reset on every fresh list;
+    - "Add a new school" before choosing a state left the picked school hidden (the search row needs a state) → the
+      school's state is set.
+  - **Edit Profile:** the forced-off directory switch was `disabled`, so `isPublic` was left out of the save → locked with
+    `aria-disabled` + click prevented; it is saved as `false`.
+  - **Facilities:** removing the last facility sent nothing → `[]` is sent; the chip rules accept `""` and `[]`.
+  - **Smaller fixes:**
+    - `usta-api.js` accepts an empty 200 body;
+    - a damaged image shows the file-type message;
+    - the photo GET doesn't overwrite a newer upload and doesn't run behind the gate;
+    - `pointercancel` handled;
+    - "Certification type: X" spacing;
+    - a re-picked school on an edit page no longer keeps the old school's name (`x.id` fields own `x`);
+    - `api.load` is left out of the form payload;
+    - ids encoded in paths;
+    - a refused Maps key stays refused, a network failure can retry.
+  - **Verified (each scenario re-run in the preview):**
+    - lint 0 errors, breakpoints ✓;
+    - `check:forms-api` unchanged (the 3 known schema errors; both edit PUTs ✓);
+    - a11y ✓ + overflow ✓ on Edit Profile, both edit pages, Partner registration, Settings.

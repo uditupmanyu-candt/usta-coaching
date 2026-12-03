@@ -13,10 +13,16 @@
  *     `| with=<Name>`    add a field from elsewhere in the form (a previous wizard step)
  *   Put the row in a wizard step (Fieldset = the step) for a per-step save; in a group that can be
  *   hidden, it only applies while the group is shown. Rows are never submitted as data.
+ * - `{name}` in a path is read from the page's hash, `#?id=123` (source v-form-container edit
+ *   pages); a request whose `{name}` is missing from the hash is not made.
+ * - a hidden row named `api.load`, Value `GET /path/{id}`: the edit pages' prefill (api-load.js).
+ *   Saves then send the loaded record with the form's values written into it (fields the form
+ *   has but left empty are removed), so the record's own fields (`id`, `address.id`, …) go back.
  * - column `API Name` on a field: the API path when it differs from the Name, or `-` = not sent
  *   (read-only display fields, search boxes, toggles that only drive rules).
  * - column `API Type` on a field (rarely needed):
- *   `integer` | `number` | `boolean` | `digits` | `string` (`string` also sends "" when empty).
+ *   `integer` | `number` | `boolean` | `digits` | `string` (`string` also sends "" when empty) |
+ *   `json` (the value is JSON, e.g. a hidden `facilities` row `[{"id":1}]` set by a search field).
  *
  * Automatic conversions: dotted Names → nested JSON; checkbox group → [{ code, isSelected }] (every
  * option); radio group → its value ("true" / "false" → boolean); single checkbox → boolean; number
@@ -24,6 +30,7 @@
  */
 
 const CONFIG = 'api.request';
+const LOAD = 'api.load';
 
 function setPath(target, path, value) {
   const keys = path.split('.');
@@ -35,7 +42,7 @@ function setPath(target, path, value) {
   node[keys[keys.length - 1]] = value;
 }
 
-function getPath(source, path) {
+export function getPath(source, path) {
   return path.split('.').reduce((node, key) => (node == null ? undefined : node[key]), source);
 }
 
@@ -47,6 +54,8 @@ function convert(value, type) {
     case 'boolean': return value === true || value === 'true';
     case 'digits': return String(value).replace(/\D/g, '');
     case 'string': return String(value);
+    case 'json':
+      try { return JSON.parse(value); } catch { return undefined; }
     default: return value;
   }
 }
@@ -75,7 +84,7 @@ export function collectApiData(scope) {
   wrappers.forEach((wrapper) => {
     if (wrapper.closest('[data-visible="false"]')) return;
     const { name, apiName, apiType } = fieldInfo(wrapper);
-    if (!name || name === CONFIG || apiName === '-') return;
+    if (!name || name === CONFIG || name === LOAD || apiName === '-') return;
     const path = apiName || name;
     let value;
     if (wrapper.matches('.checkbox-group-wrapper')) {
@@ -103,6 +112,63 @@ export function collectApiData(scope) {
   return data;
 }
 
+/** the page's hash parameters: `#?id=123` (or `#id=123`) */
+export function hashParams() {
+  return new URLSearchParams(window.location.hash.replace(/^#\??/, ''));
+}
+
+/**
+ * `{name}` in an API path from the hash parameters.
+ * @param {string} path e.g. `/v1/school/me/team/program/{id}`
+ * @returns {string|null} the path, or null when a parameter is missing
+ */
+export function fillPath(path, params = hashParams()) {
+  let missing = false;
+  const filled = path.replace(/\{([\w.]+)\}/g, (all, name) => {
+    const value = params.get(name);
+    if (!value) missing = true;
+    return encodeURIComponent(value || '');
+  });
+  return missing ? null : filled;
+}
+
+/** the API paths of every field in `scope` (sent or not, visible or not) */
+function fieldPaths(scope) {
+  return [...scope.querySelectorAll('.field-wrapper')]
+    .filter((w) => !w.matches('.panel-wrapper:not(.radio-group-wrapper):not(.checkbox-group-wrapper)'))
+    .map(fieldInfo)
+    .filter(({ name, apiName }) => name && name !== CONFIG && name !== LOAD && apiName !== '-')
+    .map(({ name, apiName }) => apiName || name);
+}
+
+function deletePath(target, path) {
+  const keys = path.split('.');
+  const parent = keys.length === 1 ? target : getPath(target, keys.slice(0, -1).join('.'));
+  if (parent && typeof parent === 'object') delete parent[keys[keys.length - 1]];
+}
+
+function merge(target, source) {
+  Object.entries(source).forEach(([key, value]) => {
+    if (value && typeof value === 'object' && !Array.isArray(value)
+      && target[key] && typeof target[key] === 'object' && !Array.isArray(target[key])) {
+      merge(target[key], value);
+    } else {
+      target[key] = value;
+    }
+  });
+  return target;
+}
+
+/** the loaded record (api-load.js) with the form's values written into it */
+function withLoaded(form, scope, data) {
+  if (!form.apiLoaded) return data;
+  const base = structuredClone(form.apiLoaded);
+  // a field `x.id` (the picked school) owns the whole `x` object: a new pick must not keep the
+  // old school's name next to the new id
+  fieldPaths(scope).forEach((path) => deletePath(base, path.endsWith('.id') ? path.slice(0, -3) : path));
+  return merge(base, data);
+}
+
 function parseConfig(value) {
   const [head, ...options] = value.split('|').map((part) => part.trim());
   const [method, path] = head.split(/\s+/);
@@ -124,7 +190,9 @@ export function buildApiRequests(scope, form = scope.closest('form') || scope) {
   const rows = scope.matches('form') ? all.filter((r) => !r.closest('.wizard-step')) : all;
   return rows.filter((row) => !row.closest('[data-visible="false"]')).map((row) => {
     const cfg = parseConfig(row.value);
-    const data = collectApiData(scope);
+    const path = fillPath(cfg.path);
+    if (!path) return null;
+    const data = withLoaded(form, scope, collectApiData(scope));
     let body = data;
     if (cfg.body === 'question') {
       // the question = the step's first visible group, plus every other group with the same code
@@ -151,6 +219,6 @@ export function buildApiRequests(scope, form = scope.closest('form') || scope) {
         if (v !== undefined) setPath(body, name, v);
       });
     }
-    return { method: cfg.method, path: cfg.path, body };
-  });
+    return { method: cfg.method, path, body };
+  }).filter(Boolean);
 }
