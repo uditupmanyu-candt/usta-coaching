@@ -7932,7 +7932,7 @@ The code has no CSS or JS options.
 
 **Combinations in use:** `form` is the only class combination in content: LIVE 7 / 7. The `form application` combination exists only at runtime inside tabs. Other copies: DR /drafts/shivani/{subscribe-form, flag-form, coaching-document, gallagher-disclaimer-form} (dev scratch) and SS /drafts/section-samples/section-split (gallagher-disclaimer.json).
 
-**Behaviour / JS notes:** The sheet is fetched at runtime (`fetchForm`) and transformed to an AF definition. Validation shows inline errors, a `role="alert"` summary, and focus on the first invalid field. Submission POSTs to the Adobe Forms submit service (`prepareRequest()` in submit.js). Files go multipart (10 MB, Accept-checked). reCAPTCHA v3 runs from a `captcha` row (site key in Value). The Gallagher submit is disabled until the opt-in box is ticked, and a signed-out visitor is sent to USTA sign-in first. Form-component accordion items are single-open (the source is multi-open, a known follow-up in log 2026-09-30). The form sheets are **not in the repo or in content/**. They live only in DA /forms, so the library cannot render a form without access to the DA sheet.
+**Behaviour / JS notes:** The sheet is fetched at runtime (`fetchForm`) and transformed to an AF definition. Validation shows inline errors, a `role="alert"` summary, and focus on the first invalid field. Submission POSTs to the Adobe Forms submit service (`prepareRequest()` in submit.js). Files go multipart (10 MB, Accept-checked). reCAPTCHA v3 runs from a `captcha` row (site key in Value). The Gallagher submit is disabled until the opt-in box is ticked, and a signed-out visitor is sent to USTA sign-in first. Form-component accordion items open independently, like the source (fixed 2026-12-03; was single-open). The form sheets are **not in the repo or in content/**. They live only in DA /forms, so the library cannot render a form without access to the DA sheet.
 
 **Library notes / gaps:**
 1. **blocks/form/metadata.json is stale.** Its `contentPattern` describes the old self-describing row model ("first cell is the field type (text | email | zip | checkbox-group | legal | submit)…"), not the sheet link. Rewrite it from README.md.
@@ -8797,3 +8797,70 @@ home, about/faqs, learning-pathway, membership-benefits, education-center-locati
 - Content: coach-mentorship re-imported into LOCAL content/ (fresh import = DA word-for-word, same blocks, only
   `multiple` added) + 8 images localized. **Not uploaded to DA** — DA still has `accordion closed`.
 Verified: local coach-mentorship 3/3 open (source 3/3); single-open pages unchanged (1/3) · lint 0 errors · a11y ✓.
+
+### 2026-12-02 — validation of 16 non-news pages on `develop` vs source (375 / 768 / 1440), report only
+Tool: `migration-work/validate-news/pagecompare.mjs` + `pageanalyze.mjs` (any template: source content = `.root >
+.cmp-container > .aem-Grid` children minus the header/modals/footer XFs; ours = `main`; text-unit LCS, styles, positions,
+media, links, footer links; plus an "all panels expanded" content pass — our <details> are cloned first so the
+single-open listener does not close them). Develop runs the OLD code (today's local fixes are unpushed).
+Content: text matches on every page (FAQ order diff = extraction artifact; words identical). The source's in-body
+"GET ON THE LIST" form = our footer form (fields identical: email, zip, 6 coach types).
+Findings (not fixed — user asked for a report):
+- SITE-WIDE: landing-page rule `.accordion-item + .accordion-item .accordion-item-label { margin-top: 10px }`
+  (templates/landing-page/landing-page.css:325) is right only for coach-mentorship; FAQs, membership-benefits,
+  learning-pathway, education-center-locations closed rows are 106px vs source 96px.
+- SITE-WIDE: footer form (PR #41, intentional) — no rounded outlined panel, button "Subscribe" (source "Subscribe to
+  updates", disabled until valid), block ~90px (phone) / ~125px (desktop) shorter than source.
+- Results pages (4): hero heading 28px (source 32) @375 and 32px (source 28) @768; hero panel ~60px shorter @1440;
+  hero copy 12px further left / 24px wider; "Courses for you" intro Regular (source Semibold); guardian-coach
+  "Baseline package" white + links to "/" (source lime, `#baseline`); offer-card h3s Semibold 400 (source 700 = faux
+  bold); mobile-only source copy ("Parent Workshops & Events") not reproduced (decision 2026-10-07).
+- workshops: intro paragraph 24px full width (source 32px, centred ~1080px block); content starts ~19px higher.
+- education-center-locations: accordion 24px (1440) / 16px (375) wider each side than source; header logo 143×84 @375
+  (source 60×35); content starts ~19px higher.
+- courses, lead-interests: content starts ~19–24px higher than source.
+- coachtennis: pricing-card feature lists tighter than source (cards ~25px shorter); "Start your coaching journey"
+  not uppercase (source uppercase).
+- membership-benefits: "CHOOSE YOUR COACHING PACKAGE" full width left @768 (source centred ~450px); GET HELP / Start
+  the Quiz left-aligned on phones (source centred).
+- news listing: "See More" left-aligned (source centred); one card image without alt (Serving Gratitude).
+  search-results: 3 images with empty alt; layout matches (screenshot @768).
+- about: board-member title "Buy.com, Bluefly.com" are links on the source, plain text here.
+- unsubscribe: 140px (1440) / 36px (375) more space before the footer than source.
+- maintenance-page: top logo full container width (1336px @1440) — source 405px centred.
+- Accepted/known: Join / Select / Start the Quiz → membership-benefits (source JS modals, Phase 2); PDF links → migrated
+  copies; pin icons alt "" (source placeholder "Description of image").
+
+### 2026-12-03 — [accordion-closed] sample 8px wider than source (4px further left) @1024/768/375 — sample content fix
+Report: first item of /drafts/block-samples/accordion-closed at 48/928 (1024), 40/688 (768), 16/343 (375) vs source
+coach-mentorship FAQ 52/920, 44/680, 20/335. Cause: the sample in DA predates the `inset-N` section style — its FAQ
+heading section had `center, narrow-10` and the accordion section `center`; the real page (and today's importers) use
+`center, narrow-10, inset-4` / `center, inset-4` (source `container--padding--12px-4px`). No code issue: the live
+coach-mentorship page already matched the source at every width (68/1304 @1440, 52/920, 44/680, 20/335).
+Fix (LOCAL content only): `content/drafts/block-samples/accordion-closed.plain.html` = the DA page with the two styles
+updated. Verified vs source @1440/1024/768/375: first item AND FAQ heading identical (68/1304 · 52/920 · 44/680 ·
+20/335; heading 179/1083 · 131/763 · 103/563 · 49/277). A fresh run of import-sample-landing-blocks (scratch) gives the
+same page (text + blocks + styles) → re-import safe. a11y ✓. DA still has the old styles (upload on request).
+- Uploaded to DA (coaching-dev /drafts/block-samples/accordion-closed) + previewed (on user request; NOT published).
+  Preview re-measured = source at 1440/1024/768/375 (first item 68/1304 · 52/920 · 44/680 · 20/335).
+
+### 2026-12-03 — accordion survey: which accordions on the source open several items at once (user request)
+`migration-work/validate-news/accsurvey.mjs` on all 93 EN source pages (31 + 62 news articles) @1440: every AEM
+`.cmp-accordion` (its `data-cmp-single-expansion` setting + click test: close all, open items 1 and 2, count open),
+the Vue certification panels and course cards. Result (source → ours on develop):
+| Source widget | Pages | Source | Ours |
+|---|---|---|---|
+| AEM accordion WITH single-expansion | home, about/faqs, membership-benefits, learning-pathway (FAQ), workshops/education-center-locations | one at a time | one at a time ✅ |
+| AEM accordion WITHOUT single-expansion | coach-mentorship (9 FAQ) | several | `multiple` option (code in PR aem-20261202-1434; DA content still `accordion (closed)`) |
+| same, in the Gallagher form | membership-benefits/gallagher-disclaimer-pro (3), -pro-plus (4) | several | **one at a time ❌** (Form block's accordion component is single-open — known follow-up, log 2026-09-30) |
+| same, 1 item | gallagher-disclaimer-baseline, -rally | n/a | n/a |
+| Vue certification panels | learning-pathway (2), results pages (1 each) | independent | independent ✅ |
+| Vue course cards | courses (14), learning-pathway (20), guardian-coach, school-coach (5) | several | several ✅ |
+No accordions on any of the 62 news articles. The data attribute always matched the click test.
+
+### 2026-12-03 — form accordion component: items open independently (Gallagher disclaimers, user decision)
+`blocks/form/components/accordion/accordion.js`: the click no longer closes the other items (source Gallagher
+accordion has no `data-cmp-single-expansion` → several open). Only the 5 gallagher-disclaimer form sheets use the
+component (checked every /forms sheet in DA). Verified locally (develop content): pro 3 items → open 1+2 = 2 open,
+pro-plus 4 → 2 open, re-click closes (aria-expanded false + content hidden), baseline (1 item) unchanged.
+lint 0 errors · a11y ✓ (gallagher-disclaimer-pro). Code only — no content change needed. Not pushed.
