@@ -440,9 +440,13 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   outline-offset: 4px;
 }
 
-/* portrait image — resting 385, shrinks to 240 on open. object-fit cover keeps
-   the crop steady while the box animates. */
+/* portrait image — the box is 385 tall at rest and shrinks to 240 on open. Like the
+   source (a background image: `background-size: auto 385px`, centred), the photo is
+   drawn at a FIXED HEIGHT and centred both ways — 385px at rest, zooming out to 320px
+   (340px from 1280) on open — so the person shrinks smoothly with the box instead of
+   being cropped from the bottom. Both heights animate over the same 0.3s. */
 .cards.profile .cards-profile-image {
+  position: relative;
   line-height: 0;
   height: 385px;
   overflow: hidden;
@@ -450,12 +454,17 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   transition: height 0.3s ease-in-out;
 }
 
+/* absolutely centred, so the photo's own width never widens the card or its column */
 .cards.profile .cards-profile-image img {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
   display: block;
-  object-fit: cover;
-  object-position: 50% 0%;
+  width: auto;
+  max-width: none;
+  height: 385px;
+  transform: translate(-50%, -50%);
+  transition: height 0.3s ease-in-out;
 }
 
 /* the content panel — resting: black with a 1px white border; fills the
@@ -577,6 +586,12 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   height: var(--profile-open-image, 240px);
 }
 
+/* the photo zooms out with the box (source --hover: background-size auto 320px) */
+.cards.profile .cards-profile-card:hover .cards-profile-image img,
+.cards.profile .cards-profile-card.is-open .cards-profile-image img {
+  height: 320px;
+}
+
 .cards.profile .cards-profile-card:hover .cards-profile-body,
 .cards.profile .cards-profile-card.is-open .cards-profile-body {
   border-color: transparent;
@@ -634,6 +649,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 /* respect reduced-motion: keep the state change, drop the timed animation */
 @media (prefers-reduced-motion: reduce) {
   .cards.profile .cards-profile-image,
+  .cards.profile .cards-profile-image img,
   .cards.profile .cards-profile-body,
   .cards.profile .cards-profile-name,
   .cards.profile .cards-profile-role {
@@ -670,6 +686,10 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 
 @media (width >= 1280px) {
   .cards-container:has(.cards.profile) { padding-inline: 64px; }
+
+  /* source: the open photo is drawn 340px tall from 1280 */
+  .cards.profile .cards-profile-card:hover .cards-profile-image img,
+  .cards.profile .cards-profile-card.is-open .cards-profile-image img { height: 340px; }
 }
 
 /* ------------------------------------------------------------- comparison --

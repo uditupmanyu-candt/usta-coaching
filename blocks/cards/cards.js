@@ -402,8 +402,10 @@ function decorateProfile(block) {
     ul.append(li);
   });
 
+  // the photo is drawn 385px tall at its own 2:1 ratio (~770px wide, see cards.css), so
+  // load a rendition wide enough for that (the source serves its 1170px original)
   ul.querySelectorAll('picture > img').forEach((img) => {
-    img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]));
+    img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '1200' }]));
   });
 
   block.replaceChildren(ul);
