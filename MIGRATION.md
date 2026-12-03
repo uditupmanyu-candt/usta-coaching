@@ -8864,3 +8864,58 @@ accordion has no `data-cmp-single-expansion` → several open). Only the 5 galla
 component (checked every /forms sheet in DA). Verified locally (develop content): pro 3 items → open 1+2 = 2 open,
 pro-plus 4 → 2 open, re-click closes (aria-expanded false + content hidden), baseline (1 item) unchanged.
 lint 0 errors · a11y ✓ (gallagher-disclaimer-pro). Code only — no content change needed. Not pushed.
+
+### 2026-12-03 — accordion-closed sample now `accordion (closed, multiple)` (user report: PR preview still single-open)
+The PR code had the `multiple` option but the sample's DA content was `accordion (closed)`. The source coach-mentorship
+FAQ is multi-open, so the sample now carries `multiple`. `import-sample-landing-blocks.js`: intro explains `multiple`;
+bundle rebuilt (it still bundled the pre-`multiple` landing importer) → emits `accordion closed multiple` + the
+`inset-4` styles. Re-imported into local content/, uploaded to DA + previewed (on user request; NOT published).
+Verified on https://aem-20261202-1434--coaching-dev--usta-digital.aem.page/drafts/block-samples/accordion-closed:
+open 3 in turn → 3 open; first item 52/920 · 44/680 · 20/335 (= source). main--… still single-open until the PR merges.
+a11y ✓.
+
+### 2026-12-03 — status: pages that need `accordion (…, multiple)` (read-only check)
+Scanned all 300 DA pages of coaching-dev for accordion blocks + the coach-mentorship FAQ copy. Source multi-open:
+EN + ES coach-mentorship (9 items, no data-cmp-single-expansion), EN + ES gallagher-disclaimer-pro/-pro-plus.
+| coaching-dev page | DA | preview | live |
+|---|---|---|---|
+| /en/home/coach-mentorship | `accordion closed` ❌ | old (30 Nov) | old (30 Nov) |
+| /es/home/coach-mentorship | `accordion closed` ❌ | never previewed (404) | never published |
+| /drafts/block-samples/accordion-closed | `closed multiple` ✅ | ✅ 3 Dec | old (29 Nov) |
+| /drafts/meet/coach-mentorship (+ /drafts/meet/backup/…) | `accordion closed` ❌ | old (23 Nov) | old (23 Nov) |
+| /drafts/sudhir/accordion-page (personal draft, FAQ copy) | `accordion closed` ❌ | 2 Dec | not published |
+| /drafts/meet/membership-benefits/gallagher-disclaimer-pro, -pro-plus (plain accordion version) | `accordion closed` ❌ | old | old |
+Gallagher live pages (/en/home/membership-benefits/gallagher-disclaimer-*) use the Form block → fixed in code
+(blocks/form/components/accordion, local, not pushed); no content change. Code: `multiple` is on PR branch
+aem-20261202-1434 only (main/develop single-open until merge). coaching-com (PROD): no access (status API 403,
+DA 403) — could not check.
+- **2026-12-03 (later) — updated + previewed + PUBLISHED (user request: "all EN pages with this variant", publish live):**
+  /en/home/coach-mentorship, /drafts/meet/coach-mentorship, /drafts/sudhir/accordion-page,
+  /drafts/meet/membership-benefits/gallagher-disclaimer-pro, -pro-plus → `accordion (closed, multiple)` (DA version with
+  only that block name changed; text + images verified identical; local copies in content/); accordion-closed sample
+  published. Preview + live serve `accordion closed multiple` on all 6. Behaviour: PR preview 3/3 open; main/develop
+  live still 1 open until PR aem-20261202-1434 merges (option ignored by the old code). Not changed: /es/home/coach-
+  mentorship (EN only requested), /drafts/meet/backup/coach-mentorship (backup), coaching-com (no access).
+
+### 2026-12-03 — PR branch preview served main's copies of 6 files (hover regressions on /en/home/news)
+User report: on aem-20261202-1434--coaching-dev--usta-digital.aem.live/en/home/news link/image hovers and the lime
+buttons' white hover were missing (develop fine). Not a git overwrite: the branch = develop (cde9e6b) + our commits.
+Cause: Edge Delivery seeded the new branch's code bus from MAIN and only synced the files our commits changed, so 6
+files that differ between main and develop stayed at main's version: blocks/featured-article/featured-article.{js,css},
+blocks/article-list/article-list.{js,css}, scripts/scripts.js, themes/news-listing/news-listing.css (the
+"Button Hover issue fixed on news-listing" fix, 0230d44). Served-vs-git scan of all 141 code files found them.
+Full code re-sync via admin API → 403 (needs repo admin). Fix (user decision): touch commits (trailing newline) +
+exact reverts, pushed to the branch (793f978 / 8d99428, 9e210a6 / f5b6954); tree identical to f935def.
+Verified: 141/141 served code files = git; hover states (links, images, Read More / Go / Read Article / See More)
+identical to develop. Lesson: after creating a branch from develop, compare served files with git before testing.
+
+### 2026-12-03 — breadcrumb: one line, scrolls sideways like the source (user correction)
+Correction of the 2026-12-01 change (wrap onto a second line): the source `nav.cmp-breadcrumb` is `overflow-x: auto`
++ `white-space: nowrap` — a long title stays on one line and the breadcrumb scrolls inside its own box (my earlier
+"clipped at the screen edge" reading was wrong). `blocks/breadcrumb/breadcrumb.css`: nav `overflow-x: auto`, ol
+`nowrap`, no ellipsis. Verified vs source @375/768/1440 (wecoach, women-mentors): nav box, scrollWidth (725 / 611
+@375) and one line identical; page never scrolls sideways. lint 0 errors · breakpoint ✓ · overflow ✓ · a11y ✓ ·
+editor-safe ✓. Local, not pushed.
+Bold check re-done on request ("no bold on the original"): Chrome, women-mentors questions — original ink(700)/
+ink(400) = 1.51 (synthesized bold of Graphik Regular, face declared weight-normal), develop 1.00, PR 1.51 (close-up
+screenshot out/bold-compare.png). Fix kept; asked the user which page/browser they checked.

@@ -3,10 +3,10 @@
    white (lime on hover, no underline), current item lime; separator " > " white,
    nowrap. Content sits on the shared grid: 16 / 40 / 48 / 64 from the edge
    (8/28/36/52 container gutter + the component's 12px padding, 8px on mobile),
-   1536-capped. Source quirk NOT reproduced: its nowrap row runs past the phone
-   viewport with long titles (cut off at the screen edge) — here a long current
-   title wraps onto the next line instead, so it is never cut (user decision
-   2026-12-01: no ellipsis). */
+   1536-capped. A title longer than the row stays on ONE line and the breadcrumb
+   scrolls sideways inside its own box, exactly as the source (`nav.cmp-breadcrumb`
+   overflow-x: auto, white-space: nowrap) — no ellipsis, no wrapping, and the page
+   itself never scrolls sideways (user report 2026-12-03). */
 
 /* 24px above = the source's in-flow header placeholder (a 24px-tall
    experience-fragment row above the breadcrumb); 12px below = its gap to the
@@ -26,9 +26,11 @@ main > .section.breadcrumb-container > div {
   padding: 12px 0;
 }
 
-/* source nav is a 20px line box around the 17px-tall items */
+/* source nav is a 20px line box around the 17px-tall items; it scrolls sideways
+   when the title is longer than the row (source overflow-x: auto) */
 .breadcrumb nav {
   min-height: 20px;
+  overflow-x: auto;
 }
 
 .breadcrumb ol {
@@ -40,16 +42,13 @@ main > .section.breadcrumb-container > div {
   font-weight: 400;
   line-height: normal;
   letter-spacing: normal;
+  white-space: nowrap;
 }
 
-/* inline items: a title that does not fit wraps as running text after "News Home  >" */
+/* inline items on one line ("News Home  >  title") */
 .breadcrumb li {
   display: inline;
   color: #fff;
-}
-
-.breadcrumb li:not(:last-child) {
-  white-space: nowrap;
 }
 
 /* source: the home link ends in a space, then the item's "  >  " ::after */
