@@ -1,5 +1,4 @@
-import { createOptimizedPicture } from '../../scripts/aem.js';
-import { unwrapCellParagraph } from '../../scripts/scripts.js';
+import { replaceWithOptimizedPicture, unwrapCellParagraph } from '../../scripts/scripts.js';
 
 /**
  * columns — a two-column layout. Several variants share this block:
@@ -36,7 +35,7 @@ function decorateMedia(block) {
   });
 
   block.querySelectorAll('.columns-media-media img').forEach((img) => {
-    img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '900' }]));
+    replaceWithOptimizedPicture(img, '900');
   });
 
   // a light card whose lead line is a paragraph (no real heading — the quiz card): the
@@ -78,7 +77,7 @@ function decorateQuote(block) {
     photoCell.classList.add('columns-quote-photo');
     const img = photoCell.querySelector('img');
     if (img) {
-      img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]));
+      replaceWithOptimizedPicture(img, '750');
     }
   }
 
@@ -150,7 +149,7 @@ function decorateFeature(block) {
   });
 
   block.querySelectorAll('.columns-feature-media img').forEach((img) => {
-    img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '900' }]));
+    replaceWithOptimizedPicture(img, '900');
   });
 
   // `media-N`: the image grid span from 1024 (columns.css --media-span; default 6)
@@ -319,7 +318,7 @@ function decorateProfile(block) {
     photoCell.classList.add('columns-profile-photo');
     const img = photoCell.querySelector('img');
     if (img) {
-      img.closest('picture')?.replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]));
+      replaceWithOptimizedPicture(img, '750');
     }
   }
 
@@ -429,7 +428,7 @@ function decorateArticle(block) {
       cell.classList.add('columns-article-media');
       // one or more photos (stacked in the photo column)
       cell.querySelectorAll('img').forEach((img) => {
-        img.closest('picture')?.replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]));
+        replaceWithOptimizedPicture(img, '750');
       });
     } else {
       cell.classList.add('columns-article-content');
@@ -507,7 +506,7 @@ function decorateList(block) {
   if (thumbCell) {
     thumbCell.classList.add('columns-list-thumb');
     const img = thumbCell.querySelector('img');
-    if (img) img.closest('picture')?.replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]));
+    if (img) replaceWithOptimizedPicture(img, '750');
   }
 
   if (!content) return;
@@ -788,7 +787,7 @@ function decorateGrid(block) {
   [...block.firstElementChild.children].forEach((cell) => {
     cell.classList.add('columns-grid-item');
     cell.querySelectorAll('img').forEach((img) => {
-      img.closest('picture')?.replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]));
+      replaceWithOptimizedPicture(img, '750');
     });
     // an empty cell keeps an empty column's width once the row splits
     if (!cell.textContent.trim() && !cell.querySelector('picture, img')) {

@@ -1,4 +1,4 @@
-import { createOptimizedPicture } from '../../scripts/aem.js';
+import { replaceWithOptimizedPicture } from '../../scripts/scripts.js';
 
 /**
  * cards — a row of repeating cards. Variants share this block:
@@ -31,7 +31,7 @@ function decorateLogos(block) {
   });
 
   ul.querySelectorAll('picture > img').forEach((img) => {
-    img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '256' }]));
+    replaceWithOptimizedPicture(img, '256');
   });
 
   block.replaceChildren(ul);
@@ -57,7 +57,7 @@ function decorateMedia(block) {
   });
 
   ul.querySelectorAll('picture > img').forEach((img) => {
-    img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]));
+    replaceWithOptimizedPicture(img, '750');
   });
 
   block.replaceChildren(ul);
@@ -216,7 +216,7 @@ function decoratePackages(block) {
     ul.append(li);
   });
   ul.querySelectorAll('.cards-packages-icon picture > img').forEach((img) => {
-    img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '80' }]));
+    replaceWithOptimizedPicture(img, '80');
   });
   block.replaceChildren(ul);
 }
@@ -273,7 +273,7 @@ function decorateCourse(block) {
   });
 
   ul.querySelectorAll('picture > img').forEach((img) => {
-    img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]));
+    replaceWithOptimizedPicture(img, '750');
   });
 
   block.replaceChildren(ul);
@@ -379,7 +379,7 @@ function decorateProfile(block) {
   });
 
   ul.querySelectorAll('picture > img').forEach((img) => {
-    img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]));
+    replaceWithOptimizedPicture(img, '750');
   });
 
   block.replaceChildren(ul);
@@ -559,7 +559,7 @@ function decorateComparison(block) {
   block.querySelectorAll('picture > img').forEach((img) => {
     // SVG logos/flame stay as-is; only raster images get optimized <picture>.
     if (/\.svg(\?|$)/i.test(img.src)) return;
-    img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '400' }]));
+    replaceWithOptimizedPicture(img, '400');
   });
 }
 
@@ -628,7 +628,7 @@ function decorateNews(block) {
   });
 
   ul.querySelectorAll('picture > img').forEach((img) => {
-    img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]));
+    replaceWithOptimizedPicture(img, '750');
   });
 
   block.replaceChildren(ul);
@@ -691,7 +691,7 @@ function decorateDefault(block) {
     });
     ul.append(li);
   });
-  ul.querySelectorAll('picture > img').forEach((img) => img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }])));
+  ul.querySelectorAll('picture > img').forEach((img) => replaceWithOptimizedPicture(img, '750'));
   block.replaceChildren(ul);
 }
 
@@ -733,7 +733,7 @@ function decorateIcons(block) {
     ul.append(li);
   });
   ul.querySelectorAll('.cards-icons-photo picture > img').forEach((img) => {
-    img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]));
+    replaceWithOptimizedPicture(img, '750');
   });
   block.replaceChildren(ul);
 }

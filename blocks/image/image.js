@@ -72,5 +72,7 @@ export default function decorate(block) {
     if (mobile.getAttribute('height')) img.setAttribute('height', mobile.getAttribute('height'));
   }
   picture.querySelector('img').setAttribute('alt', alt);
+  const title = desktop.title || mobile?.title;
+  if (title) picture.querySelector('img').title = title;
   block.replaceChildren(picture);
 }
