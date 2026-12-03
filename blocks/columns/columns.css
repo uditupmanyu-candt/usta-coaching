@@ -675,6 +675,8 @@ main > .section.bordered .columns-wrapper:has(> .columns.feature:not(.unframed))
   color: #fff;
 }
 
+main > .section.bordered .columns.feature .columns-feature-card :is(h1, h2, h3) { margin-bottom: 50px; }
+
 /* body copy — source: Graphik Regular 18px/24px, white, letter-spacing normal; the
    paragraphs of one text component are a blank line (24px) apart */
 .columns.feature .columns-feature-card p {
