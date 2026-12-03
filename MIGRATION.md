@@ -9547,3 +9547,5 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
   source form-dropdown-input arrow (no native arrow, a small white filled triangle 16px from the right, padding 16 42 16 20;
   every account form); "* Required fields" is `<p><em>*</em> Required fields</p>` (red `em`): `::first-letter` also coloured
   the R. Local; needs DA `forms/account.json` (+ drafts copy) and a code push.
+- 2026-12-03 (user request): Settings sheets uploaded to DA coaching-dev — `forms/account.json` and `drafts/meet/forms/account-sample.json`
+  (both 200, 50 rows each, read-back identical, incl. `<p><em>*</em> Required fields</p>`). Not previewed or published.
