@@ -178,6 +178,37 @@ function decorateActionButtons(list) {
 }
 
 /**
+ * The membership button (the first action, "Join") by visitor — the source's header
+ * VSignUpButton / VUpgradeButton / VRenewButton (wizard-and-packages.md §1.1):
+ * - signed out: the authored link (the USTA sign-in) — unchanged
+ * - signed in without a membership, INACTIVE or CANCELED: "Join" → the Join wizard (#join)
+ * - active member below Pro Plus: "Upgrade" → the wizard; LAPSED: "Renew" → the wizard
+ * - Pro Plus or SUSPENDED: no button
+ * Labels: the site-messages sheet (scripts/membership.js); JavaScript only, same button styles.
+ * @param {Element[]} lists the action lists (bar and flyout)
+ */
+async function decorateMembershipButton(lists) {
+  const [{ getUserContext }, membership] = await Promise.all([
+    import('../../scripts/user-context.js'),
+    import('../../scripts/membership.js'),
+  ]);
+  const { values } = await getUserContext();
+  if (!values.userIsSignedIn) return;
+  const action = membership.headerAction(values);
+  const labels = action === 'join' ? {} : await membership.getSiteMessages();
+  lists.forEach((list) => {
+    const link = list?.querySelector(':scope > li > a.nav-button-primary');
+    if (!link) return;
+    if (!action) {
+      link.closest('li').remove();
+      return;
+    }
+    link.href = '#join';
+    if (action !== 'join') link.textContent = membership.siteLabel(labels, `${action}Label`);
+  });
+}
+
+/**
  * loads and decorates the header.
  * @param {Element} block The header block element
  */
@@ -255,6 +286,7 @@ export default async function decorate(block) {
   decorateLanguageSwitcher(flyout);
   decorateExternalLinks(nav);
   decorateExternalLinks(flyout);
+  decorateMembershipButton([actions.querySelector('ul'), flyoutActions.querySelector('ul')]);
 
   // --- Assemble bar: [hamburger + leftNav] [brand] [rightNav + actions] ---
   const barLeft = document.createElement('div');

@@ -77,7 +77,10 @@ function transformFlatToHierarchy(item) {
 function handleMultiValues(item, key) {
   let values;
   if (item && item[key] && typeof item[key] === 'string') {
-    values = item[key]?.split(',').map((value) => value.trim());
+    // One option per line when the cell has line breaks (labels may then contain commas,
+    // e.g. "Red, Orange, and Green Ball players"); otherwise comma-separated as before.
+    const separator = item[key].includes('\n') ? '\n' : ',';
+    values = item[key].split(separator).map((value) => value.trim()).filter((value) => value !== '');
     item[key] = values;
   }
 }
@@ -100,6 +103,12 @@ function handleFranklinSpecialCases(item) {
   });
   // Franklin Mandatory uses x for true.
   item.required = (item.required === 'x' || item.required === true);
+
+  // Project: `richText: true` also renders the field's LABEL as (sanitized) HTML — e.g. a terms
+  // checkbox whose label links to the terms. Plain-text rows render no label (unchanged).
+  if (item.richText && convertStringToBoolean(String(item.richText)) && item.label?.value) {
+    item.label.richText = true;
+  }
 
   if (item.Max || item.Min || item?.constraintMessages?.max || item?.constraintMessages?.min) {
     if (item.fieldType === 'number-input' || item.fieldType === 'date' || item.fieldType === 'range') {
@@ -261,7 +270,8 @@ export default class DocBasedFormToAF {
 
         if (field?.fieldType === 'submit') {
           const submitValue = field.value;
-          if (submitValue.startsWith('https')) {
+          // a page to go to, or `#<wizard>`: open that pop-up next (scripts/wizard-links.js)
+          if (submitValue.startsWith('https') || /^#[\w-]+$/.test(submitValue)) {
             formDef.redirectUrl = submitValue;
           } else if (submitValue) {
             formDef.thankYouMsg = submitValue;
@@ -271,6 +281,8 @@ export default class DocBasedFormToAF {
             formDef.errorMsg = field.description;
             delete field.description;
           }
+          // submit row `Error Map` = server errorCode → message (source `error-map`)
+          if (field['Error Map']) formDef.errorMap = field['Error Map'];
         }
 
         if (this.containerNamesSet.has(field.name)) {

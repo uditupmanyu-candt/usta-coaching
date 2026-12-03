@@ -446,6 +446,8 @@ async function loadEager(doc) {
  * @param {Element} doc The container element
  */
 async function loadLazy(doc) {
+  // #join / #join-<package> / #quiz / #onboarding links open the wizard pop-ups, on any page
+  import('./wizard-links.js').then(({ default: initWizardLinks }) => initWizardLinks());
   loadHeader(doc.querySelector('body > header'));
 
   const main = doc.querySelector('main');

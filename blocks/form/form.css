@@ -605,6 +605,23 @@ main .form .form-message.error-message {
 
 /* Group-level error (util.js updatePanelError): only shown by form themes
    that want Formstack-style one-pill-per-group (application.css). */
+
+/* hidden rows (user context, fixed values such as a source code) take no space in the grid */
+main .form form .field-wrapper:has(> input[type="hidden"]) {
+    display: none;
+}
+
+/* "preview as" note (local / *.aem.page only — form.js applyUserContext) */
+main .form form .form-preview-as {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px dashed currentcolor;
+    border-radius: 8px;
+    font-size: 14px;
+    color: inherit; /* base form paragraphs are grey (#666) — too faint on dark themes */
+}
+
 main .form .panel-error {
     display: none;
 }

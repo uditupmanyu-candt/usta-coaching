@@ -6,6 +6,8 @@ import { unwrapCellParagraph } from '../../scripts/scripts.js';
  * DEFAULT variant (audience-pathway "Discover your path"): each authored row is a
  * label cell + a body cell, rendered as a native <details>/<summary>. Exclusive
  * (single-open) — opening one closes the others; the first item is open by default.
+ * Options: `closed` — no item open at load; `multiple` — items open independently
+ * (the source's accordions without `data-cmp-single-expansion`, e.g. coach-mentorship FAQ).
  * https://www.hlx.live/developer/block-collection/accordion
  *
  * TIMELINE variant (`accordion timeline`): a badge PATHWAY PANEL matching
@@ -104,7 +106,9 @@ function decorateDefault(block) {
 
   if (block.classList.contains('locations')) items.forEach(decorateLocations);
 
-  // single-open: opening one item closes the others (source behaviour)
+  // single-open: opening one item closes the others (source behaviour) — unless
+  // `multiple`, where each item opens and closes on its own
+  if (block.classList.contains('multiple')) return;
   items.forEach((details) => {
     details.addEventListener('toggle', () => {
       if (details.open) {

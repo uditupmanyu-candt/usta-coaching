@@ -9,7 +9,9 @@
  *
  * Nothing here is secret: the client id is the source's public IdP configuration.
  */
-import { localePrefix } from './scripts.js';
+// the page locale ('/es' for Spanish pages) — same test as scripts.js localePrefix(), kept here
+// so this module has no import back to scripts.js (it is loaded from there: wizard-links.js)
+const localePrefix = () => (/(^|\/)es(\/|$)/i.test(window.location.pathname) ? '/es' : '');
 
 const SOURCE_ORIGIN = 'https://www.ustacoaching.com';
 // the source's public IdP client id (window.coaching.idpProperties.clientId)

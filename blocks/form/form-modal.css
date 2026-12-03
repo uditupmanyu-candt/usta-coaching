@@ -1,0 +1,357 @@
+/* Forms pop-up (form-modal.js) — source values (clientlib-vue, read 2026-12-02):
+   address verification = `v-wizard-suggestion-modal`; Safe Play = `safeplay-required-modal` /
+   `safeplay-approved-modal`. On a wizard card it covers the card (white veil); otherwise the
+   page (dark veil). The pop-up lives outside the form markup (on <body> for page pop-ups), so its
+   own `form-modal` prefix scopes every rule. */
+
+.form-modal {
+  --form-modal-ink: #000;
+  --form-modal-focus: #0373f3;
+
+  z-index: 9998;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--form-modal-ink);
+  font-family: var(--body-font-family);
+}
+
+.form-modal.form-modal-inline {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background-color: rgb(255 255 255 / 80%);
+  border-radius: inherit;
+}
+
+.form-modal.form-modal-page {
+  position: fixed;
+  inset: 0;
+  padding: 16px;
+  background-color: rgb(0 0 0 / 60%);
+}
+
+.form-modal .form-modal-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 90%;
+  max-width: 600px;
+  max-height: 100%;
+  overflow: auto;
+  padding: 32px;
+  background-color: #fff;
+  border: 1px solid var(--form-modal-ink);
+  border-radius: 20px;
+}
+
+.form-modal .form-modal-title {
+  margin: 0;
+  color: var(--form-modal-ink);
+  font-family: var(--heading-font-family);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.form-modal .form-modal-description,
+.form-modal .form-modal-description p {
+  margin: 0;
+  color: var(--form-modal-ink);
+  font-size: 18px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* suggested vs entered address, each with its radio */
+.form-modal .form-modal-address {
+  display: flex;
+  gap: 24px;
+  padding: 24px 0;
+}
+
+.form-modal .form-modal-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.form-modal .form-modal-option {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 12px;
+}
+
+.form-modal .form-modal-option input {
+  position: relative;
+  flex: 0 0 18px;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--form-modal-ink);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.form-modal .form-modal-option input:checked::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background-color: var(--form-modal-ink);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.form-modal .form-modal-option label {
+  margin: 0 0 0 10px;
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  cursor: pointer;
+}
+
+.form-modal .form-modal-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* `coaching-primary-button` (lime) and the white outlined one */
+.form-modal .form-modal-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 0;
+  padding: 16px 24px;
+  background-color: #fff;
+  color: var(--form-modal-ink);
+  border: 2px solid var(--form-modal-ink);
+  border-radius: 12px;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.form-modal .form-modal-button.form-modal-primary {
+  background-color: var(--usta-lime, #cfff05);
+}
+
+.form-modal .form-modal-button:hover {
+  background-color: var(--usta-lime, #cfff05);
+}
+
+.form-modal .form-modal-button.form-modal-primary:hover {
+  background-color: #fff;
+}
+
+.form-modal :is(.form-modal-button, .form-modal-close, input):focus-visible {
+  outline: 2px solid var(--form-modal-focus);
+  outline-offset: 3px;
+}
+
+/* × (source `__close-button`) */
+.form-modal .form-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #fff url("data:image/svg+xml,%3csvg width='14' height='13' viewBox='0 0 14 13' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M11.8138 12.7416L0.500093 1.42789L1.91431 0.0136719L13.228 11.3274L11.8138 12.7416Z' fill='black'/%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M13.6422 1.42789L2.32849 12.7416L0.914276 11.3274L12.228 0.0136719L13.6422 1.42789Z' fill='black'/%3e%3c/svg%3e") no-repeat center;
+  border: 2px solid var(--form-modal-ink);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.form-modal .form-modal-close:hover {
+  background-color: var(--usta-lime, #cfff05);
+}
+
+/* Safe Play pop-ups (`safeplay-required-modal` / `safeplay-approved-modal`): 811px, 12px corners,
+   48px 24px padding (96px sides from 768), headline 24 / 32px, numbered lime steps */
+.form-modal.form-modal-safeplay .form-modal-content {
+  gap: 0;
+  max-width: 811px;
+  padding: 48px 24px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 4px 30px rgb(0 0 0 / 20%);
+  text-align: center;
+}
+
+.form-modal.form-modal-safeplay .form-modal-title {
+  margin: 0 0 48px;
+  font-size: 24px;
+  text-transform: none;
+}
+
+.form-modal.form-modal-safeplay .form-modal-body p {
+  margin: 0 0 16px;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: start;
+}
+
+.form-modal.form-modal-safeplay .form-modal-body {
+  margin-bottom: 32px; /* + the last paragraph's 16px = the source's 48px above the button */
+}
+
+.form-modal.form-modal-safeplay.form-modal-approved .form-modal-body p {
+  text-align: center;
+}
+
+.form-modal.form-modal-safeplay .form-modal-body p:has(> :is(b, strong):only-child) {
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 16px;
+}
+
+.form-modal.form-modal-safeplay .form-modal-body :is(b, strong) {
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-weight: 400;
+}
+
+.form-modal.form-modal-safeplay .form-modal-body ol {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 32px 0 16px; /* + the body's 32px = 48px above the button */
+  padding: 0;
+  list-style: none;
+  counter-reset: safeplay-step;
+}
+
+.form-modal.form-modal-safeplay .form-modal-body li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 16px;
+  text-align: start;
+  counter-increment: safeplay-step;
+}
+
+.form-modal.form-modal-safeplay .form-modal-body li::before {
+  content: counter(safeplay-step);
+  display: flex;
+  flex: 0 0 32px;
+  justify-content: center;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  background-color: var(--usta-lime, #cfff05);
+  border-radius: 50%;
+  font-size: 16px;
+}
+
+.form-modal.form-modal-safeplay .form-modal-actions {
+  justify-content: flex-start;
+}
+
+.form-modal.form-modal-safeplay.form-modal-approved .form-modal-actions {
+  justify-content: center;
+}
+
+.form-modal.form-modal-safeplay .form-modal-button.form-modal-primary {
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.form-modal.form-modal-safeplay .form-modal-button.form-modal-primary:hover {
+  background-color: #a9d100;
+}
+
+@media (width >= 768px) {
+  .form-modal .form-modal-title {
+    font-size: 28px;
+  }
+
+  .form-modal.form-modal-safeplay .form-modal-content {
+    padding: 48px 96px;
+  }
+
+  .form-modal.form-modal-safeplay .form-modal-title {
+    font-size: 32px;
+  }
+
+  .form-modal.form-modal-safeplay .form-modal-body p {
+    font-size: 14px;
+  }
+
+  .form-modal.form-modal-safeplay .form-modal-body p:has(> :is(b, strong):only-child) {
+    font-size: 18px;
+  }
+
+  .form-modal.form-modal-safeplay .form-modal-body li {
+    font-size: 18px;
+  }
+}
+
+@media (width >= 1280px) {
+  .form-modal.form-modal-safeplay .form-modal-body p {
+    font-size: 18px;
+  }
+
+  .form-modal.form-modal-safeplay .form-modal-body p:has(> :is(b, strong):only-child) {
+    font-size: 24px;
+  }
+}
+
+/* `form-modal-notice` — the downgrade notice (source `v-30day-modal`, light): one sentence and
+   Close; the sentence is the dialog's title, set like body copy */
+.form-modal.form-modal-notice .form-modal-content .form-modal-title {
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: none;
+}
+
+/* `form-modal-dark` — the source's dark `v-modal` (e.g. PE "School Saved!"): black card, grey
+   border, white centred title (20px) and subtitle (18px Semibold), lime button */
+.form-modal.form-modal-dark .form-modal-content {
+  max-width: 566px;
+  padding: 20px;
+  background-color: #000;
+  border-color: #878787;
+  color: #fff;
+  text-align: center;
+}
+
+.form-modal.form-modal-dark .form-modal-content .form-modal-title {
+  margin: 20px 0 0;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.form-modal.form-modal-page.form-modal-dark .form-modal-content .form-modal-body p {
+  margin: 0;
+  color: #fff;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.form-modal.form-modal-dark .form-modal-content .form-modal-actions {
+  justify-content: center;
+}

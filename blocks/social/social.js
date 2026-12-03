@@ -14,9 +14,24 @@
  * Alignment: right by default (left-aligned on phones, like the source);
  * `left` / `center` pin it at every viewport. Share URLs are built at runtime
  * from the page's canonical URL and title, the same targets the source opens.
+ * On the EDS preview / live / local hosts the shared URL is the PUBLIC page
+ * (PRODUCTION_ORIGIN + path + `.html`, the address the source shares and that
+ * resolves today) — never the dev host.
+ *
+ * Icon alt + title = "Share via <Network>", exactly as on the source (which
+ * uses the same English wording on every locale). The locale's placeholder
+ * `Share Via` overrides the prefix (e.g. for /es/).
  *
  * @param {Element} block The block element
  */
+import { fetchPlaceholders } from '../../scripts/scripts.js';
+
+// the site's public origin — what share links must point at from non-production hosts
+const PRODUCTION_ORIGIN = 'https://www.ustacoaching.com';
+// the source's icon alt/title prefix ("Share via Facebook"); placeholder `Share Via` overrides
+const DEFAULT_SHARE_VIA = 'Share via';
+// hosts that are never the public site: EDS preview / live and local dev
+const NON_PRODUCTION_HOST = /(\.(aem|hlx)\.(page|live)|^localhost|^127\.0\.0\.1)$/i;
 
 const NETWORKS = {
   facebook: {
@@ -44,16 +59,30 @@ function networkKey(text) {
   return NETWORKS[resolved] ? resolved : null;
 }
 
+/**
+ * The URL to share: the canonical URL on the public site; from a preview / live /
+ * local host, the same path on PRODUCTION_ORIGIN (with the source's `.html`).
+ * @returns {string}
+ */
 function pageUrl() {
   const canonical = document.querySelector('link[rel="canonical"]')?.href;
-  return canonical || `${window.location.origin}${window.location.pathname}`;
+  const url = new URL(canonical || `${window.location.origin}${window.location.pathname}`);
+  const onPublicSite = !NON_PRODUCTION_HOST.test(url.hostname)
+    && !NON_PRODUCTION_HOST.test(window.location.hostname);
+  if (onPublicSite) return url.href;
+  // the local dev server serves workspace pages under /content/
+  let path = url.pathname.replace(/^\/content(?=\/)/, '');
+  if (path !== '/' && !path.endsWith('/') && !/\.[a-z0-9]+$/i.test(path)) path += '.html';
+  return `${PRODUCTION_ORIGIN}${path}`;
 }
 
 function pageTitle() {
   return document.querySelector('meta[property="og:title"]')?.content || document.title;
 }
 
-export default function decorate(block) {
+export default async function decorate(block) {
+  const placeholders = await fetchPlaceholders();
+  const shareVia = (placeholders.shareVia || '').trim() || DEFAULT_SHARE_VIA;
   const cells = [...block.children].map((row) => row.firstElementChild || row);
   const keys = [];
   let labelCell = null;
@@ -92,10 +121,12 @@ export default function decorate(block) {
     a.href = network.href(url, title);
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.setAttribute('aria-label', network.name);
+    const label = `${shareVia} ${network.name}`;
+    a.title = label;
     const img = document.createElement('img');
     img.src = `${window.hlx.codeBasePath}/icons/share-${key}.svg`;
-    img.alt = '';
+    // the image is the link's only content, so its alt is the link's accessible name
+    img.alt = label;
     img.loading = 'lazy';
     a.append(img);
     li.append(a);

@@ -650,6 +650,13 @@ main > .section.center > .default-content-wrapper {
   text-align: center;
 }
 
+/* section style `heading-64`: the source's `text--font-size--64px-28px` preset = its GLOBAL
+   heading scale (28 → 40 → 56 → 64px, --heading-font-size-xl) — e.g. the account pages' title
+   (Settings, My Coach Profile, read 2026-12-03). The landing template also applies it to h2s. */
+main > .section.heading-64 .default-content-wrapper > h1 {
+  font-size: var(--heading-font-size-xl);
+}
+
 /* loose (default-content) images inside a section — e.g. the Success Stories
    headshot authored as a bare picture — are centered and size-capped so they
    don't blow up to full width. Block-owned images set their own sizing. (The third selector is
