@@ -8665,3 +8665,20 @@ a preview mode on `/.da/library/*` pages (read from main--foundation-com--usta-d
   cards media / stacked / text / news / course, most columns, all heroes, info banner, text-style, split video, …;
   axe colour-contrast alone only caught 6 — it skips text near images). Reverted; foundation's white page, frames and
   name tabs are kept, the coaching black stays inside each frame.
+
+### 2026-12-03 — social block: share URLs + icon alt text (news articles)
+
+- **Bug:** on the EDS preview the Facebook / X / LinkedIn links shared the dev host
+  (`develop--coaching-dev--usta-digital.aem.page/...`) — the canonical URL there is the preview host — and the icons
+  had `alt=""` (name only via `aria-label` on the link). The source shares `window.location.href` (the public
+  `https://www.ustacoaching.com/….html` page) and gives each icon `alt`/`title` "Share via Facebook / X / LinkedIn".
+- **Fix (blocks/social/social.js):** on `*.aem.page|live`, `*.hlx.page|live` and localhost the share URL is
+  `PRODUCTION_ORIGIN` (`https://www.ustacoaching.com`) + path + `.html` (the extensionless path 404s on the current
+  AEM site; the local `/content/` prefix is stripped). On any other host (production after cutover) the canonical URL
+  is used unchanged. Icon `alt` + link `title` = placeholder **`Share Via`** + network name; without the
+  placeholder, the network name (no hard-coded English phrase — Localization Rule). The link's `aria-label` was
+  dropped: the image alt is now its accessible name.
+- **Content TODO (DA):** add `Share Via` → `Share via` to `/placeholders` (and `Compartir vía`, or the source wording, to
+  `/es/placeholders`) so the alt text reads "Share via Facebook" like the source.
+- **After cutover:** if www.ustacoaching.com serves EDS with extensionless paths, the canonical branch is taken, so no
+  code change is needed — revisit only if a production host matches `NON_PRODUCTION_HOST`.
