@@ -75,3 +75,4 @@ export default async function decorate(block) {
     link.append(picture);
   });
 }
+
