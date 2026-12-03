@@ -14,6 +14,7 @@ import formParser from './parsers/form.js';
 // TRANSFORMER IMPORTS
 import cleanupTransformer from './transformers/coaching-usta-cleanup.js';
 import sectionsTransformer from './transformers/coaching-usta-sections.js';
+import pageCorrectionsTransformer from './transformers/coaching-usta-page-corrections.js';
 
 // PARSER REGISTRY
 const parsers = {
@@ -57,9 +58,12 @@ const PAGE_TEMPLATE = {
 };
 
 // TRANSFORMER REGISTRY - cleanup first, section transformer last
+// persisted content edits (excat-persist-content-edit), last
+const correctionTransformers = [pageCorrectionsTransformer];
 const transformers = [
   cleanupTransformer,
   ...(PAGE_TEMPLATE.sections && PAGE_TEMPLATE.sections.length > 1 ? [sectionsTransformer] : []),
+  ...correctionTransformers,
 ];
 
 /**

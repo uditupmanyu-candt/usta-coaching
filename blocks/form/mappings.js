@@ -1,7 +1,7 @@
 import { loadCSS } from '../../scripts/aem.js';
 
 let customComponents = [];
-const OOTBComponentDecorators = ['accordion', 'repeat'];
+const OOTBComponentDecorators = ['accordion', 'repeat', 'wizard', 'terms'];
 
 export function setCustomComponents(components) {
   customComponents = components;

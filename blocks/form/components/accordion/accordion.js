@@ -1,4 +1,6 @@
-// Form accordion: child fieldsets are items (Label = title); button toggle, collapsed, single-open
+// Form accordion: child fieldsets are items (Label = title); button toggle, collapsed at load.
+// Items open and close independently, like the source's Gallagher disclaimer accordion
+// (AEM accordion without data-cmp-single-expansion: several items can be open at once).
 
 function setExpanded(tab, expanded) {
   const button = tab.querySelector(':scope > legend .accordion-toggle');
@@ -8,12 +10,8 @@ function setExpanded(tab, expanded) {
   if (content) content.hidden = !expanded;
 }
 
-function toggleItem(panel, tab) {
-  const open = tab.classList.contains('accordion-collapse');
-  panel.querySelectorAll(':scope > fieldset').forEach((otherTab) => {
-    if (otherTab !== tab) setExpanded(otherTab, false);
-  });
-  setExpanded(tab, open);
+function toggleItem(tab) {
+  setExpanded(tab, tab.classList.contains('accordion-collapse'));
 }
 
 export default function decorate(panel) {
@@ -43,7 +41,7 @@ export default function decorate(panel) {
     button.append(title, icon);
     legend.replaceChildren(button);
 
-    button.addEventListener('click', () => toggleItem(panel, tab));
+    button.addEventListener('click', () => toggleItem(tab));
     setExpanded(tab, false);
   });
   return panel;

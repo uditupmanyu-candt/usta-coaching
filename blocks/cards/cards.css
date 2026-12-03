@@ -11,7 +11,8 @@
    variant, so those variants never inherit the bordered base styles. */
 
 /* ---------------------------------------------------------------- default -- */
-.cards.block:not(.media, .pricing, .course, .text, .profile, .comparison, .news, .logos, .quote, .icons) > ul {
+.cards.block:not(.media, .pricing, .course, .text, .profile, .comparison, .news, .logos, .quote, .icons) > ul,
+.cards.block:not(.media, .pricing, .course, .text, .profile, .comparison, .news, .logos, .quote, .icons) .prosemirror-editor > ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -20,7 +21,8 @@
   gap: 24px;
 }
 
-.cards.block:not(.media, .pricing, .course, .text, .profile, .comparison, .news, .logos, .quote, .icons) > ul > li {
+.cards.block:not(.media, .pricing, .course, .text, .profile, .comparison, .news, .logos, .quote, .icons) > ul > li,
+.cards.block:not(.media, .pricing, .course, .text, .profile, .comparison, .news, .logos, .quote, .icons) .prosemirror-editor > ul > li {
   border: 1px solid #dadada;
   background-color: var(--background-color);
 }
@@ -33,7 +35,8 @@
   line-height: 0;
 }
 
-.cards.block:not(.media, .pricing, .course, .text, .profile, .comparison, .news, .logos, .quote, .icons) > ul > li img {
+.cards.block:not(.media, .pricing, .course, .text, .profile, .comparison, .news, .logos, .quote, .icons) > ul > li img,
+.cards.block:not(.media, .pricing, .course, .text, .profile, .comparison, .news, .logos, .quote, .icons) .prosemirror-editor > ul > li img {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
@@ -64,7 +67,8 @@
 
 /* each card sits 8px (12px from 768) inside its grid column — the source
    components' inset — so cards are 24px apart and inset from the gutter */
-.cards.course > ul {
+.cards.course > ul,
+.cards.course .prosemirror-editor > ul {
   list-style: none;
   margin: 0;
   padding: 0 8px;
@@ -154,7 +158,8 @@
 @media (width >= 768px) {
   .cards-container:has(.cards.course) { padding-inline: 28px; }
 
-  .cards.course > ul {
+  .cards.course > ul,
+  .cards.course .prosemirror-editor > ul {
     grid-template-columns: repeat(2, 1fr);
     padding: 0 12px;
   }
@@ -218,7 +223,8 @@
   padding-inline: 8px;
 }
 
-.cards.text > ul {
+.cards.text > ul,
+.cards.text .prosemirror-editor > ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -289,7 +295,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
      Rows: [row1 head, row1 body, row2 head, row2 body]. The 24px ul row-gap is
      the band→body gap; the card margin-bottom (36px) + 24px = 60px flow gap from
      row1 body text to row2 title slot — the source's measured inter-row spacing. */
-  .cards.text > ul {
+  .cards.text > ul,
+  .cards.text .prosemirror-editor > ul {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: minmax(96px, auto) auto minmax(76px, auto) auto;
@@ -412,7 +419,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   padding-inline: 8px;
 }
 
-.cards.profile > ul {
+.cards.profile > ul,
+.cards.profile .prosemirror-editor > ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -422,7 +430,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   align-items: start;
 }
 
-.cards.profile > ul > li {
+.cards.profile > ul > li,
+.cards.profile .prosemirror-editor > ul > li {
   list-style: none;
 }
 
@@ -629,7 +638,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   /* card inset 8 -> 12px at ≥768 (source item padding), so card x = 40 + 12 = 52 */
   .cards-container:has(.cards.profile) > .cards-wrapper { padding-inline: 12px; }
 
-  .cards.profile > ul { grid-template-columns: repeat(2, 1fr); }
+  .cards.profile > ul,
+  .cards.profile .prosemirror-editor > ul { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (width >= 1024px) {
@@ -686,7 +696,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   padding: 12px 8px; /* source: each grid column's 12px 8px (12px from 768) inset */
 }
 
-.cards.comparison > ul {
+.cards.comparison > ul,
+.cards.comparison .prosemirror-editor > ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -908,7 +919,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 
 /* TOTAL label — source: 14px Graphik Regular, line-height 14px (1.0),
    letter-spacing -0.42px, uppercase */
-.cards.comparison .cards-comparison-total p:first-child {
+.cards.comparison .cards-comparison-total p:first-child,
+.cards.comparison .cards-comparison-total .prosemirror-editor:first-child p {
   font-size: 14px;
   line-height: 1;
   letter-spacing: -0.42px;
@@ -917,7 +929,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 
 /* TOTAL value — source: 18px Graphik Semibold, line-height 18px (1.0),
    letter-spacing -0.8px */
-.cards.comparison .cards-comparison-total p:last-child {
+.cards.comparison .cards-comparison-total p:last-child,
+.cards.comparison .cards-comparison-total .prosemirror-editor:last-child p {
   margin: 0; /* gap handled by the flex gap:5px on the bar */
   font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 18px;
@@ -996,7 +1009,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    variant applies `opacity: 0.2` to the WHOLE band, so the border AND the white
    "COMING 202x" text are dimmed together (which is why the border reads as faint).
    Realise it as a flex band; auto top margin pins it to that shared row. */
-.cards.comparison .cards-comparison-card.is-coming-soon .cards-comparison-body p:last-child {
+.cards.comparison .cards-comparison-card.is-coming-soon .cards-comparison-body p:last-child,
+.cards.comparison .cards-comparison-card.is-coming-soon .cards-comparison-body .prosemirror-editor:last-child p {
   box-sizing: border-box; /* 70px incl. the border so the band top aligns with the blue TOTAL bars */
   display: flex;
   align-items: center;
@@ -1070,7 +1084,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 
   .cards-container:has(.cards.comparison) .cards-comparison-notes { padding-inline: 12px; }
 
-  .cards.comparison > ul { grid-template-columns: repeat(2, 1fr); }
+  .cards.comparison > ul,
+  .cards.comparison .prosemirror-editor > ul { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* 1024–1279: 3-up (source, 5 tiers: 3 + 2); from 1280 every tier on ONE row —
@@ -1078,13 +1093,15 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 @media (width >= 1024px) {
   .cards-container:has(.cards.comparison) { padding-inline: 48px; }
 
-  .cards.comparison > ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cards.comparison > ul,
+  .cards.comparison .prosemirror-editor > ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (width >= 1280px) {
   .cards-container:has(.cards.comparison) { padding-inline: 64px; }
 
-  .cards.comparison > ul { grid-template-columns: repeat(var(--cards-count, 4), minmax(0, 1fr)); }
+  .cards.comparison > ul,
+  .cards.comparison .prosemirror-editor > ul { grid-template-columns: repeat(var(--cards-count, 4), minmax(0, 1fr)); }
 }
 
 /* ------------------------------------------------------------------- news --
@@ -1106,7 +1123,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   padding: 0;
 }
 
-.cards.news > ul {
+.cards.news > ul,
+.cards.news .prosemirror-editor > ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1200,7 +1218,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   .cards-container:has(.cards.news) { padding-inline: 52px; }
 
   /* 2-up from tablet, gap stays 24px (source) */
-  .cards.news > ul {
+  .cards.news > ul,
+  .cards.news .prosemirror-editor > ul {
     grid-template-columns: repeat(2, 1fr);
   }
 
@@ -1216,7 +1235,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   .cards-container:has(.cards.news) { padding-inline: 76px; }
 
   /* 4-up + title 28 -> 32 at the wide desktop breakpoint (source) */
-  .cards.news > ul {
+  .cards.news > ul,
+  .cards.news .prosemirror-editor > ul {
     grid-template-columns: repeat(4, 1fr);
   }
 
@@ -1238,7 +1258,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    images are the same height across the row (source: 421x297 desktop). Heading
    32px desktop / 28px tablet+mobile Graphik Semibold white; body 16/19.2 white.
    Rhythm: image -> heading 36px, heading -> paragraph 24px. */
-.cards.media > ul {
+.cards.media > ul,
+.cards.media .prosemirror-editor > ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1313,7 +1334,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
     padding-inline: 40px;
   }
 
-  .cards.media > ul {
+  .cards.media > ul,
+  .cards.media .prosemirror-editor > ul {
     gap: 24px;
   }
 
@@ -1357,7 +1379,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 
 /* desktop (>=1280): a 3-up row of stacked (image-top) cards. */
 @media (width >= 1280px) {
-  .cards.media > ul {
+  .cards.media > ul,
+  .cards.media .prosemirror-editor > ul {
     grid-template-columns: repeat(3, 1fr);
   }
 
@@ -1395,7 +1418,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    and copy components are padded 12px 8px (12px from 768), so the row spans the
    column insets; image 20px radius at 287/230 (phones) → 3/2 (768–1279) → 2/1
    (1280); title Graphik Semibold 28/28 → 32/32 (1280); copy Graphik Regular 18/24. */
-.cards.media.stacked > ul {
+.cards.media.stacked > ul,
+.cards.media.stacked .prosemirror-editor > ul {
   margin-inline: -8px;
   gap: 0;
 }
@@ -1435,7 +1459,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 }
 
 @media (width >= 768px) {
-  .cards.media.stacked > ul {
+  .cards.media.stacked > ul,
+  .cards.media.stacked .prosemirror-editor > ul {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     margin-inline: -12px;
   }
@@ -1469,7 +1494,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   margin-bottom: 12px;
 }
 
-.cards.media.stacked.compact > ul {
+.cards.media.stacked.compact > ul,
+.cards.media.stacked.compact .prosemirror-editor > ul {
   margin-inline: 0;
 }
 
@@ -1540,7 +1566,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   padding: 0;
 }
 
-.cards.pricing > ul {
+.cards.pricing > ul,
+.cards.pricing .prosemirror-editor > ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1734,6 +1761,46 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   width: 100%;
 }
 
+/* signed-in visitor (cards.js decoratePricingForUser, source `v-tiers-card--selected`): the
+   current / recommended package is the lime card, black text, black button */
+.cards.pricing .cards-pricing-card.is-selected {
+  border-color: #000;
+  background-color: var(--usta-lime);
+  color: #000;
+}
+
+.cards.pricing .cards-pricing-card.is-selected :is(h1, h2, h3, h4, h5, h6, p, li) {
+  color: #000;
+}
+
+.cards.pricing .cards-pricing-card.is-selected .cards-pricing-cta a {
+  background-color: #000;
+  color: #fff;
+}
+
+.cards.pricing .cards-pricing-card.is-selected .cards-pricing-cta a:hover {
+  color: var(--usta-lime);
+}
+
+/* "Recommended" / "Expired" pill (source `v-tiers-card__recommended`) */
+.cards.pricing .cards-pricing-card p.cards-pricing-badge {
+  align-self: flex-start;
+  margin: -12px 0 24px;
+  padding: 12px 16px;
+  border: 1px solid #000;
+  border-radius: 24px;
+  font-size: 12px;
+  line-height: normal;
+}
+
+/* "Current package" instead of the button (source `v-tiers-card__current-package`) */
+.cards.pricing .cards-pricing-card p.cards-pricing-current {
+  margin-top: auto;
+  padding: 16px 0;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
+  font-size: 18px;
+}
+
 /* ------------------------------------------------------------ breakpoints -- */
 @media (width >= 768px) {
   /* tablet+: hide the tab strip, show all cards in a 2-up grid */
@@ -1741,7 +1808,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
     display: none;
   }
 
-  .cards.pricing > ul {
+  .cards.pricing > ul,
+  .cards.pricing .prosemirror-editor > ul {
     grid-template-columns: repeat(2, 1fr);
   }
 
@@ -1771,7 +1839,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 }
 
 @media (width >= 1280px) {
-  .cards.pricing > ul {
+  .cards.pricing > ul,
+  .cards.pricing .prosemirror-editor > ul {
     grid-template-columns: repeat(4, 1fr);
   }
 
@@ -1815,7 +1884,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
                         same room as the source and stays on one line */
 }
 
-.cards.logos > ul {
+.cards.logos > ul,
+.cards.logos .prosemirror-editor > ul {
   list-style: none;
   margin: 0 -8px; /* source: the grid spans its column incl. the 8px (12px ≥768) inset */
   padding: 0;
@@ -1864,7 +1934,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
     padding-inline: 40px;
   }
 
-  .cards.logos > ul { margin-inline: -12px; }
+  .cards.logos > ul,
+  .cards.logos .prosemirror-editor > ul { margin-inline: -12px; }
 
   .cards.logos .cards-logo-card { padding: 12px; }
 }
@@ -1908,7 +1979,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 
 /* phones: the source's "small outer gutter" cards sit 8px from the viewport
    (not the 16px page gutter) */
-.cards.quote > ul {
+.cards.quote > ul,
+.cards.quote .prosemirror-editor > ul {
   list-style: none;
   margin: 0 -8px;
   padding: 0;
@@ -1986,7 +2058,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   .cards-container:has(.cards.quote) { padding-inline: 40px; }
 
   /* 3-up from tablet, 24px gap (source) */
-  .cards.quote > ul {
+  .cards.quote > ul,
+  .cards.quote .prosemirror-editor > ul {
     grid-template-columns: repeat(3, 1fr);
     gap: 24px;
     margin-inline: 0;
@@ -2044,7 +2117,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 }
 
 @media (width >= 768px) {
-  .cards.quote.testimonial > ul { row-gap: 0; }
+  .cards.quote.testimonial > ul,
+  .cards.quote.testimonial .prosemirror-editor > ul { row-gap: 0; }
 
   /* each card spans the list's three shared rows: quote | rule | attribution */
   .cards.quote.testimonial .cards-quote-card {
@@ -2113,7 +2187,8 @@ main > .section.cards-container > .default-content-wrapper {
 }
 
 /* phones: the cards span the column insets (8px past the content edges) */
-.cards.icons > ul {
+.cards.icons > ul,
+.cards.icons .prosemirror-editor > ul {
   list-style: none;
   margin: 0 -8px;
   padding: 0;
@@ -2166,7 +2241,8 @@ main > .section.cards-container > .default-content-wrapper {
 @media (width >= 768px) {
   .cards-container:has(.cards.icons) { padding-inline: 40px; }
 
-  .cards.icons > ul {
+  .cards.icons > ul,
+  .cards.icons .prosemirror-editor > ul {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     margin-inline: 0;
   }
@@ -2255,7 +2331,8 @@ main > .section.cards-container > .default-content-wrapper {
    the same grey 20px cards, padded 8px, 1 / 2 (768) / 3 (1024) columns 24px apart; a USTA
    Sans 16/19.2 title (18/21.6 from 1280) whose line sits 54px into the card, the copy 26px
    under it, and 80px of card below the last line (the copy cell's 12px + an empty CTA cell) */
-.cards.icons:not(:has(.cards-icons-image)) > ul {
+.cards.icons:not(:has(.cards-icons-image)) > ul,
+.cards.icons:not(:has(.cards-icons-image)) .prosemirror-editor > ul {
   margin: 0;
   gap: 24px;
 }
@@ -2277,7 +2354,8 @@ main > .section.cards-container > .default-content-wrapper {
 }
 
 @media (width >= 768px) {
-  .cards.icons:not(:has(.cards-icons-image)) > ul {
+  .cards.icons:not(:has(.cards-icons-image)) > ul,
+  .cards.icons:not(:has(.cards-icons-image)) .prosemirror-editor > ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -2287,7 +2365,8 @@ main > .section.cards-container > .default-content-wrapper {
 }
 
 @media (width >= 1024px) {
-  .cards.icons:not(:has(.cards-icons-image)) > ul {
+  .cards.icons:not(:has(.cards-icons-image)) > ul,
+  .cards.icons:not(:has(.cards-icons-image)) .prosemirror-editor > ul {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -2329,7 +2408,8 @@ main > .section.cards-container > .default-content-wrapper {
    copy on phones (36 from 768). From 768 the cards in a row take the row's height (the
    photos keep their crop); the grid sits 12px in from the copy above and the block after
    it, rows 24px apart. */
-.cards.icons.compact > ul {
+.cards.icons.compact > ul,
+.cards.icons.compact .prosemirror-editor > ul {
   margin: 12px 0;
   row-gap: 24px;
 }
@@ -2405,7 +2485,8 @@ main > .section.cards-container > .default-content-wrapper {
    tracking (the source's 1px sits on the button box, its label resets it); features Graphik 14/18 with the accent check (20px) 30px in.
    Equal heights per row from 1024. Standardised: the source's per-card blank lines between
    some features and its trailing spacers (cards 0–16px apart in height) are not copied. */
-.cards.pricing.packages > ul {
+.cards.pricing.packages > ul,
+.cards.pricing.packages .prosemirror-editor > ul {
   grid-template-columns: 1fr;
   padding: 24px 8px; /* the cards container's 12px + the tier column's 12px */
 }
@@ -2588,7 +2669,8 @@ main > .section.cards-container > .default-content-wrapper {
 }
 
 @media (width >= 768px) {
-  .cards.pricing.packages > ul { padding-inline: 12px; }
+  .cards.pricing.packages > ul,
+  .cards.pricing.packages .prosemirror-editor > ul { padding-inline: 12px; }
 
   .cards.pricing.packages .cards-packages-label,
   .cards.pricing.packages a.cards-packages-button:any-link { font-size: 16px; }
@@ -2601,7 +2683,8 @@ main > .section.cards-container > .default-content-wrapper {
 }
 
 @media (width >= 1024px) {
-  .cards.pricing.packages > ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cards.pricing.packages > ul,
+  .cards.pricing.packages .prosemirror-editor > ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (width >= 1280px) {

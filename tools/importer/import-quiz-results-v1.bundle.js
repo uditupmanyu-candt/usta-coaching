@@ -1,9 +1,26 @@
 /* eslint-disable */
 var CustomImportScript = (() => {
   var __defProp = Object.defineProperty;
+  var __defProps = Object.defineProperties;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
   var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __propIsEnum = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __spreadValues = (a, b) => {
+    for (var prop in b || (b = {}))
+      if (__hasOwnProp.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    if (__getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(b)) {
+        if (__propIsEnum.call(b, prop))
+          __defNormalProp(a, prop, b[prop]);
+      }
+    return a;
+  };
+  var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   var __export = (target, all) => {
     for (var name in all)
       __defProp(target, name, { get: all[name], enumerable: true });
@@ -86,6 +103,25 @@ var CustomImportScript = (() => {
   }
 
   // tools/importer/transformers/coaching-usta-page-corrections.js
+  var PACKAGE_SLUGS = { baseline: "baseline", rally: "rally", pro: "pro", "pro plus": "pro-plus" };
+  var wizardLinks = (main) => {
+    main.querySelectorAll("table").forEach((table) => {
+      var _a;
+      const name = ((_a = table.querySelector("tr")) == null ? void 0 : _a.textContent.trim()) || "";
+      if (!/^cards\s*\(\s*pricing/i.test(name)) return;
+      table.querySelectorAll("td").forEach((cell) => {
+        const heading = cell.querySelector("h1, h2, h3, h4, h5, h6");
+        const slug = PACKAGE_SLUGS[((heading == null ? void 0 : heading.textContent) || "").trim().toLowerCase()];
+        const links = [...cell.querySelectorAll("a")];
+        if (slug && links.length) links[links.length - 1].setAttribute("href", `#join-${slug}`);
+      });
+    });
+    main.querySelectorAll("a").forEach((a) => {
+      if (/^(start the quiz|iniciar el cuestionario)$/i.test(a.textContent.trim())) a.setAttribute("href", "#quiz");
+    });
+  };
+  var EQUIVALENCY_PDF = "https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/results/coaching-education-equivalency-graphic.pdf";
+  var equivalencyPdf = (main) => main.querySelectorAll('a[href$="/coaching-education-equivalency-graphic.pdf"], a[href$="/coaching-education-equivalency-graphic-918fccaa.pdf"]').forEach((a) => a.setAttribute("href", EQUIVALENCY_PDF));
   var CORRECTIONS = {
     // '<page URL: origin and path, no trailing slash, query or hash>': [(main, document) => { ... }],
     "https://www.ustacoaching.com/en/home/learning-pathway.html": [
@@ -94,8 +130,17 @@ var CustomImportScript = (() => {
       // content/media-da/en/home/learning-pathway/ (2026-11-29).
       (main) => main.querySelectorAll('img[src$="/delivering-competition.svg"]').forEach((img) => {
         img.setAttribute("src", "/media-da/en/home/learning-pathway/delivering-competition-683260c0.png");
-      })
-    ]
+      }),
+      wizardLinks
+    ],
+    "https://www.ustacoaching.com/en/home.html": [wizardLinks],
+    "https://www.ustacoaching.com": [wizardLinks],
+    "https://www.ustacoaching.com/en/home/results/guardian-coach.html": [wizardLinks],
+    "https://www.ustacoaching.com/en/home/results/ft-pro-coach.html": [wizardLinks, equivalencyPdf],
+    "https://www.ustacoaching.com/en/home/results/volunteer-emerging-coach.html": [wizardLinks, equivalencyPdf],
+    "https://www.ustacoaching.com/en/home/results/pt-pro-coach.html": [wizardLinks, equivalencyPdf],
+    "https://www.ustacoaching.com/en/home/results/school-coach.html": [wizardLinks],
+    "https://www.ustacoaching.com/en/home/results/college-coach.html": [wizardLinks, equivalencyPdf]
   };
   var FRAGMENT_CORRECTIONS = {
     // '<fragment document path, e.g. fragments/authors/jane-doe>': [(fragment, document) => { ... }],
@@ -104,7 +149,7 @@ var CustomImportScript = (() => {
     try {
       const { origin, pathname } = new URL(u);
       return `${origin}${pathname.replace(/\/$/, "")}`;
-    } catch {
+    } catch (e) {
       return u;
     }
   };
@@ -219,9 +264,15 @@ var CustomImportScript = (() => {
     const u = new URL(url);
     return u.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/index";
   }
-  var hasLeadForm = (document) => !!document.body?.hasAttribute("data-lead-form") || !!document.querySelector(".aem-leads, v-leads, .v-leads");
+  var hasLeadForm = (document) => {
+    var _a;
+    return !!((_a = document.body) == null ? void 0 : _a.hasAttribute("data-lead-form")) || !!document.querySelector(".aem-leads, v-leads, .v-leads");
+  };
   function metadata(document, theme, leadForm = true) {
-    const meta = (sel) => document.querySelector(sel)?.getAttribute("content") || "";
+    const meta = (sel) => {
+      var _a;
+      return ((_a = document.querySelector(sel)) == null ? void 0 : _a.getAttribute("content")) || "";
+    };
     const cells = { Title: document.title, Description: meta('meta[name="description"]'), Template: TEMPLATE, Theme: theme, "Subscribe Form": leadForm ? "" : "false" };
     const og = meta('meta[property="og:image"]');
     if (og) {
@@ -755,8 +806,8 @@ var CustomImportScript = (() => {
     }
     if (s.querySelector(".cmp-tabs")) {
       const tabParts = emitTabs(s, { document, pagePath });
-      if (framed && tabParts.length === 1) return [{ ...tabParts[0], styles: ["bordered", ...inset] }];
-      return [...out, ...tabParts.map((p) => ({ ...p, styles: [...p.styles, ...inset] }))];
+      if (framed && tabParts.length === 1) return [__spreadProps(__spreadValues({}, tabParts[0]), { styles: ["bordered", ...inset] })];
+      return [...out, ...tabParts.map((p) => __spreadProps(__spreadValues({}, p), { styles: [...p.styles, ...inset] }))];
     }
     const k = KINDS.find((kd) => {
       try {
@@ -875,6 +926,7 @@ var CustomImportScript = (() => {
           return q;
         };
         const rows = cards.map((c) => {
+          var _a, _b;
           const logo = c.querySelector(".v-cost-card__badge-image img");
           const img = el(document, "img");
           if (logo) {
@@ -883,11 +935,11 @@ var CustomImportScript = (() => {
           }
           const body = [];
           const h = el(document, "h3");
-          h.textContent = norm(c.querySelector(".v-cost-card__title")?.textContent);
+          h.textContent = norm((_a = c.querySelector(".v-cost-card__title")) == null ? void 0 : _a.textContent);
           body.push(h);
           const overlay = c.querySelector(".v-cost-card__coming-soon-overlay");
           if (overlay) {
-            body.push(p(norm(c.querySelector(".v-cost-card__total")?.textContent) || h.textContent));
+            body.push(p(norm((_b = c.querySelector(".v-cost-card__total")) == null ? void 0 : _b.textContent) || h.textContent));
             return [logo ? img : "", body];
           }
           const sub = c.querySelector(".v-cost-card__subtitle");
@@ -1079,17 +1131,18 @@ var CustomImportScript = (() => {
         const p = (text) => para(document, text);
         let walk = null;
         const visit = (c) => {
+          var _a, _b, _c, _d, _e;
           if (isPersonCard(c)) {
             const card = c.querySelector(".v-person-card");
-            const name = norm(card.querySelector(".v-person-card__name")?.textContent);
-            const url = ((card.querySelector(".v-person-card__image")?.getAttribute("style") || "").match(/url\(["']?([^"')]+)["']?\)/) || [])[1];
+            const name = norm((_a = card.querySelector(".v-person-card__name")) == null ? void 0 : _a.textContent);
+            const url = ((((_b = card.querySelector(".v-person-card__image")) == null ? void 0 : _b.getAttribute("style")) || "").match(/url\(["']?([^"')]+)["']?\)/) || [])[1];
             const img = el(document, "img");
             if (url) img.src = url;
             img.alt = name;
             const h = el(document, "h3");
             h.textContent = name;
             const body = [h];
-            const title = norm(card.querySelector(".v-person-card__title")?.textContent);
+            const title = norm((_c = card.querySelector(".v-person-card__title")) == null ? void 0 : _c.textContent);
             if (title) body.push(p(title));
             let props = {};
             try {
@@ -1103,7 +1156,7 @@ var CustomImportScript = (() => {
             const long = texts(props.long).length ? texts(props.long) : short;
             short.forEach((t) => body.push(p(t)));
             const label = el(document, "h4");
-            label.textContent = norm(card.querySelector(".v-person-card__subtitle")?.textContent) || "Bio";
+            label.textContent = norm((_d = card.querySelector(".v-person-card__subtitle")) == null ? void 0 : _d.textContent) || "Bio";
             body.push(label);
             long.forEach((t) => body.push(p(t)));
             add("Cards (profile)", [url ? img : "", body]);
@@ -1111,7 +1164,7 @@ var CustomImportScript = (() => {
             const tile = components(c).find(isPhotoTile);
             const cardC = components(c).find((k) => isContainer(k) && /container--border--white/.test(k.className));
             const texts = deep(cardC).filter((t) => isText(t) && norm(t.textContent));
-            const name = norm(texts[0]?.textContent);
+            const name = norm((_e = texts[0]) == null ? void 0 : _e.textContent);
             let img = null;
             if (isImage(tile)) img = imageEl(tile, document);
             else {
@@ -1223,13 +1276,14 @@ var CustomImportScript = (() => {
         deep(s).filter((t) => isText(t) && norm(t.textContent) && !cards.some((c) => c.contains(t))).forEach((t) => intro.push(...textEls(t, document, { plain: true })));
         const rows = [[intro]];
         cards.forEach((c) => {
+          var _a;
           const texts = deep(c).filter((t) => isText(t) && norm(t.textContent));
           const head = texts.find((t) => t.querySelector("h1, h2, h3, h4"));
           const h = el(document, "h3");
-          h.textContent = norm(head?.textContent);
+          h.textContent = norm(head == null ? void 0 : head.textContent);
           const copy = [];
           texts.filter((t) => t !== head).forEach((t) => copy.push(...textEls(t, document, { plain: true })));
-          const a = deep(c).find(isButton)?.querySelector("a");
+          const a = (_a = deep(c).find(isButton)) == null ? void 0 : _a.querySelector("a");
           const link = el(document, "a");
           if (a) {
             const href = a.getAttribute("href") || "";
@@ -1641,8 +1695,9 @@ var CustomImportScript = (() => {
           if (c !== acc && !acc.contains(c) && isText(c)) lead.push(...textEls(c, document));
         });
         const rows = [...acc.querySelectorAll(".cmp-accordion__item")].map((item) => {
+          var _a;
           const title = el(document, "p", "");
-          title.textContent = norm(item.querySelector(".cmp-accordion__title, .cmp-accordion__button")?.textContent);
+          title.textContent = norm((_a = item.querySelector(".cmp-accordion__title, .cmp-accordion__button")) == null ? void 0 : _a.textContent);
           const panel = item.querySelector(".cmp-accordion__panel");
           const body = panel ? defaultContent(panel, document, pagePath) : [];
           return [title, body.length ? body : ""];
@@ -1716,13 +1771,14 @@ var CustomImportScript = (() => {
       match: (s) => (/border-radius--top-left-outer/.test(s.className) || s.hasAttribute("data-faq-band") || s.getAttribute("data-bg") === "blue" && /container--border-radius--top-left\b/.test(s.className) && comps(s).every((c) => isText(c) || isButton(c) || kind(c) === "separator")) && !!s.getAttribute("data-bg") && !comps(s).some(isImage) && comps(s).filter(isButton).length === 1,
       // (or the colour band split off after an FAQ accordion — prepareSections)
       emit: (s, { document, pagePath }) => {
+        var _a, _b;
         const list = comps(s);
         const text = [];
         list.filter(isText).forEach((c, i) => text.push(...textEls(c, document, { headingLevel: i === 0 ? 2 : 0 })));
         const b = buttonEl(list.find(isButton), document, pagePath);
-        const lime = list.find(isButton)?.getAttribute("data-btn") === "lime";
+        const lime = ((_a = list.find(isButton)) == null ? void 0 : _a.getAttribute("data-btn")) === "lime";
         const narrowBody = list.filter(isText).slice(1).some((c) => /aem-GridColumn--default--10\b/.test(c.className));
-        const name = s.getAttribute("data-bg") === "blue" && lime && text[0]?.tagName === "H2" ? `Banner (spotlight${narrowBody ? ", narrow" : ""})` : `Banner (centered${s.getAttribute("data-bg") === "blue" ? ", blue" : ""})`;
+        const name = s.getAttribute("data-bg") === "blue" && lime && ((_b = text[0]) == null ? void 0 : _b.tagName) === "H2" ? `Banner (spotlight${narrowBody ? ", narrow" : ""})` : `Banner (centered${s.getAttribute("data-bg") === "blue" ? ", blue" : ""})`;
         return [block(document, name, [[text, b ? b.querySelector("a") : ""]])];
       }
     },
@@ -2171,10 +2227,11 @@ var CustomImportScript = (() => {
       [...root.children].forEach((s) => {
         if (skip(s) || !norm(s.textContent) && !s.querySelector("img")) return;
         emitSection(s, { document, pagePath }).forEach(({ name, nodes, styles, join, meta }) => {
+          var _a;
           if (!nodes.length) return;
           if (join && !first) {
             const last = [...out.children].pop();
-            const isMeta = last && last.tagName === "TABLE" && /section metadata/i.test(last.rows[0]?.textContent || "");
+            const isMeta = last && last.tagName === "TABLE" && /section metadata/i.test(((_a = last.rows[0]) == null ? void 0 : _a.textContent) || "");
             if (isMeta) last.before(...nodes);
             else out.append(...nodes);
             report.push(`+${name}`);
@@ -2183,7 +2240,7 @@ var CustomImportScript = (() => {
           if (!first) out.append(document.createElement("hr"));
           first = false;
           out.append(...nodes);
-          const cells = { ...styles.length ? { Style: styles.join(", ") } : {}, ...meta || {} };
+          const cells = __spreadValues(__spreadValues({}, styles.length ? { Style: styles.join(", ") } : {}), meta || {});
           if (Object.keys(cells).length) out.append(block(document, "Section Metadata", cells));
           report.push(name);
         });

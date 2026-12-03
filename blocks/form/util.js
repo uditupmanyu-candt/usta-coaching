@@ -22,7 +22,7 @@ export function stripTags(input, allowd = allowedTags) {
     .trim();
 }
 
-const SAFE_TAGS = new Set(['A', 'B', 'BR', 'EM', 'I', 'LI', 'OL', 'P', 'S', 'STRONG', 'SUB', 'SUP', 'U', 'UL']);
+const SAFE_TAGS = new Set(['A', 'B', 'BR', 'EM', 'H2', 'H3', 'H4', 'I', 'LI', 'OL', 'P', 'S', 'STRONG', 'SUB', 'SUP', 'U', 'UL']);
 
 /**
  * Sanitizes author (sheet) HTML before it is injected: keeps a small set of
@@ -173,13 +173,18 @@ export function createButton(fd) {
 //   };
 // }
 
+/**
+ * The element that holds a field's message: its own wrapper. For a radio / checkbox option that
+ * is the GROUP (options carry no field-wrapper class): its Required Error Message applies.
+ * Project fix (2026-12-02): upstream then jumped to the wrapper's parent fieldset
+ * (`dataset.fieldset`) for radios / checkboxes, so a group or checkbox nested in a panel / wizard
+ * step put its error on the STEP (replacing the step's description, generic browser text).
+ * Top-level groups (all live sheets) are unchanged.
+ * @param {HTMLElement} fieldElement
+ * @returns {HTMLElement}
+ */
 function getFieldContainer(fieldElement) {
-  const wrapper = fieldElement?.closest('.field-wrapper');
-  let container = wrapper;
-  if ((fieldElement.type === 'radio' || fieldElement.type === 'checkbox') && wrapper.dataset.fieldset) {
-    container = fieldElement?.closest(`fieldset[name=${wrapper.dataset.fieldset}]`);
-  }
-  return container;
+  return fieldElement?.closest('.field-wrapper');
 }
 
 export function createHelpText(fd) {

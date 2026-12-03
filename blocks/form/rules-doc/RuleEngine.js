@@ -101,6 +101,30 @@ function constructPayload(form) {
   }, payload);
 }
 
+/**
+ * Project fix (2026-12-01): a field hidden by a rule (or `Visible: false`) keeps its controls in
+ * the form, so a hidden REQUIRED field blocked the submit and hidden values were submitted.
+ * Hidden → its controls are disabled (no validation, not in the payload); shown again → only the
+ * controls this function disabled are re-enabled (author-disabled fields stay disabled).
+ * @param {HTMLElement} wrapper the field wrapper / fieldset
+ * @param {boolean} hidden
+ */
+function setHiddenControlsDisabled(wrapper, hidden) {
+  const controls = wrapper.matches('input, select, textarea')
+    ? [wrapper] : [...wrapper.querySelectorAll('input, select, textarea')];
+  controls.forEach((control) => {
+    if (hidden && !control.disabled) {
+      control.disabled = true;
+      control.dataset.ruleDisabled = 'true';
+    } else if (!hidden && control.dataset.ruleDisabled
+      // a field inside the shown group that is still hidden by its own rule stays off
+      && !control.closest('[data-visible="false"]')) {
+      control.disabled = false;
+      delete control.dataset.ruleDisabled;
+    }
+  });
+}
+
 function registerFunctions(functions) {
   const functionsMap = {};
   Object.entries(functions).forEach(([name, funcDef]) => {
@@ -194,6 +218,7 @@ export default class RuleEngine {
       wrapper = element.closest('.field-wrapper');
     }
     wrapper.dataset.visible = value;
+    setHiddenControlsDisabled(wrapper, value === false);
   }
 
   setData(field) {
@@ -224,7 +249,44 @@ export default class RuleEngine {
     return this.rulesOrder[id];
   }
 
+  /**
+   * Project fix (2026-12-01): rules that depend on a radio / checkbox GROUP never ran — the
+   * inputs carry per-option ids and `${groupId}_${name}` names, while a rule's dependency is
+   * the group's id (`=D5` cell formulas) or its sheet Name (`coachStatus = "…"`). Rules that
+   * name a plain field (`firstName`) missed too, as ids are lower-cased. Stores the group's
+   * value under its sheet Name (checkbox groups: comma-separated, like the submit payload)
+   * and returns the rules depending on the group / field by id or by name.
+   * @param {HTMLInputElement} field
+   * @returns {string[]}
+   */
+  groupAndNameRules(field) {
+    const group = field.closest('.radio-group-wrapper, .checkbox-group-wrapper');
+    if (group?.name) {
+      const checked = [...group.querySelectorAll('input:checked')].map((input) => input.value);
+      this.data[group.name] = field.type === 'radio' ? coerceValue(checked[0]) : checked.join(',');
+      return [...this.getRules(group.dataset.id), ...this.getRules(group.name)];
+    }
+    return field.name && field.name !== field.id ? this.getRules(field.name) : [];
+  }
+
+  /**
+   * Project (2026-12-01): set values that don't come from a visitor change — the user context
+   * (`userState`, `userPackage`…, scripts/user-context.js) — and run the rules that depend on them.
+   * Only those rules run, so rules about form answers keep their initial state until answered.
+   * @param {Record<string, string|boolean>} values sheet Name → value
+   */
+  setValues(values) {
+    const rules = Object.entries(values).flatMap(([name, value]) => {
+      this.data[name] = coerceValue(String(value));
+      return this.getRules(name);
+    });
+    this.applyRules([...new Set(rules)]);
+  }
+
   enable() {
+    // fields hidden from the start (sheet `Visible: false`) are off until a rule shows them
+    this.formTag.querySelectorAll('[data-visible="false"]')
+      .forEach((wrapper) => setHiddenControlsDisabled(wrapper, true));
     this.formTag.addEventListener('change', (e) => {
       const field = e.target;
       const valid = e.target.checkValidity();
@@ -251,7 +313,8 @@ export default class RuleEngine {
         } else {
           rules = this.getRules(fieldId);
         }
-        this.applyRules(rules);
+        rules = [...rules, ...this.groupAndNameRules(field)];
+        this.applyRules([...new Set(rules)]);
       }
     });
 
