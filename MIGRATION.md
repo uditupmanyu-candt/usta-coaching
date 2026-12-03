@@ -7932,7 +7932,7 @@ The code has no CSS or JS options.
 
 **Combinations in use:** `form` is the only class combination in content: LIVE 7 / 7. The `form application` combination exists only at runtime inside tabs. Other copies: DR /drafts/shivani/{subscribe-form, flag-form, coaching-document, gallagher-disclaimer-form} (dev scratch) and SS /drafts/section-samples/section-split (gallagher-disclaimer.json).
 
-**Behaviour / JS notes:** The sheet is fetched at runtime (`fetchForm`) and transformed to an AF definition. Validation shows inline errors, a `role="alert"` summary, and focus on the first invalid field. Submission POSTs to the Adobe Forms submit service (`prepareRequest()` in submit.js). Files go multipart (10 MB, Accept-checked). reCAPTCHA v3 runs from a `captcha` row (site key in Value). The Gallagher submit is disabled until the opt-in box is ticked, and a signed-out visitor is sent to USTA sign-in first. Form-component accordion items are single-open (the source is multi-open, a known follow-up in log 2026-09-30). The form sheets are **not in the repo or in content/**. They live only in DA /forms, so the library cannot render a form without access to the DA sheet.
+**Behaviour / JS notes:** The sheet is fetched at runtime (`fetchForm`) and transformed to an AF definition. Validation shows inline errors, a `role="alert"` summary, and focus on the first invalid field. Submission POSTs to the Adobe Forms submit service (`prepareRequest()` in submit.js). Files go multipart (10 MB, Accept-checked). reCAPTCHA v3 runs from a `captcha` row (site key in Value). The Gallagher submit is disabled until the opt-in box is ticked, and a signed-out visitor is sent to USTA sign-in first. Form-component accordion items open independently, like the source (fixed 2026-12-03; was single-open). The form sheets are **not in the repo or in content/**. They live only in DA /forms, so the library cannot render a form without access to the DA sheet.
 
 **Library notes / gaps:**
 1. **blocks/form/metadata.json is stale.** Its `contentPattern` describes the old self-describing row model ("first cell is the field type (text | email | zip | checkbox-group | legal | submit)…"), not the sheet link. Rewrite it from README.md.
@@ -8666,6 +8666,259 @@ a preview mode on `/.da/library/*` pages (read from main--foundation-com--usta-d
   axe colour-contrast alone only caught 6 — it skips text near images). Reverted; foundation's white page, frames and
   name tabs are kept, the coaching black stays inside each frame.
 
+### 2026-12-01 — news-article validation on `develop` (coaching-dev) vs source — batch 1 of 4 (5 pages)
+User request: validate 18 EN news articles on `https://develop--coaching-dev--usta-digital.aem.live/en/home/news/…`
+against `www.ustacoaching.com`, content + styling, in batches of 5. Tooling (not committed; scratch):
+`migration-work/validate-news/compare.mjs` (Playwright, 375/768/1024/1440: every visible text unit / image / link
+inside the article frame, content-box geometry relative to the frame, computed type of the first text node, tags,
+share, breadcrumb, featured tile, footer gap) + `analyze.mjs` (word-level LCS diff, per-unit style/geometry diff,
+vertical drift steps). Gotchas: the source frame border is on the INNER `.container--border--white > .cmp-container`
+(the outer one includes the 12px gutter padding); EDS default content uses 12px padding where the source uses margins
+→ compare content boxes; the source's bold-`<p>` sub-heads are `<h3>` in EDS with identical computed type
+("Graphik Regular Synth" 700 = the source's synthesized bold).
+Batch 1 results (all 5: text word-for-word, headings, image count + alt, breadcrumb, tags, share, featured tile, meta
+title/description identical):
+- thomas-judd-coaching-across-continents… · usta-coaching-collaborates-with-ptm-programs… → **identical** (frame
+  height, every element position and type, all 4 widths).
+- sportsmen-tennis-enrichment-center-njtl-leader-boston → −24px above AND below the bullet list (frame −48px).
+  usta-ceo-craig-tileys-vision… → −28/−32px before the "Craig Tiley" attribution. ~~Cause: stale content on DA~~
+  **CORRECTED (same day, see the full-run entry below): DA is current; Edge Delivery drops the blank-line paragraphs.**
+  A fresh dry-run import served raw (`aem up --html-folder`, no html2md) matches the source exactly at all 4 widths.
+- usta-coaching-butch-staples-award-2026-coaches-open → 1440 identical; phone/tablet differ only by accepted
+  decisions (stacked rows read text first — the source puts the photo first; rows stack at 1024–1279) and a source
+  quirk (Mike Insko's photo shows TWICE at 768–1279 on the source).
+- sportsmen @1024: last row stacks (accepted: rows stack at 1024–1279).
+
+### 2026-12-01 — news-article validation on `develop`: all 18 pages (batches 2–4) + two site-wide findings
+Same method as batch 1; each page also compared against a fresh scratch import (`/tmp/vn-dry{,2,3,4}`, served raw on
+a scratch `aem up --port 3123 --html-folder`) to separate import/code issues from content issues. User: **report only**
+(no re-import, no DA writes).
+**Content: 18/18 match the source word-for-word** — text, headings, image count + alt, breadcrumb, tags, share row,
+featured tile, meta title/description. Only link difference: the Women in Coaching report PDF points at the migrated
+copy `/en/home/news/shared-media/usta-coaching-women-sports-report-8ae8d898.pdf` (200, application/pdf) — expected.
+
+**FINDING 1 — blank lines are dropped by Edge Delivery (site-wide, all news pages).** The importer keeps the source's
+blank lines as `<p>&nbsp;</p>` (24px each). DA has them (e.g. wecoach: 4, testimonials: 18, online-learning-hub: 6),
+preview/live are up to date with DA (admin status sourceLastModified = DA), yet **no** develop page has a single
+blank paragraph: helix-html2md drops a paragraph whose only content is U+00A0 (verified locally with the aem-cli copy
+of `@adobe/helix-html2md` 2.2.5: `<p>&nbsp;</p>`, `<p><br></p>`, `<p><strong>&nbsp;</strong></p>` → dropped;
+`<p>&#8203;</p>` (ZWSP) and `<p>&#8288;</p>` (word joiner) → kept). Earlier "identical to source" verifications were
+done on local `content/` (raw, no pipeline), which is why this was not seen. Effect on develop (frame height vs source
+@1440): sportsmen −48, craig-tiley −32, vision-board −168, women-cohort −48, learning-hub −139, testimonials −373,
+wecoach −96, school-programs −71, vania-king −72, french-open −64, women-mentors −24, women-in-coaching −96.
+Fix options (pending user decision): importer emits a pipeline-safe blank (ZWSP) + JS `.blank` detection accepts it;
+or CSS/structural gaps; or Spacer blocks. Needs re-import + DA upload of all news pages either way.
+
+**FINDING 2 — `<strong>`/`<b>` in body copy renders REGULAR weight (site-wide).** `styles/fonts.css` declares
+"Graphik Regular" with `font-weight: 400 700`, so the browser treats the regular file as covering bold and never
+synthesizes it; the source synthesizes bold (its face is weight-normal). Computed font-weight is 700 on both sides,
+so computed-style comparisons (incl. check:typography) cannot catch it — only a screenshot does. Only elements
+switched to "Graphik Regular Synth" (h3, person header, intro-text strong, …) are bold. Affected runs on develop:
+women-mentors 55 (every interview question), testimonials 30, butch-staples 10, wecoach 9, why-hiring 6,
+vision-board 4, learning-hub 2, women-in-coaching 1 (9 of 18 pages, 118 runs). Fix candidate: declare the face
+weight-normal (as the Synth face) — needs a site-wide regression check before changing.
+
+**Layout (after accounting for 1 + 2):** identical at all 4 widths — thomas-judd, ptm, why-hiring, women-in-coaching
+(fresh import), vision-board, women-cohort (fresh import). Accepted/known only: butch-staples, dinkins (photo crops),
+school-programs + why-hiring (stacked rows read text first), vania-king (narrow headings), learning-hub (source
+duplicate copies / embed height), wecoach (tablet logo 8/12), french-open (blank heading line −4/−8), zina +
+sportsmen (rows stack 1024–1279), testimonials @1024 (person rows, pending per-row data).
+**Open, not previously logged:** women-mentors @1024 — the source STACKS every person row (photo full width),
+ours floats the photo beside the text (person-row 1024–1279 rule) → page 9.8k px shorter @1024; and @768 Autumn
+Williams header −24 (known). Decide whether the person-row 1024 float should be per page.
+
+### 2026-12-01 — news-article validation on `develop`: phone + tablet pass (user request)
+All 18 pages re-measured at 375 / 390 / 768 / 834 (compare.mjs `VIEWPORTS=` + new page-chrome checks: breadcrumb,
+featured tile image/title/description + type, share icons + label, tags, footer). Results:
+- Article body: no font-size / line-height / family / colour drift at any phone/tablet width; no horizontal overflow
+  on any page. Featured tile, share row, tags, breadcrumb: identical (the breadcrumb/tags "width" deltas were the
+  element box only — screenshots identical).
+- The two site-wide findings above apply at phone/tablet too (screenshot @390 wecoach: bold labels regular, blank
+  line before "Program Structure & Commitment" missing). Page-height deltas are the same as on desktop.
+- **FINDING 3 — footer sits lower than the source on news pages (site-wide):** frame → footer distance is equal, but
+  the footer logo starts 36px lower at ≥768 (source 44px below the footer top, ours 80 = `footer .footer-content`
+  padding-top 80px) and 12px lower on phones (36 vs 48). Page end → +12 phone / +37 tablet / +36 desktop. The
+  padding was tuned on other templates (see the open "Footer spacing (site-wide)" item) — fix per template or
+  re-measure before changing.
+- Phone/tablet layout differences otherwise only the accepted/known ones listed in the previous entry.
+
+### 2026-12-01 — fixes from the news validation (user request; LOCAL only — nothing uploaded to DA)
+1. **Bold text (site-wide)** — `styles/fonts.css`: "Graphik Regular" `font-weight: 400 700` → `normal`, exactly as
+   the source's @font-face, so every bold run gets the synthesized bold. Pixel check (ink 700/400): 1.00 → 1.51 on the
+   women-mentors questions. Regression scan of 22 non-news EN pages: the only other elements that change (coaching-
+   community quote names, inclusion-summit + coach-mentorship card h3s, coaching-workshops / coach-mentorship
+   `<strong>` labels, course-filter tab titles + "…") are all Graphik Regular w700 = synthesized bold on the source.
+2. **Breadcrumb** — no ellipsis (user): items are inline, the home item + " > " nowrap, a long current title wraps as
+   running text (source clips it at the screen edge). One line wherever it fits (unchanged @1440).
+3. **News footer gap** — `templates/news-article/news-article.css`: tile → footer 108 → 96 (phones) / 72 (≥768), no-
+   tile frame margins 156/164/188/220 → 144/128/152/184. Tile → footer logo now 144 / 152 = source at 375–1440; logo →
+   page end unchanged (= source).
+4. **`stack-md` section style (user decision: section style, keeps the 3-option rule)** — `blocks/columns/columns.css`:
+   in a `stack-md` section, person rows stay stacked (text, then photo full width) at 1024–1279; side by side from
+   1280. Importer: the parser tags side-by-side person rows by the source photo's `desktop-small--12`; when EVERY one
+   has it the article section style becomes `bordered, stack-md` (women-mentors yes; testimonials 1/7 and
+   coaches-reveal 0/6 → no). Bundle rebuilt. women-coaches-on-the-mentors-who-shaped-them re-imported into local
+   content/ + images finalized (11 localized) — **not uploaded to DA**; DA still has `bordered`.
+   Result (local page vs source): Δh 0 @375/1024/1440, −24 @768 (Autumn header, known); was −9802 @1024.
+   coaches-reveal with the new code = develop at 1024/1280 (no regression).
+Gate: lint 0 errors (8 pre-existing warnings, untouched files) · breakpoint ✓ · overflow ✓ (women-mentors local,
+wecoach, coaching-workshops, coach-mentorship, courses) · typography ✓ (women-mentors, wecoach) · a11y ✓ (both).
+Note: this container's Playwright expects chromium 1187 but has 1254 — the checkers were run with a /tmp preload
+(`executablePath`) / a /tmp a11y config; the repo's checkers are unchanged.
+Still open: FINDING 1 (blank lines dropped by Edge Delivery) — not fixed (not requested).
+
+### 2026-12-01 — columns: DA quick-edit (WYSIWYG) safe selectors
+The editor wraps every p / h1–h6 / ul / ol in `.prosemirror-editor`, so `>`, `+` and `:first/last-child` on those
+elements stop matching there. The excat check flagged 34 older selectors in `blocks/columns/columns.css` (none from
+today's stack-md rule). Fixes — published page unchanged:
+- 27 positional / direct-child rules: kept, plus an editor twin on the wrapper
+  (`… .prosemirror-editor:first-child p`, `… > div > div > .prosemirror-editor p`, `blockquote > .prosemirror-editor p`);
+  media middle paragraphs `> p:not(:first-child, :last-child)` → descendant.
+- Sibling rules replaced by intrinsic classes set in `columns.js` (work in both contexts):
+  `p.columns-profile-after-name` (was `.columns-profile-name + p`, + a wrapper twin for the flex auto margin),
+  `p.columns-profile-role.columns-profile-role-cont` (was `role + role`), `p.blank.blank-list-end` via
+  `markListEndBlanks()` (was `:is(ul, ol) + p.blank:last-child`, article + grid cells).
+- feature card `p + p { margin-top }` → `p:has(+ p) { margin-bottom }` (card p margin 0 → same gap) + a wrapper twin.
+Verified: analyzer 0 issues (columns, breadcrumb, fonts) · A/B with the previous columns.css/js (route-served):
+0 element position/size changes on home, about, coaching-community, coach-mentorship, membership-benefits,
+inclusion-summit, women-mentors (local), testimonials, army-veteran (feature cards) @375 + @1440 · lint 0 errors ·
+breakpoint ✓ · overflow ✓ · a11y ✓ (about). Not verified inside the DA editor canvas itself (no editor session here).
+
+### 2026-12-02 — accordion: `multiple` option (items open independently) — user report "can't open more than one"
+Click-tested every default accordion on source vs develop (close all, open 3 in turn, count open):
+home, about/faqs, learning-pathway, membership-benefits, education-center-locations → source single-open (its AEM
+`.cmp-accordion` carries `data-cmp-single-expansion`) = ours. **coach-mentorship FAQ → source multi-open (no
+`data-cmp-single-expansion`), ours closed the others.** Course cards (pathway / timeline) are independent on both
+(guardian-coach: 3/3 open on source and ours).
+- Block: new option **`multiple`** — `blocks/accordion/accordion.js` skips the single-open handler (doc comment updated).
+- Importers: landing-page (`import-landing-page-v1.js`) and home (`parsers/accordion.js`) emit `multiple` when the
+  source `.cmp-accordion` has no `data-cmp-single-expansion`; both bundles rebuilt. Dry run: coach-mentorship →
+  `accordion closed multiple`; membership-benefits → `accordion`; education-center-locations → `accordion closed locations`.
+- Content: coach-mentorship re-imported into LOCAL content/ (fresh import = DA word-for-word, same blocks, only
+  `multiple` added) + 8 images localized. **Not uploaded to DA** — DA still has `accordion closed`.
+Verified: local coach-mentorship 3/3 open (source 3/3); single-open pages unchanged (1/3) · lint 0 errors · a11y ✓.
+
+### 2026-12-02 — validation of 16 non-news pages on `develop` vs source (375 / 768 / 1440), report only
+Tool: `migration-work/validate-news/pagecompare.mjs` + `pageanalyze.mjs` (any template: source content = `.root >
+.cmp-container > .aem-Grid` children minus the header/modals/footer XFs; ours = `main`; text-unit LCS, styles, positions,
+media, links, footer links; plus an "all panels expanded" content pass — our <details> are cloned first so the
+single-open listener does not close them). Develop runs the OLD code (today's local fixes are unpushed).
+Content: text matches on every page (FAQ order diff = extraction artifact; words identical). The source's in-body
+"GET ON THE LIST" form = our footer form (fields identical: email, zip, 6 coach types).
+Findings (not fixed — user asked for a report):
+- SITE-WIDE: landing-page rule `.accordion-item + .accordion-item .accordion-item-label { margin-top: 10px }`
+  (templates/landing-page/landing-page.css:325) is right only for coach-mentorship; FAQs, membership-benefits,
+  learning-pathway, education-center-locations closed rows are 106px vs source 96px.
+- SITE-WIDE: footer form (PR #41, intentional) — no rounded outlined panel, button "Subscribe" (source "Subscribe to
+  updates", disabled until valid), block ~90px (phone) / ~125px (desktop) shorter than source.
+- Results pages (4): hero heading 28px (source 32) @375 and 32px (source 28) @768; hero panel ~60px shorter @1440;
+  hero copy 12px further left / 24px wider; "Courses for you" intro Regular (source Semibold); guardian-coach
+  "Baseline package" white + links to "/" (source lime, `#baseline`); offer-card h3s Semibold 400 (source 700 = faux
+  bold); mobile-only source copy ("Parent Workshops & Events") not reproduced (decision 2026-10-07).
+- workshops: intro paragraph 24px full width (source 32px, centred ~1080px block); content starts ~19px higher.
+- education-center-locations: accordion 24px (1440) / 16px (375) wider each side than source; header logo 143×84 @375
+  (source 60×35); content starts ~19px higher.
+- courses, lead-interests: content starts ~19–24px higher than source.
+- coachtennis: pricing-card feature lists tighter than source (cards ~25px shorter); "Start your coaching journey"
+  not uppercase (source uppercase).
+- membership-benefits: "CHOOSE YOUR COACHING PACKAGE" full width left @768 (source centred ~450px); GET HELP / Start
+  the Quiz left-aligned on phones (source centred).
+- news listing: "See More" left-aligned (source centred); one card image without alt (Serving Gratitude).
+  search-results: 3 images with empty alt; layout matches (screenshot @768).
+- about: board-member title "Buy.com, Bluefly.com" are links on the source, plain text here.
+- unsubscribe: 140px (1440) / 36px (375) more space before the footer than source.
+- maintenance-page: top logo full container width (1336px @1440) — source 405px centred.
+- Accepted/known: Join / Select / Start the Quiz → membership-benefits (source JS modals, Phase 2); PDF links → migrated
+  copies; pin icons alt "" (source placeholder "Description of image").
+
+### 2026-12-03 — [accordion-closed] sample 8px wider than source (4px further left) @1024/768/375 — sample content fix
+Report: first item of /drafts/block-samples/accordion-closed at 48/928 (1024), 40/688 (768), 16/343 (375) vs source
+coach-mentorship FAQ 52/920, 44/680, 20/335. Cause: the sample in DA predates the `inset-N` section style — its FAQ
+heading section had `center, narrow-10` and the accordion section `center`; the real page (and today's importers) use
+`center, narrow-10, inset-4` / `center, inset-4` (source `container--padding--12px-4px`). No code issue: the live
+coach-mentorship page already matched the source at every width (68/1304 @1440, 52/920, 44/680, 20/335).
+Fix (LOCAL content only): `content/drafts/block-samples/accordion-closed.plain.html` = the DA page with the two styles
+updated. Verified vs source @1440/1024/768/375: first item AND FAQ heading identical (68/1304 · 52/920 · 44/680 ·
+20/335; heading 179/1083 · 131/763 · 103/563 · 49/277). A fresh run of import-sample-landing-blocks (scratch) gives the
+same page (text + blocks + styles) → re-import safe. a11y ✓. DA still has the old styles (upload on request).
+- Uploaded to DA (coaching-dev /drafts/block-samples/accordion-closed) + previewed (on user request; NOT published).
+  Preview re-measured = source at 1440/1024/768/375 (first item 68/1304 · 52/920 · 44/680 · 20/335).
+
+### 2026-12-03 — accordion survey: which accordions on the source open several items at once (user request)
+`migration-work/validate-news/accsurvey.mjs` on all 93 EN source pages (31 + 62 news articles) @1440: every AEM
+`.cmp-accordion` (its `data-cmp-single-expansion` setting + click test: close all, open items 1 and 2, count open),
+the Vue certification panels and course cards. Result (source → ours on develop):
+| Source widget | Pages | Source | Ours |
+|---|---|---|---|
+| AEM accordion WITH single-expansion | home, about/faqs, membership-benefits, learning-pathway (FAQ), workshops/education-center-locations | one at a time | one at a time ✅ |
+| AEM accordion WITHOUT single-expansion | coach-mentorship (9 FAQ) | several | `multiple` option (code in PR aem-20261202-1434; DA content still `accordion (closed)`) |
+| same, in the Gallagher form | membership-benefits/gallagher-disclaimer-pro (3), -pro-plus (4) | several | **one at a time ❌** (Form block's accordion component is single-open — known follow-up, log 2026-09-30) |
+| same, 1 item | gallagher-disclaimer-baseline, -rally | n/a | n/a |
+| Vue certification panels | learning-pathway (2), results pages (1 each) | independent | independent ✅ |
+| Vue course cards | courses (14), learning-pathway (20), guardian-coach, school-coach (5) | several | several ✅ |
+No accordions on any of the 62 news articles. The data attribute always matched the click test.
+
+### 2026-12-03 — form accordion component: items open independently (Gallagher disclaimers, user decision)
+`blocks/form/components/accordion/accordion.js`: the click no longer closes the other items (source Gallagher
+accordion has no `data-cmp-single-expansion` → several open). Only the 5 gallagher-disclaimer form sheets use the
+component (checked every /forms sheet in DA). Verified locally (develop content): pro 3 items → open 1+2 = 2 open,
+pro-plus 4 → 2 open, re-click closes (aria-expanded false + content hidden), baseline (1 item) unchanged.
+lint 0 errors · a11y ✓ (gallagher-disclaimer-pro). Code only — no content change needed. Not pushed.
+
+### 2026-12-03 — accordion-closed sample now `accordion (closed, multiple)` (user report: PR preview still single-open)
+The PR code had the `multiple` option but the sample's DA content was `accordion (closed)`. The source coach-mentorship
+FAQ is multi-open, so the sample now carries `multiple`. `import-sample-landing-blocks.js`: intro explains `multiple`;
+bundle rebuilt (it still bundled the pre-`multiple` landing importer) → emits `accordion closed multiple` + the
+`inset-4` styles. Re-imported into local content/, uploaded to DA + previewed (on user request; NOT published).
+Verified on https://aem-20261202-1434--coaching-dev--usta-digital.aem.page/drafts/block-samples/accordion-closed:
+open 3 in turn → 3 open; first item 52/920 · 44/680 · 20/335 (= source). main--… still single-open until the PR merges.
+a11y ✓.
+
+### 2026-12-03 — status: pages that need `accordion (…, multiple)` (read-only check)
+Scanned all 300 DA pages of coaching-dev for accordion blocks + the coach-mentorship FAQ copy. Source multi-open:
+EN + ES coach-mentorship (9 items, no data-cmp-single-expansion), EN + ES gallagher-disclaimer-pro/-pro-plus.
+| coaching-dev page | DA | preview | live |
+|---|---|---|---|
+| /en/home/coach-mentorship | `accordion closed` ❌ | old (30 Nov) | old (30 Nov) |
+| /es/home/coach-mentorship | `accordion closed` ❌ | never previewed (404) | never published |
+| /drafts/block-samples/accordion-closed | `closed multiple` ✅ | ✅ 3 Dec | old (29 Nov) |
+| /drafts/meet/coach-mentorship (+ /drafts/meet/backup/…) | `accordion closed` ❌ | old (23 Nov) | old (23 Nov) |
+| /drafts/sudhir/accordion-page (personal draft, FAQ copy) | `accordion closed` ❌ | 2 Dec | not published |
+| /drafts/meet/membership-benefits/gallagher-disclaimer-pro, -pro-plus (plain accordion version) | `accordion closed` ❌ | old | old |
+Gallagher live pages (/en/home/membership-benefits/gallagher-disclaimer-*) use the Form block → fixed in code
+(blocks/form/components/accordion, local, not pushed); no content change. Code: `multiple` is on PR branch
+aem-20261202-1434 only (main/develop single-open until merge). coaching-com (PROD): no access (status API 403,
+DA 403) — could not check.
+- **2026-12-03 (later) — updated + previewed + PUBLISHED (user request: "all EN pages with this variant", publish live):**
+  /en/home/coach-mentorship, /drafts/meet/coach-mentorship, /drafts/sudhir/accordion-page,
+  /drafts/meet/membership-benefits/gallagher-disclaimer-pro, -pro-plus → `accordion (closed, multiple)` (DA version with
+  only that block name changed; text + images verified identical; local copies in content/); accordion-closed sample
+  published. Preview + live serve `accordion closed multiple` on all 6. Behaviour: PR preview 3/3 open; main/develop
+  live still 1 open until PR aem-20261202-1434 merges (option ignored by the old code). Not changed: /es/home/coach-
+  mentorship (EN only requested), /drafts/meet/backup/coach-mentorship (backup), coaching-com (no access).
+
+### 2026-12-03 — PR branch preview served main's copies of 6 files (hover regressions on /en/home/news)
+User report: on aem-20261202-1434--coaching-dev--usta-digital.aem.live/en/home/news link/image hovers and the lime
+buttons' white hover were missing (develop fine). Not a git overwrite: the branch = develop (cde9e6b) + our commits.
+Cause: Edge Delivery seeded the new branch's code bus from MAIN and only synced the files our commits changed, so 6
+files that differ between main and develop stayed at main's version: blocks/featured-article/featured-article.{js,css},
+blocks/article-list/article-list.{js,css}, scripts/scripts.js, themes/news-listing/news-listing.css (the
+"Button Hover issue fixed on news-listing" fix, 0230d44). Served-vs-git scan of all 141 code files found them.
+Full code re-sync via admin API → 403 (needs repo admin). Fix (user decision): touch commits (trailing newline) +
+exact reverts, pushed to the branch (793f978 / 8d99428, 9e210a6 / f5b6954); tree identical to f935def.
+Verified: 141/141 served code files = git; hover states (links, images, Read More / Go / Read Article / See More)
+identical to develop. Lesson: after creating a branch from develop, compare served files with git before testing.
+
+### 2026-12-03 — breadcrumb: one line, scrolls sideways like the source (user correction)
+Correction of the 2026-12-01 change (wrap onto a second line): the source `nav.cmp-breadcrumb` is `overflow-x: auto`
++ `white-space: nowrap` — a long title stays on one line and the breadcrumb scrolls inside its own box (my earlier
+"clipped at the screen edge" reading was wrong). `blocks/breadcrumb/breadcrumb.css`: nav `overflow-x: auto`, ol
+`nowrap`, no ellipsis. Verified vs source @375/768/1440 (wecoach, women-mentors): nav box, scrollWidth (725 / 611
+@375) and one line identical; page never scrolls sideways. lint 0 errors · breakpoint ✓ · overflow ✓ · a11y ✓ ·
+editor-safe ✓. Local, not pushed.
+Bold check re-done on request ("no bold on the original"): Chrome, women-mentors questions — original ink(700)/
+ink(400) = 1.51 (synthesized bold of Graphik Regular, face declared weight-normal), develop 1.00, PR 1.51 (close-up
+screenshot out/bold-compare.png). Fix kept; asked the user which page/browser they checked.
 ### 2026-12-01 — ANALYSIS: signed-in forms + wizards (account area) — source contract and proposed EDS architecture (nothing built)
 Inputs: the client walkthrough notes (account, edit-profile, quiz / onboarding wizard, my-schools, billing / renewal; data
 goes from the browser straight to USTA APIs with the user's token, never to AEM; never create test accounts on PROD —
