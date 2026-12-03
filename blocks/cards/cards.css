@@ -463,7 +463,10 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    only geometry that animates is the image height (below) — the panel's height
    follows via flex in the fixed-height card, so the reveal is a single smooth
    0.3s motion (matches source). overflow:hidden clips the swapped-in taller text
-   as the panel grows, so nothing spills mid-animation. */
+   while the panel grows. A bio taller than the 374px open panel (phones, e.g.
+   Megan Rose) gets a smaller open photo instead (cards.js measures it and sets
+   --profile-open-image; panel capped at 500px like the source), so the full bio
+   always shows (fixed 2026-12-03: it was cut off). */
 .cards.profile .cards-profile-body {
   position: relative;
   flex: 1; /* takes the height the image gives up (229 -> 374) */
@@ -531,16 +534,17 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   transition: color 0.3s ease-in-out;
 }
 
-/* "Bio" label (2nd heading) — hidden at rest, revealed on open. Source: 40/40
-   Graphik Semibold (32 <=1023), mb 16, black. Toggled via display (not an
+/* "Bio" label (2nd heading) — hidden at rest, revealed on open. Source
+   `.v-person-card__subtitle`: 40/40 Graphik Semibold at EVERY width (no phone
+   override, unlike the name), mb 16, no top margin, black. Toggled via display (not an
    animated height) so it doesn't stutter mid-reveal — the panel geometry is the
    only thing that animates. */
 .cards.profile .cards-profile-bio-label {
   display: none;
-  margin: 24px 0 16px;
+  margin: 0 0 16px;
   font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
-  font-size: 32px;
+  font-size: 40px;
   line-height: 1;
   color: #000;
 }
@@ -570,7 +574,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    the panel's overflow:hidden so it reveals cleanly as the panel expands. */
 .cards.profile .cards-profile-card:hover .cards-profile-image,
 .cards.profile .cards-profile-card.is-open .cards-profile-image {
-  height: 240px;
+  height: var(--profile-open-image, 240px);
 }
 
 .cards.profile .cards-profile-card:hover .cards-profile-body,
@@ -612,6 +616,21 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   display: block;
 }
 
+/* on open the name gives up its reserved height (source `--hover` name: flex unset,
+   min-height 40px) and the role moves up right under it, taking the free space with its
+   text at the top (source title: flex 1, align-items flex-start) — so the "Bio" label
+   and full bio sit at the bottom of the lime panel, as on the source */
+.cards.profile .cards-profile-card:hover .cards-profile-name,
+.cards.profile .cards-profile-card.is-open .cards-profile-name {
+  min-height: 40px;
+}
+
+.cards.profile .cards-profile-card:hover .cards-profile-role,
+.cards.profile .cards-profile-card.is-open .cards-profile-role {
+  flex: 1 1 0;
+  align-items: flex-start;
+}
+
 /* respect reduced-motion: keep the state change, drop the timed animation */
 @media (prefers-reduced-motion: reduce) {
   .cards.profile .cards-profile-image,
@@ -635,12 +654,12 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 @media (width >= 1024px) {
   .cards-container:has(.cards.profile) { padding-inline: 48px; }
 
-  /* source: name/"Bio" 32 -> 40, bio 16 -> 18 at the desktop breakpoint */
-  .cards.profile .cards-profile-name,
-  .cards.profile .cards-profile-bio-label { font-size: 40px; }
-
-  /* source reserves a 65px name box at >=1024 (vs 53 mobile) */
-  .cards.profile .cards-profile-name { min-height: 65px; }
+  /* source: name 32 -> 40 and a 65px name box (vs 53 mobile), bio 16 -> 18 at the
+     desktop breakpoint ("Bio" is 40 at every width) */
+  .cards.profile .cards-profile-name {
+    min-height: 65px;
+    font-size: 40px;
+  }
 
   /* source role span grows 16 -> 18 at >=1024 */
   .cards.profile .cards-profile-role { font-size: 18px; }

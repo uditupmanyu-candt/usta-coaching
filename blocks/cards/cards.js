@@ -360,11 +360,35 @@ function decorateProfile(block) {
       child.classList.add(seenLabel ? 'cards-profile-desc-full' : 'cards-profile-desc-short');
     });
 
+    // a bio taller than the open panel's 374px (e.g. a long bio on phones): like the
+    // source, the panel grows (up to 500px) and the photo shrinks to make room. The
+    // open photo height is measured on a hidden clone of the open panel and handed to
+    // the CSS (--profile-open-image), so the only animated property stays the photo
+    // height and the reveal remains one smooth 0.3s motion.
+    const fitOpen = () => {
+      const probe = body.cloneNode(true);
+      const holder = document.createElement('div');
+      holder.className = 'cards-profile-card is-open cards-profile-measure';
+      holder.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:-9999px;top:0;height:auto;width:${card.getBoundingClientRect().width}px`;
+      probe.style.cssText = 'flex:none;height:auto;max-height:none;overflow:visible';
+      holder.append(probe);
+      block.append(holder);
+      const needed = Math.min(probe.getBoundingClientRect().height, 500);
+      holder.remove();
+      const gap = parseFloat(getComputedStyle(card).rowGap) || 0;
+      const room = card.getBoundingClientRect().height - gap - needed;
+      if (room < 240) card.style.setProperty('--profile-open-image', `${Math.round(room)}px`);
+      else card.style.removeProperty('--profile-open-image');
+    };
+    card.addEventListener('pointerenter', fitOpen);
+    card.addEventListener('focus', fitOpen);
+
     // make the card an interactive toggle (touch: tap; desktop also has :hover)
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
     card.setAttribute('aria-expanded', 'false');
     const toggle = () => {
+      if (!card.classList.contains('is-open')) fitOpen();
       const open = card.classList.toggle('is-open');
       card.setAttribute('aria-expanded', open ? 'true' : 'false');
     };
