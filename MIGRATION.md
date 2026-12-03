@@ -8675,10 +8675,11 @@ a preview mode on `/.da/library/*` pages (read from main--foundation-com--usta-d
 - **Fix (blocks/social/social.js):** on `*.aem.page|live`, `*.hlx.page|live` and localhost the share URL is
   `PRODUCTION_ORIGIN` (`https://www.ustacoaching.com`) + path + `.html` (the extensionless path 404s on the current
   AEM site; the local `/content/` prefix is stripped). On any other host (production after cutover) the canonical URL
-  is used unchanged. Icon `alt` + link `title` = placeholder **`Share Via`** + network name; without the
-  placeholder, the network name (no hard-coded English phrase — Localization Rule). The link's `aria-label` was
-  dropped: the image alt is now its accessible name.
-- **Content TODO (DA):** add `Share Via` → `Share via` to `/placeholders` (and `Compartir vía`, or the source wording, to
-  `/es/placeholders`) so the alt text reads "Share via Facebook" like the source.
+  is used unchanged. Icon `alt` + link `title` = "Share via Facebook / X / LinkedIn", exactly the source's
+  wording (confirmed in the source DOM: `alt` and `title` both "Share via …"). The link's `aria-label` was dropped:
+  the image alt is now its accessible name.
+- **Deviation (Localization Rule), justified:** the "Share via" prefix is a code default (`DEFAULT_SHARE_VIA`) because
+  the source hard-codes the same English string on every locale (lift-and-shift parity). The placeholder
+  **`Share Via`** overrides it per locale (e.g. add it to `/es/placeholders` for a Spanish label) — no code change.
 - **After cutover:** if www.ustacoaching.com serves EDS with extensionless paths, the canonical branch is taken, so no
   code change is needed — revisit only if a production host matches `NON_PRODUCTION_HOST`.

@@ -18,8 +18,9 @@
  * (PRODUCTION_ORIGIN + path + `.html`, the address the source shares and that
  * resolves today) — never the dev host.
  *
- * Icon alt text = the locale's placeholder `Share Via` + network name ("Share
- * via Facebook", as on the source); without the placeholder, the network name.
+ * Icon alt + title = "Share via <Network>", exactly as on the source (which
+ * uses the same English wording on every locale). The locale's placeholder
+ * `Share Via` overrides the prefix (e.g. for /es/).
  *
  * @param {Element} block The block element
  */
@@ -27,6 +28,8 @@ import { fetchPlaceholders } from '../../scripts/scripts.js';
 
 // the site's public origin — what share links must point at from non-production hosts
 const PRODUCTION_ORIGIN = 'https://www.ustacoaching.com';
+// the source's icon alt/title prefix ("Share via Facebook"); placeholder `Share Via` overrides
+const DEFAULT_SHARE_VIA = 'Share via';
 // hosts that are never the public site: EDS preview / live and local dev
 const NON_PRODUCTION_HOST = /(\.(aem|hlx)\.(page|live)|^localhost|^127\.0\.0\.1)$/i;
 
@@ -79,7 +82,7 @@ function pageTitle() {
 
 export default async function decorate(block) {
   const placeholders = await fetchPlaceholders();
-  const shareVia = (placeholders.shareVia || '').trim();
+  const shareVia = (placeholders.shareVia || '').trim() || DEFAULT_SHARE_VIA;
   const cells = [...block.children].map((row) => row.firstElementChild || row);
   const keys = [];
   let labelCell = null;
@@ -118,7 +121,7 @@ export default async function decorate(block) {
     a.href = network.href(url, title);
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    const label = shareVia ? `${shareVia} ${network.name}` : network.name;
+    const label = `${shareVia} ${network.name}`;
     a.title = label;
     const img = document.createElement('img');
     img.src = `${window.hlx.codeBasePath}/icons/share-${key}.svg`;
