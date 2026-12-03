@@ -280,6 +280,8 @@ export default class DocBasedFormToAF {
             formDef.errorMsg = field.description;
             delete field.description;
           }
+          // submit row `Error Map` = server errorCode → message (source `error-map`)
+          if (field['Error Map']) formDef.errorMap = field['Error Map'];
         }
 
         if (this.containerNamesSet.has(field.name)) {

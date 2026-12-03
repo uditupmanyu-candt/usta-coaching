@@ -517,7 +517,52 @@ main .form.account.block form .button-wrapper.submit-wrapper button.button:hover
   text-decoration: underline;
 }
 
+/* Style `sticky-save` (sticky-save.js) = the source's sticky Save (`v-form-button :is-sticky`):
+   a black bar on the bottom edge, shown once the form changed and is valid (slides up, 1 s);
+   after saving, "Updates saved" in white for 3 s */
+main .form.account.block form .field-wrapper.submit-wrapper.sticky-save {
+  bottom: 0;
+  padding: 16px;
+  background-color: #000;
+  pointer-events: auto;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 1s ease, transform 1s ease, visibility 1s;
+}
+
+main .form.account.block form .field-wrapper.submit-wrapper.sticky-save[hidden] {
+  display: flex;
+  visibility: hidden;
+  padding: 0;
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+main .form.account.block form .button-wrapper.submit-wrapper.sticky-save button.button {
+  padding: 16px 102px;
+  font-size: 16px;
+}
+
+main .form.account.block form .button-wrapper.submit-wrapper.sticky-save button.button[hidden],
+main .form.account.block form .sticky-save .sticky-save-done[hidden] {
+  display: none;
+}
+
+main .form.account.block form .sticky-save .sticky-save-done {
+  margin: 0;
+  color: #fff;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 24px;
+  line-height: 58px;
+  letter-spacing: -0.03em;
+}
+
 @media (width >= 768px) {
+  main .form.account.block form .button-wrapper.submit-wrapper.sticky-save button.button {
+    padding: 16px 48px;
+    font-size: 24px;
+  }
+
   main .form.account.block form .field-wrapper.account-gate {
     grid-column: 3 / span 8;
     margin: 20px 0;

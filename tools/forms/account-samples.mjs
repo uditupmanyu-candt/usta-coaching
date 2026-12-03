@@ -103,6 +103,8 @@ const account = [
   sub('mailingHeading', 'Mailing Address', 'contactSection'),
   addressCheckRow('shippingAddressCheck', 'contactSection', 'Shipping Address Verification'),
   ...address('shippingAddress', 'contactSection', true, 'shipping'),
+  { Name: 'shippingAddress.latitude', Type: 'hidden', Fieldset: 'contactSection' },
+  { Name: 'shippingAddress.longitude', Type: 'hidden', Fieldset: 'contactSection' },
   {
     Name: 'coachContactEmail',
     Type: 'email',
@@ -186,8 +188,9 @@ const account = [
     Visible: 'false',
     'Visible Expression': 'sexualOrientation = "DIFFERENT_TERM"',
   },
+  // the source's sticky Save: shown once something changed, "Updates Saved" for 3 s after saving
   {
-    Name: 'save', Type: 'submit', Label: 'Save', Value: 'Updates Saved',
+    Name: 'save', Type: 'submit', Label: 'Save', Value: 'Updates Saved', Style: 'sticky-save',
   },
 ];
 
@@ -341,7 +344,13 @@ const profile = [
   checks('adaptiveTennisSpecialities', 'Adaptive Tennis Specialties', 'Which of the following have you coached?', ADAPTIVE, 'coachingSection', { Style: 'account-choices account-grid' }),
   checks('spokenLanguages', 'Languages', 'Which of the following languages are you fluent in?', LANGUAGES, 'coachingSection', { Style: 'account-choices account-grid' }),
   {
-    Name: 'save', Type: 'submit', Label: 'Save', Value: 'Updates saved',
+    Name: 'save',
+    Type: 'submit',
+    Label: 'Save',
+    Value: 'Updates saved',
+    Style: 'sticky-save',
+    // source :error-map (Edit Profile): the RSPA / PTR number belongs to another account
+    'Error Map': '50010 = This member number is already registered to another account. Please verify your number or contact coachcare@usta.com if you believe this is an error.',
   },
 ];
 

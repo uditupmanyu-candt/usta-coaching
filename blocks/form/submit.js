@@ -3,6 +3,7 @@ import {
 } from './constant.js';
 import { sanitizeHTML } from './util.js';
 import openErrorModal from './error-modal.js';
+import { stickySaveDone } from './sticky-save.js';
 
 /**
  * Builds a form-level banner ("form-message"). Success banners are a polite
@@ -48,6 +49,8 @@ export function submitSuccess(e, form) {
   clearFormMessages(form);
   if (redirectUrl) {
     window.location.assign(encodeURI(redirectUrl));
+  } else if (stickySaveDone(form)) {
+    // account forms (sticky Save): "Updates saved" on the bar, the values stay (source)
   } else {
     const thankYouMessage = createFormMessage(
       'success',
@@ -61,15 +64,35 @@ export function submitSuccess(e, form) {
   endSubmitting(form);
 }
 
+/**
+ * The text for a server error: the sheet's Error Map (submit row column `Error Map`, lines
+ * `<errorCode> = <message>`, source `error-map`) for the response's errorCode, else ''.
+ * @param {Error|object} e the failure (its message may be the response body)
+ * @param {HTMLFormElement} form
+ * @returns {string}
+ */
+export function mappedError(e, form) {
+  const map = Object.fromEntries((form.dataset.errorMap || '').split('\n')
+    .map((line) => line.split('=').map((part) => part.trim()))
+    .filter(([code, text]) => code && text));
+  let code = '';
+  try {
+    const body = typeof e?.message === 'string' ? JSON.parse(e.message) : e;
+    code = String(body?.errorCode ?? body?.errors?.[0]?.errorCode ?? '');
+  } catch { /* not JSON */ }
+  return map[code] || '';
+}
+
 export function submitFailure(e, form) {
   clearFormMessages(form);
-  // Gallagher disclaimer forms report a failed save in the source's error modal
-  if (form.querySelector('.gallagher-submit')) {
+  // Gallagher disclaimer forms and the account forms (sticky Save) report a failed save in the
+  // source's error modal: the mapped error, else "Your changes were not saved. Please try again!"
+  if (form.querySelector('.gallagher-submit, .sticky-save')) {
     endSubmitting(form);
-    openErrorModal(form);
+    openErrorModal(form, mappedError(e, form));
     return;
   }
-  const errorMessage = createFormMessage('error', form.dataset.errorMsg || DEFAULT_ERROR_MESSAGE);
+  const errorMessage = createFormMessage('error', mappedError(e, form) || form.dataset.errorMsg || DEFAULT_ERROR_MESSAGE);
   insertAtTop(form, errorMessage);
   errorMessage.focus({ preventScroll: true });
   errorMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });

@@ -9314,3 +9314,55 @@ account Settings form (genderIdentity / raceEthnicity static options), step logi
   - new §18 (flow diagram, per-environment table, 9 validation findings);
   - new §19 (done / next batches 2–5 + Phase 2 / 11 asks for USTA).
 - **Checked:** all 9 README diagrams render.
+
+### 2026-12-02 — Batch 2: fixes on the existing forms (source parity, no USTA needed)
+- **Source details read first** from `migration-work/source-js/clientlib-vue.js` (`getValidZipCode`, `standardizeInput`,
+  `removeExtraSpaces`, `lockInputIfNotEmpty`, `VFormButton` sticky 3 s, `isNextButtonDisabled`, `saveProviderType`,
+  onboarding endings, error maps from the page attributes). The source CSS was re-downloaded to `migration-work/source-js/*.css`
+  (the /tmp copy was gone).
+- **Engine:**
+  - `form.js`: `decorateZip` (12345-6789, all `…zip` / `zipcode` fields); `decorateTransforms` (Styles `input-trim` /
+    `input-capitalize` on blur — the Style is read on blur, because the row classes are added after the input is decorated);
+    `decorateRequiredTrim` (spaces-only = empty, the row's Required Error Message); `decorateMinAge` (column `Min Age` → a
+    moving `max` date + the `Max Error Message`); `lockFilledFields` (Style `lock-if-filled`, exported for the Phase 2
+    prefill);
+  - `functions.js`: `age()`, `contains()`;
+  - `user-rules.js`: `not(…)` decided from its user part;
+  - `api-request.js`: `API Type` string sends `""`;
+  - `address-check.js`: the wizard checks an optional address only when line 1 or city is filled;
+  - `wizard.js`: Style `wizard-hide-next`, twin-answer sync (same API Name / Name in two steps);
+  - new `sticky-save.js` (Style `sticky-save`: hidden until changed + valid, row Value for 3 s, values kept; Style
+    `save-when-changed`: Save disabled until changed + valid);
+  - `submit.js`: success → sticky bar instead of banner + reset; failure → `mappedError()` from the submit row column
+    `Error Map` (error pop-up on account forms, banner elsewhere); `error-modal.js` takes a message;
+  - `transform.js`: `Error Map` → `form.dataset.errorMap`.
+- **CSS:** account.css sticky bar (black, slides up in 1 s, white "Updates Saved" 24 / 58px; button 16px 102px → 24px 48px
+  from 768); wizard.css `wizard-error` box.
+- **Sheets** (generators; `sheet-lib` `apiMap` keeps the listed request order, new `when:`, columns `Min Age` / `Error Map`):
+  - Join: shipping → pii; provider save `when coachType <> "SCHOOL_COACH"`; lat / long rows; business-name message; names
+    `input-trim input-capitalize lock-if-filled`, DOB `lock-if-filled`; both package screens use
+    `or(userIsUnder18 = true(), and(age(dateOfBirth) >= 0, age(dateOfBirth) < 18))`; "Back to benefits" only on the
+    under-18 screen.
+  - Quiz + onboarding: `wizard-hide-next`.
+  - Onboarding: rows `userIsSchoolPartner`, `userPackage`; the school-partner screen is a `wizard-result` with
+    `not(userIsSchoolPartner = true())`; the result has `userIsSchoolPartner = true()`; Baseline notice; RSPA / PTR
+    `API Type` string.
+  - Settings: `sticky-save`, shipping lat / long.
+  - Edit Profile: `sticky-save` + Error Map 50010.
+  - Schools journey: names `input-trim input-capitalize lock-if-filled`, DOB `lock-if-filled` + Min Age 13 ("You must be 13
+    years or older to create a USTA account."), lat / long, Error Map 50002, `save-when-changed`.
+  - Partner / Team / PE: Error Maps 50002 (source texts), `save-when-changed`; new-school name trimmed + capitalised.
+- **Personas:** + `approved-no-membership`, `pending-expiration`, `inactive`, `canceled`; coach types on the member personas.
+- **Verified:**
+  - 32 end-to-end checks pass (`/tmp/b2/test.mjs` + `test2.mjs`): names, ZIP, spaces, under 18 from the typed DOB both ways,
+    request order, provider skip, Back to benefits, business skip, Next hidden, twin answers, onboarding endings + note +
+    empty numbers, 13+, sticky Save (hidden → shown → "Updates Saved" → hides after 3 s, values kept), Error Map 50010,
+    Save-when-changed, lock-if-filled, 4 new personas;
+  - a11y + overflow ✓ on 8 pages; axe ✓ on 5 new states; typography ✓; lint 0 errors; breakpoints ✓;
+  - check:forms-api 20 / 23 (unchanged);
+  - every form page loads without errors.
+- **Gotcha:** a test that clicks the sticky Save while it is still sliding in (1 s transition) misses it; users click
+  after it settles.
+- **Still open (not Batch 2):** the wizard's per-step server-error line (needs the per-step send, Phase 2); the Edit Profile
+  RSPA / PTR Baseline note (the pro-number component, Batch 4).
+- **Local only.** DA needs the changed sheets; the code needs a push.

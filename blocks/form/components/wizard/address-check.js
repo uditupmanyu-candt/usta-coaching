@@ -212,6 +212,8 @@ async function runCheck(form, check, host) {
   if ((controls.address1 || controls.city).closest('[data-visible="false"]')) return true;
   const entered = read(controls);
   if (!Object.values(entered).some(Boolean)) return true; // EMPTY_INPUT
+  // the Join wizard checks an (optional) address only once line 1 or city is filled (source)
+  if (host && !entered.address1 && !entered.city) return true;
   if (JSON.stringify(entered) === check.last) return true; // SAME_INPUT
   if (controls.latitude) apply(controls, { latitude: '', longitude: '' });
 

@@ -145,6 +145,22 @@ main .form.block form .wizard.panel-wrapper .wizard-note p {
   line-height: 1.2;
 }
 
+/* Style `wizard-error` = the source's `__error` box (e.g. onboarding's Baseline industry-credit
+   notice): red 2px frame, 8px corners, centred red text */
+main .form.block form .wizard.panel-wrapper .wizard-step-body > .wizard-error {
+  box-sizing: border-box;
+  padding: 16px;
+  color: var(--wizard-error-text);
+  border: 2px solid var(--wizard-error);
+  border-radius: 8px;
+  text-align: center;
+}
+
+main .form.block form .wizard.panel-wrapper .wizard-step-body > .wizard-error p {
+  margin: 0;
+  color: inherit;
+}
+
 /* fields (source `form-text-input` / `form-dropdown-input`, light theme) */
 main .form.block form .wizard.panel-wrapper .wizard-step .field-wrapper {
   position: relative; /* the character counter */

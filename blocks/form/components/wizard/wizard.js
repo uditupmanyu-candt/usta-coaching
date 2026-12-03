@@ -16,6 +16,8 @@
  *   counted, no counter / dots / Back / Next; a `#wizard-start` link on it goes back to the
  *   first question (Start Over); with a hidden `quizResult` row the result is fetched first
  *   (quiz-result.js) so rules on it pick the screen;
+ * - wizard Style `wizard-hide-next`: Next stays hidden until the step is answered (quiz,
+ *   onboarding); twin questions (same API Name / Name in two steps) share their answers;
  * - a step with a plain-text row Style `wizard-address-check` (or `address-check`) verifies its
  *   address on Next (the source's address verification pop-up — see address-check.js).
  */
@@ -254,6 +256,8 @@ export default function decorate(panel, fd) {
 
     // the caption reads like the source: on every step with required fields, complete or not
     const complete = isStepComplete(current);
+    // Style `wizard-hide-next` (quiz / onboarding): Next only once the question is answered
+    if (panel.classList.contains('wizard-hide-next') && !complete) next.hidden = true;
     caption.textContent = labels.error;
     caption.hidden = !labels.error || !hasRequired(current) || onResult;
     [next, ...submitWrappers.map((w) => w.querySelector('button'))].forEach((button) => {
@@ -335,6 +339,22 @@ export default function decorate(panel, fd) {
   });
 
   // answers / typing update the caption + button state; rule-driven visibility updates the steps
+  // twin questions (the same question in another wording, e.g. roleStep / roleStepNew: groups with
+  // the same API Name / Name) keep the same answers, like the source's single question
+  const groupKey = (group) => group.dataset.apiName || group.name;
+  panel.addEventListener('change', (e) => {
+    const group = e.target.closest('.radio-group-wrapper, .checkbox-group-wrapper');
+    if (!group || !e.target.matches('input[type="radio"], input[type="checkbox"]')) return;
+    const key = groupKey(group);
+    panel.querySelectorAll('.radio-group-wrapper, .checkbox-group-wrapper').forEach((twin) => {
+      if (twin === group || groupKey(twin) !== key || twin.closest('.wizard-step') === group.closest('.wizard-step')) return;
+      twin.querySelectorAll('input').forEach((input) => {
+        if (input.value === e.target.value) input.checked = e.target.checked;
+        else if (e.target.type === 'radio' && e.target.checked) input.checked = false;
+      });
+    });
+  });
+
   panel.addEventListener('input', render);
   panel.addEventListener('change', () => setTimeout(render));
   const observer = new MutationObserver(render);

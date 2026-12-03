@@ -16,11 +16,12 @@ export const COLUMNS = ['Name', 'Type', 'Label', 'Mandatory', 'Options', 'Option
   'Min Error Message', 'Style',
   'Fieldset', 'Custom Type', 'Column Span', 'Description', 'Placeholder', 'Autocomplete', 'Input Mode',
   'ReadOnly', 'Visible', 'Visible Expression', 'Accept', 'maxFileSize', 'Step Label', 'Back Label',
-  'Next Label', 'Step Error Message', 'API Name', 'API Type'];
+  'Next Label', 'Step Error Message', 'API Name', 'API Type', 'Min Age', 'Error Map'];
 
 /**
  * Adds the USTA API mapping to a sheet (read by blocks/form/api-request.js):
- * - requests: [{ value: 'PUT /v1/…[ | body=… | with=…]', in: '<fieldset Name>' | undefined }]
+ * - requests: [{ value: 'PUT /v1/…[ | body=… | with=…]', in: '<fieldset Name>' | undefined,
+ *               when: '<Visible Expression>' }]  (listed order = send order)
  * - noSend:   field Names that are not part of the request (API Name "-")
  * - constants:[{ Name, Value, in }] hidden fixed values (e.g. a country code)
  * - types:    { <Name>: 'integer' | 'boolean' | … } (API Type)
@@ -36,16 +37,25 @@ export function apiMap(rows, {
   }));
   const hidden = [
     ...requests.map((q) => ({
-      Name: 'api.request', Type: 'hidden', Value: q.value, Fieldset: q.in,
+      Name: 'api.request',
+      Type: 'hidden',
+      Value: q.value,
+      Fieldset: q.in,
+      // `when`: the request only applies while this rule holds (a hidden row a rule hides is skipped)
+      ...(q.when ? { 'Visible Expression': q.when } : {}),
     })),
     ...constants.map((c) => ({
       Name: c.Name, Type: 'hidden', Value: c.Value, Fieldset: c.in,
     })),
   ];
+  // inserted after the fieldset row, keeping the listed order (requests run in that order)
+  const placed = {};
   hidden.forEach((h) => {
     const at = h.Fieldset ? out.findIndex((r) => r.Name === h.Fieldset && r.Type === 'fieldset') : -1;
     if (h.Fieldset && at < 0) throw new Error(`apiMap: no fieldset ${h.Fieldset}`);
-    out.splice(at + 1, 0, h);
+    const key = h.Fieldset || '';
+    placed[key] = (placed[key] || 0) + 1;
+    out.splice(at + placed[key], 0, h);
   });
   return out;
 }

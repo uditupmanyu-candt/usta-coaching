@@ -16,7 +16,7 @@
  * - column `API Name` on a field: the API path when it differs from the Name, or `-` = not sent
  *   (read-only display fields, search boxes, toggles that only drive rules).
  * - column `API Type` on a field (rarely needed):
- *   `integer` | `number` | `boolean` | `digits` | `string`.
+ *   `integer` | `number` | `boolean` | `digits` | `string` (`string` also sends "" when empty).
  *
  * Automatic conversions: dotted Names → nested JSON; checkbox group → [{ code, isSelected }] (every
  * option); radio group → its value ("true" / "false" → boolean); single checkbox → boolean; number
@@ -92,7 +92,8 @@ export function collectApiData(scope) {
       const control = wrapper.querySelector(':scope > input, :scope > select, :scope > textarea');
       if (!control || isOff(control) || control.dataset.userContext || control.type === 'file') return;
       if (control.type === 'checkbox') value = control.checked;
-      else if (control.value === '') return;
+      // empty values are left out, unless API Type `string` asks for "" (source certification PUT)
+      else if (control.value === '' && apiType !== 'string') return;
       else if (control.type === 'number') value = Number(control.value);
       else if (control.type === 'tel') value = control.value.replace(/\D/g, '');
       else value = control.value;

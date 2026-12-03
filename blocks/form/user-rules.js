@@ -64,6 +64,10 @@ export default async function pruneForUser(def) {
   // known part that is true (e.g. and(not(userIsMember = true()), coachType = "SCHOOL_COACH"))
   const decide = (ast) => {
     if (knownOnly(ast)) return !!formula.evaluate(ast, known);
+    if (ast.type === 'Function' && ast.name === 'not' && ast.children?.length === 1) {
+      const inner = decide(ast.children[0]);
+      return inner === undefined ? undefined : !inner;
+    }
     if (ast.type === 'Function' && ['and', 'or'].includes(ast.name)) {
       const parts = ast.children.filter(knownOnly).map((child) => !!formula.evaluate(child, known));
       if (ast.name === 'and' && parts.includes(false)) return false;

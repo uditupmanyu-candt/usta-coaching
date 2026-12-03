@@ -20,6 +20,7 @@ Contents
 6. [Validation](#6-validation)
 7. [Rules — show / hide and calculated values](#7-rules--show--hide-and-calculated-values)
 8. [Wizards on a DA sheet](#8-wizards-on-a-da-sheet)
+   - 8.0 [Field and save behaviour from the source](#80-field-and-save-behaviour-from-the-source-batch-2-2026-12-02)
 9. [Who sees which form — by user and package](#9-who-sees-which-form--by-user-and-package)
 10. [Submission](#10-submission)
 11. [Looks (form themes and options)](#11-looks-form-themes-and-options)
@@ -436,6 +437,32 @@ flowchart TD
 | Enter key | moves to the next step, never submits early |
 | "* Please complete required fields to continue" | wizard row `Step Error Message`; shown on every step that has required fields (as on the source), not on optional steps |
 
+### 8.0 Field and save behaviour from the source (Batch 2, 2026-12-02)
+
+All of these come from the source's own components (`migration-work/source-logic/`). Each is
+switched on per row in the sheet.
+
+| Behaviour | Sheet | Source |
+|---|---|---|
+| Phone shown as `325-888-3284` while typing (sent as digits) | automatic on every `tel` field | `getValidUsMobilePhone` |
+| ZIP shown as `12345` / `12345-6789` while typing (digits only, max 10) | automatic on text fields named `….zip` / `zipcode` | `getValidZipCode` |
+| A required answer of spaces only counts as empty | automatic on required text / email / tel / textarea | Vuelidate `required` |
+| Collapse spaces + trim on blur | Style `input-trim` | `is-trim-input` |
+| Capitalise each name part on blur (`mary-jo o'neil` → `Mary-Jo O'Neil`) | Style `input-capitalize` | `input-transform="capitalize"` |
+| Read-only once the field has a value (after prefill) | Style `lock-if-filled` (`lockFilledFields(form)` runs again after a Phase 2 prefill) | `lock-input-if-not-empty` / wizard `isReadonly` |
+| Minimum age on a date (e.g. 13) | column `Min Age` + the row's `Max Error Message` | v-form-date `min-age` |
+| Rules on dates and lists | functions `age(dateOfBirth)` (whole years, -1 if empty) and `contains(group, "CODE")` | condition adapt `age`, operators `contains` / `arrayIncludes` |
+| Account Save: hidden until changed + valid; after saving the row's Value ("Updates saved") for 3 s; values kept | submit row Style `sticky-save` | `v-form-button :is-sticky` |
+| School forms Save: disabled until changed + valid | submit row Style `save-when-changed` | `is-submit-pristine-form` false |
+| Server error → the source's text | submit row column `Error Map`, one line per code: `50002 = You are already registered to be a School Partner.` (shown in the error pop-up on account forms, else in the error banner) | `error-map` |
+| Next hidden until the step is answered | wizard row Style `wizard-hide-next` (quiz, onboarding) | `isNextButtonDisabled` |
+| The same question in two wordings keeps its answers | automatic: groups with the same API Name / Name in two steps | one question, `alternativeLabel` |
+| Red notice box in a step (e.g. Baseline industry credit) | plain-text row Style `wizard-error` | `__error` |
+| A request only under a condition (e.g. provider type not for School Coach) | `api.request` row with a `Visible Expression` (generator: `when:`) | `saveProviderType` |
+| Send an empty value as `""` | `API Type` = `string` (onboarding RSPA / PTR) | certification PUT |
+
+Requests in one step run in sheet order (Join personal step: shipping address, then pii, as on the source).
+
 ### 8.1 The look and the address check (source parity, 2026-12-02)
 
 Every value comes from the source's own CSS (`clientlib-vue`): Join = `v-wizard`, quiz = `v-quiz`
@@ -577,8 +604,9 @@ flowchart TD
 the source's rules; `form.js` fills a sheet's hidden `user…` rows, marks them so `submit.js` never
 sends them, and runs the rules that use them once at load (`RuleEngine.setValues`); a field hidden
 inside a group stays off when the group appears. Until the USTA sign-in works on our hosts, the
-profile comes from a **"preview as" persona** (`?as=signed-out | no-membership | baseline | rally |
-pro | pro-plus | lapsed | suspended | under-18 | school-partner`, `?as=off` clears; local and
+profile comes from a **"preview as" persona** (`?as=signed-out | no-membership | approved-no-membership | baseline |
+rally | pro | pro-plus | pending-expiration | lapsed | suspended | inactive | canceled | under-18 |
+school-partner`, `?as=off` clears; each member persona also has a coach type; local and
 `*.aem.page` only, never `.aem.live` / production; kept for the browser session; a "Previewing as"
 note shows on the form). Samples: Edit Profile gated in the sheet, Join wizard by member / age —
 see §15. **Still ⬜ Phase 2:** the real profile call after sign-in, the page-level gate metadata,
@@ -1152,6 +1180,7 @@ Logout:
 | USTA API | Field → request mapping in the sheets, checked offline against the stage OpenAPI: 20 of 23 match (§10) |
 | Source logic | The source's complete client-side logic extracted (102 rules) + a gap analysis (§17, `migration-work/source-logic/`) |
 | Sign-in design | Validated against USTA's Authentication document (§18) |
+| Batch 2 (2026-12-02) | Address check lat/long + business rule; Join: under 18 from the typed date of birth, shipping before pii, no provider save for School Coach, "Back to benefits" only for under 18, business-name message, trimmed / capitalised / lockable names; quiz + onboarding: Next hidden until answered, twin answers kept; onboarding: school partners end on the result, others on the school-partner screen, Baseline notice, RSPA / PTR sent empty; ZIP mask, spaces-only = empty, 13+ on schools journey; sticky Save (Settings, Edit Profile), Save disabled until changed (school forms), error maps; personas pending-expiration, inactive, canceled, approved-no-membership + coach types (§8.0) |
 
 Gap analysis: 11 built, 39 partly, 40 not built, 11 only need Phase 2, 1 N/A. This is a strict reading:
 a rule counts as built only if every part of it matches the source.
@@ -1160,7 +1189,7 @@ a rule counts as built only if every part of it matches the source.
 
 | Batch | What | Needs USTA? | Size |
 |---|---|---|---|
-| **2: fixes on existing forms** | address check lat/long + business skip rule; Join: under-18 from the entered date of birth, save order, provider save, "Back to benefits" only for under 18, business-name message; onboarding school-partner ending + Baseline note + empty RSPA/PTR; zip format, trimmed required, capitalised names, 13+ on schools journey, lock-if-filled; hide Next until answered, twin-answer sync; Settings keeps values + "Updates saved", Save disabled until changed, source error texts; personas for pending expiration / inactive / cancelled / approved-no-membership / coach types | No | ≈ 1–1.5 weeks |
+| ~~**2: fixes on existing forms**~~ | ✅ **done 2026-12-02** (§8.0, §19.1) | No | done |
 | **3: entry points and user-aware screens** | Join / Take Quiz buttons open the pop-ups (`#join`, `#join-<tier>` preselect, downgrade notice); package cards Current / Upgrade / Expired / Recommended; header Join / Upgrade / Renew; Safe Play Approved on every account page | No | ≈ 3 weeks |
 | **4: school and profile components** | school picker + create-and-select, partner search (name / location), facility search, directory eligibility, pro number, photo upload, edit links `#?id=` | No (built against the stage API contract) | ≈ 4–5 weeks |
 | **5: other account pages** | dashboard, learning, My Schools lists / tabs / invitations, Safe Play banners, onboarding teaser, membership tiles | No | M–L |

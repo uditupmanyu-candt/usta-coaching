@@ -216,6 +216,92 @@ function decoratePhone(input) {
   if (input.value) input.value = format(input.value);
 }
 
+/**
+ * ZIP Codes read like the source while typing (`getValidZipCode`): digits only, a dash after the
+ * 5th digit, at most 10 characters (12345-6789). Applies to text fields named …zip / …zipcode.
+ * @param {HTMLInputElement} input
+ */
+function decorateZip(input) {
+  if (input.type !== 'text' || !/(^|\.)zip(code)?$/i.test(input.name) || input.dataset.zipFormat) return;
+  input.dataset.zipFormat = 'us';
+  const format = (value) => {
+    const digits = value.replace(/\D+/g, '');
+    return (digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5, 9)}` : digits).slice(0, 10);
+  };
+  input.addEventListener('input', (e) => {
+    if (e.inputType?.startsWith('delete')) return;
+    const formatted = format(input.value);
+    if (formatted !== input.value) input.value = formatted;
+  });
+}
+
+/**
+ * Source input clean-up on blur (v-form-text `is-trim-input` / `input-transform`), by row Style:
+ * `input-trim` → single spaces, no leading / trailing space; `input-capitalize` → each name part
+ * (split on space, - ' .) starts upper case ("mary-jo o'neil" → "Mary-Jo O'Neil").
+ * @param {HTMLInputElement} input
+ * @param {HTMLElement} element the field wrapper
+ */
+function decorateTransforms(input, element) {
+  if (!['text', 'textarea'].includes(input.type)) return;
+  input.addEventListener('blur', () => {
+    // read the Style on blur: the row's classes are added after the input is decorated
+    const trim = element.classList.contains('input-trim');
+    const capitalize = element.classList.contains('input-capitalize');
+    if (!(trim || capitalize)) return;
+    let { value } = input;
+    if (capitalize) value = value.split(/([-' .])/).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('');
+    if (trim) value = value.replace(/\s+/g, ' ').trim();
+    if (value !== input.value) {
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+}
+
+/**
+ * A required answer of spaces only is empty (source `required`): flag it with the field's own
+ * Required Error Message.
+ * @param {HTMLInputElement} input
+ * @param {HTMLElement} element the field wrapper
+ */
+function decorateRequiredTrim(input, element) {
+  if (!input.required || !['text', 'email', 'tel', 'textarea'].includes(input.type)) return;
+  const update = () => {
+    const blank = input.value !== '' && input.value.trim() === '';
+    input.setCustomValidity(blank ? (element.dataset.requiredErrorMessage || 'Please fill in this field.') : '');
+  };
+  input.addEventListener('input', update);
+  update();
+}
+
+/**
+ * Sheet column `Min Age` on a date field (source v-form-date `min-age`, e.g. 13 on the schools
+ * journey): the latest allowed birth date follows today; the row's `Max Error Message` is shown.
+ * @param {HTMLInputElement} input
+ * @param {object} field
+ */
+function decorateMinAge(input, field) {
+  const years = Number.parseInt(field['Min Age'], 10);
+  if (input.type !== 'date' || !years) return;
+  const now = new Date();
+  const latest = new Date(now.getFullYear() - years, now.getMonth(), now.getDate());
+  const pad = (n) => String(n).padStart(2, '0');
+  input.max = `${latest.getFullYear()}-${pad(latest.getMonth() + 1)}-${pad(latest.getDate())}`;
+}
+
+/**
+ * Style `lock-if-filled` (source `lock-input-if-not-empty`): a field that has a value when the
+ * form is ready becomes read-only. Run again after a prefill (Phase 2).
+ * @param {HTMLFormElement} form
+ */
+export function lockFilledFields(form) {
+  form.querySelectorAll('.lock-if-filled :is(input:not([type="hidden"]), textarea)').forEach((input) => {
+    if (input.value) input.readOnly = true;
+  });
+}
+
 function inputDecorator(field, element) {
   const input = element?.querySelector('input,textarea,select');
   if (input) {
@@ -296,6 +382,10 @@ function inputDecorator(field, element) {
     element.dataset.required = field.required;
     decorateCharCounter(input, element);
     decoratePhone(input);
+    decorateZip(input);
+    decorateTransforms(input, element);
+    decorateRequiredTrim(input, element);
+    decorateMinAge(input, field);
   }
 }
 
@@ -685,9 +775,15 @@ async function setupForm(formDef, { pathname, block, editMode = false } = {}) {
     const docRuleEngine = await import('./rules-doc/index.js');
     const ruleEngine = await docRuleEngine.default(def, form);
     await applyUserContext(form, ruleEngine);
+    lockFilledFields(form);
     // address verification rows (Style `address-check`): checked on Submit / wizard Next
     if (form.querySelector('.address-check, .wizard-address-check')) {
       (await import('./components/wizard/address-check.js')).attachAddressChecks(form);
+    }
+    // the source's sticky Save on account forms (submit row Style `sticky-save`)
+    if (form.querySelector('.sticky-save, .save-when-changed')) {
+      form.dataset.thankYouMsg = def.thankYouMsg || '';
+      (await import('./sticky-save.js')).default(form);
     }
     // Safe Play pop-ups (Styles `safe-play-required` / `safe-play-approved`)
     if (form.querySelector('.safe-play-required, .safe-play-approved')) {
@@ -714,6 +810,7 @@ async function setupForm(formDef, { pathname, block, editMode = false } = {}) {
   form.dataset.redirectUrl = def.redirectUrl || '';
   form.dataset.thankYouMsg = def.thankYouMsg || '';
   form.dataset.errorMsg = def.errorMsg || '';
+  form.dataset.errorMap = def.errorMap || '';
   form.dataset.action = def.action || pathname?.split('.json')[0];
   form.dataset.id = def.id;
   return { form, afbForm };

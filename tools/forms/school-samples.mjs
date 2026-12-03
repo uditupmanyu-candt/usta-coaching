@@ -43,6 +43,9 @@ const SEASONS = [['FALL', 'Fall'], ['WINTER', 'Winter'], ['SPRING', 'Spring'], [
 const PE_ROLES = [['ELEMENTARY_SCHOOL_TEACHER', 'Elementary School Teacher'], ['MIDDLE_SCHOOL_TEACHER', 'Middle School Teacher'], ['HIGH_SCHOOL_TEACHER', 'High School Teacher']];
 const SCHOOL_TYPES = [['K-8', 'Kindergarten through 8th Grade'], ['K-12', 'Kindergarten through 12th Grade'], ['ELEMSCHL', 'Elementary school'], ['MIDDLSCHL', 'Middle School'], ['HIGHSCHL', 'High School'], ['COLLUNIV', 'College or University'], ['SCHLDIST', 'School District']];
 
+// source :error-map on Team / PE (the new school's registry POST)
+const SCHOOL_EXISTS = '50002 = This school already exists in our database. Please search for your school above.';
+
 const section = (Name, Label, extra = {}) => ({
   Name, Type: 'fieldset', Label, Style: 'account-section', ...extra,
 });
@@ -64,7 +67,7 @@ const schoolPicker = (searchName, searchLabel, placeholder, extraRows = []) => [
   ...extraRows,
   section('newSchoolSection', 'Add School Information', { Visible: 'false', 'Visible Expression': 'addNewSchool = true()' }),
   {
-    Name: 'newSchool.name', Type: 'text', Label: 'School Name', Fieldset: 'newSchoolSection', 'Column Span': '8', ...REQUIRED,
+    Name: 'newSchool.name', Type: 'text', Label: 'School Name', Fieldset: 'newSchoolSection', 'Column Span': '8', Style: 'input-trim input-capitalize', ...REQUIRED,
   },
   {
     Name: 'newSchool.phone', Type: 'tel', Label: 'Phone Number', Fieldset: 'newSchoolSection', 'Column Span': '4', Autocomplete: 'section-school tel', ...PHONE, ...REQUIRED,
@@ -143,13 +146,13 @@ const termsGroup = (checkboxName) => [
 const schoolsJourney = [
   section('journeySection', ''), // the source form has no panel heading
   {
-    Name: 'firstName', Type: 'text', Label: 'First Name', Fieldset: 'journeySection', 'Column Span': '6', Autocomplete: 'given-name', ...NAME_PATTERN, ...REQUIRED,
+    Name: 'firstName', Type: 'text', Label: 'First Name', Fieldset: 'journeySection', 'Column Span': '6', Style: 'input-trim input-capitalize lock-if-filled', Autocomplete: 'given-name', ...NAME_PATTERN, ...REQUIRED,
   },
   {
-    Name: 'lastName', Type: 'text', Label: 'Last Name', Fieldset: 'journeySection', 'Column Span': '6', Autocomplete: 'family-name', ...NAME_PATTERN, Pattern: '^[a-zA-Z\\-\' .]+$', ...REQUIRED,
+    Name: 'lastName', Type: 'text', Label: 'Last Name', Fieldset: 'journeySection', 'Column Span': '6', Style: 'input-trim input-capitalize lock-if-filled', Autocomplete: 'family-name', ...NAME_PATTERN, Pattern: '^[a-zA-Z\\-\' .]+$', ...REQUIRED,
   },
   {
-    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Fieldset: 'journeySection', 'Column Span': '4', Style: 'account-row-start', Autocomplete: 'bday', ...REQUIRED,
+    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Fieldset: 'journeySection', 'Column Span': '4', Style: 'account-row-start lock-if-filled', 'Min Age': '13', 'Max Error Message': 'You must be 13 years or older to create a USTA account.', Autocomplete: 'bday', ...REQUIRED,
   },
   addressCheckRow('shippingAddressCheck', 'journeySection', 'Shipping Address Verification'),
   {
@@ -167,6 +170,8 @@ const schoolsJourney = [
   {
     Name: 'shippingAddress.zip', Type: 'text', Label: 'Zip Code', Fieldset: 'journeySection', 'Column Span': '3', Autocomplete: 'shipping postal-code', ...ZIP, ...REQUIRED,
   },
+  { Name: 'shippingAddress.latitude', Type: 'hidden', Fieldset: 'journeySection' },
+  { Name: 'shippingAddress.longitude', Type: 'hidden', Fieldset: 'journeySection' },
   {
     Name: 'shippingAddress.country', Type: 'text', Label: 'Country', Value: 'United States', ReadOnly: 'true', Fieldset: 'journeySection', 'Column Span': '3',
   },
@@ -188,7 +193,9 @@ const schoolsJourney = [
     'Required Error Message': 'Please accept the terms to continue',
     Label: `I agree to USTA Coaching Program <a href="/en/home/membership-benefits/coaching-membership-terms-and-conditions">Terms and Conditions</a> and USTA <a href="${USTA}/en/home/about-usta/who-we-are/national/usta-privacy-policy.html">Privacy Policy</a>`,
   },
-  { Name: 'bringTennis', Type: 'submit', Label: 'Bring tennis to your school' },
+  {
+    Name: 'bringTennis', Type: 'submit', Label: 'Bring tennis to your school', Style: 'save-when-changed', 'Error Map': '50002 = Account already exists, Please sign in.',
+  },
 ];
 
 /* Page gates (source conditional containers on the My Schools pages, read 2026-12-02): the forms
@@ -234,7 +241,9 @@ const partnerRegistration = [
     Name: 'facilitySearch', Type: 'text', Label: 'Facility Search', Placeholder: 'Search by zip code or name', Fieldset: 'partnerSection', 'Column Span': '8', Style: 'account-row-start',
   },
   ...termsGroup('isTcAccepted'),
-  { Name: 'save', Type: 'submit', Label: 'Save' },
+  {
+    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', 'Error Map': '50002 = You are already registered to be a School Partner.',
+  },
 ];
 
 /* ------------------------------------------------------------- School Team -- */
@@ -260,7 +269,9 @@ const teamRegistration = [
   {
     Name: 'isNoCut', Type: 'radio-group', Label: 'Are you a no-cut Coach/Team?', Fieldset: 'teamSection', Style: 'account-choices', 'Column Span': '4', ...opts([['true', 'Yes'], ['false', 'No']]), ...REQUIRED,
   },
-  { Name: 'save', Type: 'submit', Label: 'Save' },
+  {
+    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', 'Error Map': SCHOOL_EXISTS,
+  },
 ];
 
 /* --------------------------------------------------------------- PE Class -- */
@@ -294,7 +305,7 @@ const peClassRegistration = [
   },
   ...termsGroup('tcAccepted'),
   {
-    Name: 'save', Type: 'submit', Label: 'Save', Value: 'School Saved! A USTA Coaching invitation was sent to your School Partner, if added.',
+    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', Value: 'School Saved! A USTA Coaching invitation was sent to your School Partner, if added.', 'Error Map': SCHOOL_EXISTS,
   },
 ];
 

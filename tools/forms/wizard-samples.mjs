@@ -107,7 +107,7 @@ const quiz = [
     Name: 'quiz',
     Type: 'fieldset',
     'Custom Type': 'wizard',
-    Style: 'wizard-quiz wizard-modal',
+    Style: 'wizard-quiz wizard-modal wizard-hide-next',
     'Step Label': 'Question',
     'Back Label': 'Back',
     'Next Label': 'Next',
@@ -239,6 +239,10 @@ const quiz = [
 /* -------------------------------------------------------- join wizard -- */
 
 // source name rules (wizard personal information: letters, - ' and space; last name also .)
+// source wizard names: trimmed + capitalised on blur, locked once prefilled (isReadonly)
+// under 18: the profile's date of birth (persona / Phase 2) or the one typed in step 1
+const UNDER_18 = 'or(userIsUnder18 = true(), and(age(dateOfBirth) >= 0, age(dateOfBirth) < 18))';
+const NAME_STYLE = 'input-trim input-capitalize lock-if-filled';
 const NAME_RULE = (Pattern) => ({
   Pattern, 'Pattern Error Message': 'Please enter a valid name', 'Required Error Message': 'Required field',
 });
@@ -372,13 +376,13 @@ const joinWizard = [
   REQUIRED_INFO('personalRequired', 'personalStep'),
   {
     // editable like the source; Phase 2 prefills them from USTA and locks them (source isReadonly)
-    Name: 'firstName', Type: 'text', Label: 'First Name', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '3', Autocomplete: 'given-name', ...NAME_RULE("^[a-zA-Z\\-' ]+$"),
+    Name: 'firstName', Type: 'text', Label: 'First Name', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '3', Style: NAME_STYLE, Autocomplete: 'given-name', ...NAME_RULE("^[a-zA-Z\\-' ]+$"),
   },
   {
-    Name: 'lastName', Type: 'text', Label: 'Last Name', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '3', Autocomplete: 'family-name', ...NAME_RULE("^[a-zA-Z\\-' .]+$"),
+    Name: 'lastName', Type: 'text', Label: 'Last Name', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '3', Style: NAME_STYLE, Autocomplete: 'family-name', ...NAME_RULE("^[a-zA-Z\\-' .]+$"),
   },
   {
-    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '6', Autocomplete: 'bday', 'Required Error Message': 'Required field',
+    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '6', Style: 'lock-if-filled', Autocomplete: 'bday', 'Required Error Message': 'Required field',
   },
   {
     Name: 'shippingNote',
@@ -389,6 +393,9 @@ const joinWizard = [
   },
   addressCheck('personalStep', 'Shipping Address Verification'),
   ...address('shippingAddress', 'personalStep', true),
+  // filled by the address check (a matched address), sent with the shipping address (source)
+  { Name: 'shippingAddress.latitude', Type: 'hidden', Fieldset: 'personalStep' },
+  { Name: 'shippingAddress.longitude', Type: 'hidden', Fieldset: 'personalStep' },
   {
     Name: 'coachContactEmail',
     Type: 'email',
@@ -447,7 +454,7 @@ const joinWizard = [
     Description: 'Add your business details to help us serve you better and connect you with relevant opportunities.',
   },
   {
-    Name: 'businessInfo.businessName', Type: 'text', Label: 'Business Name', Max: '50', Fieldset: 'businessStep', 'Column Span': '12', Autocomplete: 'organization',
+    Name: 'businessInfo.businessName', Type: 'text', Label: 'Business Name', Max: '50', 'Max Error Message': 'Business Names must be 50 characters or less.', Fieldset: 'businessStep', 'Column Span': '12', Autocomplete: 'organization',
   },
   addressCheck('businessStep', 'Business Address Verification'),
   ...address('businessInfo', 'businessStep', false),
@@ -482,7 +489,7 @@ const joinWizard = [
     Fieldset: 'join',
     Style: 'wizard-result wizard-package',
     Description: 'Choose your USTA Coaching package to proceed. Can’t decide? Find your perfect fit.',
-    'Visible Expression': 'not(userIsUnder18 = true())',
+    'Visible Expression': `not(${UNDER_18})`,
   },
   {
     Name: 'packageQuiz',
@@ -494,14 +501,7 @@ const joinWizard = [
   },
   ...TIERS.map((t) => tierRow(t)),
   safePlayRequiredRow('packageStep'),
-  {
-    Name: 'packageBack',
-    Type: 'plain-text',
-    richText: 'true',
-    Fieldset: 'packageStep',
-    Style: 'wizard-links wizard-links-quiet',
-    Value: `<a href="${SOURCE}/en/home/account/mybenefits.html">Back to benefits</a>`,
-  },
+
   // under 18 (source: age-eligible-title / -description): Baseline only
   {
     Name: 'packageStepUnder18',
@@ -511,7 +511,7 @@ const joinWizard = [
     Style: 'wizard-result wizard-package',
     Description: 'Heads up! Based on your age, Baseline is the only package available for you.',
     Visible: 'false',
-    'Visible Expression': 'userIsUnder18 = true()',
+    'Visible Expression': UNDER_18,
   },
   tierRow(TIERS[0], 'packageStepUnder18'),
   {
@@ -537,12 +537,14 @@ const onboarding = [
     Name: 'onboarding',
     Type: 'fieldset',
     'Custom Type': 'wizard',
-    Style: 'wizard-onboarding wizard-modal',
+    Style: 'wizard-onboarding wizard-modal wizard-hide-next',
     'Step Label': 'Question',
     'Back Label': 'Back',
     'Next Label': 'Next',
     'Step Error Message': '* Please select an option to continue',
   },
+  // segment rows: school partner (Phase 2: GET /profile/me/school-partner/info), package
+  ...userRows('userIsSchoolPartner', 'userPackage'),
   // questions (only the unanswered ones open on the source)
   {
     Name: 'obStatusStep', Type: 'fieldset', Label: 'Coach or Not, What’s Your Current Tennis Vibe?', Fieldset: 'onboarding',
@@ -704,6 +706,16 @@ const onboarding = [
   {
     Name: 'fastTrackNote', Type: 'plain-text', Value: APPROVAL_NOTE, Fieldset: 'fastTrackStep', Style: 'wizard-note',
   },
+  // source baseline-industry-credit-error: not blocking, while a Baseline member has a number
+  {
+    Name: 'fastTrackBaselineNote',
+    Type: 'plain-text',
+    Value: 'Baseline members are not eligible for Industry Credit. Upgrade to a Rally or above package in order to receive industry credit.',
+    Fieldset: 'fastTrackStep',
+    Style: 'wizard-error',
+    Visible: 'false',
+    'Visible Expression': 'and(userPackage = "BASELINE", or(rspa <> "", ptr <> ""))',
+  },
   // School Partner pitch — on the source only for coaches who are not school partners yet;
   // its two buttons leave the wizard (registration / dashboard; account pages not migrated yet)
   {
@@ -711,6 +723,9 @@ const onboarding = [
     Type: 'fieldset',
     Label: 'Work with school-age kids? Here’s a way to grow your program',
     Fieldset: 'onboarding',
+    // the source ends here for non-partners (no Back / Next) and drops it for partners
+    Style: 'wizard-result',
+    'Visible Expression': 'not(userIsSchoolPartner = true())',
     Description: 'As a School Partner, you can bring tennis into local classrooms — then welcome those same students into your after-school programs, camps, or community events. It’s a simple way to keep kids in the game while growing your business.',
   },
   {
@@ -728,6 +743,9 @@ const onboarding = [
     Label: 'Thanks for sharing – you’re off to a great start',
     Fieldset: 'onboarding',
     Style: 'wizard-result',
+    // school partners end here; everyone else ends on the school-partner screen (source)
+    Visible: 'false',
+    'Visible Expression': 'userIsSchoolPartner = true()',
     Description: 'Now update your profile to showcase your expertise to players and parents on our public coach directory on USTA.com.',
   },
   {
@@ -748,7 +766,8 @@ await writeSheet('join-wizard-sample', apiMap(joinWizard, {
   requests: [
     { value: 'PUT /v1/profile/me/shipping-address | body=shippingAddress', in: 'personalStep' },
     { value: 'PUT /v1/profile/me/pii | body=-shippingAddress', in: 'personalStep' },
-    { value: 'PUT /v1/profile/me/coach-provider-types', in: 'providerStep' },
+    // source saveProviderType: not for School Coach (the school step saves it with its sub-types)
+    { value: 'PUT /v1/profile/me/coach-provider-types', in: 'providerStep', when: 'coachType <> "SCHOOL_COACH"' },
     { value: 'PUT /v1/profile/me/coach-provider-types | with=coachType', in: 'schoolProviderStep' },
     { value: 'PUT /v1/profile/me/business-info | body=businessInfo', in: 'businessStep' },
     { value: 'PUT /v1/profile/me/referral | body=referral', in: 'referralStep' },
@@ -765,6 +784,8 @@ await writeSheet('onboarding-sample', apiMap(onboarding, {
     { value: 'PUT /v1/profile/me/onboarding/demographics', in: 'demographicsStep' },
     { value: 'PUT /v1/profile/coach/onboarding/me/certification', in: 'fastTrackStep' },
   ],
+  // the source sends { rspa: "", ptr: "" } when left empty
+  types: { rspa: 'string', ptr: 'string' },
 }));
 // eslint-disable-next-line no-console
 console.log(`wrote ${quiz.length} + ${joinWizard.length} + ${onboarding.length} rows to ${OUT}`);
