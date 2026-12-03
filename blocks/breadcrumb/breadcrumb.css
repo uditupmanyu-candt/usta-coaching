@@ -3,10 +3,8 @@
    white (lime on hover, no underline), current item lime; separator " > " white,
    nowrap. Content sits on the shared grid: 16 / 40 / 48 / 64 from the edge
    (8/28/36/52 container gutter + the component's 12px padding, 8px on mobile),
-   1536-capped. A title longer than the row stays on ONE line and the breadcrumb
-   scrolls sideways inside its own box, exactly as the source (`nav.cmp-breadcrumb`
-   overflow-x: auto, white-space: nowrap) — no ellipsis, no wrapping, and the page
-   itself never scrolls sideways (user report 2026-12-03). */
+   1536-capped. Source quirk NOT reproduced: its nowrap row overflows the phone
+   viewport with long titles — here the current item ends in an ellipsis. */
 
 /* 24px above = the source's in-flow header placeholder (a 24px-tall
    experience-fragment row above the breadcrumb); 12px below = its gap to the
@@ -26,14 +24,14 @@ main > .section.breadcrumb-container > div {
   padding: 12px 0;
 }
 
-/* source nav is a 20px line box around the 17px-tall items; it scrolls sideways
-   when the title is longer than the row (source overflow-x: auto) */
+/* source nav is a 20px line box around the 17px-tall items */
 .breadcrumb nav {
   min-height: 20px;
-  overflow-x: auto;
 }
 
 .breadcrumb ol {
+  display: flex;
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -45,9 +43,8 @@ main > .section.breadcrumb-container > div {
   white-space: nowrap;
 }
 
-/* inline items on one line ("News Home  >  title") */
 .breadcrumb li {
-  display: inline;
+  flex: 0 0 auto;
   color: #fff;
 }
 
@@ -58,6 +55,10 @@ main > .section.breadcrumb-container > div {
 }
 
 .breadcrumb li[aria-current="page"] {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--usta-lime);
 }
 
