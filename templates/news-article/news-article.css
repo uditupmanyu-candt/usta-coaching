@@ -208,21 +208,19 @@ body.news-article main > .section.bordered > .default-content-wrapper > p.blank 
   padding: 0;
 }
 
-/* the featured tile below the frame: source gap 48 / 56 / 80 / 112. Tile → footer
-   LOGO on the source = 108 + its footer's own top inset (36 phones / 44 ≥768);
-   our footer block insets its logo 48 / 80, so the tile keeps 96 (phones) / 72
-   (≥768) below it (re-measured 2026-12-01: logo was 12 / 36px low). Without a
-   tile (ES articles) the frame keeps the same distance: gap + 96 / gap + 72. */
+/* the featured tile below the frame: source gap 48 / 56 / 80 / 112; the source
+   footer starts 108px below the tile at every breakpoint. Without a tile (ES
+   articles) the frame keeps the same distance to the footer: gap + 108. */
 body.news-article main > .section.bordered + .section {
   padding-top: 48px;
 }
 
 body.news-article main > .section.bordered + .section:last-child {
-  padding-bottom: 96px;
+  padding-bottom: 108px;
 }
 
 body.news-article main > .section.bordered:last-child {
-  margin-bottom: 144px;
+  margin-bottom: 156px;
 }
 
 @media (width >= 768px) {
@@ -235,12 +233,8 @@ body.news-article main > .section.bordered:last-child {
     padding-top: 56px;
   }
 
-  body.news-article main > .section.bordered + .section:last-child {
-    padding-bottom: 72px;
-  }
-
   body.news-article main > .section.bordered:last-child {
-    margin-bottom: 128px;
+    margin-bottom: 164px;
   }
 
   body.news-article main > .section.bordered > .default-content-wrapper > * {
@@ -291,7 +285,7 @@ body.news-article main > .section.bordered:last-child {
   }
 
   body.news-article main > .section.bordered:last-child {
-    margin-bottom: 152px;
+    margin-bottom: 188px;
   }
 }
 
@@ -309,7 +303,7 @@ body.news-article main > .section.bordered:last-child {
   }
 
   body.news-article main > .section.bordered:last-child {
-    margin-bottom: 184px;
+    margin-bottom: 220px;
   }
 
   body.news-article main > .section.bordered > .default-content-wrapper > h1 {

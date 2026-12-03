@@ -37,16 +37,11 @@
 
 /* USTA brand fonts (Graphik) — real font files from the source site so the
    header/footer/CTA typography matches exactly (semibold weight is baked into
-   the face, so font-weight stays normal).
-   Graphik Regular is declared weight-normal only, exactly like the source's
-   @font-face: the file is the regular cut, so every bold run (<strong>, <b>,
-   font-weight 600/700) gets the browser's synthesized bold — the source's look.
-   A `400 700` range told the browser the regular file already covers bold, so
-   bold text rendered regular (2026-12-01). */
+   the face, so font-weight stays normal). */
 @font-face {
   font-family: "Graphik Regular";
   font-style: normal;
-  font-weight: normal;
+  font-weight: 400 700;
   font-display: swap;
   src: url('../fonts/Graphik-Regular-App.woff2') format('woff2');
 }
