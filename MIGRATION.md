@@ -9469,3 +9469,26 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
   - the women's coaching cohort news page → `/assets/docs/en/home/news/usta-coaching-launches-inaugural-women-coaching-cohort/usta-coaching-women-sports-report.pdf`.
   No `shared-media` PDF links remain under `content/en` and `content/es`. Nothing was uploaded: all the PDFs were already in DA.
   Gotcha: never link documents to `shared-media` — use `/assets/docs` (tools/assets/fetch-docs.mjs + asset-manifest.json).
+- 2026-12-03 (user request): the 9 Batch 3 sheets were uploaded to DA `usta-digital/coaching-dev/drafts/meet/forms/`:
+  site-messages (7 rows, new) and school-provider-type (7, new) returned 201; join (58), schools-journey (19), pe (46),
+  team (41), partner (21), account (43) and profile (40) returned 200. Each read-back is identical to local. Quiz and
+  onboarding were unchanged, so not uploaded. Not previewed or published.
+- 2026-12-03 (user request "Upload the 13 edited pages to DA with the corrected links and preview them"):
+  - **Root cause:** the app's Preview/publish upload (09:19 UTC) had rewritten the pages on the way into DA: `#join-…` / `#quiz`
+    → `/`, and `/assets/docs` PDF links → new `shared-media` copies that 404.
+  - **Fix:** each page's corrected copy was built from its current DA version (keeping the `content.da.live` images that
+    upload created), changing only the Select / quiz links and the PDF links, matched button by button to the local files.
+    The result was written to `content/<path>.plain.html` first, then POSTed to the DA source API (all 200).
+  - Every read-back is identical to local, and no `shared-media` PDF or `href="/"` Select link is left.
+  - DA itself keeps `#` links (tested on College coach first).
+  - All 13 previewed (200). The branch preview serves `#join-…` / `#quiz`, and the PDFs (`/assets/docs/…`) open (200).
+  - In the browser: College coach Select Pro → Join wizard (package PRO); home `?as=rally` → Current package / Upgrade;
+    Start the Quiz → quiz pop-up.
+  - Not published live. `/` redirects (301) to `/en/home`.
+  - Gotcha: don't upload pages with `#` links or `/assets/docs` links through the app's Preview/publish dialog — it rewrites
+    them. Use the DA source API.
+  - Local note: the 13 local pages now use DA's `content.da.live` image URLs (they match DA); their import baselines are
+    therefore "edited", so a re-import keeps them.
+- 2026-12-03 (user request): the 13 pages were published live (all 200). On `main--` and `complex-forms--coaching-dev…aem.live`
+  every page serves the `#join-…` / `#quiz` links with no `href="/"` Select left, and every PDF link (`/assets/docs/…`) opens
+  (200). `/` returns a 301 to `/en/home`.

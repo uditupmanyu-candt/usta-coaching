@@ -1192,6 +1192,7 @@ a rule counts as built only if every part of it matches the source.
 |---|---|---|---|
 | ~~**2: fixes on existing forms**~~ | ✅ **done 2026-12-02** (§8.0, §19.1) | No | done |
 | ~~**3: entry points and user-aware screens**~~ | ✅ **done 2026-12-03** (§19.4). Left: Spanish package labels (an `es` site-messages sheet); `check-paid-package` (no saved source page uses it) | No | done |
+| **Merge `complex-forms` → `main`** | Batch 3 code is only on the branch: on `main--…aem.live` the `#join-…` / `#quiz` buttons on the 13 published pages do nothing until the merge (§19.5) | No | PR |
 | **4: school and profile components** | school picker + create-and-select, partner search (name / location), facility search, directory eligibility, pro number, photo upload, edit links `#?id=` | No (built against the stage API contract) | ≈ 4–5 weeks |
 | **5: other account pages** | dashboard, learning, My Schools lists / tabs / invitations, Safe Play banners, onboarding teaser, membership tiles | No | M–L |
 | **Phase 2: sign-in + real data** | `/en/login.html` + `/en/errors/auth-error`, `usta-account.js` sign-in / sign-up / refresh / logout, the per-environment API base, real `/profile/lightweight` → user values, prefill, sending every save, the address check, quiz result, school-partner status | **Yes** (§19.3) | after the back-end decision |
@@ -1254,3 +1255,70 @@ Try it on a preview host with `?as=<persona>` (§15): e.g. the home page `?as=ra
 Baseline → downgrade notice; Upgrade on Pro → wizard, then straight to Pro), `?as=lapsed`, `?as=approved-no-membership`
 (Safe Play Approved pop-up → Join).
 
+### 19.5 Batch 3 rollout: pages, uploads, testing (2026-12-03)
+
+**Implementation steps (in order):**
+
+1. **Code** (branch `complex-forms`): the files in §19.4, plus `util.js` `sanitizeHTML` now keeps `h2`–`h4` (pop-up titles)
+   and `cards.css` editor-safe twins (`.prosemirror-editor`) for the DA quick-edit canvas.
+2. **Form sheets:** regenerate with `node tools/forms/site-messages.mjs`, `wizard-samples.mjs`, `account-samples.mjs` and
+   `school-samples.mjs`. Upload the 9 changed / new sheets to DA `drafts/meet/forms/`, then preview and publish:
+   - new: `site-messages`, `school-provider-type-sample`;
+   - changed: `join-wizard-sample`, `schools-journey-sample`, `pe-class-registration-sample`, `team-registration-sample`,
+     `partner-registration-sample`, `account-sample`, `profile-sample`;
+   - `quiz-sample` and `onboarding-sample` are unchanged.
+3. **Page content:** the package cards' Select buttons and the quiz buttons were imported pointing at `/` (the source's
+   `data-button-action` was lost). They now link `#join-<package>` / `#quiz`. The PDF links point at `/assets/docs`.
+   The 13 pages are in the table below.
+4. **Import:** `tools/importer/transformers/coaching-usta-page-corrections.js` writes the same links on re-import:
+   - `wizardLinks` matches cards by package heading and quiz buttons by text;
+   - `equivalencyPdf` writes the results-page PDF link;
+   - `import-home.js` now runs the corrections file.
+   Membership & Benefits and the Spanish home have no import report, so no import writes them.
+5. **Upload pages** through the DA source API (not the app's upload dialog, see Gotchas). Read back, preview, publish.
+6. **Merge** `complex-forms` → `main` so the buttons work on the main site.
+
+| Page | Buttons | PDF link (`https://main--coaching-dev--usta-digital.aem.live/assets/docs/…`) |
+|---|---|---|
+| `/en/home`, `/` (redirects to `/en/home`) | 4 Select → `#join-baseline` · `#join-rally` · `#join-pro` · `#join-pro-plus`; Start the Quiz → `#quiz` | — |
+| `/en/home/membership-benefits` | 4 Select → `#join-…`; Start the Quiz → `#quiz` (was the same page) | — |
+| `/es/home` | 4 Seleccione → `#join-…`; Iniciar el cuestionario → `#quiz` | — |
+| `/en/home/learning-pathway` | 4 Select → `#join-…` | 6 × `en/home/courses/coaching-education-equivalency-graphic.pdf` |
+| `/en/home/results/college-coach`, `ft-pro-coach`, `pt-pro-coach`, `volunteer-emerging-coach` | 4 Select → `#join-…` | `en/home/results/coaching-education-equivalency-graphic.pdf` |
+| `/en/home/results/guardian-coach`, `school-coach` | 4 Select → `#join-…` | — |
+| `/en/home/learning-pathway/usta-coaching-equivalency-application` | — | `en/home/courses/coaching-education-equivalency-graphic.pdf` (was a 404) |
+| `/en/home/news/usta-coaching-launches-inaugural-women-coaching-cohort` | — | `en/home/news/usta-coaching-launches-inaugural-women-coaching-cohort/usta-coaching-women-sports-report.pdf` |
+
+**Status (2026-12-03):**
+- **Sheets:** the 9 sheets are uploaded; you previewed and published them.
+- **Pages:**
+  - the 13 pages are uploaded via the DA source API, and each read-back is identical to local;
+  - they are previewed and published, and every PDF opens (200);
+  - every Select / quiz button is `#join-…` / `#quiz`; none points at `/`.
+- **Code:** on `complex-forms` only.
+
+**How the buttons behave (as intended, source parity):**
+
+| Where | Visitor | Select / Start the Quiz |
+|---|---|---|
+| `*.aem.live` (and production) | everyone is signed out until USTA sign-in works on our hosts (Phase 2) | go to the USTA sign-in (`www.ustacoaching.com/en/home/account/dashboard.html`), as the source does for signed-out visitors; the wizard reopens after sign-in once sign-in is integrated |
+| `*.aem.page` / local + `?as=<persona>` | signed in as that persona | the Join wizard / quiz pop-up opens on the page (§19.4 rules) |
+| `main--…aem.live` before the merge | anyone | nothing happens (`#join-…` is only added to the address) |
+
+Personas are never active on `*.aem.live` or production, by design: real visitors can't fake a membership.
+
+Test links:
+- `https://complex-forms--coaching-dev--usta-digital.aem.page/en/home/results/college-coach?as=no-membership`: Select →
+  Join wizard.
+- `…?as=rally`: Current package / Upgrade; Baseline → downgrade notice.
+- `/en/home/learning-pathway?as=lapsed`: Pro "Expired" + Select.
+
+**Gotchas:**
+- **Don't upload pages with `#…` links or `/assets/docs` links through the app's "Preview or publish" dialog.** On 2026-12-03
+  it rewrote `#join-…` / `#quiz` to `/` and the `/assets/docs` PDF links to new `shared-media` copies that 404. Use the DA
+  source API: it stores exactly what it's sent (tested), then read back.
+- **Documents live under `/assets/docs/…`** (absolute `aem.live` links; `tools/assets/fetch-docs.mjs` +
+  `tools/importer/asset-manifest.json`). Never link a `shared-media` copy. Check the manifest and DA for an existing copy
+  before uploading.
+- The upload check rejects a page whose links 404: fix the link, don't skip the check.
+- The Spanish home's card labels ("Current package", "Upgrade") are English until an `es` copy of `site-messages` exists.
