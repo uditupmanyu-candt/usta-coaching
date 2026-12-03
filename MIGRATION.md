@@ -8666,6 +8666,23 @@ a preview mode on `/.da/library/*` pages (read from main--foundation-com--usta-d
   axe colour-contrast alone only caught 6 — it skips text near images). Reverted; foundation's white page, frames and
   name tabs are kept, the coaching black stays inside each frame.
 
+## 2026-12-03 — Image title tooltips (news articles; EDS-image-title)
+
+- **Problem:** on the source site every news-article body image shows its `title` as a tooltip (most often the same
+  text as the alt); EDS showed none (e.g. alison-ojeda-winning-women-coaches: the portrait, UT team, Pat Summitt and
+  courtside images).
+- **Root causes (three):** (1) the delivery pipeline renders an authored image title as **`data-title`**, not
+  `title`. (2) It **drops the title entirely when title == alt**, even though DA and the `.md` still have it
+  (`[image3]: URL "Pat Summitt’s…"`). (3) `createOptimizedPicture` (aem.js) rebuilds the `<img>` with src + alt only,
+  so the columns/cards blocks wiped even a restored title.
+- **Fix:** `scripts.js` `decorateImageTitles(main)` (first step of `decorateMain`): `data-title` → `title`. On
+  `body.news-article` pages, body images with non-empty alt and no title get `title = alt`. The hero (any image
+  above the H1) is skipped, matching the source, which has no tooltip there. Decorative `alt=""` images get none.
+  New shared helper `replaceWithOptimizedPicture(img, width)` (scripts.js) rebuilds the picture **and keeps
+  `title`**; all authored-image rebuilds in `blocks/columns` and `blocks/cards` use it. `blocks/image` copies the title
+  onto its rebuilt picture. Query-index-driven blocks (article-list/results, featured-article) and form are unchanged.
+- **Gotcha:** any new block that re-renders authored images should use `replaceWithOptimizedPicture`, not raw
+  `createOptimizedPicture`, or tooltips are lost again.
 ### 2026-12-03 — social block: share URLs + icon alt text (news articles)
 
 - **Bug:** on the EDS preview the Facebook / X / LinkedIn links shared the dev host

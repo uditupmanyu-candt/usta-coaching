@@ -10,6 +10,7 @@ import {
   loadSections,
   loadCSS,
   buildBlock,
+  createOptimizedPicture,
   getMetadata,
   readBlockConfig,
   toCamelCase,
@@ -98,6 +99,21 @@ export function unwrapCellParagraph(cell) {
     && only.querySelector(':scope > :is(p, h1, h2, h3, h4, h5, h6, ul, ol), :scope > picture ~ picture')) {
     only.replaceWith(...only.childNodes);
   }
+}
+
+/**
+ * Replaces an authored image's <picture> with an optimized one at `width`. Unlike
+ * aem.js createOptimizedPicture alone, this keeps the image's `title` tooltip
+ * (see decorateImageTitles).
+ * @param {HTMLImageElement} img the authored image
+ * @param {string} width the optimized rendition width, e.g. '750'
+ */
+export function replaceWithOptimizedPicture(img, width) {
+  const picture = img.closest('picture');
+  if (!picture) return;
+  const optimized = createOptimizedPicture(img.src, img.alt, false, [{ width }]);
+  if (img.title) optimized.querySelector('img').title = img.title;
+  picture.replaceWith(optimized);
 }
 
 let placeholdersPromise;
@@ -353,8 +369,35 @@ function decorateIntroStatement(main) {
   });
 }
 
+/**
+ * Restores image tooltips (`title`). The delivery pipeline renders an authored
+ * image title as `data-title`, so the browser shows no tooltip. If the title is
+ * the same as the alt text, it drops the title altogether. On the source site,
+ * every news-article body image has a title tooltip (usually the alt text);
+ * only the hero above the H1 has none.
+ * So: any `data-title` becomes `title`, and news-article body images without a
+ * title get the alt text as their title. Decorative images (alt="") get none.
+ * @param {Element} main The main element
+ */
+function decorateImageTitles(main) {
+  main.querySelectorAll('img[data-title]').forEach((img) => {
+    if (!img.title) img.title = img.dataset.title;
+    img.removeAttribute('data-title');
+  });
+  if (!document.body.classList.contains('news-article')) return;
+  const h1 = main.querySelector('h1');
+  main.querySelectorAll('img[alt]:not([title])').forEach((img) => {
+    const alt = img.alt.trim();
+    if (!alt) return;
+    // eslint-disable-next-line no-bitwise
+    const beforeH1 = h1 && (img.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (!beforeH1) img.title = alt;
+  });
+}
+
 // eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
+  decorateImageTitles(main);
   decorateIcons(main);
   buildAutoBlocks(main);
   decorateSectionMetadata(main);
