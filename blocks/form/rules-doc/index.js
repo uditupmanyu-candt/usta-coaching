@@ -24,9 +24,11 @@ export default async function applyRuleEngine(form, formTag) {
       const RuleEngine = (await import('./RuleEngine.js')).default;
       const ruleEngine = new RuleEngine(rules, fieldIdMap, formTag);
       ruleEngine.enable();
+      return ruleEngine;
     }
   } catch (e) {
     // eslint-disable-next-line no-console
     console.log('unable to apply rules ', e);
   }
+  return null;
 }
