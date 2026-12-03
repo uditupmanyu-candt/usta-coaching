@@ -140,6 +140,13 @@ main .form.account.block form .account-section :is(input:not([type="checkbox"], 
   line-height: 24px;
 }
 
+/* source form-dropdown-input: no native arrow — a small white filled triangle 16px from the right */
+main .form.account.block form .account-section .field-wrapper select {
+  appearance: none;
+  padding: 16px 42px 16px 20px;
+  background: var(--account-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='8' viewBox='0 0 19 8'%3E%3Cpath fill='white' fill-rule='evenodd' d='M9.0625 8 0 0h18.125L9.0625 8Z'/%3E%3C/svg%3E") no-repeat right 16px center;
+}
+
 main .form.account.block form .account-section textarea {
   height: auto;
   min-height: 160px;
@@ -729,7 +736,7 @@ main .form.account.block form .account-section .field-wrapper:is(.account-intro,
   text-decoration: underline;
 }
 
-/* "* Required fields" (source text--font-size--small): 14px, red asterisk */
+/* "* Required fields" (source text--font-size--small): 14px, the asterisk (`<em>*</em>`) red */
 main .form.account.block form .account-section .account-required-note p {
   margin: 0;
   color: #fff;
@@ -737,8 +744,9 @@ main .form.account.block form .account-section .account-required-note p {
   line-height: 18px;
 }
 
-main .form.account.block form .account-section .account-required-note p::first-letter {
+main .form.account.block form .account-section .account-required-note p em {
   color: var(--account-error);
+  font-style: normal;
 }
 
 /* Mailing / Business Address (source h3, text--font-size--24px-16px): 16 / 18 from 1024 / 24 from

@@ -135,7 +135,7 @@ const account = [
     Value: '<p>Please provide your preferred mailing address. Your USTA Coaching welcome gifts will be delivered to this address.</p><p>(Note: We can only ship to U.S. addresses at this time)</p>',
   },
   {
-    Name: 'requiredNote', Type: 'plain-text', Fieldset: 'contactSection', 'Column Span': '8', Style: 'account-row-start account-required-note', Value: '* Required fields',
+    Name: 'requiredNote', Type: 'plain-text', richText: 'true', Fieldset: 'contactSection', 'Column Span': '8', Style: 'account-row-start account-required-note', Value: '<p><em>*</em> Required fields</p>',
   },
   sub('mailingHeading', 'Mailing Address', 'contactSection'),
   addressCheckRow('shippingAddressCheck', 'contactSection', 'Shipping Address Verification'),

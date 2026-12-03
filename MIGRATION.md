@@ -9535,3 +9535,15 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
   - **Not matched:** the source `select` arrow (a small filled triangle) — ours keeps the site select chevron.
   - **Local only:** needs DA `forms/account.json` (+ drafts `account-sample`), the 6 account pages (section style), and a
     code push.
+- 2026-12-03 (check of the drafts form pages vs the real pages; restore): the 6 real form pages (`/en/home/account…`) are live and
+  match their drafts twins: same fields, sections and Save; Settings has the new source layout (the drafts Settings sheet is still
+  the old one). Join / quiz / onboarding have no page by design: they are pop-ups loading `/forms/join-wizard|quiz|onboarding.json`
+  (checked on preview with a persona).
+  **Regression:** at 10:00 UTC the 13 link-fixed pages were overwritten in DA again by the app's Preview/publish upload (Select →
+  `/`, PDFs → 404 `shared-media` copies) and previewed + published. On request they were restored from their DA copies via the DA
+  source API (only the links differed from local), read back identical, then previewed + published. On preview + live: every
+  `#join-…` / `#quiz` link is back and every PDF opens. Do not put these pages through the app's upload dialog.
+- 2026-12-03 (user screenshots of the live Settings preview): two more source details — the account-form `select` now has the
+  source form-dropdown-input arrow (no native arrow, a small white filled triangle 16px from the right, padding 16 42 16 20;
+  every account form); "* Required fields" is `<p><em>*</em> Required fields</p>` (red `em`): `::first-letter` also coloured
+  the R. Local; needs DA `forms/account.json` (+ drafts copy) and a code push.
