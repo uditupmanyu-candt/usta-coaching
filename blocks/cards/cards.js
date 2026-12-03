@@ -360,77 +360,26 @@ function decorateProfile(block) {
       child.classList.add(seenLabel ? 'cards-profile-desc-full' : 'cards-profile-desc-short');
     });
 
-    // the "Bio" label + full bio grow in together on open (source: the description
-    // wrapper's height animates over 0.3s), so wrap them in one block that CSS expands
-    if (bioLabel) {
-      const reveal = document.createElement('div');
-      reveal.className = 'cards-profile-bio';
-      const inner = document.createElement('div');
-      inner.className = 'cards-profile-bio-inner';
-      bioLabel.before(reveal);
-      inner.append(bioLabel, ...body.querySelectorAll('.cards-profile-desc-full'));
-      reveal.append(inner);
-    }
-
-    // a bio taller than the open panel's 374px (e.g. a long bio on phones): like the
-    // source, the panel grows (up to 500px) and the photo shrinks to make room. The
-    // open photo height is measured on a hidden clone of the open panel and handed to
-    // the CSS (--profile-open-image), so the only animated property stays the photo
-    // height and the reveal remains one smooth 0.3s motion.
-    const fitOpen = () => {
-      const probe = body.cloneNode(true);
-      const holder = document.createElement('div');
-      holder.className = 'cards-profile-card is-open cards-profile-measure';
-      holder.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:-9999px;top:0;height:auto;width:${card.getBoundingClientRect().width}px`;
-      probe.style.cssText = 'flex:none;height:auto;max-height:none;overflow:visible';
-      holder.append(probe);
-      block.append(holder);
-      const needed = Math.min(probe.getBoundingClientRect().height, 500);
-      holder.remove();
-      const gap = parseFloat(getComputedStyle(card).rowGap) || 0;
-      const room = card.getBoundingClientRect().height - gap - needed;
-      if (room < 240) card.style.setProperty('--profile-open-image', `${Math.round(room)}px`);
-      else card.style.removeProperty('--profile-open-image');
-    };
-
     // make the card an interactive toggle (touch: tap; desktop also has :hover)
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
     card.setAttribute('aria-expanded', 'false');
-    // open/close like the source person card (its `--hover` class): mouse enter opens it,
-    // mouse leave closes it; keyboard focus opens it, blur closes it; click / tap / Enter /
-    // Space toggle it — so a click on an open card closes it even under the mouse
-    const setOpen = (open) => {
-      if (open) fitOpen();
-      card.classList.toggle('is-open', open);
+    const toggle = () => {
+      const open = card.classList.toggle('is-open');
       card.setAttribute('aria-expanded', open ? 'true' : 'false');
     };
-    const toggle = () => setOpen(!card.classList.contains('is-open'));
     card.addEventListener('click', toggle);
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
     });
-    card.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse') setOpen(true);
-    });
-    card.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'mouse') setOpen(false);
-    });
-    // only keyboard focus opens it: a tap also focuses the card, and its click toggles
-    card.addEventListener('focus', () => {
-      if (card.matches(':focus-visible')) setOpen(true);
-    });
-    card.addEventListener('blur', () => setOpen(false));
 
     card.append(body);
     li.append(card);
     ul.append(li);
   });
 
-  // the photo is drawn 385px tall at its own 2:1 ratio (~770px wide, see cards.css), so
-  // load a rendition wide enough for that (the source serves its 1170px original)
   ul.querySelectorAll('picture > img').forEach((img) => {
-    img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '1200' }]));
+    img.closest('picture').replaceWith(createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]));
   });
 
   block.replaceChildren(ul);

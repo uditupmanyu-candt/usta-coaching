@@ -440,13 +440,9 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   outline-offset: 4px;
 }
 
-/* portrait image — the box is 385 tall at rest and shrinks to 240 on open. Like the
-   source (a background image: `background-size: auto 385px`, centred), the photo is
-   drawn at a FIXED HEIGHT and centred both ways — 385px at rest, zooming out to 320px
-   (340px from 1280) on open — so the person shrinks smoothly with the box instead of
-   being cropped from the bottom. Both heights animate over the same 0.3s. */
+/* portrait image — resting 385, shrinks to 240 on open. object-fit cover keeps
+   the crop steady while the box animates. */
 .cards.profile .cards-profile-image {
-  position: relative;
   line-height: 0;
   height: 385px;
   overflow: hidden;
@@ -454,17 +450,12 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   transition: height 0.3s ease-in-out;
 }
 
-/* absolutely centred, so the photo's own width never widens the card or its column */
 .cards.profile .cards-profile-image img {
-  position: absolute;
-  top: 50%;
-  left: 50%;
+  width: 100%;
+  height: 100%;
   display: block;
-  width: auto;
-  max-width: none;
-  height: 385px;
-  transform: translate(-50%, -50%);
-  transition: height 0.3s ease-in-out;
+  object-fit: cover;
+  object-position: 50% 0%;
 }
 
 /* the content panel — resting: black with a 1px white border; fills the
@@ -472,10 +463,7 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    only geometry that animates is the image height (below) — the panel's height
    follows via flex in the fixed-height card, so the reveal is a single smooth
    0.3s motion (matches source). overflow:hidden clips the swapped-in taller text
-   while the panel grows. A bio taller than the 374px open panel (phones, e.g.
-   Megan Rose) gets a smaller open photo instead (cards.js measures it and sets
-   --profile-open-image; panel capped at 500px like the source), so the full bio
-   always shows (fixed 2026-12-03: it was cut off). */
+   as the panel grows, so nothing spills mid-animation. */
 .cards.profile .cards-profile-body {
   position: relative;
   flex: 1; /* takes the height the image gives up (229 -> 374) */
@@ -543,15 +531,16 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   transition: color 0.3s ease-in-out;
 }
 
-/* "Bio" label (2nd heading) — hidden at rest, revealed on open. Source
-   `.v-person-card__subtitle`: 40/40 Graphik Semibold at EVERY width (no phone
-   override, unlike the name), mb 16, no top margin, black. It grows in with the full bio
-   (.cards-profile-bio below). */
+/* "Bio" label (2nd heading) — hidden at rest, revealed on open. Source: 40/40
+   Graphik Semibold (32 <=1023), mb 16, black. Toggled via display (not an
+   animated height) so it doesn't stutter mid-reveal — the panel geometry is the
+   only thing that animates. */
 .cards.profile .cards-profile-bio-label {
-  margin: 0 0 16px;
+  display: none;
+  margin: 24px 0 16px;
   font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
-  font-size: 40px;
+  font-size: 32px;
   line-height: 1;
   color: #000;
 }
@@ -569,89 +558,63 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   transition: color 0.3s ease-in-out;
 }
 
-/* the "Bio" label + full bio (wrapped by cards.js): collapsed to 0 height at rest and
-   grown to their full height over 0.3s on open, like the source's description wrapper
-   (height transition) — the text is revealed progressively, not popped in. Hidden from
-   assistive tech while closed (visibility flips after the closing transition). */
-.cards.profile .cards-profile-bio {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.3s ease-in-out;
+/* the full bio is hidden at rest (display swap, no height animation) */
+.cards.profile .cards-profile-desc-full {
+  display: none;
 }
 
-.cards.profile .cards-profile-bio-inner {
-  min-height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  transition: visibility 0s 0.3s;
-}
-
-/* ---- OPEN state: .is-open, set by cards.js like the source's `--hover` class: mouse
-   enter / keyboard focus open it, mouse leave / blur close it, click / tap / Enter toggle
-   it (so a click on an open card closes it even under the mouse, as on the source) ----
+/* ---- OPEN state: hover (desktop) or .is-open (tap toggle) ----
    Only the image height animates (0.3s); the panel grows via flex to fill the
    fixed card, and its bg/border/text colour cross-fade over the same 0.3s. The
-   "Bio" label + full bio grow in over the same 0.3s (.cards-profile-bio); only the
-   short bio swaps out instantly. */
+   text swap (short↔full bio, Bio label) is an instant display change, clipped by
+   the panel's overflow:hidden so it reveals cleanly as the panel expands. */
+.cards.profile .cards-profile-card:hover .cards-profile-image,
 .cards.profile .cards-profile-card.is-open .cards-profile-image {
-  height: var(--profile-open-image, 240px);
+  height: 240px;
 }
 
-/* the photo zooms out with the box (source --hover: background-size auto 320px) */
-.cards.profile .cards-profile-card.is-open .cards-profile-image img {
-  height: 320px;
-}
-
+.cards.profile .cards-profile-card:hover .cards-profile-body,
 .cards.profile .cards-profile-card.is-open .cards-profile-body {
   border-color: transparent;
   background-color: var(--usta-lime);
 }
 
 /* the + affordance disappears once open (matches source) */
+.cards.profile .cards-profile-card:hover .cards-profile-body::after,
 .cards.profile .cards-profile-card.is-open .cards-profile-body::after {
   display: none;
 }
 
+.cards.profile .cards-profile-card:hover .cards-profile-name,
 .cards.profile .cards-profile-card.is-open .cards-profile-name,
+.cards.profile .cards-profile-card:hover .cards-profile-role,
 .cards.profile .cards-profile-card.is-open .cards-profile-role,
+.cards.profile .cards-profile-card:hover .cards-profile-desc-short,
 .cards.profile .cards-profile-card.is-open .cards-profile-desc-short,
+.cards.profile .cards-profile-card:hover .cards-profile-desc-full,
 .cards.profile .cards-profile-card.is-open .cards-profile-desc-full {
   color: #000;
 }
 
-/* on open: the "Bio" label + full bio grow in, the short bio swaps out */
-.cards.profile .cards-profile-card.is-open .cards-profile-bio {
-  grid-template-rows: 1fr;
+/* on open: reveal the "Bio" label + full bio, hide the short bio (display swap) */
+.cards.profile .cards-profile-card:hover .cards-profile-bio-label,
+.cards.profile .cards-profile-card.is-open .cards-profile-bio-label {
+  display: block;
 }
 
-.cards.profile .cards-profile-card.is-open .cards-profile-bio-inner {
-  visibility: visible;
-  transition: visibility 0s;
-}
-
+.cards.profile .cards-profile-card:hover .cards-profile-desc-short,
 .cards.profile .cards-profile-card.is-open .cards-profile-desc-short {
   display: none;
 }
 
-/* on open the name gives up its reserved height (source `--hover` name: flex unset,
-   min-height 40px) and the role moves up right under it, taking the free space with its
-   text at the top (source title: flex 1, align-items flex-start) — so the "Bio" label
-   and full bio sit at the bottom of the lime panel, as on the source */
-.cards.profile .cards-profile-card.is-open .cards-profile-name {
-  min-height: 40px;
-}
-
-.cards.profile .cards-profile-card.is-open .cards-profile-role {
-  flex: 1 1 0;
-  align-items: flex-start;
+.cards.profile .cards-profile-card:hover .cards-profile-desc-full,
+.cards.profile .cards-profile-card.is-open .cards-profile-desc-full {
+  display: block;
 }
 
 /* respect reduced-motion: keep the state change, drop the timed animation */
 @media (prefers-reduced-motion: reduce) {
-  .cards.profile .cards-profile-bio,
-  .cards.profile .cards-profile-bio-inner,
   .cards.profile .cards-profile-image,
-  .cards.profile .cards-profile-image img,
   .cards.profile .cards-profile-body,
   .cards.profile .cards-profile-name,
   .cards.profile .cards-profile-role {
@@ -672,12 +635,12 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 @media (width >= 1024px) {
   .cards-container:has(.cards.profile) { padding-inline: 48px; }
 
-  /* source: name 32 -> 40 and a 65px name box (vs 53 mobile), bio 16 -> 18 at the
-     desktop breakpoint ("Bio" is 40 at every width) */
-  .cards.profile .cards-profile-name {
-    min-height: 65px;
-    font-size: 40px;
-  }
+  /* source: name/"Bio" 32 -> 40, bio 16 -> 18 at the desktop breakpoint */
+  .cards.profile .cards-profile-name,
+  .cards.profile .cards-profile-bio-label { font-size: 40px; }
+
+  /* source reserves a 65px name box at >=1024 (vs 53 mobile) */
+  .cards.profile .cards-profile-name { min-height: 65px; }
 
   /* source role span grows 16 -> 18 at >=1024 */
   .cards.profile .cards-profile-role { font-size: 18px; }
@@ -688,9 +651,6 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 
 @media (width >= 1280px) {
   .cards-container:has(.cards.profile) { padding-inline: 64px; }
-
-  /* source: the open photo is drawn 340px tall from 1280 */
-  .cards.profile .cards-profile-card.is-open .cards-profile-image img { height: 340px; }
 }
 
 /* ------------------------------------------------------------- comparison --
