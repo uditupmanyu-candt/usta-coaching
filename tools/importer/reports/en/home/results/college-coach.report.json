@@ -2,9 +2,9 @@
   "status": "success",
   "url": "https://www.ustacoaching.com/en/home/results/college-coach.html",
   "path": "en/home/results/college-coach",
-  "timestamp": "2026-12-03T08:09:27.138Z",
+  "timestamp": "2026-12-03T09:16:01.394Z",
   "title": "College Coach",
   "template": "quiz-results",
   "sections": "results-intro | heading | results-cards | results-certification | heading | results-tiers",
-  "importScript": "dff21c560f55"
+  "importScript": "a58da4a22c9d"
 }

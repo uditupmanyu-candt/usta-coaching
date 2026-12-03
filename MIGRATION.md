@@ -9452,3 +9452,20 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
 - **Local only.** DA needs: `site-messages.json` (new), `school-provider-type-sample.json` (new), and the changed `join-wizard`,
   `account`, `profile`, `team-registration`, `pe-class-registration`, `partner-registration`, `schools-journey` sheets (checked
   against the dev preview: quiz + onboarding unchanged); plus the 11 edited pages. The code needs a push.
+- 2026-12-03 (DA upload failure, user report): 4 results pages (FT Pro, PT Pro, College, Volunteer/Emerging) failed the upload
+  check. Their "Industry Equivalent" link pointed at `…/en/home/results/shared-media/coaching-education-equivalency-graphic-918fccaa.pdf`,
+  which was never on the dev site (404; the dev preview already served that broken link). The link now goes to the existing
+  `…/en/home/shared-media/coaching-education-equivalency-graphic-75546e5e.pdf`, which is byte-identical to the source PDF. Every
+  other link and image on the 4 pages was checked. The fix is persisted as the `equivalencyPdf` page correction: a candidate
+  import matches apart from image paths, and baselines are re-recorded (backup `migration-work/persist-edit/20261203-084644/`).
+  The drafts copies use their own drafts PDF, which exists (200).
+- 2026-12-03 (user correction: "All documents should go under assets/docs"): the PDF links that pointed at `…/shared-media/…` copies
+  now point at the documents already uploaded + published under `/assets/docs/` (absolute `main--coaching-dev--usta-digital.aem.live`
+  links, the docs rule; each checked 200 and byte-identical to the source):
+  - 4 results pages → `/assets/docs/en/home/results/coaching-education-equivalency-graphic.pdf` (the import correction
+    `equivalencyPdf` now writes this; a fresh import matches apart from image paths; baselines re-recorded);
+  - Learning Pathway (6 links) and the Equivalency Application page (its link was a 404) →
+    `/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf` (the asset manifest's copy);
+  - the women's coaching cohort news page → `/assets/docs/en/home/news/usta-coaching-launches-inaugural-women-coaching-cohort/usta-coaching-women-sports-report.pdf`.
+  No `shared-media` PDF links remain under `content/en` and `content/es`. Nothing was uploaded: all the PDFs were already in DA.
+  Gotcha: never link documents to `shared-media` — use `/assets/docs` (tools/assets/fetch-docs.mjs + asset-manifest.json).

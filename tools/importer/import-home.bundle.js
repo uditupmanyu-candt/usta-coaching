@@ -436,6 +436,8 @@ var CustomImportScript = (() => {
       if (/^(start the quiz|iniciar el cuestionario)$/i.test(a.textContent.trim())) a.setAttribute("href", "#quiz");
     });
   };
+  var EQUIVALENCY_PDF = "https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/results/coaching-education-equivalency-graphic.pdf";
+  var equivalencyPdf = (main) => main.querySelectorAll('a[href$="/coaching-education-equivalency-graphic.pdf"], a[href$="/coaching-education-equivalency-graphic-918fccaa.pdf"]').forEach((a) => a.setAttribute("href", EQUIVALENCY_PDF));
   var CORRECTIONS = {
     // '<page URL: origin and path, no trailing slash, query or hash>': [(main, document) => { ... }],
     "https://www.ustacoaching.com/en/home/learning-pathway.html": [
@@ -450,11 +452,11 @@ var CustomImportScript = (() => {
     "https://www.ustacoaching.com/en/home.html": [wizardLinks],
     "https://www.ustacoaching.com": [wizardLinks],
     "https://www.ustacoaching.com/en/home/results/guardian-coach.html": [wizardLinks],
-    "https://www.ustacoaching.com/en/home/results/ft-pro-coach.html": [wizardLinks],
-    "https://www.ustacoaching.com/en/home/results/volunteer-emerging-coach.html": [wizardLinks],
-    "https://www.ustacoaching.com/en/home/results/pt-pro-coach.html": [wizardLinks],
+    "https://www.ustacoaching.com/en/home/results/ft-pro-coach.html": [wizardLinks, equivalencyPdf],
+    "https://www.ustacoaching.com/en/home/results/volunteer-emerging-coach.html": [wizardLinks, equivalencyPdf],
+    "https://www.ustacoaching.com/en/home/results/pt-pro-coach.html": [wizardLinks, equivalencyPdf],
     "https://www.ustacoaching.com/en/home/results/school-coach.html": [wizardLinks],
-    "https://www.ustacoaching.com/en/home/results/college-coach.html": [wizardLinks]
+    "https://www.ustacoaching.com/en/home/results/college-coach.html": [wizardLinks, equivalencyPdf]
   };
   var FRAGMENT_CORRECTIONS = {
     // '<fragment document path, e.g. fragments/authors/jane-doe>': [(fragment, document) => { ... }],

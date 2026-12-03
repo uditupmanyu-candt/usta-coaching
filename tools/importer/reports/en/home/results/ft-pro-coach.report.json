@@ -2,9 +2,9 @@
   "status": "success",
   "url": "https://www.ustacoaching.com/en/home/results/ft-pro-coach.html",
   "path": "en/home/results/ft-pro-coach",
-  "timestamp": "2026-12-03T08:08:55.993Z",
+  "timestamp": "2026-12-03T09:15:11.674Z",
   "title": "Full Time Professional Coach",
   "template": "quiz-results",
   "sections": "results-intro | heading | results-cards | results-certification | heading | results-tiers",
-  "importScript": "dff21c560f55"
+  "importScript": "a58da4a22c9d"
 }

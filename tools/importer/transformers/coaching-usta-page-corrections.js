@@ -26,6 +26,13 @@ const wizardLinks = (main) => {
   });
 };
 
+// "Industry Equivalent" PDF on the results pages (2026-12-03): documents live under /assets/docs
+// (absolute aem.live link, the docs rule); the results copy is already uploaded and published
+// (byte-identical to the source). The asset step had pointed it at a never-uploaded shared-media copy.
+const EQUIVALENCY_PDF = 'https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/results/coaching-education-equivalency-graphic.pdf';
+const equivalencyPdf = (main) => main.querySelectorAll('a[href$="/coaching-education-equivalency-graphic.pdf"], a[href$="/coaching-education-equivalency-graphic-918fccaa.pdf"]')
+  .forEach((a) => a.setAttribute('href', EQUIVALENCY_PDF));
+
 const CORRECTIONS = {
   // '<page URL: origin and path, no trailing slash, query or hash>': [(main, document) => { ... }],
   'https://www.ustacoaching.com/en/home/learning-pathway.html': [
@@ -40,11 +47,11 @@ const CORRECTIONS = {
   'https://www.ustacoaching.com/en/home.html': [wizardLinks],
   'https://www.ustacoaching.com': [wizardLinks],
   'https://www.ustacoaching.com/en/home/results/guardian-coach.html': [wizardLinks],
-  'https://www.ustacoaching.com/en/home/results/ft-pro-coach.html': [wizardLinks],
-  'https://www.ustacoaching.com/en/home/results/volunteer-emerging-coach.html': [wizardLinks],
-  'https://www.ustacoaching.com/en/home/results/pt-pro-coach.html': [wizardLinks],
+  'https://www.ustacoaching.com/en/home/results/ft-pro-coach.html': [wizardLinks, equivalencyPdf],
+  'https://www.ustacoaching.com/en/home/results/volunteer-emerging-coach.html': [wizardLinks, equivalencyPdf],
+  'https://www.ustacoaching.com/en/home/results/pt-pro-coach.html': [wizardLinks, equivalencyPdf],
   'https://www.ustacoaching.com/en/home/results/school-coach.html': [wizardLinks],
-  'https://www.ustacoaching.com/en/home/results/college-coach.html': [wizardLinks],
+  'https://www.ustacoaching.com/en/home/results/college-coach.html': [wizardLinks, equivalencyPdf],
 };
 
 const FRAGMENT_CORRECTIONS = {
