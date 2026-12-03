@@ -545,11 +545,9 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 
 /* "Bio" label (2nd heading) — hidden at rest, revealed on open. Source
    `.v-person-card__subtitle`: 40/40 Graphik Semibold at EVERY width (no phone
-   override, unlike the name), mb 16, no top margin, black. Toggled via display (not an
-   animated height) so it doesn't stutter mid-reveal — the panel geometry is the
-   only thing that animates. */
+   override, unlike the name), mb 16, no top margin, black. It grows in with the full bio
+   (.cards-profile-bio below). */
 .cards.profile .cards-profile-bio-label {
-  display: none;
   margin: 0 0 16px;
   font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-weight: 400;
@@ -571,9 +569,21 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   transition: color 0.3s ease-in-out;
 }
 
-/* the full bio is hidden at rest (display swap, no height animation) */
-.cards.profile .cards-profile-desc-full {
-  display: none;
+/* the "Bio" label + full bio (wrapped by cards.js): collapsed to 0 height at rest and
+   grown to their full height over 0.3s on open, like the source's description wrapper
+   (height transition) — the text is revealed progressively, not popped in. Hidden from
+   assistive tech while closed (visibility flips after the closing transition). */
+.cards.profile .cards-profile-bio {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease-in-out;
+}
+
+.cards.profile .cards-profile-bio-inner {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s 0.3s;
 }
 
 /* ---- OPEN state: .is-open, set by cards.js like the source's `--hover` class: mouse
@@ -581,8 +591,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
    it (so a click on an open card closes it even under the mouse, as on the source) ----
    Only the image height animates (0.3s); the panel grows via flex to fill the
    fixed card, and its bg/border/text colour cross-fade over the same 0.3s. The
-   text swap (short↔full bio, Bio label) is an instant display change, clipped by
-   the panel's overflow:hidden so it reveals cleanly as the panel expands. */
+   "Bio" label + full bio grow in over the same 0.3s (.cards-profile-bio); only the
+   short bio swaps out instantly. */
 .cards.profile .cards-profile-card.is-open .cards-profile-image {
   height: var(--profile-open-image, 240px);
 }
@@ -609,17 +619,18 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
   color: #000;
 }
 
-/* on open: reveal the "Bio" label + full bio, hide the short bio (display swap) */
-.cards.profile .cards-profile-card.is-open .cards-profile-bio-label {
-  display: block;
+/* on open: the "Bio" label + full bio grow in, the short bio swaps out */
+.cards.profile .cards-profile-card.is-open .cards-profile-bio {
+  grid-template-rows: 1fr;
+}
+
+.cards.profile .cards-profile-card.is-open .cards-profile-bio-inner {
+  visibility: visible;
+  transition: visibility 0s;
 }
 
 .cards.profile .cards-profile-card.is-open .cards-profile-desc-short {
   display: none;
-}
-
-.cards.profile .cards-profile-card.is-open .cards-profile-desc-full {
-  display: block;
 }
 
 /* on open the name gives up its reserved height (source `--hover` name: flex unset,
@@ -637,6 +648,8 @@ main > .section.center:has(.cards.text) > .default-content-wrapper {
 
 /* respect reduced-motion: keep the state change, drop the timed animation */
 @media (prefers-reduced-motion: reduce) {
+  .cards.profile .cards-profile-bio,
+  .cards.profile .cards-profile-bio-inner,
   .cards.profile .cards-profile-image,
   .cards.profile .cards-profile-image img,
   .cards.profile .cards-profile-body,

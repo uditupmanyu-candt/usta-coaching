@@ -360,6 +360,18 @@ function decorateProfile(block) {
       child.classList.add(seenLabel ? 'cards-profile-desc-full' : 'cards-profile-desc-short');
     });
 
+    // the "Bio" label + full bio grow in together on open (source: the description
+    // wrapper's height animates over 0.3s), so wrap them in one block that CSS expands
+    if (bioLabel) {
+      const reveal = document.createElement('div');
+      reveal.className = 'cards-profile-bio';
+      const inner = document.createElement('div');
+      inner.className = 'cards-profile-bio-inner';
+      bioLabel.before(reveal);
+      inner.append(bioLabel, ...body.querySelectorAll('.cards-profile-desc-full'));
+      reveal.append(inner);
+    }
+
     // a bio taller than the open panel's 374px (e.g. a long bio on phones): like the
     // source, the panel grows (up to 500px) and the photo shrinks to make room. The
     // open photo height is measured on a hidden clone of the open panel and handed to
