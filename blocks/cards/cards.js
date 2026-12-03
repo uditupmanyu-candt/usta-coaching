@@ -146,6 +146,61 @@ function decoratePricing(block) {
   cards.forEach((card, i) => card.classList.toggle('is-active', i === 0));
 
   block.replaceChildren(tabs, ul);
+  // eslint-disable-next-line no-use-before-define
+  decoratePricingForUser(cards, tabs);
+}
+
+/**
+ * Package cards by visitor (source v-tiers, wizard-and-packages.md §2.3) — signed in only:
+ * the current package shows "Current package" instead of its button (LAPSED: an "Expired" badge,
+ * the button stays to renew), higher packages "Upgrade", and without a membership the packages
+ * recommended for the coach type get a "Recommended" badge; the current / recommended card is
+ * the lime one and the open tab on phones. Cards are matched by their `#join-<package>` button
+ * (else the tier name: heading id or text).
+ * The CTA (`#join-<package>`, scripts/wizard-links.js) opens the Join wizard for that package.
+ * Labels: the site-messages sheet (scripts/membership.js).
+ * @param {HTMLElement[]} cards
+ * @param {HTMLElement} tabs
+ */
+async function decoratePricingForUser(cards, tabs) {
+  const { getUserContext } = await import('../../scripts/user-context.js');
+  const { values } = await getUserContext();
+  if (!values.userIsSignedIn) return;
+  const membership = await import('../../scripts/membership.js');
+  const sheet = await membership.getSiteMessages();
+  const states = membership.tierStates(values);
+  let active = -1;
+  cards.forEach((card, i) => {
+    const heading = card.querySelector('h1, h2, h3, h4, h5, h6');
+    const cta = card.querySelector('.cards-pricing-cta');
+    const link = cta?.querySelector('a');
+    // the package: the button's `#join-<package>` (any language), else the heading
+    const linked = link?.getAttribute('href')?.match(/^#join-([a-z-]+)$/)?.[1];
+    const code = membership.tierCode(linked) || membership.tierCode(heading?.id)
+      || membership.tierCode(heading?.textContent);
+    const state = states[code];
+    if (!state) return;
+    const pill = (name) => {
+      const badge = document.createElement('p');
+      badge.className = 'cards-pricing-badge';
+      badge.textContent = membership.siteLabel(sheet, name);
+      card.querySelector('.cards-pricing-price')?.after(badge);
+    };
+    if (state.current || state.recommended) {
+      card.classList.add('is-selected');
+      if (active === -1 || state.current) active = i;
+    }
+    if (state.recommended) pill('recommendedLabel');
+    if (state.current && state.expired) pill('expiredLabel');
+    if (state.upgrade && link) link.textContent = membership.siteLabel(sheet, 'upgradeLabel');
+    if (state.current && !state.expired && cta) {
+      const label = document.createElement('p');
+      label.className = 'cards-pricing-current';
+      label.textContent = membership.siteLabel(sheet, 'currentPackageLabel');
+      cta.replaceWith(label);
+    }
+  });
+  if (active !== -1) tabs.children[active]?.click();
 }
 
 /*

@@ -3,8 +3,9 @@
    white (lime on hover, no underline), current item lime; separator " > " white,
    nowrap. Content sits on the shared grid: 16 / 40 / 48 / 64 from the edge
    (8/28/36/52 container gutter + the component's 12px padding, 8px on mobile),
-   1536-capped. Source quirk NOT reproduced: its nowrap row overflows the phone
-   viewport with long titles — here the current item ends in an ellipsis. */
+   1536-capped. Long titles: like the source (`.cmp-breadcrumb { overflow-x: auto }`)
+   the nowrap row scrolls sideways inside the nav — full title, no ellipsis, the
+   page itself never scrolls (EDS-356). */
 
 /* 24px above = the source's in-flow header placeholder (a 24px-tall
    experience-fragment row above the breadcrumb); 12px below = its gap to the
@@ -24,14 +25,17 @@ main > .section.breadcrumb-container > div {
   padding: 12px 0;
 }
 
-/* source nav is a 20px line box around the 17px-tall items */
+/* source nav is a 20px line box around the 17px-tall items; the 20px sits on the
+   row (not the nav) so a visible horizontal scrollbar starts 20px below the top,
+   3px under the text, as on the source */
 .breadcrumb nav {
-  min-height: 20px;
+  overflow-x: auto;
 }
 
 .breadcrumb ol {
   display: flex;
   min-width: 0;
+  min-height: 20px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -55,10 +59,6 @@ main > .section.breadcrumb-container > div {
 }
 
 .breadcrumb li[aria-current="page"] {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   color: var(--usta-lime);
 }
 

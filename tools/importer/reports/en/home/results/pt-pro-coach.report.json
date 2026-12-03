@@ -2,9 +2,9 @@
   "status": "success",
   "url": "https://www.ustacoaching.com/en/home/results/pt-pro-coach.html",
   "path": "en/home/results/pt-pro-coach",
-  "timestamp": "2026-11-30T20:36:56.280Z",
+  "timestamp": "2026-12-03T09:15:25.625Z",
   "title": "Part Time Professional Coach",
   "template": "quiz-results",
   "sections": "results-intro | heading | results-cards | results-certification | heading | results-tiers",
-  "importScript": "8fc4e49f3646"
+  "importScript": "a58da4a22c9d"
 }

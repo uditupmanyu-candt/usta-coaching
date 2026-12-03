@@ -79,11 +79,18 @@ async function buildModal(block) {
 /**
  * Opens the error modal for a form (built once per form block).
  * @param {HTMLFormElement} form
+ * @param {string} [message] the server error's mapped text (plain text), else the default
  */
-export default async function openErrorModal(form) {
+export default async function openErrorModal(form, message = '') {
   const block = form.closest('.form') || form.parentElement;
   let dialog = block.querySelector(':scope > dialog.form-error-modal');
   if (!dialog) dialog = await buildModal(block);
+  // a mapped server error (the sheet's Error Map) replaces the default subtitle, as on the source
+  const subtitle = dialog.querySelector('.form-error-modal-subtitle');
+  if (subtitle) {
+    subtitle.dataset.default = subtitle.dataset.default || subtitle.textContent;
+    subtitle.textContent = message || subtitle.dataset.default;
+  }
   if (!dialog.open) dialog.showModal();
   dialog.querySelector('.form-error-modal-ok')?.focus();
 }
