@@ -87,6 +87,9 @@ function addTooltip(wrapper) {
   close.textContent = '×';
   bubble.append(help, close);
   tip.append(button, bubble);
+  // the help now lives in the bubble: a later check of the field must not put it back under the
+  // field (util.js updateOrCreateInvalidMsg restores `data-description` when a field is valid)
+  delete wrapper.dataset.description;
 
   button.addEventListener('click', (e) => {
     e.stopPropagation();

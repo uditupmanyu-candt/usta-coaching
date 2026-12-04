@@ -326,6 +326,23 @@ export default function decorate(panel, fd) {
     }
   });
 
+  // Style `wizard-provider-cards` on an answer group (source v-wizard-provider-type): each answer
+  // is a card — title, the "SELECT" line, then the circle. Wording: the group's `Labels` column
+  // (`select = …`), default the source's "Select".
+  panel.querySelectorAll('.wizard-provider-cards').forEach((group) => {
+    const select = (group.dataset.labels || '').split(/\n|\\n/)
+      .map((line) => line.split('=').map((part) => part.trim()))
+      .find(([key]) => key === 'select')?.[1] || 'Select';
+    group.querySelectorAll(':is(.radio-wrapper, .checkbox-wrapper)').forEach((card) => {
+      if (card.querySelector('.wizard-card-select')) return;
+      const line = document.createElement('span');
+      line.className = 'wizard-card-select';
+      line.setAttribute('aria-hidden', 'true'); // the card's label already names the choice
+      line.textContent = select;
+      card.append(line);
+    });
+  });
+
   // footer: Back · dots · Next / Submit, the incomplete-step caption above Next
   const footer = document.createElement('div');
   footer.className = 'wizard-footer';

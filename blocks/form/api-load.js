@@ -29,6 +29,8 @@ const fire = (control) => {
 };
 
 function fill(wrapper, value) {
+  // an empty answer leaves the field as it is (filling "" would show "Required field" at once)
+  if (value === '') return;
   // what the page loaded with: a closing wizard (and a reset) goes back to the record (WP-23)
   if (wrapper.matches('.checkbox-group-wrapper')) {
     const on = new Set((Array.isArray(value) ? value : [value])

@@ -378,7 +378,8 @@ const schoolProviderType = [
     Label: 'Choose your provider type',
     Mandatory: 'true',
     Fieldset: 'providerTypeStep',
-    Style: 'wizard-choices',
+    Style: 'wizard-choices wizard-provider-cards', // source v-school-provider-type cards
+    Labels: 'select = Select',
     ...opts(PROVIDER_TYPES),
   },
   {

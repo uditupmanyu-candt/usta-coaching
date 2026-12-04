@@ -9986,3 +9986,24 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
   - Schools journey date: 6 columns (source `aem-GridColumn--default--6`).
   - Noted: the terms text's "USTA Coaching Platform Terms" link shows the source's raw path
     (`/content/coaching/en/home/membership-benefits/…`); it comes from the source text as copied.
+- 2026-12-04 (Join wizard parity from the user's source vs migrated screenshots, BASE-WIZ-01, local):
+  - **Navigation out of sight:**
+    - cause 1: form.css gives every `.panel-wrapper` `flex: 1 0 100%` from 1280px, so a wizard step was as tall as the
+      whole card and pushed the dots / Next below it;
+    - cause 2: the card is a `<fieldset>`, whose inner layout box doesn't grow to the card's min-height, so
+      `margin-top: auto` couldn't pin the navigation on short steps;
+    - fix: steps `flex: 0 0 auto`, and the current step takes the free height
+      (`min(795px, 100vh - 48px) - 220px`). Every question step now has the navigation at the card bottom, no scroll
+      at 1525 × 980.
+  - **Provider type as the source's cards** (Style `wizard-provider-cards`, `v-wizard-provider-type`):
+    - 3 per row, 48px apart (2 / 24px from 768, 1 below);
+    - 2px #a3a3a3 outline, black when picked;
+    - title 24px · "SELECT" (`Labels` `select = …`) · a 36px circle, lime when picked.
+    - Join provider + school provider steps, schools-journey provider pop-up.
+  - **Email (i) help** in the Join wizard (Style `field-tooltip`; light bubble, 2px black line, 48px right of the icon).
+    `account-ui.js` now drops `data-description`, so a later check doesn't put the help back under the field.
+  - **Locked date dropdowns** read like the other locked fields (black text).
+  - **Bug:** an empty value in the prefill answer (phone) was "filled" and showed "Required field" on opening → empty
+    answers are skipped.
+  - **Verified:** lint 0 errors, breakpoints ✓, a11y ✓ + overflow ✓ (Join, schools journey, quiz).
+  - **Needs DA:** `join-wizard`, `school-provider-type` (+ drafts copies). Code push by the user.

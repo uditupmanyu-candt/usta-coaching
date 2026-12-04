@@ -404,9 +404,9 @@ const joinWizard = [
     Fieldset: 'personalStep',
     'Column Span': '3',
     Autocomplete: 'email',
+    Style: 'field-tooltip', // the source's (i) next to the label (Join wizard :email-tooltip)
     'Required Error Message': 'Required field',
     'Pattern Error Message': 'Please enter a valid email address',
-    // the source shows this as an (i) tooltip next to the label (Join wizard :email-tooltip)
     Description: 'This email address will be used for communication for the public coach profile and can be updated in your settings any time.',
   },
   {
@@ -423,7 +423,9 @@ const joinWizard = [
     Label: 'Choose your provider type',
     Mandatory: 'true',
     Fieldset: 'providerStep',
-    Style: 'wizard-choices',
+    // source v-wizard-provider-type: cards (title · SELECT · circle), 3 per row
+    Style: 'wizard-choices wizard-provider-cards',
+    Labels: 'select = Select',
     ...opts(COACH_TYPES),
   },
   // Step 3 — school provider type (only for provider type SCHOOL_COACH; several allowed)
@@ -444,7 +446,8 @@ const joinWizard = [
     Label: 'Choose your school provider type',
     Mandatory: 'true',
     Fieldset: 'schoolProviderStep',
-    Style: 'wizard-choices',
+    Style: 'wizard-choices wizard-provider-cards',
+    Labels: 'select = Select',
     ...opts(SCHOOL_TYPES),
   },
   // Step 4 — business information (optional)
