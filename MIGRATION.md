@@ -9901,3 +9901,74 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
     - lint 0 errors, breakpoints ✓;
     - `check:forms-api` unchanged (the 3 known schema errors; both edit PUTs ✓);
     - a11y ✓ + overflow ✓ on Edit Profile, both edit pages, Partner registration, Settings.
+- 2026-12-03 (live switch-off + re-audit, local):
+  - **Live hosts while signed out:** `usta-api.js` `canCallUsta()` — no USTA / Google call without samples (preview) or
+    sign-in; searches, location search, photo, "Save School and Continue" and Save show site-messages `signInRequired`
+    ("Please sign in to continue."). Tested via `127.0.0.1:3000` (not a preview host → behaves like aem.live): 0 requests.
+  - **Save on USTA-backed forms** (`api.request` rows) no longer posts to the Adobe Forms service: `submit.js`
+    `submitToUsta` sends the built requests via `usta-api.js` (preview samples succeed → Updates Saved / School Saved! /
+    provider pop-up; live signed out → sign-in message). Before, the account forms posted typed data to forms.adobe.com
+    (400, the sheets have no submission set up).
+  - **Re-audit** `migration-work/source-logic/gap-analysis.md` (2026-12-03): BUILT 27 (was 11), PARTLY 23 (39),
+    MISSING 18 (40), PHASE-2 33 (11), N/A 1.
+  - **Bugs found by the re-audit, fixed:**
+    - edit pages loaded the record behind the gate (FG-8) → no load while the Save is hidden;
+    - Take Quiz worked once per page (a second click left Join open under the quiz) → wizard links go through
+      `wizard:open`;
+    - Safe Play Required opened over the Join wizard → `wizard:close` first (source);
+    - Edit Profile lapsed Renew → the Join wizard (was the source page).
+  - **Not done (in the gap analysis §4):** per-step wizard saves (Phase 2), clearing values of a hidden in-form block,
+    `updateCoachType` broadcast, per-step Next label / error line, schools-journey sign-up gate, Safe Play Approved extra ×,
+    RSPA/PTR sent as the full object.
+  - **Needs DA on request:** `/forms/site-messages.json` (`signInRequired`, + drafts copy), `/forms/profile.json` (Renew
+    link, + drafts copy). Code push by the user.
+- 2026-12-03 (customer test report, local): `docs/testing/` — `forms-test-cases.json` (178 cases: Base 8, B1 28, B2 30,
+  B3 54, B3 Settings 11, B4 47 incl. 4 live; + a 12 forms × 14 test users matrix), `USTA-Coaching-Forms-Test-Cases.xlsx`
+  (built by `python3 tools/testing/build-test-report.py`, standard library only: Read me · Test cases with Pass / Fail
+  dropdown · Package matrix · Test users · Summary) and `forms-test-guide.md`. Every case links to the complex-formsv2
+  preview with its test user. Column "Ready to test": 162 now, 10 after the next code push, 1 after a DA upload, 1 both,
+  4 after merge to main. Spot-checked on the branch preview: gates, Safe Play Approved, home cards (signed out / Rally /
+  Pro Plus), header Upgrade / Renew, Baseline wizard (3 questions, Current package + Upgrade), PDF links, Settings text.
+  `docs/*` added to `.hlxignore` (not served by the site).
+  - Fix found while checking: Team and Partner Save showed "Thank you for your submission." and cleared the form; the
+    source redirects to My Schools (`#tab=myschoolteams` / `#tab=schoolpartners`) → submit row Values added (sheets
+    team-registration, team-registration-edit, partner-registration need a DA upload).
+- 2026-12-04 (the "in our hands" partly rules, local): 15 gap-analysis rows closed (BUILT 27 → 38, PARTLY 23 → 8,
+  PHASE-2 33 → 37; MISSING 18, N/A 1).
+  - **Safe Play Approved:** no × (Join or veil; Escape kept).
+  - **School forms + journey:** a failed save shows the error pop-up.
+  - **Rule engine:** a block hidden after being shown loses its values (`clearHiddenBlock`; first load, wizard steps,
+    hidden and read-only rows untouched).
+  - **Wizards:**
+    - closing resets typed values;
+    - each step saves its own requests on Next (`saveStep`, through usta-api.js) and a failed save shows a red line in
+      the step (`.wizard-step-error`); quiz questions move on;
+    - a preselected package skips the package screen.
+  - **Coach type:** the quiz result broadcasts `updateCoachType` (`membership.js` `broadcastCoachTypeUpdate`); page
+    cards and Join tiers re-rank Recommended.
+  - **RSPA / PTR:** sent as the full object, `null` when cleared (`API Type` `object-or-null`).
+  - **Schools journey:** parked sign-in gate.
+  - **QO-14 needed nothing:** the source's skip label is "Next" (dashboard `skip-button-label="Next"`).
+  - **Checker:** `check-api-requests.mjs` waits for the step to change after Next (the per-step save takes a moment).
+  - **Verified:**
+    - lint 0 errors, breakpoints ✓;
+    - check:forms-api: the 3 known errors (the stage spec lists no `status` in the pro-number object, but the source
+      sends it);
+    - a11y + overflow ✓ on the Join wizard, schools journey, Edit Profile, home;
+    - each fix re-tested in the preview.
+  - **Needs DA on request:** `profile`, `schools-journey` (+ drafts copies), besides the 2026-12-03 list.
+- 2026-12-04 (pre-check of the customer test cases, local): all 183 cases run on the local preview (latest code + sheets;
+  live cases on the `127.0.0.1` simulation), one browser context per case: **183 Pass** after fixes. Results in
+  `docs/testing/results/group{1,2,3}.json`, shown in the workbook's "Pre-check (us)" columns (the customer's "Result"
+  column stays empty).
+  - **Bugs found and fixed:**
+    - "Save School and Continue" skipped its address check (the rows are taken out on load; search.js now always
+      calls `checkAddresses(section)`);
+    - Save on forms with an address check did nothing when no pop-up was needed (`requestSubmit` inside the running
+      submit is ignored; address-check.js defers it);
+    - an edit page's load error crashed the error pop-up (the form wasn't on the page yet; error-modal.js waits).
+  - **Case text corrected after checking the source:**
+    - Settings' two lower panels are 16px apart (source `container--top-margin--16`);
+    - the date of birth month shows the name ("November", source `moment.months()`).
+  - **5 new cases** for the 2026-12-04 fixes (B4-FIX-01…05).
+  - **Noted:** the green Help chat widget covers the wizard Back button at 1280×900; check the source.

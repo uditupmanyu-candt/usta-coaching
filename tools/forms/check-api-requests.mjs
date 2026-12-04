@@ -157,8 +157,12 @@ for (const [label, path] of FORMS) {
       if (step.last) break;
       // eslint-disable-next-line no-await-in-loop
       await page.click('.wizard-next', { force: true });
+      // Next saves the step first (per-step requests, sample answers on preview): wait until the
+      // wizard has really moved on
       // eslint-disable-next-line no-await-in-loop
-      await page.waitForTimeout(300);
+      await page.waitForFunction((name) => document.querySelector('.current-wizard-step')?.name !== name, step.name, { timeout: 8000 }).catch(() => {});
+      // eslint-disable-next-line no-await-in-loop
+      await page.waitForTimeout(200);
     }
   } else {
     // eslint-disable-next-line no-await-in-loop

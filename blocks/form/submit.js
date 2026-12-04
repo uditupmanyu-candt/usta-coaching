@@ -119,9 +119,10 @@ export function mappedError(e, form) {
 
 export function submitFailure(e, form) {
   clearFormMessages(form);
-  // Gallagher disclaimer forms and the account forms (sticky Save) report a failed save in the
-  // source's error modal: the mapped error, else "Your changes were not saved. Please try again!"
-  if (form.querySelector('.gallagher-submit, .sticky-save')) {
+  // Gallagher disclaimer forms, the account forms (sticky Save) and the school forms / schools
+  // journey (Save when changed) report a failed save in the source's error modal: the mapped
+  // error, else "Your changes were not saved. Please try again!" (source form-container)
+  if (form.querySelector('.gallagher-submit, .sticky-save, .save-when-changed')) {
     endSubmitting(form);
     openErrorModal(form, mappedError(e, form));
     return;
@@ -218,7 +219,45 @@ function encodeBody(body, files, headers) {
   return formData;
 }
 
+/**
+ * USTA-backed forms (sheet rows `api.request`: account, profile, school forms, provider types):
+ * Save sends the form's USTA requests (api-request.js, in sheet order) through usta-api.js —
+ * never the Adobe Forms submission service, so what a coach types is not posted anywhere else.
+ * - preview hosts: answered by the preview sample (success), so every success path can be tried
+ *   (Updates saved, School Saved!, the provider-type pop-up, redirects);
+ * - live hosts while signed out: no call; the error pop-up says "Please sign in to continue.";
+ * - an error answer: the sheet's Error Map text in the source's error pop-up / banner.
+ * The registry POST of "Add a new school" is left out: its own button sends it (search.js).
+ * Wizard steps' own requests (per-step saves) are not sent here.
+ * @returns {Promise<boolean>} true when the form is USTA-backed (handled here)
+ */
+async function submitToUsta(form) {
+  if (!form.querySelector('input[type="hidden"][name="api.request"]')) return false;
+  const [{ buildApiRequests }, usta] = await Promise.all([
+    import('./api-request.js'), import('./usta-api.js'),
+  ]);
+  const requests = buildApiRequests(form).filter((r) => !r.path.includes('/schools/registry'));
+  try {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const { method, path, body } of requests) {
+      // eslint-disable-next-line no-await-in-loop
+      await usta.default(method, path, body, () => ({}));
+    }
+    submitSuccess({}, form);
+  } catch (e) {
+    if (e?.signedOut) {
+      clearFormMessages(form);
+      endSubmitting(form);
+      openErrorModal(form, await usta.signInMessage());
+    } else {
+      submitFailure(e, form);
+    }
+  }
+  return true;
+}
+
 async function submitDocBasedForm(form, captcha) {
+  if (await submitToUsta(form)) return;
   try {
     const {
       headers, body, files, url,

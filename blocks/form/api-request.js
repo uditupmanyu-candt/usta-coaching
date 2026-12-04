@@ -22,7 +22,9 @@
  *   (read-only display fields, search boxes, toggles that only drive rules).
  * - column `API Type` on a field (rarely needed):
  *   `integer` | `number` | `boolean` | `digits` | `string` (`string` also sends "" when empty) |
- *   `json` (the value is JSON, e.g. a hidden `facilities` row `[{"id":1}]` set by a search field).
+ *   `json` (the value is JSON, e.g. a hidden `facilities` row `[{"id":1}]` set by a search field) |
+ *   `object-or-null` on a dotted field (`rspa.number`): empty → the whole object is sent as `null`
+ *   (`rspa: null`, its other fields left out); filled → the object as usual (source pro numbers).
  *
  * Automatic conversions: dotted Names → nested JSON; checkbox group → [{ code, isSelected }] (every
  * option); radio group → its value ("true" / "false" → boolean); single checkbox → boolean; number
@@ -54,6 +56,7 @@ function convert(value, type) {
     case 'boolean': return value === true || value === 'true';
     case 'digits': return String(value).replace(/\D/g, '');
     case 'string': return String(value);
+    case 'object-or-null': return value;
     case 'json':
       try { return JSON.parse(value); } catch { return undefined; }
     default: return value;
@@ -80,12 +83,15 @@ function isOff(el) {
  */
 export function collectApiData(scope) {
   const data = {};
+  const nulled = new Set(); // objects sent as null (API Type `object-or-null`)
+  const underNulled = (path) => [...nulled].some((p) => path === p || path.startsWith(`${p}.`));
   const wrappers = [...scope.querySelectorAll('.field-wrapper')].filter((w) => !w.matches('.panel-wrapper:not(.radio-group-wrapper):not(.checkbox-group-wrapper)'));
   wrappers.forEach((wrapper) => {
     if (wrapper.closest('[data-visible="false"]')) return;
     const { name, apiName, apiType } = fieldInfo(wrapper);
     if (!name || name === CONFIG || name === LOAD || apiName === '-') return;
     const path = apiName || name;
+    if (underNulled(path)) return;
     let value;
     if (wrapper.matches('.checkbox-group-wrapper')) {
       const boxes = [...wrapper.querySelectorAll('input[type="checkbox"]')];
@@ -100,6 +106,12 @@ export function collectApiData(scope) {
     } else {
       const control = wrapper.querySelector(':scope > input, :scope > select, :scope > textarea');
       if (!control || isOff(control) || control.dataset.userContext || control.type === 'file') return;
+      if (apiType === 'object-or-null' && control.value.trim() === '' && path.includes('.')) {
+        const parent = path.slice(0, path.lastIndexOf('.'));
+        setPath(data, parent, null);
+        nulled.add(parent);
+        return;
+      }
       if (control.type === 'checkbox') value = control.checked;
       // empty values are left out, unless API Type `string` asks for "" (source certification PUT)
       else if (control.value === '' && apiType !== 'string') return;

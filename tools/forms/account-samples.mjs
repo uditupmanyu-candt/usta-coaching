@@ -405,9 +405,13 @@ const profile = [
   },
   {
     Name: 'rspa.number', Type: 'text', Label: 'Enter RSPA member number', Fieldset: 'affiliationsSection', 'Column Span': '12', Style: 'pro-number', Labels: PRO_NUMBER_LABELS,
+    // source v-form-pro-number: sent as { number, certificationType, status }; cleared → null
+    'API Type': 'object-or-null',
   },
   {
     Name: 'ptr.number', Type: 'text', Label: 'Enter PTR member number', Fieldset: 'affiliationsSection', 'Column Span': '12', Style: 'pro-number', Labels: PRO_NUMBER_LABELS,
+    // source v-form-pro-number: sent as { number, certificationType, status }; cleared → null
+    'API Type': 'object-or-null',
   },
   // the number's check result from USTA (prefill, Phase 2): VALID / INVALID / PENDING + the type
   ...['rspa', 'ptr'].flatMap((n) => [
@@ -495,7 +499,7 @@ const profileGated = [
   { Name: 'signInParked', Type: 'hidden', Value: 'yes' },
   gateNote('gateSignedOut', 'signedout', 'Sign in', 'Sign in to edit your coach profile.', { href: `${SOURCE}/en/home/account/dashboard.html`, label: 'Sign In' }),
   gateNote('gateNoPackage', 'none', PACKAGE_REQUIRED, 'You must have an active USTA Coaching package to access the Edit Profile page.', { href: '/drafts/meet/wizard/join', label: 'Join' }),
-  gateNote('gateLapsed', 'lapsed', PACKAGE_REQUIRED, 'You must have an active USTA Coaching package to access the Edit Profile page.', { href: `${SOURCE}/en/home/account/mymembership.html`, label: 'Renew' }),
+  gateNote('gateLapsed', 'lapsed', PACKAGE_REQUIRED, 'You must have an active USTA Coaching package to access the Edit Profile page.', { href: '/drafts/meet/wizard/join', label: 'Renew' }), // the Join wizard, as every gate (source FG-4)
   gateNote('gateSuspended', 'suspended', PACKAGE_REQUIRED, 'You must be Safe Play approved to access the Edit Profile page.', { href: `${USTA}/en/home/safe-play/check-your-status.html`, label: 'Start Safe Play' }),
   // every top-level panel + Save: only for an active member (or signed out while sign-in is parked)
   ...profile.map((r) => (r.Fieldset || !(r.Style === 'account-section' || r.Type === 'submit') ? r : {
@@ -505,7 +509,8 @@ const profileGated = [
 
 await writeSheet('profile-sample', apiMap(profileGated, {
   requests: [{ value: 'PUT /v1/profile/me' }],
-  noSend: ['fullName', 'facilitySearch', 'picture', 'signInParked', 'rspa.status', 'rspa.certificationType', 'ptr.status', 'ptr.certificationType'],
+  // rspa / ptr `.status` + `.certificationType` go with the number (one object, source FG-36)
+  noSend: ['fullName', 'facilitySearch', 'picture', 'signInParked'],
   // docs show Java `Year` as { value, leap }; the JSON is most likely the number — confirm (USTA)
   types: { yearStartedPlaying: 'integer', yearStartedCoaching: 'integer' },
 }));

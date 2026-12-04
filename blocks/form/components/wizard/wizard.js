@@ -19,9 +19,13 @@
  * - wizard Style `wizard-hide-next`: Next stays hidden until the step is answered (quiz,
  *   onboarding); twin questions (same API Name / Name in two steps) share their answers;
  * - a step with a plain-text row Style `wizard-address-check` (or `address-check`) verifies its
- *   address on Next (the source's address verification pop-up — see address-check.js).
+ *   address on Next (the source's address verification pop-up — see address-check.js);
+ * - a step with its own `api.request` rows saves them on Next (source per-step saves, through
+ *   usta-api.js: samples on preview hosts). A failed save shows the sheet's Error Map text, else
+ *   USTA's message, else the source's "not saved" line, in the step and stays on it (source
+ *   WP-18); a quiz question (`body=question`) moves on anyway (source QO-9).
  */
-import { checkValidation } from '../../util.js';
+import { checkValidation, updateOrCreateInvalidMsg } from '../../util.js';
 import { checkAddresses } from './address-check.js';
 import resolveQuizResult from './quiz-result.js';
 
@@ -86,6 +90,55 @@ function revealErrors(step) {
   (firstInvalid || (!groupedAnswered(step) && step.querySelector('.wizard-group input')))?.focus();
 }
 
+function stepError(step) {
+  let line = step.querySelector(':scope .wizard-step-error');
+  if (!line) {
+    line = document.createElement('p');
+    line.className = 'wizard-step-error';
+    line.setAttribute('role', 'alert');
+    (step.querySelector('.wizard-step-body') || step).append(line);
+  }
+  return line;
+}
+
+/** the message of a failed USTA call: `errors[0].message` / `message` of its JSON body */
+function messageOf(e) {
+  try {
+    const body = JSON.parse(e?.message || '');
+    return body?.errors?.[0]?.message || body?.message || '';
+  } catch { return ''; }
+}
+
+/**
+ * Save the step's own USTA requests (in sheet order).
+ * @returns {Promise<boolean>} false when the step must stay (the error is shown in it)
+ */
+async function saveStep(step, form) {
+  const rows = [...step.querySelectorAll('input[type="hidden"][name="api.request"]')]
+    .filter((row) => !row.closest('[data-visible="false"]'));
+  const line = step.querySelector('.wizard-step-error');
+  if (line) line.textContent = '';
+  if (!rows.length) return true;
+  const question = rows.some((row) => /\|\s*body=question/.test(row.value));
+  const [{ buildApiRequests }, usta, { mappedError }, { saveErrorText }] = await Promise.all([
+    import('../../api-request.js'), import('../../usta-api.js'), import('../../submit.js'),
+    import('../../error-modal.js'),
+  ]);
+  try {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const { method, path, body } of buildApiRequests(step, form)) {
+      // eslint-disable-next-line no-await-in-loop
+      await usta.default(method, path, body, () => ({}));
+    }
+    return true;
+  } catch (e) {
+    if (question) return true; // the source moves on even when a quiz answer isn't saved
+    stepError(step).textContent = e?.signedOut ? await usta.signInMessage()
+      : (mappedError(e, form) || messageOf(e) || await saveErrorText());
+    return false;
+  }
+}
+
 function createNavButton(className, text) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -104,9 +157,10 @@ function createNavButton(className, text) {
  * @param {HTMLElement} panel
  * @param {string} name
  * @param {() => void} restart back to the first question
+ * @param {() => void} reset empties what was typed (source `resetData` on close)
  * @returns {{ labelWith: (id: string) => void }}
  */
-function setupModal(panel, name, restart) {
+function setupModal(panel, name, restart, reset) {
   const backdrop = document.createElement('div');
   backdrop.className = 'wizard-backdrop';
   // the wizard is decorated before the form is on the page: add the veil once it is
@@ -130,8 +184,15 @@ function setupModal(panel, name, restart) {
     backdrop.hidden = !open;
     document.documentElement.style.overflow = open ? 'hidden' : '';
   };
-  const hide = () => {
+  // closing (×, Escape, another wizard, Safe Play Required) forgets what was typed: the next
+  // open starts clean, as on the source
+  const closeAndReset = () => {
+    if (panel.hidden) return;
     setOpen(false);
+    reset();
+  };
+  const hide = () => {
+    closeAndReset();
     opener?.focus?.({ preventScroll: true });
   };
   // a plain-text row Style `wizard-exit` (source "BEFORE YOU GO"): closing asks first — its first
@@ -184,14 +245,15 @@ function setupModal(panel, name, restart) {
     const link = e.target.closest(`a[href="#${name}"]`);
     if (!link) return;
     e.preventDefault();
-    // like every source open: no package chosen, back at the first question
-    panel.dataset.tier = '';
-    restart();
-    show(link);
+    // through `wizard:open`, so another open wizard closes (Take Quiz from the Join wizard)
+    link.focus({ preventScroll: true });
+    document.dispatchEvent(new CustomEvent('wizard:open', { detail: { name, tier: '' } }));
   });
+  // Safe Play Required (safe-play.js): the wizard closes first, as on the source
+  document.addEventListener('wizard:close', closeAndReset);
   document.addEventListener('wizard:open', (e) => {
     if (e.detail?.name !== name) {
-      if (!panel.hidden) setOpen(false); // another wizard takes over (Take Quiz)
+      closeAndReset(); // another wizard takes over (Take Quiz)
       return;
     }
     // #join-<package>: the package to go to at the end (components/wizard/tiers.js)
@@ -349,6 +411,8 @@ export default function decorate(panel, fd) {
     moving = true;
     try {
       if (!await checkAddresses(current, panel)) return false;
+      // the step's own saves (source per-step PUTs); an error keeps the visitor on the step
+      if (!await saveStep(current, panel.closest('form'))) return false;
     } finally {
       moving = false;
     }
@@ -420,10 +484,32 @@ export default function decorate(panel, fd) {
 
   // the source's pop-up presentation (Style `wizard-modal`)
   if (panel.classList.contains('wizard-modal')) {
+    // back to what the page loaded with (Phase 2: the saved answers, once the prefill sets the
+    // controls' defaults); hidden rows (API rows, user values, the quiz result) are kept
+    const reset = () => {
+      panel.querySelectorAll(CONTROLS).forEach((control) => {
+        if (control.type === 'hidden' || control.dataset.userContext || control.type === 'file') return;
+        let changed = false;
+        if (control.type === 'checkbox' || control.type === 'radio') {
+          changed = control.checked !== control.defaultChecked;
+          control.checked = control.defaultChecked;
+        } else if (control.tagName === 'SELECT') {
+          const before = control.value;
+          [...control.options].forEach((option) => { option.selected = option.defaultSelected; });
+          changed = control.value !== before;
+        } else if (control.value !== control.defaultValue) {
+          changed = true;
+          control.value = control.defaultValue;
+        }
+        if (changed) control.dispatchEvent(new Event('change', { bubbles: true }));
+        // no leftover "Required field" messages on the next open
+        if (control.closest('.field-invalid')) updateOrCreateInvalidMsg(control, '');
+      });
+    };
     const modal = setupModal(panel, panel.getAttribute('name') || uid, () => {
       current = visibleSteps(panel).find((step) => !isResult(step)) || current;
       render();
-    });
+    }, reset);
     const label = () => {
       const title = current?.querySelector('.wizard-step-title');
       if (title) modal.labelWith(title.id);

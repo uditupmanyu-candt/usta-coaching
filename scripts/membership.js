@@ -31,6 +31,8 @@ const FALLBACK = {
   expiredLabel: 'Expired',
   recommendedLabel: 'Recommended',
   renewLabel: 'Renew',
+  // a USTA call (search, photo, add a school) tried while signed out — sign-in is Phase 2
+  signInRequired: 'Please sign in to continue.',
 };
 
 // source recommendation map (§2.2): coach type → recommended tiers
@@ -65,13 +67,29 @@ export function tierCode(value) {
  * @returns {Record<string, { current: boolean, expired: boolean, upgrade: boolean,
  *   recommended: boolean }>}
  */
+// the coach type the quiz just recommended (source `updateCoachType` broadcast): it wins over the
+// profile's until the page reloads (Phase 2: the profile is refreshed instead)
+let broadcastCoachType = '';
+
+/**
+ * Source `updateCoachType`: the quiz result (or an onboarding step) gives a new coach type; the
+ * package cards on the page and in the Join wizard re-rank their "Recommended" badges.
+ * @param {string} coachType e.g. `PT_PROF_COACH`
+ */
+export function broadcastCoachTypeUpdate(coachType) {
+  if (!coachType || coachType === broadcastCoachType) return;
+  broadcastCoachType = coachType;
+  document.dispatchEvent(new CustomEvent('updateCoachType', { detail: { coachType } }));
+}
+
 export function tierStates(values, { coachType, under18 } = {}) {
   const current = values.userIsSignedIn ? values.userPackage : '';
   const currentIndex = TIERS.indexOf(current);
   const isUnder18 = under18 ?? values.userIsUnder18;
   let recommended = [];
   if (values.userIsSignedIn && !values.userHasMembership) {
-    const type = isUnder18 ? 'PARENT_GUARDIAN_COACH' : (coachType || values.userCoachType);
+    const type = isUnder18 ? 'PARENT_GUARDIAN_COACH'
+      : (coachType || broadcastCoachType || values.userCoachType);
     recommended = RECOMMENDED[type] || [];
   }
   return Object.fromEntries(TIERS.map((code, index) => [code, {

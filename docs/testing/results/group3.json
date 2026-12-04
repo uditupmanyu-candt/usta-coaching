@@ -1,0 +1,214 @@
+{
+  "tested": "2026-12-04",
+  "where": "local preview http://localhost:3000/content (latest code + sheets); live cases on the 127.0.0.1 simulation",
+  "results": {
+    "B4-SRCH-01": {
+      "result": "Pass",
+      "note": "before state: visible rows in Your School [\"state\",\"addnewschool\"]; after FL: search row visible true, label \"Enter the School Name to select\""
+    },
+    "B4-SRCH-02": {
+      "result": "Pass",
+      "note": "\"Li\": panel false, 0 items; \"Lin\": [\"Lincoln High School / 1000 Lincoln Ave / Tallahassee, FL, 32301\",\"Lincoln Middle School / 450 Park St / Gainesville, FL, 32601\",\"Lincoln Elementary School / 12 School Rd / Orlando, FL, 32801\",\"Lincoln Park Academy / 1806 Avenue I / Fort Pierce, FL, 34950\"]"
+    },
+    "B4-SRCH-03": {
+      "result": "Pass",
+      "note": "card [\"Lincoln High School\",\"1000 Lincoln Ave\",\"Tallahassee, FL, 32301\"] button \"Edit\", input visible false; Select a State visible false; shipping [\"1000 Lincoln Ave\",\"Tallahassee\",\"FL\",\"32301\"]"
+    },
+    "B4-SRCH-04": {
+      "result": "Pass",
+      "note": "after Edit: card null, search visible true value \"\"; Select a State visible true = FL"
+    },
+    "B4-SRCH-05": {
+      "result": "Pass",
+      "note": "\"Lake\" → [\"Lake Nona High School\",\"Lakewood Ranch High School\"]; highlight Down 0, Down 1, Up 0; Enter picked \"Lake Nona High School\"; search again panel true → Escape panel false"
+    },
+    "B4-SRCH-06": {
+      "result": "Pass",
+      "note": "panel true, items 0, status \"No results found. Add a new school by clicking the button below.\""
+    },
+    "B4-SRCH-07": {
+      "result": "Pass",
+      "note": "TX \"Lincoln\" → [\"Lincoln High School / 2200 Lincoln Blvd / Dallas, TX, 75215\"]"
+    },
+    "B4-SRCH-08": {
+      "result": "Pass",
+      "note": "after blur: school message \"Required field\" (valid false); Save disabled: initially true, rest of form filled true, after picking a school false"
+    },
+    "B4-SRCH-09": {
+      "result": "Pass",
+      "note": "card [\"Lincoln Elementary School\",\"12 School Rd\",\"Orlando, FL, 32801\"] \"Edit\"; shipping [\"12 School Rd\",\"Orlando\",\"FL\",\"32801\"]"
+    },
+    "B4-SRCH-10": {
+      "result": "Pass",
+      "note": "\"Search by coach name\" checked true; \"Alex\" → [\"Alex Morgan / Orlando Tennis Center / 649 W Livingston St, Orlando, FL, 32801\"]; card [\"Alex Morgan\",\"Orlando Tennis Center\",\"649 W Livingston St, Orlando, FL, 32801\"] \"Change\"; Search by visible false"
+    },
+    "B4-SRCH-11": {
+      "result": "Pass",
+      "note": "after Change: card null, search visible true value \"\"; Search by visible true"
+    },
+    "B4-SRCH-12": {
+      "result": "Pass",
+      "note": "status \"No matching results found. Please try your search again.\", items 0"
+    },
+    "B4-SRCH-13": {
+      "result": "Pass",
+      "note": "after \"Search by location\": name field visible false, location field visible true; results after 0.6 s: 0; after ~2 s: [\"Alex Morgan / Orlando Tennis Center / 2.1 miles away\",\"Morgan Smith / Austin Racquet Club / 4.7 miles away\",\"Riley Johnson / Denver Tennis Park / 6.2 miles away\"]; after scrolling the list to its end: +[\"Jordan Lee / Lake Nona Tennis Club / 11.4 miles away\",\"Casey Rivera / Tallahassee Tennis Academy / 38.9 miles away\"]"
+    },
+    "B4-SRCH-14": {
+      "result": "Pass",
+      "note": "(by location \"Orlando\", scrolled to load Jordan Lee) card [\"Jordan Lee\",\"Lake Nona Tennis Club\",\"11.4 miles away\"] \"Change\""
+    },
+    "B4-SRCH-15": {
+      "result": "Pass",
+      "note": "empty row before true:No linked facilities; \"Orlando\" → [\"USTA National Campus / 10000 USTA Blvd, Orlando FL, 32827\",\"Orlando Tennis Center / 649 W Livingston St, Orlando FL, 32801\"]; after pick: cards [{\"text\":\"USTA National Campus / 10000 USTA Blvd, Orlando FL, 32827\",\"rm\":\"Remove USTA National Campus\",\"bg\":\"rgb(164, 238, 144)\"}], empty row false:No linked facilities, search value \"\" (green = card bg rgb(164, 238, 144); visual not checked)"
+    },
+    "B4-SRCH-16": {
+      "result": "Pass",
+      "note": "Austin + USTA National Campus → 2 cards; picking USTA National Campus again → 2; Austin Racquet Club again → 2; hidden facilities [{\"id\":5503},{\"id\":5500}]"
+    },
+    "B4-SRCH-17": {
+      "result": "Pass",
+      "note": "cards 2 → remove → 1 (empty row false:No linked facilities) → remove → 0 (empty row true:No linked facilities)"
+    },
+    "B4-SRCH-18": {
+      "result": "Pass",
+      "note": "\"32301\" → [\"Tallahassee Tennis Academy / 1200 Tennis Way, Tallahassee FL, 32301\"]; \"qqqq\" → \"No results found. Try searching by zip code or add a new facility by clicking the link below.\""
+    },
+    "B4-SRCH-19": {
+      "result": "Pass",
+      "note": "card [{\"text\":\"Denver Tennis Park / 3300 E Bayaud Ave, Denver CO, 80209\",\"rm\":\"Remove Denver Tennis Park\",\"bg\":\"rgb(164, 238, 144)\"}]; \"qqqq\" → \"No results found. Try searching by zip code or add a new facility by clicking the link above.\" (green visual not checked)"
+    },
+    "B4-ADD-01": {
+      "result": "Pass",
+      "note": "on: state visible false, search visible false; section \"Add School Information\" rows [\"School Name\",\"Phone Number\",\"School Address (P.O Box Addresses will not be accepted)\",\"City\",\"State\",\"Zip/Postal Code\",\"School Type\",\"Save School and Continue\"] (School Type options [\"Kindergarten through 8th Grade\",\"Kindergarten through 12th Grade\",\"Elementary school\",\"Middle School\",\"High School\",\"College or University\",\"School District\"]); off: section null, search visible true, state visible true"
+    },
+    "B4-ADD-02": {
+      "result": "Pass",
+      "note": "new school address: \"P.O. Boxes are not accepted for this field. Please provide a physical address.\"; Shipping School Address: \"P.O. Boxes are not accepted for this field. Please provide a physical address.\""
+    },
+    "B4-ADD-03": {
+      "result": "Pass",
+      "note": "errors [\"newschool-name:Required field\",\"newschool-phone:Required field\",\"newschool-address-address1:Required field\",\"newschool-address-city:Required field\",\"newschool-address-state:Required field\",\"newschool-address-zipcode:Required field\",\"newschool-orgsubtypecode:Required field\"]; focus #newschool-name; section still open true; picked school null; modal undefined"
+    },
+    "B4-ADD-04": {
+      "result": "Pass",
+      "note": "name field after typing \"Riverside Academy\"; after Save: section null, switch on false; card [\"Riverside Academy\",\"5 River Rd\",\"Orlando, FL, 32801\"] \"Edit\"; shipping [\"5 River Rd\",\"Orlando\",\"FL\",\"32801\"]; modal undefined"
+    },
+    "B4-ADD-05": {
+      "result": "Pass",
+      "note": "pop-up \"Address Verification\" [\"Continue\",\"Cancel\"] cols [\"Use this address\",\"Use the address you entered\"]; school picked before answering false; after Continue: card [\"Oak Academy\",\"5 RIVER RD\",\"ORLANDO, FL, 32801-0001\"]; shipping [\"5 RIVER RD\",\"ORLANDO\",\"FL\",\"32801-0001\"]; section null; new-school values [\"\",\"\",\"\",\"\",\"\"]"
+    },
+    "B4-PROF-01": {
+      "result": "Pass",
+      "note": "after click: checked false, aria-disabled true; status [\"You are NOT currently listed in the public coach directory.\"]; green [{\"text\":\"Safe Play Approved\",\"links\":[],\"bg\":\"rgba(0, 0, 0, 0)\"},{\"text\":\"Over 18 years old\",\"links\":[],\"bg\":\"rgba(0, 0, 0, 0)\"}]; white [{\"text\":\"Link a facility to appear in search results. Link Facility\",\"links\":[\"Link Facility→#linkedfacilities\"],\"bg\":\"rgba(0, 0, 0, 0)\"}] (colours from computed bg; visual not checked)"
+    },
+    "B4-PROF-02": {
+      "result": "Pass",
+      "note": "before: green [\"Safe Play Approved\",\"Over 18 years old\"] white [\"Link a facility to appear in search results. Link Facility\"]; after linking: green [\"Safe Play Approved\",\"Over 18 years old\",\"Linked Facility\"] white [], locked false; after switch: checked true, status [\"You’re currently listed in the public coach directory. Please allow up to 15 minutes for your profile to appear after opting in.\"] (green/white/red/circle colours: checked by class or computed style only; visual not checked)"
+    },
+    "B4-PROF-03": {
+      "result": "Pass",
+      "note": "linked + on: checked true; after Remove: checked false, aria-disabled true, status [\"You are NOT currently listed in the public coach directory.\"]; click again → checked false"
+    },
+    "B4-PROF-04": {
+      "result": "Pass",
+      "note": "green [\"Over 18 years old\"]; white [{\"text\":\"Safe Play Not Started · Get Safe Play Approved\",\"links\":[\"Get Safe Play Approved→https://www.usta.com/en/home/safe-play/check-your-status.html\"],\"bg\":\"rgba(0, 0, 0, 0)\"},{\"text\":\"Link a facility to appear in search results. Link Facility\",\"links\":[\"Link Facility→#linkedfacilities\"],\"bg\":\"rgba(0, 0, 0, 0)\"}]; after linking + click: checked false, aria-disabled true, green [\"Over 18 years old\",\"Linked Facility\"] (green/white/red/circle colours: checked by class or computed style only; visual not checked)"
+    },
+    "B4-PROF-05": {
+      "result": "Pass",
+      "note": "typed: RSPA pills [\"Pending(rgb(255, 255, 255))\"]; cleared: [] (white = computed bg; visual not checked)"
+    },
+    "B4-PROF-06": {
+      "result": "Pass",
+      "note": "PTR note \"Baseline members are not eligible for equivalency. Upgrade to a Rally or above package in order to receive industry credit.(rgb(255, 46, 46))\"; RSPA note null; save bar {\"hidden\":false,\"vis\":true,\"btn\":\"Save\",\"done\":null} (green/white/red/circle colours: checked by class or computed style only; visual not checked)"
+    },
+    "B4-PROF-07": {
+      "result": "Pass",
+      "note": "[{\"id\":\"rspa-number\",\"val\":\"111222\",\"pills\":[\"Pending(rgb(255, 255, 255))\"],\"credit\":null},{\"id\":\"ptr-number\",\"val\":\"333444\",\"pills\":[\"Pending(rgb(255, 255, 255))\"],\"credit\":null}]"
+    },
+    "B4-PHOTO-01": {
+      "result": "Pass",
+      "note": "image http://localhost:3000/blocks/form/compon… border-radius 50%; buttons [\"Upload Photo\"] (green/white/red/circle colours: checked by class or computed style only; visual not checked)"
+    },
+    "B4-PHOTO-02": {
+      "result": "Pass",
+      "note": "pop-up \"Crop your photo\" [\"Cancel\",\"Save\"] box {\"x\":490,\"y\":283,\"w\":300,\"h\":300}; corner resize → {\"x\":490,\"y\":283,\"w\":282,\"h\":282}; drag → {\"x\":530,\"y\":301,\"w\":282,\"h\":282}; keys ← − + → {\"x\":516,\"y\":301,\"w\":282,\"h\":282}; after Save: pop-up false, photo data:image/jpeg;base64,/9j/4AAQSkZJRgABA… (circle radius 50%), buttons [\"Update Photo\",\"Remove Photo\"] (green/white/red/circle colours: checked by class or computed style only; visual not checked)"
+    },
+    "B4-PHOTO-03": {
+      "result": "Pass",
+      "note": "pop-up \"Crop your photo\" → Cancel: pop-up open false; photo before http://localhost:3000/blocks/form/compon… after http://localhost:3000/blocks/form/compon…; buttons [\"Upload Photo\"]"
+    },
+    "B4-PHOTO-04": {
+      "result": "Pass",
+      "note": "(uploaded first: [\"Update Photo\",\"Remove Photo\"]) after Remove Photo: photo http://localhost:3000/blocks/form/compon…, buttons [\"Upload Photo\"]"
+    },
+    "B4-PHOTO-05": {
+      "result": "Pass",
+      "note": "test.pdf: \"Sorry, please upload .png, .jpeg, or ,jpg file.\", crop pop-up none; test.gif: \"Sorry, please upload .png, .jpeg, or ,jpg file.\", crop pop-up none; fake.png: \"Sorry, please upload .png, .jpeg, or ,jpg file.\", crop pop-up none"
+    },
+    "B4-EDIT-01": {
+      "result": "Pass",
+      "note": "h1 \"Edit a School Team\"; card [\"Lincoln High School\",\"1000 Lincoln Ave\",\"Tallahassee, FL, 32301\"] \"Edit\"; shipping [\"1000 Lincoln Ave\",\"Tallahassee\",\"FL\",\"32301\"]; team {\"role\":\"High School Coach\",\"gender\":\"Female\",\"level\":\"Varsity\",\"season\":\"Spring\",\"n\":\"12\",\"nocut\":\"Yes\"}; Save disabled true. Re-run after the error-modal.js fix: no page errors."
+    },
+    "B4-EDIT-02": {
+      "result": "Pass",
+      "note": "14 → Save disabled false; 600 → \"Please enter a number from 1 to 500\" (Save disabled true); Save → url http://localhost:3000/content/en/home/account/myschools/edit/team-registration?as=pro#?id=3101, attempted external navigation [\"https://www.ustacoaching.com/en/home/account/myschools.html#tab=myschoolteams\"], navs [], modal undefined; main text: \"Edit a School Team\\n\\nPreviewing as: Pro member\\n\\nYour School\\nENTER THE SCHOOL NAME TO SELECT\\n\\nLINCOLN HIGH SCHOOL\\n\\n1000 LINCOLN AVE\\n\\nTALLAHASSEE, FL, 32301\\n\\nEdit\\n\". Expected destination reached: USTA My Schools, School Teams tab (#tab=myschoolteams). The navigation was blocked before it left localhost."
+    },
+    "B4-EDIT-03": {
+      "result": "Pass",
+      "note": "Save disabled before true; card [\"Lake Nona High School\",\"12500 Narcoossee Rd\",\"Orlando, FL, 32832\"]; shipping [\"12500 Narcoossee Rd\",\"Orlando\",\"FL\",\"32832\"]; Save disabled after false"
+    },
+    "B4-EDIT-04": {
+      "result": "Pass",
+      "note": "h1 \"Edit a PE Class\"; school card \"Lincoln Elementary School\"; email label \"School Admin Email Address\" = principal@example.org; numbers [\"participantCount=60\"]; ticked [\"schoolperole_schoolPeRole=Elementary School Teacher\",\"seasons_seasons=Fall\",\"seasons_seasons=Spring\",\"partnersearchby_partnerSearchBy=Search by coach name\",\"tcAccepted=I hereby acknowledge that I have read an\"]; partner card [\"Alex Morgan\",\"Orlando Tennis Center\",\"649 W Livingston St, Orlando, FL, 32801\"] \"Change\"; Save disabled true"
+    },
+    "B4-EDIT-05": {
+      "result": "Pass",
+      "note": "h1 \"Edit a PE Class\"; filled values {}; ticked [\"partnersearchby-1\"] (default choices); school card null; modal undefined"
+    },
+    "B4-EDIT-06": {
+      "result": "Pass",
+      "note": "Re-run after the error-modal.js fix (openErrorModal now waits for the form to be on the page). The pop-up \"Oops! Something went wrong\" / \"Your changes were not saved. Please try again!\" opens with \"OK\"; the form stays empty (no filled values, no school card); no page errors. Before the fix it threw at blocks/form/error-modal.js:92."
+    },
+    "B4-EDIT-07": {
+      "result": "Pass",
+      "note": "main text: \"Edit a School Team Previewing as: Inactive membershipUSTA Coaching Package RequiredYou need an active membership to view the My Schools page and your School Teams.Join\"; links [\"Join\"]; form visible false; modal undefined. Re-run after the error-modal.js fix: no page errors."
+    },
+    "B4-LIVE-01": {
+      "result": "Pass",
+      "note": "[run on the 127.0.0.1:3000 simulation of the live host] (?as=lapsed kept in the URL, ignored) \"Previewing as\" note false; gate false; profile form \"My Coach Profile\" with 29 visible rows; header Join → [\"https://www.ustacoaching.com/en/home/account/dashboard.html\"] (USTA sign-in/dashboard); USTA/Google requests 0. Not run on aem.live itself (needs the merge to main and the pages + sheets published)."
+    },
+    "B4-LIVE-02": {
+      "result": "Pass",
+      "note": "[run on the 127.0.0.1:3000 simulation of the live host] school \"Lincoln\": \"Please sign in to continue.\", 0 results; by location \"Orlando\": \"Please sign in to continue.\", 0 results; requests to services.ustacoaching.com / maps.googleapis.com: 0 []. Not run on aem.live itself (needs the merge to main and the pages + sheets published)."
+    },
+    "B4-LIVE-03": {
+      "result": "Pass",
+      "note": "[run on the 127.0.0.1:3000 simulation of the live host] Upload Photo → \"Please sign in to continue.\" (under the buttons true), file dialogs opened 0; Team page Save School and Continue → pop-up {\"title\":\"Oops! Something went wrong\",\"sub\":\"Please sign in to continue.\",\"buttons\":[\"OK\"]}; USTA/Google requests 0. Not run on aem.live itself (needs the merge to main and the pages + sheets published)."
+    },
+    "B4-LIVE-04": {
+      "result": "Pass",
+      "note": "[run on the 127.0.0.1:3000 simulation of the live host] Job Title (#jobtitle) typed; save bar {\"hidden\":false,\"vis\":true,\"btn\":\"Save\",\"done\":null}; Save → pop-up {\"title\":\"Oops! Something went wrong\",\"sub\":\"Please sign in to continue.\",\"buttons\":[\"OK\"]}; non-GET requests []; USTA/Google requests 0. Not run on aem.live itself (needs the merge to main and the pages + sheets published)."
+    },
+    "B4-FIX-01": {
+      "result": "Pass",
+      "note": "open: \"Question 1 / 4\" personalstep; typed \"John\"; closed with × (pop-ups []); reopened: \"Question 1 / 4\" personalstep, First Name \"\""
+    },
+    "B4-FIX-02": {
+      "result": "Pass",
+      "note": "typed \"Test School\"; after off → on School Name = \"\""
+    },
+    "B4-FIX-03": {
+      "result": "Pass",
+      "note": "before: Baseline<Select Baseline> Rally<Select Rally> Pro<Select Pro> Pro Plus<Select Pro Plus>; quiz Question 1 / 4 → Question 2 / 4 → Question 3 / 4 → Question 4 / 4 → result \"Part-Time Professional Coach (< 30 hours)\"; after closing: Baseline<Select Baseline> Rally(lime)[Recommended]<Select Rally> Pro(lime)[Recommended]<Select Pro> Pro Plus<Select Pro Plus>"
+    },
+    "B4-FIX-04": {
+      "result": "Pass",
+      "note": "Pro card button \"Upgrade\"; Question 1 / 3:personalstep → Question 2 / 3:businessstep → Question 3 / 3:referralstep → nav http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro; navs [\"http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro\"]; external []. The /en/... path leaves /content locally; reaching it counts as the expected destination."
+    },
+    "B4-FIX-05": {
+      "result": "Pass",
+      "note": "after Next: \"Question 1 / 4\" personalstep; message [\"wizard-step-error|Please sign in to continue.|rgb(200, 16, 46)\"]; pop-ups []"
+    }
+  }
+}

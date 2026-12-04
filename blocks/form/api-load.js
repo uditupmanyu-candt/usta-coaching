@@ -59,6 +59,9 @@ function fill(wrapper, value) {
 export default async function loadRecord(form) {
   const row = form.querySelector('input[type="hidden"][name="api.load"]');
   if (!row) return false;
+  // a gated form (signed out, no package…) shows no fields: nothing to load (source FG-8)
+  const save = form.querySelector('button[type="submit"]');
+  if (!save || save.closest('[data-visible="false"]')) return false;
   const [method, rawPath] = row.value.trim().split(/\s+/);
   const path = fillPath(rawPath || '');
   // Phase 1: no USTA token on our hosts, so only preview hosts (samples) load

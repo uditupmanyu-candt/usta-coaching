@@ -447,6 +447,18 @@ main .form.block form .wizard.panel-wrapper .wizard-caption[hidden] {
   display: none;
 }
 
+/* a failed step save (wizard.js saveStep, source `__error`): red line under the answers */
+main .form.block form .wizard.panel-wrapper .wizard-step-error {
+  grid-column: 1 / -1;
+  margin: 16px 0 0;
+  color: var(--wizard-error-text);
+  font-size: 14px;
+}
+
+main .form.block form .wizard.panel-wrapper .wizard-step-error:empty {
+  display: none;
+}
+
 /* navigation: Back · dots (centred) · Next, 48px below the content, pinned to the card bottom */
 main .form.block form .wizard.panel-wrapper .wizard-footer {
   display: grid;
@@ -1183,3 +1195,8 @@ main .form.block form .wizard.panel-wrapper.wizard-onboarding > :is(.wizard-step
 }
 
 /* stylelint-enable no-descending-specificity */
+
+/* a preselected package (#join-<package>) skips the package screen (tiers.js) */
+main .form.block form .wizard.panel-wrapper .wizard-step.wizard-package-skipped {
+  visibility: hidden;
+}

@@ -40,6 +40,12 @@ const rows = [
     Value: '<h2>Safe Play Approved</h2><p><strong>Congratulations on your Safe Play approval</strong></p><p>You can now proceed to purchase a USTA Coaching package.</p><p><a href="#join">Join</a></p>',
   },
   {
+    // shown when a USTA search / photo / add-school is tried signed out (no USTA call is made)
+    Name: 'signInRequired',
+    Type: 'plain-text',
+    Value: 'Please sign in to continue.',
+  },
+  {
     // Google Maps JavaScript API browser key for "Find a School Partner → By location" (the
     // source's key, public in every source page). Google only accepts it on the domains it is
     // restricted to: USTA must add our hosts, or replace it with a key that allows them.

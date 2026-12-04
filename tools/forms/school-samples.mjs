@@ -269,7 +269,8 @@ const partnerRegistration = [
   },
   ...termsGroup('isTcAccepted'),
   {
-    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', 'Error Map': '50002 = You are already registered to be a School Partner.',
+    // source post-submit redirect: My Schools, School Partners tab (our My Schools page: Batch 5)
+    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', Value: `${SOURCE}/en/home/account/myschools.html#tab=schoolpartners`, 'Error Map': '50002 = You are already registered to be a School Partner.',
   },
 ];
 
@@ -297,7 +298,8 @@ const teamRegistration = [
     Name: 'isNoCut', Type: 'radio-group', Label: 'Are you a no-cut Coach/Team?', Fieldset: 'teamSection', Style: 'account-choices', 'Column Span': '4', ...opts([['true', 'Yes'], ['false', 'No']]), ...REQUIRED,
   },
   {
-    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', 'Error Map': SCHOOL_EXISTS,
+    // source post-submit redirect: My Schools, School Teams tab (our My Schools page: Batch 5)
+    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', Value: `${SOURCE}/en/home/account/myschools.html#tab=myschoolteams`, 'Error Map': SCHOOL_EXISTS,
   },
 ];
 
@@ -394,7 +396,15 @@ await writeSheet('school-provider-type-sample', apiMap(schoolProviderType, {
   requests: [{ value: 'PUT /v1/profile/me/coach-provider-types' }],
 }));
 
-await writeSheet('schools-journey-sample', apiMap(schoolsJourney, {
+// source FG-42: a signed-out visitor is sent to sign up first. Here: the same parked sign-in gate
+// as the other forms (shows once sign-in is live, Phase 2); parked, the form shows as today
+const journeyGated = [
+  { Name: 'userState', Type: 'hidden' },
+  parkedRow,
+  gateRow('journeyGateSignedOut', `and(userState = "signedout", not(${PARKED}))`, 'Sign in', '<p>Sign in to continue.</p>', { href: `${SOURCE}/en/home/account/dashboard.html`, label: 'Sign In' }),
+  ...gateContent(schoolsJourney, 'userState <> "signedout"'),
+];
+await writeSheet('schools-journey-sample', apiMap(journeyGated, {
   requests: [{ value: 'PUT /v1/profile/me/account/onboard-school-partner' }],
   noSend: ['shippingAddress.country'],
   constants: [{ Name: 'shippingAddress.country', Value: 'US', in: 'journeySection' }],

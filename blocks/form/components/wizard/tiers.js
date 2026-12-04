@@ -96,6 +96,8 @@ export default async function setupTiers(form) {
   };
 
   form.querySelectorAll('.wizard-package').forEach(decorateStep);
+  // the quiz's new coach type (source `updateCoachType`): re-rank the Recommended cards
+  document.addEventListener('updateCoachType', () => form.querySelectorAll('.wizard-package').forEach(decorateStep));
 
   form.addEventListener('wizard:navigate', () => {
     const step = form.querySelector('.current-wizard-step.wizard-package');
@@ -108,6 +110,12 @@ export default async function setupTiers(form) {
     // under 18: the preselected package is dropped, the age-eligible screen shows (source)
     if (step.classList.contains('wizard-age-eligible')) return;
     const card = [...step.querySelectorAll('.wizard-tier')].find((c) => cardCode(c) === tier);
-    card?.querySelector('a[href]')?.click();
+    const select = card?.querySelector('a[href]');
+    if (!select) return;
+    // source: a preselected package skips this screen — keep it invisible while its Select runs
+    // (the disclaimer page loads, or Safe Play Required closes the wizard)
+    step.classList.add('wizard-package-skipped');
+    setTimeout(() => step.classList.remove('wizard-package-skipped'), 3000);
+    select.click();
   });
 }

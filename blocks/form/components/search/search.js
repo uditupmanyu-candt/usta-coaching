@@ -25,7 +25,7 @@
  * - a required search is valid once something is picked.
  * Calls go through usta-api.js (sample answers on preview hosts until USTA sign-in, Phase 2).
  */
-import ustaRequest from '../../usta-api.js';
+import ustaRequest, { canCallUsta, signedOutError, signInMessage } from '../../usta-api.js';
 import openErrorModal from '../../error-modal.js';
 import { buildApiRequests } from '../../api-request.js';
 import { mappedError } from '../../submit.js';
@@ -50,6 +50,8 @@ const KINDS = {
   },
   'partner-location': {
     request: async (term, page, form, wrapper) => {
+      // signed out on a live host: no Google look-up either (its key is for the USTA search)
+      if (!canCallUsta()) throw signedOutError();
       // the place is looked up once per typed text, then reused for the next pages
       if (wrapper.searchPlace?.text !== term) {
         const { default: lookUpPlace } = await import('./places.js');
@@ -200,8 +202,18 @@ function decorate(wrapper, form) {
       totalPages = config.single ? 1 : (response?.pagination?.totalPages || 1);
       items = append ? [...items, ...found] : found;
       render(append);
-    } catch {
+    } catch (e) {
       if (mine !== requestNo) return;
+      if (e?.signedOut) {
+        // signed out on a live host: say so in the results panel (no USTA call was made)
+        items = [];
+        list.replaceChildren();
+        status.textContent = await signInMessage();
+        status.hidden = false;
+        panel.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+        return;
+      }
       close();
       openErrorModal(form); // source: the generic error modal
     } finally {
@@ -429,10 +441,10 @@ function decorateAddSchool(form) {
     controls.forEach((c) => checkValidation(c));
     const invalid = controls.find((c) => !c.validity.valid);
     if (invalid) { invalid.focus(); return; }
-    if (section.querySelector('.address-check, .wizard-address-check')) {
-      const { checkAddresses } = await import('../wizard/address-check.js');
-      if (!await checkAddresses(section, null)) return;
-    }
+    // the section's address check (its row was taken out of the page when the form loaded:
+    // checkAddresses knows the checks in `section`, and passes when there are none)
+    const { checkAddresses } = await import('../wizard/address-check.js');
+    if (!await checkAddresses(section, null)) return;
     const [request] = buildApiRequests(section, form).filter((r) => r.path.includes('/schools/registry'));
     if (!request) return;
     button.disabled = true;
@@ -446,7 +458,7 @@ function decorateAddSchool(form) {
         else if (!c.readOnly) c.value = '';
       });
     } catch (e) {
-      openErrorModal(form, mappedError(e, form));
+      openErrorModal(form, e?.signedOut ? await signInMessage() : mappedError(e, form));
     } finally {
       button.disabled = false;
     }

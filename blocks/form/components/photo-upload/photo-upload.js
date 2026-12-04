@@ -15,7 +15,7 @@
  *   header's user menu (Phase 2) listens to it, as on the source.
  * Calls go through usta-api.js: on preview hosts they are answered locally (no photo stored).
  */
-import ustaRequest from '../../usta-api.js';
+import ustaRequest, { canCallUsta, signInMessage } from '../../usta-api.js';
 import openFormModal from '../../form-modal.js';
 
 const PATH = '/v1/profile/me/picture';
@@ -199,13 +199,18 @@ function decorate(wrapper) {
   // the saved photo — not while the profile is behind its gate (signed out / no package), and
   // never over a photo uploaded or removed meanwhile
   let changed = false;
-  if (!wrapper.closest('[data-visible="false"]')) {
+  if (canCallUsta() && !wrapper.closest('[data-visible="false"]')) {
     ustaRequest('GET', PATH, null, sample)
       .then((r) => { if (!changed) show(r?.url || null); })
       .catch(() => { if (!changed) show(null); });
   }
 
-  upload.addEventListener('click', () => { error.textContent = ''; fileInput.click(); });
+  upload.addEventListener('click', async () => {
+    error.textContent = '';
+    // signed out on a live host: nothing can be saved, so don't ask for a file
+    if (!canCallUsta()) { fail(await signInMessage()); return; }
+    fileInput.click();
+  });
   fileInput.addEventListener('change', async () => {
     const [file] = fileInput.files;
     fileInput.value = '';

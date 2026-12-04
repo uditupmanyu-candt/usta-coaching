@@ -682,14 +682,21 @@ flowchart LR
   A["Submit / wizard step save"] --> B{"all visible fields valid?"}
   B -->|no| X["errors, nothing sent"]
   B -->|yes| C["payload: every enabled field<br>by sheet Name<br>(files → multipart)"]
-  C --> D["TODAY: Adobe Forms submission service<br>forms.adobe.com/…/submit/{form id}<br>(sheets not set up → 400)"]
+  C --> D["Forms WITHOUT api.request rows (subscribe, lead, Gallagher…):<br>Adobe Forms submission service<br>forms.adobe.com/…/submit/{form id}"]
   C --> E["⬜ PHASE 2: the USTA API of that form<br>PUT /profile/me/account, POST /school/me/team/program…<br>Authorization: Bearer user token"]
   E --> F{"response"}
   F -->|2xx| G["thank-you text, redirect<br>or success pop-up"]
   F -->|error code| H["message from the error map<br>(e.g. 50002 Account already exists)"]
 ```
 
-- Endpoint is built in ONE place: `prepareRequest()` in `submit.js`.
+- **USTA-backed forms** (any sheet with `api.request` rows: Settings, Edit Profile, schools journey, Partner, Team, PE,
+  the edit pages, provider types) never post to the Adobe service (since 2026-12-03, `submit.js` `submitToUsta`): Save
+  sends the form's USTA requests (`buildApiRequests`, sheet order) through `usta-api.js`. On preview hosts the sample
+  answers succeed, so every success path can be tested (Updates saved, School Saved!, the provider-type pop-up,
+  redirects); on live hosts while signed out no call is made and the error pop-up says "Please sign in to continue."
+  (site-messages `signInRequired`); an error answer shows the Error Map text. Wizard steps' own requests (per-step
+  saves) are still Phase 2.
+- Other forms: the endpoint is built in ONE place: `prepareRequest()` in `submit.js`.
 - Body without files: `{ "data": { "<Name>": "value", … } }` (JSON); with files: multipart, part
   `data` = the JSON + one part per file field. Checkbox groups send a comma-separated string.
 - 2xx → the submit row's Value (thank-you text, or an `https://` redirect); otherwise its Description.
@@ -1444,7 +1451,13 @@ menu (Phase 2). The photo is stored by USTA only, and is saved apart from the fo
 - Same fields as the add pages; only the h1 ("Edit a School Team" / "Edit a PE Class") and, on PE, the shorter admin email
   title differ (source).
 - Preview samples: Team id `3101`, PE class id `5201`.
-- Phase 1: only preview hosts load (samples); on aem.live a visitor is signed out, so the gate shows and no GET runs.
+- Phase 1: only preview hosts load (samples); a gated form (no package…) loads nothing (source FG-8).
+
+**Live hosts while signed out (2026-12-03):** sign-in is parked, so signed-out visitors on aem.live see the forms. No USTA or
+Google call is made for them: searches (incl. by location) show "Please sign in to continue." in the results panel, the
+photo buttons and "Save School and Continue" show the same text, the saved photo is not requested, and Save shows it in the
+error pop-up (`usta-api.js` `canCallUsta()`; the text is site-messages row `signInRequired`). Tested by opening the local
+preview as `127.0.0.1` (treated like a live host: no personas, no samples).
 
 **Checked (2026-12-03, local):** lint 0 errors; breakpoints ✓; overflow ✓ and a11y ✓ on Edit Profile (Pro Plus, Baseline),
 both edit pages, Add Team, Settings; `check:forms-api` 22 requests, the same 3 known schema errors (Edit Profile year
