@@ -190,7 +190,8 @@ rows = [
     ('Not in scope yet', 'Real sign-in, real USTA data and sending saves to USTA (Phase 2); My Schools, Dashboard, '
                          'Learning, My Membership pages (Batch 5). "Search by location" on the live site needs USTA to '
                          'allow our domains on the Google Maps key.'),
-    ('Sheets', 'Test cases · Package matrix (what each test user sees on each form) · Test users · Summary.'),
+    ('Sheets', 'Test cases · Package matrix (what each test user sees on each form) · Source rules (the 102 rules, '
+               'their status and the cases that test them) · Test users · Summary.'),
 ]
 for k, v in rows:
     readme.add([k, v], style=5)
@@ -248,7 +249,56 @@ pre = Counter(PRE.get(c['id'], {}).get('result', 'Not run') for c in cases)
 sm.add(['Pre-check (us)', ', '.join(f'{k} {v}' for k, v in pre.items())] + [''] * len(READY), style=5)
 sm.add(['Package matrix', f'{len(forms)} forms × {len(PERSONAS)} test users'] + [''] * len(READY), style=5)
 
-sheets = [readme, tc, pm, tu, sm]
+# ---------------------------------------------------------------- Source rules (gap analysis)
+import re
+GAP = (ROOT / 'migration-work' / 'source-logic' / 'gap-analysis.md').read_text()
+AREA = {'WP': 'Join wizard & packages', 'QO': 'Quiz, onboarding & Safe Play', 'FG': 'Forms & page gates'}
+STATUS = {
+    'BUILT': 'Done (works like the source)',
+    'PHASE-2': 'Done on our side — waits for sign-in / real USTA data',
+    'PARTLY': 'Partly built',
+    'MISSING': 'Not built yet',
+    'N/A': 'Not applicable',
+}
+BATCH5 = {'WP-26', 'WP-28', 'WP-29', 'QO-12', 'QO-13', 'FG-2', 'FG-6', 'FG-7', 'FG-38', 'FG-39', 'FG-40', 'FG-41'}
+WHY = {
+    'WP-22': 'The subscription-vs-checkout choice can be built now; the Stripe step needs sign-in',
+    'FG-19': 'Needs payment (Stripe)',
+    'WP-31': 'Needs payment (Stripe)',
+    'QO-16': 'Needs USTA’s real answer ("already registered")',
+    'QO-3': 'Needs sign-in', 'QO-4': 'Needs sign-in', 'QO-17': 'Needs sign-in', 'FG-15': 'Needs sign-in',
+    'FG-43': 'Not used by any source page — build only if wanted',
+    'QO-24': 'Source editing mode — nothing to build',
+}
+covered = {}
+for c in cases:
+    for r in re.findall(r'(?:WP|QO|FG)-\d+', c.get('rules', '')):
+        covered.setdefault(r, []).append(c['id'])
+rules = []
+for m in re.finditer(r'^\| ((?:WP|QO|FG)-\d+) \| ((?:[^|]|\\\|)*?) \| \*{0,2}(BUILT|PARTLY|MISSING|PHASE-2|N/A)', GAP, re.M):
+    rid, text, st = m.group(1), m.group(2).replace('\\|', '|').replace('`', ''), m.group(3)
+    if rid in WHY:
+        why = WHY[rid]
+    elif rid in BATCH5:
+        why = 'Page not migrated yet (Batch 5: My Schools, Dashboard, membership pages)'
+    elif st == 'PHASE-2':
+        why = 'Built; the real profile / USTA call comes with sign-in (Phase 2)'
+    elif st == 'BUILT':
+        why = ''
+    else:
+        why = ''
+    cases_for = covered.get(rid, [])
+    how = ', '.join(cases_for) if cases_for else (
+        'Checked automatically (USTA request check / form engine)' if st in ('BUILT', 'PHASE-2') else '')
+    rules.append((rid, AREA[rid[:2]], text, STATUS[st], why, how))
+rs = Sheet('Source rules', [10, 26, 70, 36, 46, 50], freeze=2, autofilter=1)
+rs.add(['Rule', 'Area', 'What the current site does (from its code)', 'Status in the new site', 'Why pending',
+        'Tested by'], style=1)
+order = {'WP': 0, 'QO': 1, 'FG': 2}
+for r in sorted(rules, key=lambda x: (order[x[0][:2]], int(x[0][3:]))):
+    rs.add(list(r))
+
+sheets = [readme, tc, pm, rs, tu, sm]
 
 # ---------------------------------------------------------------- package
 with zipfile.ZipFile(OUT, 'w', zipfile.ZIP_DEFLATED) as z:

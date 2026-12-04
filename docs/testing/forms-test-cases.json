@@ -630,7 +630,7 @@
       "title": "Baseline needs no Safe Play",
       "persona": "no-membership",
       "url": "/en/home?as=no-membership",
-      "preconditions": "Join wizard on \"Choose your package\".",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them. Join wizard on \"Choose your package\".",
       "steps": [
         "Click \"Select\" on Baseline."
       ],
@@ -651,7 +651,7 @@
       "preconditions": "This persona is Safe Play approved without an active package: a \"Safe Play Approved\" pop-up may open first; close it with ×.",
       "steps": [
         "Click \"Join\" in the header, complete the questions.",
-        "Click \"Select\" on Pro."
+        "On the wizard’s “Choose your package” screen: click \"Select\" on Pro."
       ],
       "expected": [
         "No Safe Play pop-up: the Pro disclaimer page opens (/en/home/membership-benefits/gallagher-disclaimer-pro)."
@@ -1316,7 +1316,7 @@
       "title": "Signed out: Select and Start the Quiz go to sign-in",
       "persona": "signed-out",
       "url": "/en/home?as=signed-out",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
         "Click \"Select Rally\".",
         "Go back, click \"Start the Quiz\"."
@@ -1356,7 +1356,7 @@
       "url": "/en/home?as=no-membership",
       "preconditions": "",
       "steps": [
-        "Run the wizard with \"Part-Time Professional Coach (< 30 hours)\", look at the cards.",
+        "Run the wizard with \"Part-Time Professional Coach (< 30 hours)\", look at the cards on the wizard’s “Choose your package” screen.",
         "Close, rerun with \"College Coach\", then \"Full-time Professional Coach (30+ hours)\"."
       ],
       "expected": [
@@ -1378,7 +1378,7 @@
       "preconditions": "",
       "steps": [
         "Click \"Upgrade\" in the header: the wizard opens straight at \"Optional: Tell us about your tennis business\" with no question counter (your personal details and referral are already on file); click \"Next\".",
-        "Click \"Upgrade\" on Pro."
+        "On the wizard’s “Choose your package” screen: click \"Upgrade\" on Pro."
       ],
       "expected": [
         "Cards: Baseline \"Select\"; Rally lime with \"Current package\" and no button; Pro and Pro Plus \"Upgrade\".",
@@ -1398,7 +1398,7 @@
       "preconditions": "",
       "steps": [
         "Click \"Upgrade\" in the header; finish the questions.",
-        "Click \"Upgrade\" on Rally."
+        "On the wizard’s “Choose your package” screen: click \"Upgrade\" on Rally."
       ],
       "expected": [
         "Baseline shows \"Current package\"; Rally / Pro / Pro Plus \"Upgrade\".",
@@ -1418,7 +1418,7 @@
       "preconditions": "This persona is Safe Play approved without an active package: a \"Safe Play Approved\" pop-up may open first; close it with ×.",
       "steps": [
         "Click \"Renew\" in the header; go through the questions.",
-        "Click \"Select\" on Pro."
+        "On the wizard’s “Choose your package” screen: click \"Select\" on Pro."
       ],
       "expected": [
         "The wizard opens at \"Choose your provider type\" with \"Question 1 / 2\" (provider type asked again), then the business question \"Question 2 / 2\"; personal details and referral are not asked.",
@@ -1454,7 +1454,7 @@
       "title": "Pro Plus member has no upgrade",
       "persona": "pro-plus",
       "url": "/en/home?as=pro-plus",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
         "Look at the header.",
         "Click \"Select\" on any home package card."
@@ -1492,7 +1492,7 @@
       "title": "Select a package skips the package screen",
       "persona": "approved-no-membership",
       "url": "/en/home?as=approved-no-membership",
-      "preconditions": "This persona is Safe Play approved without an active package: a \"Safe Play Approved\" pop-up may open first; close it with ×.",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them. This persona is Safe Play approved without an active package: a \"Safe Play Approved\" pop-up may open first; close it with ×.",
       "steps": [
         "Click \"Select Pro\" on the home page cards.",
         "Complete the 4 questions."
@@ -1512,7 +1512,7 @@
       "title": "Preselected paid package without Safe Play",
       "persona": "no-membership",
       "url": "/en/home?as=no-membership",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
         "Click \"Select Pro Plus\"; complete the questions."
       ],
@@ -1530,7 +1530,7 @@
       "title": "Downgrade notice",
       "persona": "rally",
       "url": "/en/home?as=rally",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
         "Click \"Select Baseline\".",
         "Click \"Close\"."
@@ -1549,7 +1549,7 @@
       "title": "Own package counts as a downgrade",
       "persona": "pending-expiration",
       "url": "/en/home?as=pending-expiration",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
         "Look at the Pro card.",
         "Click \"Upgrade\" on Pro Plus; the wizard opens at \"Optional: Tell us about your tennis business\" (no question counter); click \"Next\"."
@@ -1569,11 +1569,11 @@
       "title": "Suspended: cards open the wizard",
       "persona": "suspended",
       "url": "/en/home?as=suspended",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
-        "Check the header.",
-        "Click \"Upgrade\" on Pro and finish the questions.",
-        "Click \"Select Baseline\" and finish."
+        "Look at the header: there is no Join / Upgrade / Renew button for a suspended member.",
+        "Scroll down to “PACKAGES FOR EVERY KIND OF TENNIS COACH” and click “Upgrade” on the Pro card; answer the questions.",
+        "Close the pop-up, then click “Select Baseline” on the Baseline card and answer the questions."
       ],
       "expected": [
         "No header button; Rally card \"Current package\".",
@@ -1591,7 +1591,7 @@
       "title": "Under 18: preselected package dropped",
       "persona": "under-18",
       "url": "/en/home?as=under-18",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
         "Click \"Select Pro\"; complete the questions."
       ],
@@ -1609,7 +1609,7 @@
       "title": "Each open starts fresh",
       "persona": "rally",
       "url": "/en/home?as=rally",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
         "Click \"Upgrade\" on the Pro Plus card; close the wizard with ×.",
         "Click \"Upgrade\" in the header and click \"Next\"."
@@ -1700,7 +1700,7 @@
       "title": "Home cards for a Rally member",
       "persona": "rally",
       "url": "/en/home?as=rally",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
         "Look at the 4 package cards."
       ],
@@ -1718,7 +1718,7 @@
       "title": "Home cards for a lapsed member",
       "persona": "lapsed",
       "url": "/en/home?as=lapsed",
-      "preconditions": "This persona is Safe Play approved without an active package: a \"Safe Play Approved\" pop-up may open first; close it with ×.",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them. This persona is Safe Play approved without an active package: a \"Safe Play Approved\" pop-up may open first; close it with ×.",
       "steps": [
         "Look at the cards.",
         "Click \"Select Pro\"."
@@ -1738,7 +1738,7 @@
       "title": "Home cards for under 18",
       "persona": "under-18",
       "url": "/en/home?as=under-18",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
         "Look at the cards."
       ],
@@ -1756,7 +1756,7 @@
       "title": "Home cards signed out",
       "persona": "signed-out",
       "url": "/en/home?as=signed-out",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
         "Look at the cards."
       ],
@@ -1774,7 +1774,7 @@
       "title": "Membership & Benefits cards",
       "persona": "baseline",
       "url": "/en/home/membership-benefits?as=baseline",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, under “CHOOSE YOUR COACHING PACKAGE” — not in the header. Scroll down to them.",
       "steps": [
         "Look at the cards.",
         "Click \"Upgrade\" on Rally and finish the questions."
@@ -1884,7 +1884,7 @@
       "title": "Cancelled: plain cards",
       "persona": "canceled",
       "url": "/en/home?as=canceled",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
         "Look at the cards; click \"Select Rally\" and finish the questions."
       ],
@@ -3453,7 +3453,7 @@
       "title": "Cards follow the quiz result",
       "persona": "no-membership",
       "url": "/en/home?as=no-membership&quiz-result=PT_PROF_COACH",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
         "Note that no package card has a \"Recommended\" pill.",
         "Click \"Take the Quiz\" (or \"Start the Quiz\"), answer the 4 questions and click \"Next\" on the last one.",
@@ -3474,7 +3474,7 @@
       "title": "A preselected package skips its screen",
       "persona": "rally",
       "url": "/en/home?as=rally",
-      "preconditions": "",
+      "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
         "Click \"Upgrade\" on the Pro card: the wizard opens at \"Optional: Tell us about your tennis business\", already filled in, with no question counter (your personal details and referral are on file).",
         "Click \"Next\"."

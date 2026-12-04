@@ -1,6 +1,6 @@
 # USTA Coaching — forms: customer test guide (Batches 1–4)
 
-*Prepared 2026-12-03, pre-checked 2026-12-04. Goes with the spreadsheet `USTA-Coaching-Forms-Test-Cases.xlsx` (189 test
+*Prepared 2026-12-03, pre-checked 2026-12-04. How the cases were built from the current site's 102 rules: `customer-narrative.md`. Goes with the spreadsheet `USTA-Coaching-Forms-Test-Cases.xlsx` (189 test
 cases + a package matrix).*
 
 **Pre-check:** we ran all 189 cases ourselves before handing over: **189 Pass** (on our preview with the latest code and
@@ -31,6 +31,13 @@ All the account, membership and school forms rebuilt on the new site, tested for
 3. **Do it:** open the link, follow **Steps**, and compare with **Expected result**.
 4. **Record it:** in **Result** pick Pass, Fail, Blocked or Not tested. Write what you saw in **Tester comments**; a
    screenshot helps.
+
+**Where to click:**
+- **Package cards:** "Select …" and "Upgrade" in a case usually mean the package cards on the page itself, about
+  halfway down the home page under "PACKAGES FOR EVERY KIND OF TENNIS COACH" (on Membership & Benefits under "CHOOSE
+  YOUR COACHING PACKAGE"). They are not in the header. Each case's "Before you start" says which.
+- **"Choose your package":** this is the wizard's own package screen.
+- **"Sign In" in the header:** it stays even with a test user; the signed-in user menu comes with sign-in.
 
 The **Package matrix** sheet shows, for each form, what each of the 14 test users should see, on one screen. It's a
 quick way to check the package logic.

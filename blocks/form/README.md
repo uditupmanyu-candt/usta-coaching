@@ -908,7 +908,8 @@ in `VARIANT_STYLES` (form.js) or Style classes; never put form-specific rules in
 - **Customer test cases** (`docs/testing/`): `forms-test-cases.json` (189 cases: id, batch, area, test user, link,
   steps, expected, ready-to-test, source rules + a form × test-user matrix), our pre-check results in
   `results/group{1,2,3}.json`, the workbook `USTA-Coaching-Forms-Test-Cases.xlsx` (built by
-  `python3 tools/testing/build-test-report.py`) and the guide `forms-test-guide.md`. Add or reword a case whenever a
+  `python3 tools/testing/build-test-report.py`; its "Source rules" sheet maps the 102 rules to status and cases), the
+  guide `forms-test-guide.md` and the customer narrative `customer-narrative.md`. Add or reword a case whenever a
   form's behaviour changes, re-run it, then rebuild the workbook.
 
 ---
