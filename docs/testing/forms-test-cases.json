@@ -43,7 +43,7 @@
       ],
       "rules": "WP-6, WP-9",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "BASE-WIZ-03",
@@ -66,7 +66,7 @@
       ],
       "rules": "WP-9",
       "notes": "The First Name check (\"J0hn\") can no longer be typed in the Join wizard: the name comes from the profile and is locked.",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "BASE-WIZ-04",
@@ -216,7 +216,7 @@
       ],
       "rules": "WP-12",
       "notes": "Preview only: ?address-check=suggest / none imitates the USTA answer. Without it no check runs (the real check needs sign-in, Phase 2).",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B1-ADDR-03",
@@ -235,7 +235,7 @@
       ],
       "rules": "WP-12",
       "notes": "Preview only: ?address-check=suggest / none imitates the USTA answer. Without it no check runs (the real check needs sign-in, Phase 2).",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B1-ADDR-04",
@@ -317,7 +317,7 @@
       ],
       "rules": "FG-27",
       "notes": "Preview only: ?address-check=suggest / none imitates the USTA answer. Without it no check runs (the real check needs sign-in, Phase 2). Nothing is sent to USTA: on preview the Save is answered by sample data.",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B1-ADDR-08",
@@ -357,7 +357,7 @@
       ],
       "rules": "FG-27, FG-42",
       "notes": "Preview only: ?address-check=suggest / none imitates the USTA answer. Without it no check runs (the real check needs sign-in, Phase 2).",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B1-ADDR-10",
@@ -489,7 +489,7 @@
       ],
       "rules": "FG-2, QO-22",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B1-GATE-06",
@@ -734,7 +734,7 @@
       ],
       "rules": "WP-9, FG-22",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B2-FLD-02",
@@ -753,7 +753,7 @@
       ],
       "rules": "WP-9, FG-22",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B2-FLD-03",
@@ -772,7 +772,7 @@
       ],
       "rules": "FG-22",
       "notes": "In the Join wizard the First Name now comes from the profile and is locked, so this check runs on the Schools journey (signed out).",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B2-FLD-04",
@@ -791,7 +791,7 @@
       ],
       "rules": "FG-23",
       "notes": "In the Join wizard the names now come from the profile and are locked, so this check runs on the Schools journey (signed out).",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B2-FLD-05",
@@ -812,7 +812,7 @@
       ],
       "rules": "FG-24",
       "notes": "Signed-in test users open with their date of birth filled in and locked (under-18: May / 1 / 2011).",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B2-FLD-06",
@@ -850,7 +850,7 @@
       ],
       "rules": "WP-19, QO-21",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B2-JOIN-02",
@@ -868,7 +868,7 @@
       ],
       "rules": "WP-19",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B2-JOIN-03",
@@ -887,7 +887,7 @@
       ],
       "rules": "WP-19, QO-21",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B2-JOIN-04",
@@ -928,7 +928,7 @@
       ],
       "rules": "WP-5, QO-22",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B2-JOIN-06",
@@ -1197,7 +1197,7 @@
       ],
       "rules": "FG-16, FG-17",
       "notes": "Nothing is sent to USTA: on preview the Save is answered by sample data.",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B2-SAVE-02",
@@ -1216,7 +1216,7 @@
       ],
       "rules": "FG-16, FG-17",
       "notes": "Nothing is sent to USTA: on preview the Save is answered by sample data.",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B2-SAVE-03",
@@ -1386,7 +1386,7 @@
       ],
       "rules": "WP-24, WP-27",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B3-JOIN-06",
@@ -1427,7 +1427,7 @@
       ],
       "rules": "WP-24, WP-27",
       "notes": "Once closed, the Safe Play Approved pop-up stays away for 7 days in this browser: use a new private window to see it again.",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B3-JOIN-08",
@@ -1483,7 +1483,7 @@
       ],
       "rules": "WP-24",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B3-JOIN-11",
@@ -1560,7 +1560,7 @@
       ],
       "rules": "WP-2, WP-24",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B3-JOIN-15",
@@ -1582,7 +1582,7 @@
       ],
       "rules": "WP-2, WP-21, WP-24",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B3-JOIN-16",
@@ -1619,7 +1619,7 @@
       ],
       "rules": "WP-23",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B3-JOIN-18",
@@ -1893,7 +1893,7 @@
       ],
       "rules": "WP-24, WP-21",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B3-CARD-12",
@@ -2121,7 +2121,7 @@
       ],
       "rules": "FG-19",
       "notes": "Nothing is sent to USTA: on preview the Save is answered by sample data.",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B3-GATE-01",
@@ -2435,7 +2435,7 @@
       ],
       "rules": "FG-22",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B3S-SET-08",
@@ -2474,7 +2474,7 @@
       ],
       "rules": "FG-16",
       "notes": "A user without a membership record opens Settings with only name, email and date of birth, so the Profile Information (Private) questions start unanswered. Members open with every answer filled in, so this cannot be tried with them.",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B3S-SET-10",
@@ -3425,7 +3425,7 @@
       ],
       "rules": "WP-23",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B4-FIX-02",
@@ -3484,7 +3484,7 @@
       ],
       "rules": "WP-20",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B4-FIX-05",
@@ -3526,7 +3526,7 @@
       ],
       "rules": "FG-26",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B4-FIX-08",
@@ -3548,7 +3548,7 @@
       ],
       "rules": "FG-24",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B4-FIX-09",
@@ -3569,7 +3569,7 @@
       ],
       "rules": "WP-4, FG-21",
       "notes": "Preview sample record (Phase 2: the coach’s real profile).",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B4-FIX-10",
@@ -3587,7 +3587,7 @@
       ],
       "rules": "FG-21",
       "notes": "Preview sample record.",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B4-FIX-11",
@@ -3605,7 +3605,7 @@
       ],
       "rules": "WP-7, WP-17",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B4-FIX-12",
@@ -3623,7 +3623,7 @@
       ],
       "rules": "WP-4, WP-8",
       "notes": "",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     }
   ],
   "matrix": [

@@ -1232,8 +1232,8 @@ Everything else waits on sign-in (§18, §19.3), payment (Stripe) or USTA answer
 ### 19.2a What the customer can test now (`docs/testing/`)
 
 On `https://complex-formsv2--coaching-dev--usta-digital.aem.page` with test users (`?as=<user>`), sample data, nothing
-saved at USTA. 185 of the 189 cases (the 4 live-site cases need the merge to `main`); 36 of them need the 2026-12-04
-sheets previewed. Batch 5 adds new pages and does not change these cases, except that the school forms' "Save" will
+saved at USTA. 185 of the 189 cases (the 4 live-site cases need the merge to `main`); code and sheets checked on the preview
+and live on 2026-12-04. Batch 5 adds new pages and does not change these cases, except that the school forms' "Save" will
 then go to our My Schools page instead of the USTA Coaching one.
 
 ### 19.3 Waiting on USTA

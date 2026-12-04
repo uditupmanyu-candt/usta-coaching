@@ -66,8 +66,7 @@ Nothing you do is saved at USTA, and no real account is used: USTA's answers are
 
 | Value | Meaning |
 |---|---|
-| **Now** | Testable today (149 cases) |
-| After the next code push + DA upload | Needs the latest code and form sheets (36 cases): forms opening filled in per test user, the Join wizard skipping completed questions, date of birth as Month / Day / Year, the terms pop-up |
+| **Now** | Testable today (185 cases) |
 | After merge to main | Live-site cases (4), once the work is on the published site |
 
 ## 4. What is not part of this test
