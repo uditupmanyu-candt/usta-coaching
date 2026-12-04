@@ -13,6 +13,7 @@
  * result for QA.
  */
 import { previewAllowed } from '../../../../scripts/user-context.js';
+import { broadcastCoachTypeUpdate } from '../../../../scripts/membership.js';
 
 /**
  * The recommended coach-type code for the signed-in visitor ('' = none).
@@ -34,6 +35,8 @@ export default async function resolveQuizResult(form) {
   const input = form?.querySelector('input[type="hidden"][name="quizResult"]');
   if (!input) return;
   const code = await getQuizResult();
+  // the package cards follow the recommended coach type (source `updateCoachType`)
+  broadcastCoachTypeUpdate(code);
   if (input.value === code) return;
   input.value = code;
   input.dispatchEvent(new Event('change', { bubbles: true }));

@@ -1,41 +1,128 @@
-/* Terms acceptance (components/terms): a scrollable terms box above the "I agree" checkbox, which
-   is locked (dimmed) until the box has been scrolled to the end. Neutral colours — inherits the form
-   theme's text colour, so it works on the dark account look and on light themes. */
+/* Terms acceptance (components/terms) — the source's v-form-terms-checkbox (clientlib-vue, read
+   2026-12-04): a dark tile (#1d1d1d, radius 8, padding 16) with the label left (24 / 30px) and a
+   36px box right (white line; ticked = lime with a black tick); the terms text is read in the
+   dark pop-up, in a box (#757575 line, radius 5, #1d1d1d, padding 22 35 22 20, at most 460px
+   tall, scrolling). */
 
-main .form.block form fieldset.terms .terms-text {
-  max-height: 280px;
-  overflow-y: auto;
-  padding: 16px 20px;
-  border: 1px solid currentcolor;
+main .form.block form fieldset.terms .terms-source[hidden] {
+  display: none;
+}
+
+/* the source's sr-only line on the box */
+main .form.block form fieldset.terms .terms-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+main .form.block form fieldset.terms .checkbox-wrapper.terms-tile {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  background-color: #1d1d1d;
   border-radius: 8px;
+  cursor: pointer;
+}
+
+main .form.block form fieldset.terms .checkbox-wrapper.terms-tile > label,
+main .form.account.block form fieldset.terms.account-section .checkbox-wrapper.terms-tile > label.field-label {
+  flex: 1;
+  margin: 0;
+  color: #fff;
+  font-family: var(--body-font-family);
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  white-space: normal;
+  cursor: pointer;
+}
+
+main .form.block form fieldset.terms .checkbox-wrapper.terms-tile input[type="checkbox"] {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 1px solid #fff;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+main .form.block form fieldset.terms .checkbox-wrapper.terms-tile input[type="checkbox"]:checked {
+  background: var(--usta-lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M20.36 7.74 9.66 18.37 3.66 12.77l1.38-1.42 4.34 4.05L18.95 5.65z' fill='black'/%3E%3C/svg%3E") no-repeat center;
+  border: 0;
+}
+
+main .form.block form fieldset.terms .checkbox-wrapper.terms-tile input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--usta-lime);
+  outline-offset: 3px;
+}
+
+/* the pop-up */
+.form-modal.form-modal-terms .form-modal-content {
+  max-width: 900px;
+  text-align: start;
+}
+
+.form-modal.form-modal-terms .form-modal-content .form-modal-title {
+  margin: 8px 0 0;
+  padding: 0 52px; /* clear of the × */
+  text-align: center;
+}
+
+.form-modal.form-modal-terms .form-modal-content .terms-modal-text {
+  max-height: min(460px, 55vh);
+  text-align: start;
+  overflow-y: auto;
+  padding: 22px 35px 22px 20px;
+  background-color: #1d1d1d;
+  border: 1px solid #757575;
+  border-radius: 5px;
   font-size: 14px;
   line-height: 1.5;
   overscroll-behavior: contain;
 }
 
-main .form.block form fieldset.terms .terms-text:focus-visible {
+.form-modal.form-modal-terms .terms-modal-text :is(p, li, span, a) {
+  color: #fff;
+}
+
+.form-modal.form-modal-terms .terms-modal-text p {
+  margin: 0 0 12px;
+}
+
+.form-modal.form-modal-terms .terms-modal-text b,
+.form-modal.form-modal-terms .terms-modal-text strong {
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-weight: 400;
+}
+
+.form-modal.form-modal-terms .terms-modal-text:focus-visible {
   outline: 2px solid var(--usta-lime);
   outline-offset: 2px;
 }
 
-main .form.block form fieldset.terms .terms-text p {
-  margin: 0 0 12px;
-  color: inherit; /* base form.css paints form paragraphs grey — too faint on dark themes */
-}
-
-main .form.block form fieldset.terms .terms-hint {
-  margin: 8px 0 16px;
-  font-size: 14px;
-}
-
-main .form.block form fieldset.terms .terms-hint[hidden] {
-  display: none;
-}
-
-main .form.block form fieldset.terms .terms-locked {
+.form-modal.form-modal-terms .form-modal-button:disabled {
   opacity: 0.5;
+  cursor: not-allowed;
 }
 
-main .form.block form fieldset.terms .terms-locked :is(input, label) {
-  cursor: not-allowed;
+@media (width >= 768px) {
+  main .form.block form fieldset.terms .checkbox-wrapper.terms-tile > label,
+  main .form.account.block form fieldset.terms.account-section .checkbox-wrapper.terms-tile > label.field-label {
+    font-size: 24px;
+    line-height: 30px;
+  }
 }

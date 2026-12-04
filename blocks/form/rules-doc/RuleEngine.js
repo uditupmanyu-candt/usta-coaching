@@ -125,6 +125,34 @@ function setHiddenControlsDisabled(wrapper, hidden) {
   });
 }
 
+/**
+ * Project fix (2026-12-04, source FG-20 `v-form-conditional-block`): a block that a rule HIDES
+ * after it was shown loses its values (text emptied, choices unticked), so they don't come back
+ * when it is shown again and can't be sent. Only a shown → hidden change clears (the first
+ * evaluation on load and blocks that start hidden keep their values / defaults); wizard steps
+ * (twin questions share answers), hidden rows (API rows, search ids, user values) and
+ * read-only fields are left alone.
+ * @param {HTMLElement} wrapper
+ */
+function clearHiddenBlock(wrapper) {
+  if (wrapper.matches('.wizard-step')) return;
+  const controls = wrapper.matches('input, select, textarea')
+    ? [wrapper] : [...wrapper.querySelectorAll('input, select, textarea')];
+  controls.forEach((control) => {
+    if (control.type === 'hidden' || control.readOnly || control.dataset.userContext
+      || control.closest('.wizard-step') !== wrapper.closest('.wizard-step')) return;
+    let changed = false;
+    if (control.type === 'checkbox' || control.type === 'radio') {
+      changed = control.checked;
+      control.checked = false;
+    } else if (control.type !== 'file' && control.value !== '') {
+      changed = true;
+      control.value = '';
+    }
+    if (changed) control.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+
 function registerFunctions(functions) {
   const functionsMap = {};
   Object.entries(functions).forEach(([name, funcDef]) => {
@@ -217,7 +245,9 @@ export default class RuleEngine {
     if (!isFieldset(element)) {
       wrapper = element.closest('.field-wrapper');
     }
+    const wasShown = wrapper.dataset.visible === 'true';
     wrapper.dataset.visible = value;
+    if (value === false && wasShown) clearHiddenBlock(wrapper);
     setHiddenControlsDisabled(wrapper, value === false);
   }
 

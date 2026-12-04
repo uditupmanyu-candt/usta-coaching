@@ -16,7 +16,11 @@ export const COLUMNS = ['Name', 'Type', 'Label', 'Mandatory', 'Options', 'Option
   'Min Error Message', 'Style',
   'Fieldset', 'Custom Type', 'Column Span', 'Description', 'Placeholder', 'Autocomplete', 'Input Mode',
   'ReadOnly', 'Visible', 'Visible Expression', 'Accept', 'maxFileSize', 'Step Label', 'Back Label',
-  'Next Label', 'Step Error Message', 'API Name', 'API Type', 'Min Age', 'Error Map'];
+  'Next Label', 'Step Error Message', 'API Name', 'API Type', 'Min Age', 'Error Map',
+  // search fields (blocks/form/components/search/search.js)
+  'Search', 'No Results Message', 'Change Label', 'Item Lines',
+  // component wording, one `key = text` per line (photo upload, pro numbers)
+  'Labels'];
 
 /**
  * Adds the USTA API mapping to a sheet (read by blocks/form/api-request.js):
@@ -28,7 +32,7 @@ export const COLUMNS = ['Name', 'Type', 'Label', 'Mandatory', 'Options', 'Option
  * Hidden rows go right after their fieldset row (or first, for the whole form).
  */
 export function apiMap(rows, {
-  requests = [], noSend = [], constants = [], types = {},
+  requests = [], noSend = [], constants = [], types = {}, loads = [],
 } = {}) {
   const out = rows.map((r) => ({
     ...r,
@@ -47,6 +51,8 @@ export function apiMap(rows, {
     ...constants.map((c) => ({
       Name: c.Name, Type: 'hidden', Value: c.Value, Fieldset: c.in,
     })),
+    // the prefill GETs (blocks/form/api-load.js), in order
+    ...loads.map((value) => ({ Name: 'api.load', Type: 'hidden', Value: value })),
   ];
   // inserted after the fieldset row, keeping the listed order (requests run in that order)
   const placed = {};

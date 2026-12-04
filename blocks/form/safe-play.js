@@ -61,7 +61,9 @@ function openApproved(copy) {
     title: copy.title,
     body: [copy.body],
     variant: 'form-modal-safeplay form-modal-approved',
-    closeButton: true,
+    // source v-safe-play-approved-modal: no ×; it closes with Join or a click on the veil (and
+    // Escape here, for keyboard users)
+    closeButton: false,
     actions: copy.button ? [{
       label: copy.button.label, href: copy.button.href, primary: true, value: true,
     }] : [],
@@ -92,6 +94,8 @@ export default function prepareSafePlay(form) {
       const link = e.target.closest('.wizard-tier-paid a[href]');
       if (!link) return;
       e.preventDefault();
+      // source: the wizard closes, then Safe Play Required opens
+      document.dispatchEvent(new CustomEvent('wizard:close'));
       openFormModal({
         title: copy.title,
         body: [copy.body.cloneNode(true)],

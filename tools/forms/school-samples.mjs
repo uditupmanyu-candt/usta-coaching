@@ -5,6 +5,8 @@
  *   partner-registration-sample.json — Register to be a School Partner (myschools/add/partner-…)
  *   team-registration-sample.json    — Add / Edit a School Team (myschools/add|edit/team-…)
  *   pe-class-registration-sample.json — Add / Edit a PE Class (myschools/add|edit/pe-class-…)
+ *   team-registration-edit-sample.json / pe-class-registration-edit-sample.json — the edit pages
+ *     (myschools/edit/…#?id=): prefilled from the record (`api.load`), saved with PUT
  *   school-provider-type-sample.json — the provider-type pop-up after the schools journey
  *
  * Fields, titles, messages and conditions come from the source pages' form definitions
@@ -54,13 +56,26 @@ const section = (Name, Label, extra = {}) => ({
 /* Shared school picker: State → School search (shown once a state is picked) — or "Add a new
    school", which swaps the search for the add-school fields without a reload (source: a hidden
    second form, POST /schools/registry, "Save School and Continue"). */
-const schoolPicker = (searchName, searchLabel, placeholder, extraRows = []) => [
+// the source v-form-search school picker: needs a state, lists schools, picks one (Edit to change)
+const SCHOOL_SEARCH = {
+  Search: 'school',
+  'No Results Message': 'No results found. Add a new school by clicking the button below.',
+  'Change Label': 'Edit',
+};
+// `registry`: where the picked school's id goes — Team `schoolRegistry.id` ({ id }), PE
+// `schoolRegistry` (a plain number), as the source's additional-payload-mapping
+const schoolPicker = (
+  searchName, searchLabel, placeholder, extraRows = [], registry = 'schoolRegistry.id',
+) => [
   section('schoolSection', 'Your School'),
+  {
+    Name: registry, Type: 'hidden', Fieldset: 'schoolSection', 'API Type': 'integer',
+  },
   {
     Name: 'state', Type: 'select', Label: 'Select a State', Placeholder: 'State', Fieldset: 'schoolSection', 'Column Span': '4', Style: 'account-row-start', ...opts(STATES), ...REQUIRED, 'Visible Expression': 'not(addNewSchool = true())',
   },
   {
-    Name: searchName, Type: 'text', Label: searchLabel, Placeholder: placeholder, Fieldset: 'schoolSection', 'Column Span': '8', Style: 'account-row-start', ...REQUIRED, Visible: 'false', 'Visible Expression': 'and(not(addNewSchool = true()), state <> "")',
+    Name: searchName, Type: 'text', Label: searchLabel, Placeholder: placeholder, Fieldset: 'schoolSection', 'Column Span': '8', Style: 'account-row-start', ...REQUIRED, ...SCHOOL_SEARCH, Visible: 'false', 'Visible Expression': 'and(not(addNewSchool = true()), state <> "")',
   },
   {
     Name: 'addNewSchool', Type: 'checkbox', Label: 'Add a new school', Value: 'true', Fieldset: 'schoolSection', Style: 'account-toggle account-row-start', 'Column Span': '12',
@@ -94,6 +109,11 @@ const schoolPicker = (searchName, searchLabel, placeholder, extraRows = []) => [
   {
     Name: 'newSchool.orgSubTypeCode', Type: 'radio-group', Label: 'School Type', Fieldset: 'newSchoolSection', Style: 'account-choices account-grid', 'Column Span': '12', ...opts(SCHOOL_TYPES), ...REQUIRED,
   },
+  // source sub-form submit: POST /schools/registry, then the new school is picked in the search and
+  // the form switches back (search.js `search-add-school`)
+  {
+    Name: 'saveSchool', Type: 'button', Label: 'Save School and Continue', Fieldset: 'newSchoolSection', Style: 'search-add-school account-row-start', 'Column Span': '12',
+  },
 ];
 
 const shippingAddress = () => [
@@ -123,10 +143,12 @@ const termsGroup = (checkboxName) => [
   {
     Name: 'termsSection',
     Type: 'fieldset',
-    Label: 'USTA Schools Program Terms & Conditions',
+    // source: heading + the acceptance tile; the terms open in a pop-up (v-form-terms-checkbox)
+    Label: 'USTA Schools Program Terms and Conditions',
     Style: 'account-section',
     'Custom Type': 'terms',
-    Description: 'Scroll to the end of the terms to accept them.',
+    Description: 'You must read and accept the T&C in the modal before this checkbox can be checked.',
+    Labels: ['title = USTA SCHOOLS PARTNER PROGRAM TERMS AND CONDITIONS', 'accept = ACCEPT'].join('\n'),
   },
   {
     Name: 'termsText', Type: 'plain-text', richText: 'true', Fieldset: 'termsSection', 'Column Span': '12', Value: TERMS,
@@ -153,7 +175,7 @@ const schoolsJourney = [
     Name: 'lastName', Type: 'text', Label: 'Last Name', Fieldset: 'journeySection', 'Column Span': '6', Style: 'input-trim input-capitalize lock-if-filled', Autocomplete: 'family-name', ...NAME_PATTERN, Pattern: '^[a-zA-Z\\-\' .]+$', ...REQUIRED,
   },
   {
-    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Fieldset: 'journeySection', 'Column Span': '4', Style: 'account-row-start lock-if-filled', 'Min Age': '13', 'Max Error Message': 'You must be 13 years or older to create a USTA account.', Autocomplete: 'bday', ...REQUIRED,
+    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Fieldset: 'journeySection', 'Column Span': '6', Style: 'account-row-start lock-if-filled date-selects', 'Min Age': '13', 'Max Error Message': 'You must be 13 years or older to create a USTA account.', Autocomplete: 'bday', ...REQUIRED,
   },
   addressCheckRow('shippingAddressCheck', 'journeySection', 'Shipping Address Verification'),
   {
@@ -241,11 +263,16 @@ const partnerRegistration = [
     Name: 'organizationName', Type: 'text', Label: 'Organization Name (optional)', Fieldset: 'partnerSection', 'Column Span': '6', Autocomplete: 'organization',
   },
   {
-    Name: 'facilitySearch', Type: 'text', Label: 'Facility Search', Placeholder: 'Search by zip code or name', Fieldset: 'partnerSection', 'Column Span': '8', Style: 'account-row-start',
+    Name: 'facilitySearch', Type: 'text', Label: 'Facility Search', Placeholder: 'Search by zip code or name', Fieldset: 'partnerSection', 'Column Span': '8', Style: 'account-row-start', Search: 'facility', 'No Results Message': 'No results found. Try searching by zip code or add a new facility by clicking the link above.', 'Change Label': 'Remove',
+  },
+  // the linked facilities (search.js) → SchoolPartnerRegistrationRequest.facilities [{ id }]
+  {
+    Name: 'facilities', Type: 'hidden', Fieldset: 'partnerSection', 'API Type': 'json',
   },
   ...termsGroup('isTcAccepted'),
   {
-    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', 'Error Map': '50002 = You are already registered to be a School Partner.',
+    // source post-submit redirect: My Schools, School Partners tab (our My Schools page: Batch 5)
+    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', Value: `${SOURCE}/en/home/account/myschools.html#tab=schoolpartners`, 'Error Map': '50002 = You are already registered to be a School Partner.',
   },
 ];
 
@@ -273,7 +300,8 @@ const teamRegistration = [
     Name: 'isNoCut', Type: 'radio-group', Label: 'Are you a no-cut Coach/Team?', Fieldset: 'teamSection', Style: 'account-choices', 'Column Span': '4', ...opts([['true', 'Yes'], ['false', 'No']]), ...REQUIRED,
   },
   {
-    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', 'Error Map': SCHOOL_EXISTS,
+    // source post-submit redirect: My Schools, School Teams tab (our My Schools page: Batch 5)
+    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', Value: `${SOURCE}/en/home/account/myschools.html#tab=myschoolteams`, 'Error Map': SCHOOL_EXISTS,
   },
 ];
 
@@ -283,7 +311,7 @@ const peClassRegistration = [
     {
       Name: 'schoolAdminEmail', Type: 'email', Label: 'School Admin Email Address (Principal, Administrative Assistant, etc.)', Fieldset: 'schoolSection', 'Column Span': '8', Style: 'account-row-start', 'Pattern Error Message': 'Please enter a valid email address', ...REQUIRED,
     },
-  ]),
+  ], 'schoolRegistry'),
   ...shippingAddress(),
   section('classSection', 'Class Details'),
   {
@@ -297,14 +325,18 @@ const peClassRegistration = [
   },
   // Find a School Partner (Required) — the source's two search tabs; one search mode at a time
   section('partnerSection', 'Find a School Partner (Required)'),
+  // the picked partner (search.js), sent as the source's additional-payload-mapping schoolPartnerId
+  {
+    Name: 'schoolPartnerId', Type: 'hidden', Fieldset: 'partnerSection', 'API Type': 'integer',
+  },
   {
     Name: 'partnerSearchBy', Type: 'radio-group', Label: 'Search by', Value: 'NAME', Fieldset: 'partnerSection', Style: 'account-choices', 'Column Span': '6', ...opts([['NAME', 'Search by coach name'], ['LOCATION', 'Search by location']]), ...REQUIRED,
   },
   {
-    Name: 'partnerByName', Type: 'text', Label: 'Search by coach name', Placeholder: 'Enter coach name', Fieldset: 'partnerSection', 'Column Span': '8', Style: 'account-row-start', ...REQUIRED, 'Visible Expression': 'partnerSearchBy <> "LOCATION"',
+    Name: 'partnerByName', Type: 'text', Label: 'Search by coach name', Placeholder: 'Enter coach name', Fieldset: 'partnerSection', 'Column Span': '8', Style: 'account-row-start', ...REQUIRED, Search: 'partner-name', 'No Results Message': 'No matching results found. Please try your search again.', 'Change Label': 'Change', 'Visible Expression': 'partnerSearchBy <> "LOCATION"',
   },
   {
-    Name: 'partnerByLocation', Type: 'text', Label: 'Search by location', Placeholder: 'Search by Zip code, City or State', Fieldset: 'partnerSection', 'Column Span': '8', Style: 'account-row-start', ...REQUIRED, Visible: 'false', 'Visible Expression': 'partnerSearchBy = "LOCATION"',
+    Name: 'partnerByLocation', Type: 'text', Label: 'Search by location', Placeholder: 'Search by Zip code, City or State', Fieldset: 'partnerSection', 'Column Span': '8', Style: 'account-row-start', ...REQUIRED, Search: 'partner-location', 'No Results Message': 'We can’t find a school partner in your area. Please try again.', 'Change Label': 'Change', Visible: 'false', 'Visible Expression': 'partnerSearchBy = "LOCATION"',
   },
   ...termsGroup('tcAccepted'),
   {
@@ -341,10 +373,13 @@ const schoolProviderType = [
   {
     Name: 'coachProviderTypes',
     Type: 'checkbox-group',
+    // source wizard provider-type payload: every option with isSelected (FG-25 exception)
+    'API Type': 'all-options',
     Label: 'Choose your provider type',
     Mandatory: 'true',
     Fieldset: 'providerTypeStep',
-    Style: 'wizard-choices',
+    Style: 'wizard-choices wizard-provider-cards', // source v-school-provider-type cards
+    Labels: 'select = Select',
     ...opts(PROVIDER_TYPES),
   },
   {
@@ -366,8 +401,17 @@ await writeSheet('school-provider-type-sample', apiMap(schoolProviderType, {
   requests: [{ value: 'PUT /v1/profile/me/coach-provider-types' }],
 }));
 
-await writeSheet('schools-journey-sample', apiMap(schoolsJourney, {
+// source FG-42: a signed-out visitor is sent to sign up first. Here: the same parked sign-in gate
+// as the other forms (shows once sign-in is live, Phase 2); parked, the form shows as today
+const journeyGated = [
+  { Name: 'userState', Type: 'hidden' },
+  parkedRow,
+  gateRow('journeyGateSignedOut', `and(userState = "signedout", not(${PARKED}))`, 'Sign in', '<p>Sign in to continue.</p>', { href: `${SOURCE}/en/home/account/dashboard.html`, label: 'Sign In' }),
+  ...gateContent(schoolsJourney, 'userState <> "signedout"'),
+];
+await writeSheet('schools-journey-sample', apiMap(journeyGated, {
   requests: [{ value: 'PUT /v1/profile/me/account/onboard-school-partner' }],
+  loads: ['GET /v1/profile/me/coaching'], // prefill (source container get-endpoint)
   noSend: ['shippingAddress.country'],
   constants: [{ Name: 'shippingAddress.country', Value: 'US', in: 'journeySection' }],
 }));
@@ -382,6 +426,7 @@ const partnerGated = [
 ];
 await writeSheet('partner-registration-sample', apiMap(partnerGated, {
   requests: [{ value: 'POST /v1/school/me/partner/register' }],
+  loads: ['GET /v1/profile/schoolPartner'], // prefill: name + email (read-only), linked facilities
   noSend: ['firstName', 'lastName', 'email', 'facilitySearch'],
 }));
 const schoolApi = (request, extraNoSend = []) => ({
@@ -400,7 +445,21 @@ const peGated = [
   ...gates('pe', 'You need an active membership to view the My Schools page and your PE Classes.'),
   ...gateContent(peClassRegistration, ACCESS),
 ];
+const PE_NO_SEND = ['partnerSearchBy', 'partnerByName', 'partnerByLocation'];
 await writeSheet('team-registration-sample', apiMap(teamGated, schoolApi('POST /v1/school/me/team/program')));
-await writeSheet('pe-class-registration-sample', apiMap(peGated, schoolApi('POST /v1/school/me/programs/schools/pe', ['partnerSearchBy', 'partnerByName', 'partnerByLocation'])));
+await writeSheet('pe-class-registration-sample', apiMap(peGated, schoolApi('POST /v1/school/me/programs/schools/pe', PE_NO_SEND)));
+
+/* Edit a School Team / PE Class (source myschools/edit/…#?id=123): the same form, prefilled from
+   the record (`api.load` GET, api-load.js) and saved with PUT to the same path; `{id}` comes
+   from the page's hash. Only wording differs (PE: the admin email title is shorter). */
+const editSheet = (rows, path, extraNoSend = [], labels = {}) => {
+  const api = schoolApi(`PUT ${path}`, extraNoSend);
+  api.constants = [...api.constants, { Name: 'api.load', Value: `GET ${path}` }];
+  return apiMap(rows.map((r) => (labels[r.Name] ? { ...r, Label: labels[r.Name] } : r)), api);
+};
+await writeSheet('team-registration-edit-sample', editSheet(teamGated, '/v1/school/me/team/program/{id}'));
+await writeSheet('pe-class-registration-edit-sample', editSheet(peGated, '/v1/school/me/programs/schools/pe/{id}', PE_NO_SEND, {
+  schoolAdminEmail: 'School Admin Email Address',
+}));
 // eslint-disable-next-line no-console
 console.log(`wrote ${schoolsJourney.length} + ${partnerRegistration.length} + ${teamRegistration.length} + ${peClassRegistration.length} rows`);

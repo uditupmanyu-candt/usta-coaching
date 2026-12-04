@@ -323,14 +323,6 @@ main .form.account.block form .account-toggle input[type="checkbox"]:focus-visib
   outline-offset: 3px;
 }
 
-main .form.account.block form .account-toggle.field-wrapper > label {
-  flex: 0 1 auto; /* the shared theme's `flex: 0 0 auto` pushed the switch off a 360px screen */
-  min-width: 0;
-  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
-  font-size: 18px;
-  color: #fff;
-  cursor: pointer;
-}
 
 /* status / notes / eligibility list (plain-text rows) */
 main .form.account.block form :is(.account-status, .account-eligibility, .account-empty) :is(p, div, ul, h4) {
@@ -727,8 +719,12 @@ main .form.account.block form .account-section .field-wrapper:is(.account-intro,
   letter-spacing: -0.03em;
 }
 
-main .form.account.block form .account-section .field-wrapper:is(.account-intro, .account-note) p + p {
-  margin-top: 1.2em; /* the source's empty paragraph between the lines */
+/* the source's empty paragraph between the lines: a 1.2em gap (gap, not `p + p`: WYSIWYG-safe) */
+main .form.account.block form .account-section .field-wrapper:is(.account-intro, .account-note) > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+  font-size: 16px;
 }
 
 main .form.account.block form .account-section .field-wrapper:is(.account-intro, .account-note) a {
@@ -957,11 +953,12 @@ main .form.account.block form .account-section .field-tooltip-close:focus-visibl
     align-items: center;
   }
 
-  main .form.account.block form .account-link-row > div > :not(p:has(> a)) {
+  main .form.account.block form .account-link-row > div > :not(p:has(> a), .prosemirror-editor:has(a)) {
     grid-column: 1;
   }
 
-  main .form.account.block form .account-link-row > div > p:has(> a) {
+  main .form.account.block form .account-link-row > div > p:has(> a),
+  main .form.account.block form .account-link-row > div > .prosemirror-editor:has(a) {
     grid-column: 2;
     grid-row: 1 / span 2;
   }
@@ -1016,6 +1013,7 @@ main .form.account.block form .account-section .field-tooltip-close:focus-visibl
   }
 
   main .form.account.block form .account-section .field-wrapper:is(.account-intro, .account-note) p,
+  main .form.account.block form .account-section .field-wrapper:is(.account-intro, .account-note) > div,
   main .form.account.block form .account-link-row p:not(:has(> a)) {
     font-size: 18px;
   }
@@ -1024,4 +1022,176 @@ main .form.account.block form .account-section .field-tooltip-close:focus-visibl
     font-size: 24px;
   }
 }
+/* stylelint-enable no-descending-specificity */
+
+/* Edit Profile pieces (account-ui.js). The descending-specificity matches below are other
+   elements (gate notes, help text, counters), not overrides of each other. */
+/* stylelint-disable no-descending-specificity */
+
+/* source v-form-profile-visibility__title: 18px, 24px from 768 (outranks the plain-checkbox label) */
+main .form.account.block form .account-section .account-toggle.checkbox-wrapper > label.field-label {
+  flex: 0 1 auto; /* the shared theme's `flex: 0 0 auto` pushed the switch off a 360px screen */
+  min-width: 0;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* locked until eligible (account-ui.js): source v-form-profile-visibility disabled switch */
+main .form.account.block form .account-toggle.account-toggle-locked input[type="checkbox"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Profile visibility: the switch column + the Listing eligibility column (account-ui.js), side by
+   side from 1280px like the source's aem-GridColumn--default--6 pair */
+main .form.account.block form :is(.account-visibility-group, .account-eligibility-group) {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+main .form.account.block form .account-visibility-group {
+  gap: 18px;
+}
+
+main .form.account.block form .account-eligibility-group .account-eligibility-title :is(p, div) {
+  margin: 0;
+  color: #fff;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* source listing-eligibility chips: green when met, white when missing, 16px apart */
+main .form.account.block form .account-eligibility-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+main .form.account.block form .account-eligibility-met {
+  margin-top: 24px;
+}
+
+main .form.account.block form .account-eligibility-chips:not(:has(> .field-wrapper:not([data-visible="false"]))) {
+  display: none;
+}
+
+main .form.account.block form .account-eligibility-chips > .field-wrapper[data-visible="false"] {
+  display: none;
+}
+
+main .form.account.block form .account-eligibility-chip p {
+  margin: 0;
+  padding: 4px 8px;
+  background-color: #a4ee90;
+  color: #000;
+  border-radius: 24px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+main .form.account.block form .account-eligibility-chip.account-chip-missing p {
+  background-color: #fff;
+}
+
+main .form.account.block form .account-section .account-eligibility-chip a {
+  color: #000;
+  font-size: 16px;
+  text-decoration: underline;
+}
+
+/* RSPA / PTR: the field (half width) with its status pills beside it (source v-form-pro-number) */
+main .form.account.block form .pro-number.field-wrapper {
+  display: flex;
+  flex-flow: column wrap;
+  align-items: flex-start;
+}
+
+main .form.account.block form .pro-number.field-wrapper > :is(label, input, .field-description) {
+  width: 100%;
+}
+
+main .form.account.block form .pro-number .pro-number-statuses {
+  display: flex;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+main .form.account.block form .pro-number .pro-number-statuses:empty {
+  display: none;
+}
+
+main .form.account.block form .pro-number .pro-number-status {
+  padding: 4px 8px;
+  background-color: #fff;
+  color: #000;
+  border-radius: 24px;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+main .form.account.block form .pro-number .pro-number-credit {
+  margin: 8px 0 0;
+  color: #ff2e2e;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+main .form.account.block form .pro-number .pro-number-credit[hidden],
+main .form.account.block form .field-wrapper.pro-number-note-source {
+  display: none;
+}
+
+@media (width >= 768px) {
+  main .form.account.block form .account-eligibility-group .account-eligibility-title :is(p, div),
+  main .form.account.block form .account-section .account-toggle.checkbox-wrapper > label.field-label {
+    font-size: 24px;
+  }
+
+  main .form.account.block form .pro-number.field-wrapper > :is(label, input, .field-description) {
+    width: 80%;
+  }
+}
+
+@media (width >= 1280px) {
+  main .form.account.block form :is(.account-visibility-group, .account-eligibility-group) {
+    grid-column: span 6;
+  }
+
+  main .form.account.block form .account-visibility-group {
+    gap: 24px;
+  }
+
+  main .form.account.block form .pro-number.field-wrapper {
+    display: grid;
+    grid-template-columns: calc(50% - 12px) minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  main .form.account.block form .pro-number.field-wrapper > * {
+    grid-column: 1;
+  }
+
+  main .form.account.block form .pro-number.field-wrapper > :is(label, input, .field-description) {
+    width: 100%;
+  }
+
+  main .form.account.block form .pro-number .pro-number-statuses {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin-top: 48px;
+  }
+}
+
 /* stylelint-enable no-descending-specificity */

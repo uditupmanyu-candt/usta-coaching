@@ -1,0 +1,159 @@
+/* Coach profile photo (photo-upload.js) — the source's v-photo-upload (clientlib-vue, read
+   2026-12-03): a 116px round photo with a 1px white line, text buttons 16px Semibold underlined
+   by a 2px white line (lime on hover), 24px apart, 16px under the photo; the crop pop-up is the
+   source's black `modal--coaching` (white line, radius 20, max 566px), white title 24px centred,
+   the photo 300px tall (max 400px wide), two 120px buttons 80px apart. */
+main .form.block form .field-wrapper.photo-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+main .form.block form .photo-upload .photo-upload-image {
+  width: 116px;
+  height: 116px;
+  object-fit: cover;
+  border: 1px solid #fff;
+  border-radius: 50%;
+}
+
+main .form.block form .photo-upload .photo-upload-buttons {
+  display: flex;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+main .form.block form .photo-upload .photo-upload-button {
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 0;
+  background: none;
+  color: #fff;
+  border: 0;
+  border-bottom: 2px solid #fff;
+  border-radius: 0;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  cursor: pointer;
+}
+
+main .form.block form .photo-upload .photo-upload-button[hidden] {
+  display: none;
+}
+
+main .form.block form .photo-upload .photo-upload-button:hover {
+  color: var(--usta-lime);
+  border-color: var(--usta-lime);
+}
+
+main .form.block form .photo-upload .photo-upload-button:focus-visible {
+  outline: 2px solid var(--usta-lime);
+  outline-offset: 2px;
+}
+
+main .form.block form .photo-upload .photo-upload-error {
+  margin: 8px 0 0;
+  color: #ff2e2e;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+main .form.block form .photo-upload .photo-upload-error:empty {
+  display: none;
+}
+
+main .form.block form .photo-upload .photo-upload-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* the crop pop-up */
+.form-modal.form-modal-photo {
+  background-color: rgb(66 66 66 / 90%);
+}
+
+.form-modal.form-modal-photo .form-modal-content {
+  max-width: 566px;
+  padding: 18px;
+  background-color: #000;
+  border: 1px solid #fff;
+}
+
+.form-modal.form-modal-photo .form-modal-title {
+  color: #fff;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+
+.form-modal.form-modal-photo .form-modal-close {
+  filter: invert(1);
+}
+
+.form-modal.form-modal-photo .photo-crop-stage {
+  position: relative;
+  align-self: center;
+  margin: 8px auto;
+  overflow: hidden; /* clips the dimmed area around the crop box */
+  line-height: 0;
+  touch-action: none;
+  user-select: none;
+}
+
+.form-modal.form-modal-photo .photo-crop-stage > img {
+  display: block;
+  max-width: min(100%, 400px);
+  max-height: 300px;
+}
+
+.form-modal.form-modal-photo .photo-crop-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--usta-lime);
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 55%);
+  cursor: move;
+}
+
+.form-modal.form-modal-photo .photo-crop-box:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.form-modal.form-modal-photo .photo-crop-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  background-color: var(--usta-lime);
+  border: 2px solid #000;
+  border-radius: 50%;
+  cursor: nwse-resize;
+}
+
+.form-modal.form-modal-photo .form-modal-actions {
+  justify-content: center;
+  gap: 40px;
+}
+
+.form-modal.form-modal-photo .form-modal-button {
+  width: 120px;
+}
+
+@media (width >= 768px) {
+  .form-modal.form-modal-photo .form-modal-title {
+    font-size: 24px;
+  }
+
+  .form-modal.form-modal-photo .form-modal-actions {
+    gap: 80px;
+  }
+}

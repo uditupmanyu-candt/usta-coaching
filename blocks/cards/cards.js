@@ -162,12 +162,22 @@ function decoratePricing(block) {
  * @param {HTMLElement[]} cards
  * @param {HTMLElement} tabs
  */
-async function decoratePricingForUser(cards, tabs) {
+async function decoratePricingForUser(cards, tabs, rerun = false) {
   const { getUserContext } = await import('../../scripts/user-context.js');
   const { values } = await getUserContext();
   if (!values.userIsSignedIn) return;
   const membership = await import('../../scripts/membership.js');
   const sheet = await membership.getSiteMessages();
+  // the quiz's new coach type (source `updateCoachType`): only the Recommended badges change
+  if (!rerun) {
+    document.addEventListener('updateCoachType', () => {
+      cards.forEach((card) => {
+        card.querySelectorAll('.cards-pricing-badge-recommended').forEach((b) => b.remove());
+        if (!card.querySelector('.cards-pricing-current')) card.classList.remove('is-selected');
+      });
+      decoratePricingForUser(cards, tabs, true);
+    });
+  }
   const states = membership.tierStates(values);
   let active = -1;
   cards.forEach((card, i) => {
@@ -182,7 +192,8 @@ async function decoratePricingForUser(cards, tabs) {
     if (!state) return;
     const pill = (name) => {
       const badge = document.createElement('p');
-      badge.className = 'cards-pricing-badge';
+      badge.className = name === 'recommendedLabel'
+        ? 'cards-pricing-badge cards-pricing-badge-recommended' : 'cards-pricing-badge';
       badge.textContent = membership.siteLabel(sheet, name);
       card.querySelector('.cards-pricing-price')?.after(badge);
     };
@@ -191,6 +202,7 @@ async function decoratePricingForUser(cards, tabs) {
       if (active === -1 || state.current) active = i;
     }
     if (state.recommended) pill('recommendedLabel');
+    if (rerun) return; // the rest doesn't depend on the coach type
     if (state.current && state.expired) pill('expiredLabel');
     if (state.upgrade && link) link.textContent = membership.siteLabel(sheet, 'upgradeLabel');
     if (state.current && !state.expired && cta) {

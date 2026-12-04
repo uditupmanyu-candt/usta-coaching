@@ -60,6 +60,11 @@ main .form.block form .wizard.panel-wrapper > .wizard-step[hidden] {
 
 main .form.block form .wizard.panel-wrapper > .wizard-step {
   display: block;
+
+  /* only as tall as its content: form.css gives every panel `flex: 1 0 100%` from 1280px, which
+     made a step as tall as the whole card and pushed the navigation out of sight (source: the
+     content takes what it needs, the navigation sits at the bottom with margin-top: auto) */
+  flex: 0 0 auto;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -444,6 +449,18 @@ main .form.block form .wizard.panel-wrapper .wizard-caption {
 }
 
 main .form.block form .wizard.panel-wrapper .wizard-caption[hidden] {
+  display: none;
+}
+
+/* a failed step save (wizard.js saveStep, source `__error`): red line under the answers */
+main .form.block form .wizard.panel-wrapper .wizard-step-error {
+  grid-column: 1 / -1;
+  margin: 16px 0 0;
+  color: var(--wizard-error-text);
+  font-size: 14px;
+}
+
+main .form.block form .wizard.panel-wrapper .wizard-step-error:empty {
   display: none;
 }
 
@@ -998,6 +1015,14 @@ main .form.block form .wizard.panel-wrapper.wizard-modal {
   transform: translate(-50%, -50%);
 }
 
+/* the navigation sits at the card's bottom on short steps too (source: min-height 795 +
+   navigation margin-top: auto). The card is a fieldset, whose inner layout box does not grow to
+   the card's min-height, so the current step takes the room instead: 795px (or the window) less
+   the padding (2 × 40), the counter (48) and the navigation (48 + 44) */
+main .form.block form .wizard.panel-wrapper.wizard-modal > .wizard-step.current-wizard-step {
+  min-height: max(0px, min(795px, 100vh - 48px) - 220px);
+}
+
 main .form.block form .wizard.panel-wrapper.wizard-modal > .wizard-close {
   position: absolute;
   top: 24px;
@@ -1179,6 +1204,194 @@ main .form.block form .wizard.panel-wrapper.wizard-onboarding > :is(.wizard-step
 
   main .form.block form .wizard.panel-wrapper > .wizard-step.wizard-package .wizard-result-inner > .wizard-step-body {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* stylelint-enable no-descending-specificity */
+
+/* a preselected package (#join-<package>) skips the package screen (tiers.js) */
+main .form.block form .wizard.panel-wrapper .wizard-step.wizard-package-skipped {
+  visibility: hidden;
+}
+
+/* The descending-specificity matches below are other elements (quiz tiles, field help), not
+   overrides of each other. */
+/* stylelint-disable no-descending-specificity */
+
+/* provider-type cards (Style `wizard-provider-cards`) = the source's v-wizard-provider-type
+   (clientlib-vue, read 2026-12-04): 3 columns 48px apart (2 / 24px from 768, 1 below 768); each
+   card a 2px #a3a3a3 outline (black on hover / when picked), radius 16, padding 24, centred: the
+   title (24px Semibold, 16px under it) · "SELECT" (18px Semibold) · a 36px circle (white ring,
+   black outline; lime when picked), 16px apart */
+main .form.block form .wizard.panel-wrapper .wizard-choices.wizard-provider-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+main .form.block form .wizard.panel-wrapper .wizard-provider-cards :is(.radio-wrapper, .checkbox-wrapper) {
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  background-color: transparent;
+  border: 2px solid #a3a3a3;
+  border-radius: 16px;
+  text-align: center;
+}
+
+main .form.block form .wizard.panel-wrapper .wizard-provider-cards :is(.radio-wrapper, .checkbox-wrapper):is(:hover, :has(input:checked)) {
+  background-color: transparent;
+  border-color: var(--wizard-ink);
+}
+
+main .form.block form .wizard.panel-wrapper .wizard-provider-cards :is(.radio-wrapper, .checkbox-wrapper) label {
+  flex: 0 0 auto;
+  order: 1;
+  font-size: 24px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+main .form.block form .wizard.panel-wrapper .wizard-provider-cards .wizard-card-select {
+  order: 2;
+  margin-top: auto;
+  color: var(--wizard-ink);
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 18px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+main .form.block form .wizard.panel-wrapper .wizard-provider-cards :is(.radio-wrapper, .checkbox-wrapper) input {
+  flex: 0 0 auto;
+  order: 3;
+  width: 36px;
+  height: 36px;
+  background: #fff;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: none;
+  outline: 2px solid var(--wizard-ink);
+  outline-offset: 0;
+}
+
+main .form.block form .wizard.panel-wrapper .wizard-provider-cards :is(.radio-wrapper, .checkbox-wrapper) input:checked {
+  background: var(--usta-lime);
+  box-shadow: none;
+}
+
+/* (i) help next to a label in the wizard (Style `field-tooltip`, account-ui.js) = the source's
+   light v-tooltip: a black (i); the help in a white bubble with a 2px black line, 48px right of
+   the icon from 1024px (340px wide), under the label across the field below */
+main .form.block form .wizard.panel-wrapper .field-wrapper.field-tooltip {
+  position: relative;
+}
+
+main .form.block form .wizard.panel-wrapper .field-wrapper.field-tooltip > label.field-label {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+main .form.block form .wizard.panel-wrapper .field-tooltip-anchor {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+main .form.block form .wizard.panel-wrapper .field-tooltip-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 0 0 5px;
+  padding: 0;
+  background: none;
+  color: var(--wizard-ink);
+  border: 0;
+  cursor: pointer;
+}
+
+main .form.block form .wizard.panel-wrapper .field-tooltip-button:focus-visible {
+  outline: 2px solid var(--wizard-focus);
+  outline-offset: 1px;
+}
+
+main .form.block form .wizard.panel-wrapper .field-tooltip-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+main .form.block form .wizard.panel-wrapper .field-tooltip-bubble {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 96px));
+  padding: 16px 48px 16px 16px;
+  background-color: #fff;
+  color: var(--wizard-ink);
+  border: 2px solid var(--wizard-ink);
+  border-radius: 16px;
+  font-family: var(--body-font-family);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: start;
+  text-transform: none;
+}
+
+main .form.block form .wizard.panel-wrapper .field-tooltip-bubble[hidden] {
+  display: none;
+}
+
+main .form.block form .wizard.panel-wrapper .field-tooltip-bubble .field-description {
+  margin: 0;
+  color: var(--wizard-ink);
+  font-size: 14px;
+}
+
+main .form.block form .wizard.panel-wrapper .field-tooltip-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  color: var(--wizard-ink);
+  border: 0;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* locked date dropdowns (prefilled + `lock-if-filled`) read like the other locked fields */
+main .form.block form .wizard.panel-wrapper .wizard-step .date-selects-group select:disabled {
+  opacity: 1;
+  color: var(--wizard-ink);
+  -webkit-text-fill-color: var(--wizard-ink);
+}
+
+@media (width >= 768px) {
+  main .form.block form .wizard.panel-wrapper .wizard-choices.wizard-provider-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1024px) {
+  main .form.block form .wizard.panel-wrapper .wizard-choices.wizard-provider-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px;
+  }
+
+  main .form.block form .wizard.panel-wrapper .field-tooltip-bubble {
+    top: -8px;
+    left: 48px;
+    width: 340px;
   }
 }
 

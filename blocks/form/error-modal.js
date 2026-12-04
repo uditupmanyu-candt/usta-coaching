@@ -21,6 +21,12 @@ const CLOSE_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden=
 
 let counter = 0;
 
+/** the source's "not saved" line (placeholders `Error Modal Subtitle`), e.g. for a wizard step */
+export async function saveErrorText() {
+  const placeholders = await fetchPlaceholders();
+  return placeholders.errorModalSubtitle || FALLBACK.errorModalSubtitle;
+}
+
 async function buildModal(block) {
   const placeholders = await fetchPlaceholders();
   const text = (key) => placeholders[key] || FALLBACK[key];
@@ -82,6 +88,14 @@ async function buildModal(block) {
  * @param {string} [message] the server error's mapped text (plain text), else the default
  */
 export default async function openErrorModal(form, message = '') {
+  // called while the form is still being set up (an edit page's record that can't be loaded):
+  // wait until the form is on the page, then open
+  if (!form.isConnected) {
+    await new Promise((resolve) => {
+      const wait = () => (form.isConnected ? resolve() : requestAnimationFrame(wait));
+      wait();
+    });
+  }
   const block = form.closest('.form') || form.parentElement;
   let dialog = block.querySelector(':scope > dialog.form-error-modal');
   if (!dialog) dialog = await buildModal(block);

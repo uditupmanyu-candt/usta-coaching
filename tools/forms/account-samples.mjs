@@ -284,6 +284,23 @@ const checks = (name, label, description, options, section, extra = {}) => ({
   ...extra,
 });
 
+// a listing-eligibility line: ✓ (met) or ✕ (missing), shown while its rule holds
+const chip = (Name, expression, html, met) => ({
+  Name,
+  Type: 'plain-text',
+  richText: 'true',
+  Fieldset: 'visibilitySection',
+  Style: `account-eligibility-chip ${met ? 'account-chip-met' : 'account-chip-missing'} account-row-start`,
+  'Column Span': '12',
+  Visible: 'false',
+  'Visible Expression': expression,
+  Value: `<p>${html}</p>`,
+});
+
+const PRO_NUMBER_LABELS = [
+  'certificationType = Certification type: ', 'valid = Number valid', 'invalid = Number invalid', 'pending = Pending',
+].join('\n');
+
 const profile = [
   // Profile visibility — the directory switch + its two status lines (live, Visible Expression;
   // the rule engine turns a checked "true" into the boolean true, hence `= true()`)
@@ -291,7 +308,8 @@ const profile = [
     Name: 'visibilitySection', Type: 'fieldset', Label: 'Profile visibility', Style: 'account-section',
   },
   {
-    Name: 'isPublic', Type: 'checkbox', Label: 'Appear in public coach directory', Value: 'true', Fieldset: 'visibilitySection', Style: 'account-toggle', 'Column Span': '12',
+    // source v-form-profile-visibility: locked off until the eligibility below is complete
+    Name: 'isPublic', Type: 'checkbox', Label: 'Appear in public coach directory', Value: 'true', Fieldset: 'visibilitySection', Style: 'account-toggle account-directory-toggle', 'Column Span': '12',
   },
   {
     Name: 'visibilityOff', Type: 'plain-text', Value: 'You are NOT currently listed in the public coach directory.', Fieldset: 'visibilitySection', Style: 'account-status', 'Column Span': '12', 'Visible Expression': 'not(isPublic = true())',
@@ -299,17 +317,23 @@ const profile = [
   {
     Name: 'visibilityOn', Type: 'plain-text', Value: 'You’re currently listed in the public coach directory. Please allow up to 15 minutes for your profile to appear after opting in.', Fieldset: 'visibilitySection', Style: 'account-status', 'Column Span': '12', Visible: 'false', 'Visible Expression': 'isPublic = true()',
   },
-  // Listing eligibility — on the source computed from the profile (age, Safe Play status, linked
-  // facilities) and updated live; this placeholder shows one sample state
+  // Listing eligibility (source v-form-listing-eligibility): one line per condition, decided by the
+  // visitor's values (user rows) and the linked facilities (the `facilities` row the facility
+  // search fills); "leave out by user" drops the lines that can't apply to this visitor
   {
-    Name: 'listingEligibility',
-    Type: 'plain-text',
-    richText: 'true',
-    Fieldset: 'visibilitySection',
-    Style: 'account-eligibility',
-    'Column Span': '12',
-    Value: `<h4>Listing eligibility</h4><ul><li>✓ Over 18 years old</li><li>✕ Safe Play Not Started · <a href="${USTA}/en/home/safe-play/check-your-status.html">Get Safe Play Approved</a></li><li>✕ Link a facility to appear in search results. <a href="#linkedfacilities">Link Facility</a></li></ul>`,
+    Name: 'eligibilityTitle', Type: 'plain-text', Value: 'Listing eligibility', Fieldset: 'visibilitySection', Style: 'account-eligibility-title account-row-start', 'Column Span': '12',
   },
+  chip('chipUnder18', 'userIsUnder18 = true()', 'Coaches under 18 years old are not allowed to appear in the Coach Directory', false),
+  chip('chipSafePlay', 'and(not(userIsUnder18 = true()), userIsSafePlayApproved = true())', 'Safe Play Approved', true),
+  chip('chipSafePlayExpired', 'and(not(userIsUnder18 = true()), userSafePlay = "EXPIRED")', 'Safe Play expired · <a href="https://www.usta.com/en/home/safe-play/check-your-status.html">Renew Safe Play</a>', false),
+  chip('chipSafePlayPending', 'and(not(userIsUnder18 = true()), userSafePlay = "PENDING")', 'Safe Play Approval Pending · <a href="https://www.usta.com/en/home/safe-play/check-your-status.html">Check Safe Play status</a>', false),
+  // source: NOTAPPROVED shows the not-started link label (a source bug, kept)
+  chip('chipSafePlayNotApproved', 'and(not(userIsUnder18 = true()), userSafePlay = "NOTAPPROVED")', 'Safe Play Not Approved · <a href="https://www.usta.com/en/home/safe-play/check-your-status.html">Get Safe Play Approved</a>', false),
+  chip('chipSafePlayNotStarted', 'and(not(userIsUnder18 = true()), not(userIsSafePlayApproved = true()), userSafePlay <> "EXPIRED", userSafePlay <> "PENDING", userSafePlay <> "NOTAPPROVED")', 'Safe Play Not Started · <a href="https://www.usta.com/en/home/safe-play/check-your-status.html">Get Safe Play Approved</a>', false),
+  chip('chipOver18', 'not(userIsUnder18 = true())', 'Over 18 years old', true),
+  // `facilities` is "" before the search starts, then the JSON list (`[]` when none)
+  chip('chipFacility', 'and(not(userIsUnder18 = true()), facilities <> "", facilities <> "[]")', 'Linked Facility', true),
+  chip('chipNoFacility', 'and(not(userIsUnder18 = true()), or(facilities = "", facilities = "[]"))', 'Link a facility to appear in search results. <a href="#linkedfacilities">Link Facility</a>', false),
   // Bio information
   {
     Name: 'bioSection', Type: 'fieldset', Label: 'Bio information', Style: 'account-section',
@@ -327,7 +351,21 @@ const profile = [
   },
   sub('photoHeading', 'Coach Profile Photo', 'bioSection'),
   {
-    Name: 'picture', Type: 'file', Label: 'Upload Photo', Accept: '.png,.jpg,.jpeg', maxFileSize: '500KB', Fieldset: 'bioSection', Style: 'account-photo account-row-start', 'Column Span': '8',
+    // source v-form-photo-upload: saved on its own (PUT / DELETE /profile/me/picture), not with Save
+    Name: 'picture',
+    Type: 'file',
+    Label: 'Upload Photo',
+    Accept: '.png,.jpg,.jpeg',
+    maxFileSize: '500KB',
+    Fieldset: 'bioSection',
+    Style: 'account-photo-upload account-row-start',
+    'Column Span': '8',
+    Labels: [
+      'upload = Upload Photo', 'change = Update Photo', 'remove = Remove Photo', 'title = Crop your photo',
+      'save = Save', 'cancel = Cancel', 'errorDefault = Sorry, something went wrong. Please refresh the page and try again.',
+      'errorFileSize = Sorry, please upload an image of maximum 500 kb in size.', 'errorFileType = Sorry, please upload .png, .jpeg, or ,jpg file.',
+      'photoAlt = Your coach profile photo',
+    ].join('\n'),
   },
   sub('describeHeading', 'Describe Yourself', 'bioSection'),
   {
@@ -352,7 +390,11 @@ const profile = [
     Name: 'linkedFacilities', Type: 'fieldset', Label: 'Linked Facilities', Style: 'account-section',
   },
   {
-    Name: 'facilitySearch', Type: 'text', Label: 'Search by zip code or facility name', Fieldset: 'linkedFacilities', 'Column Span': '8',
+    Name: 'facilitySearch', Type: 'text', Label: 'Search by zip code or facility name', Fieldset: 'linkedFacilities', 'Column Span': '8', Search: 'facility', 'No Results Message': 'No results found. Try searching by zip code or add a new facility by clicking the link below.', 'Change Label': 'Remove',
+  },
+  // the linked facilities (search.js) → ProfileUpdateDto.facilities [{ id }]
+  {
+    Name: 'facilities', Type: 'hidden', Fieldset: 'linkedFacilities', 'API Type': 'json',
   },
   {
     Name: 'noFacilities', Type: 'plain-text', Value: 'No linked facilities', Fieldset: 'linkedFacilities', Style: 'account-empty account-row-start', 'Column Span': '8',
@@ -362,10 +404,29 @@ const profile = [
     Name: 'affiliationsSection', Type: 'fieldset', Label: 'Affiliations and professional organizations', Style: 'account-section',
   },
   {
-    Name: 'rspa.number', Type: 'text', Label: 'Enter RSPA member number', Fieldset: 'affiliationsSection', 'Column Span': '6',
+    Name: 'rspa.number', Type: 'text', Label: 'Enter RSPA member number', Fieldset: 'affiliationsSection', 'Column Span': '12', Style: 'pro-number', Labels: PRO_NUMBER_LABELS,
+    // source v-form-pro-number: sent as { number, certificationType, status }; cleared → null
+    'API Type': 'object-or-null',
   },
   {
-    Name: 'ptr.number', Type: 'text', Label: 'Enter PTR member number', Fieldset: 'affiliationsSection', 'Column Span': '6',
+    Name: 'ptr.number', Type: 'text', Label: 'Enter PTR member number', Fieldset: 'affiliationsSection', 'Column Span': '12', Style: 'pro-number', Labels: PRO_NUMBER_LABELS,
+    // source v-form-pro-number: sent as { number, certificationType, status }; cleared → null
+    'API Type': 'object-or-null',
+  },
+  // the number's check result from USTA (prefill, Phase 2): VALID / INVALID / PENDING + the type
+  ...['rspa', 'ptr'].flatMap((n) => [
+    { Name: `${n}.status`, Type: 'hidden', Fieldset: 'affiliationsSection' },
+    { Name: `${n}.certificationType`, Type: 'hidden', Fieldset: 'affiliationsSection' },
+  ]),
+  {
+    // source baseline-industry-credit-error: a Baseline member with a number entered (not blocking)
+    Name: 'proNumberBaselineNote',
+    Type: 'plain-text',
+    Value: 'Baseline members are not eligible for equivalency. Upgrade to a Rally or above package in order to receive industry credit.',
+    Fieldset: 'affiliationsSection',
+    Style: 'wizard-error pro-number-baseline-note account-row-start',
+    'Column Span': '12',
+    'Visible Expression': 'userPackage = "BASELINE"',
   },
   // Coaching experience
   {
@@ -406,6 +467,8 @@ const profile = [
 // the source's Safe Play Approved pop-up is on the account pages (v-safe-play-approved-modal)
 await writeSheet('account-sample', apiMap([...safePlayApprovedRows(), ...account], {
   requests: [{ value: 'PUT /v1/profile/me/account' }],
+  // prefill (source: ① lightweight, read-only member information · ② the account, saved back)
+  loads: ['GET /v1/profile/lightweight | display', 'GET /v1/profile/me/account'],
   noSend: ['uaid', 'firstName', 'lastName', 'dateOfBirth', 'email'],
 }));
 // Edit Profile is gated by membership state, as on the source (conditional containers on
@@ -430,11 +493,15 @@ const gateNote = (Name, state, title, text, link) => ({
 const PACKAGE_REQUIRED = 'USTA Coaching Package Required';
 const profileGated = [
   { Name: 'userState', Type: 'hidden' },
+  // eligibility lines + Baseline note (scripts/user-context.js)
+  { Name: 'userIsUnder18', Type: 'hidden' },
+  { Name: 'userSafePlay', Type: 'hidden' },
+  { Name: 'userPackage', Type: 'hidden' },
   ...safePlayApprovedRows(),
   { Name: 'signInParked', Type: 'hidden', Value: 'yes' },
   gateNote('gateSignedOut', 'signedout', 'Sign in', 'Sign in to edit your coach profile.', { href: `${SOURCE}/en/home/account/dashboard.html`, label: 'Sign In' }),
   gateNote('gateNoPackage', 'none', PACKAGE_REQUIRED, 'You must have an active USTA Coaching package to access the Edit Profile page.', { href: '/drafts/meet/wizard/join', label: 'Join' }),
-  gateNote('gateLapsed', 'lapsed', PACKAGE_REQUIRED, 'You must have an active USTA Coaching package to access the Edit Profile page.', { href: `${SOURCE}/en/home/account/mymembership.html`, label: 'Renew' }),
+  gateNote('gateLapsed', 'lapsed', PACKAGE_REQUIRED, 'You must have an active USTA Coaching package to access the Edit Profile page.', { href: '/drafts/meet/wizard/join', label: 'Renew' }), // the Join wizard, as every gate (source FG-4)
   gateNote('gateSuspended', 'suspended', PACKAGE_REQUIRED, 'You must be Safe Play approved to access the Edit Profile page.', { href: `${USTA}/en/home/safe-play/check-your-status.html`, label: 'Start Safe Play' }),
   // every top-level panel + Save: only for an active member (or signed out while sign-in is parked)
   ...profile.map((r) => (r.Fieldset || !(r.Style === 'account-section' || r.Type === 'submit') ? r : {
@@ -444,6 +511,8 @@ const profileGated = [
 
 await writeSheet('profile-sample', apiMap(profileGated, {
   requests: [{ value: 'PUT /v1/profile/me' }],
+  loads: ['GET /v1/profile/me'], // prefill (source container GET / PUT /profile/me)
+  // rspa / ptr `.status` + `.certificationType` go with the number (one object, source FG-36)
   noSend: ['fullName', 'facilitySearch', 'picture', 'signInParked'],
   // docs show Java `Year` as { value, leap }; the JSON is most likely the number — confirm (USTA)
   types: { yearStartedPlaying: 'integer', yearStartedCoaching: 'integer' },

@@ -9836,3 +9836,174 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
   the R. Local; needs DA `forms/account.json` (+ drafts copy) and a code push.
 - 2026-12-03 (user request): Settings sheets uploaded to DA coaching-dev — `forms/account.json` and `drafts/meet/forms/account-sample.json`
   (both 200, 50 rows each, read-back identical, incl. `<p><em>*</em> Required fields</p>`). Not previewed or published.
+- 2026-12-03: the work moved to branch `complex-formsv2` (created from `develop` after complex-forms was merged; preview
+  `https://complex-formsv2--coaching-dev--usta-digital.aem.page`). Checked: complex-forms is fully contained; develop adds only
+  image-helper changes in 9 other files (`replaceWithOptimizedPicture`), no overlap with the forms work; lint 0 errors,
+  breakpoints ✓; the branch preview serves the latest code.
+  - Settings: cards 64/1312 ×3, DOB boxes, 4 tooltips, source dropdown arrow, red `<em>*</em>`, header Upgrade.
+  - Home `?as=rally`: Select Baseline | Current package | Upgrade | Upgrade; `#join-pro` → wizard (package PRO); Take Quiz →
+    quiz "Question 1 / 4".
+  - Edit Profile `?as=no-membership` → "USTA Coaching Package Required"; sheets from `/forms/`.
+  Git access was off (fetch: "could not read Username"): this was checked against the local branch + its preview host.
+- 2026-12-03 (Batch 4, branch `complex-formsv2`, local): school and profile components, from the source's clientlib-vue
+  (forms-and-gates.md §3.11–3.15). Full authoring contract: `blocks/form/README.md` §19.8.
+  - **Searches** (`blocks/form/components/search/`, sheet column `Search` = school | partner-name | partner-location |
+    facility, plus `No Results Message` / `Change Label` / `Item Lines`): Team / PE school picker (state → byText, fills
+    `schoolRegistry(.id)` + `address.*`), PE partner by name / by location, Edit Profile + Partner facility search (hidden
+    `facilities`, API Type `json`). "Add a new school" (Style `search-add-school`) posts the registry and auto-picks it.
+  - **Google Places** (`places.js`): loaded on first use with `/forms/site-messages.json` `googleMapsApiKey`; the source's key
+    is refused on our hosts (RefererNotAllowedMapError) → USTA question 15. Preview hosts use a sample place (Orlando).
+  - **USTA calls** all go through `blocks/form/usta-api.js`; on local / `*.aem.page` they answer from `samples.js` (schools,
+    partners, facilities, Team 3101 / PE 5201 records); `?usta-api=live` sends the real call. Never sampled on aem.live.
+  - **Edit Profile** (`account-ui.js`, `account.css`): directory switch disabled + forced off unless 18+ / Safe Play approved /
+    a facility; eligibility chips grouped (green met, white missing), side by side with the switch from 1280 (source
+    default--6 pair); RSPA / PTR status pills (Labels column), edit → Pending; the Baseline note under each filled number.
+    Pro numbers are now Column Span 12 (source: input half width, pills beside it from 1280).
+  - **Photo upload** (`components/photo-upload/`, Style `account-photo-upload`): GET / PUT / DELETE `/v1/profile/me/picture`,
+    the source default avatar (copied, 2.4 KB), 116px circle, text buttons, black crop pop-up (canvas crop instead of
+    Cropper.js: no dependency), ≤ 800px JPEG, ≤ 500 KB, `updateProfilePhoto` event. The file row's label is dropped (the
+    section heading names it, as on the source).
+  - **Edit pages** (`api-load.js`, `api.load` row; `{name}` path params from `#?id=`): `/en/home/account/myschools/edit/
+    team-registration` + `pe-class-registration`, sheets `/forms/*-registration-edit.json` (generator `editSheet`). The
+    save sends the loaded record with the edits (source: the whole store), so `address.id` round-trips. Components push
+    their prefill work to `api:loaded` `detail.pending`, so Save's "unchanged" snapshot comes after (Save starts disabled).
+  - **Gotchas:** an element screenshot of a long form repeats the sticky header / Save (artifact only); a hash-only
+    navigation (same path, new `#?id=`) does not reload the page, so the record is not loaded (as on the source); the
+    shared plain-checkbox label rule outranked the switch label (fixed with a more specific selector); the crop box must be
+    placed with a ResizeObserver (the photo has no size before the pop-up's CSS is in).
+  - **Verified:** lint 0 errors; breakpoints ✓; overflow ✓ + a11y ✓ on Edit Profile (Pro Plus, Baseline), both edit pages,
+    Add Team, Settings; `check:forms-api` 22 requests, the same 3 known schema errors.
+  - **Local only:** DA uploads (site-messages, profile, team / pe / partner + the 2 edit sheets and their drafts copies, the
+    2 edit pages) on request; code push by the user.
+- 2026-12-03 (Batch 4 re-check, independent code review + re-test, local): 7 bugs found and fixed.
+  - **Search (search.js):**
+    - page-2 rows got wrong indexes (a click picked the wrong item or threw) → index = position in the list;
+    - infinite scroll could skip a page → in-flight guard, page counted only on success;
+    - a pick did not cancel the pending search (the list reopened under the picked school) → `cancel()` on pick / unpick /
+      short text;
+    - the highlighted option survived a new list (Enter picked an unseen item) → reset on every fresh list;
+    - "Add a new school" before choosing a state left the picked school hidden (the search row needs a state) → the
+      school's state is set.
+  - **Edit Profile:** the forced-off directory switch was `disabled`, so `isPublic` was left out of the save → locked with
+    `aria-disabled` + click prevented; it is saved as `false`.
+  - **Facilities:** removing the last facility sent nothing → `[]` is sent; the chip rules accept `""` and `[]`.
+  - **Smaller fixes:**
+    - `usta-api.js` accepts an empty 200 body;
+    - a damaged image shows the file-type message;
+    - the photo GET doesn't overwrite a newer upload and doesn't run behind the gate;
+    - `pointercancel` handled;
+    - "Certification type: X" spacing;
+    - a re-picked school on an edit page no longer keeps the old school's name (`x.id` fields own `x`);
+    - `api.load` is left out of the form payload;
+    - ids encoded in paths;
+    - a refused Maps key stays refused, a network failure can retry.
+  - **Verified (each scenario re-run in the preview):**
+    - lint 0 errors, breakpoints ✓;
+    - `check:forms-api` unchanged (the 3 known schema errors; both edit PUTs ✓);
+    - a11y ✓ + overflow ✓ on Edit Profile, both edit pages, Partner registration, Settings.
+- 2026-12-03 (live switch-off + re-audit, local):
+  - **Live hosts while signed out:** `usta-api.js` `canCallUsta()` — no USTA / Google call without samples (preview) or
+    sign-in; searches, location search, photo, "Save School and Continue" and Save show site-messages `signInRequired`
+    ("Please sign in to continue."). Tested via `127.0.0.1:3000` (not a preview host → behaves like aem.live): 0 requests.
+  - **Save on USTA-backed forms** (`api.request` rows) no longer posts to the Adobe Forms service: `submit.js`
+    `submitToUsta` sends the built requests via `usta-api.js` (preview samples succeed → Updates Saved / School Saved! /
+    provider pop-up; live signed out → sign-in message). Before, the account forms posted typed data to forms.adobe.com
+    (400, the sheets have no submission set up).
+  - **Re-audit** `migration-work/source-logic/gap-analysis.md` (2026-12-03): BUILT 27 (was 11), PARTLY 23 (39),
+    MISSING 18 (40), PHASE-2 33 (11), N/A 1.
+  - **Bugs found by the re-audit, fixed:**
+    - edit pages loaded the record behind the gate (FG-8) → no load while the Save is hidden;
+    - Take Quiz worked once per page (a second click left Join open under the quiz) → wizard links go through
+      `wizard:open`;
+    - Safe Play Required opened over the Join wizard → `wizard:close` first (source);
+    - Edit Profile lapsed Renew → the Join wizard (was the source page).
+  - **Not done (in the gap analysis §4):** per-step wizard saves (Phase 2), clearing values of a hidden in-form block,
+    `updateCoachType` broadcast, per-step Next label / error line, schools-journey sign-up gate, Safe Play Approved extra ×,
+    RSPA/PTR sent as the full object.
+  - **Needs DA on request:** `/forms/site-messages.json` (`signInRequired`, + drafts copy), `/forms/profile.json` (Renew
+    link, + drafts copy). Code push by the user.
+- 2026-12-03 (customer test report, local): `docs/testing/` — `forms-test-cases.json` (178 cases: Base 8, B1 28, B2 30,
+  B3 54, B3 Settings 11, B4 47 incl. 4 live; + a 12 forms × 14 test users matrix), `USTA-Coaching-Forms-Test-Cases.xlsx`
+  (built by `python3 tools/testing/build-test-report.py`, standard library only: Read me · Test cases with Pass / Fail
+  dropdown · Package matrix · Test users · Summary) and `forms-test-guide.md`. Every case links to the complex-formsv2
+  preview with its test user. Column "Ready to test": 162 now, 10 after the next code push, 1 after a DA upload, 1 both,
+  4 after merge to main. Spot-checked on the branch preview: gates, Safe Play Approved, home cards (signed out / Rally /
+  Pro Plus), header Upgrade / Renew, Baseline wizard (3 questions, Current package + Upgrade), PDF links, Settings text.
+  `docs/*` added to `.hlxignore` (not served by the site).
+  - Fix found while checking: Team and Partner Save showed "Thank you for your submission." and cleared the form; the
+    source redirects to My Schools (`#tab=myschoolteams` / `#tab=schoolpartners`) → submit row Values added (sheets
+    team-registration, team-registration-edit, partner-registration need a DA upload).
+- 2026-12-04 (the "in our hands" partly rules, local): 15 gap-analysis rows closed (BUILT 27 → 38, PARTLY 23 → 8,
+  PHASE-2 33 → 37; MISSING 18, N/A 1).
+  - **Safe Play Approved:** no × (Join or veil; Escape kept).
+  - **School forms + journey:** a failed save shows the error pop-up.
+  - **Rule engine:** a block hidden after being shown loses its values (`clearHiddenBlock`; first load, wizard steps,
+    hidden and read-only rows untouched).
+  - **Wizards:**
+    - closing resets typed values;
+    - each step saves its own requests on Next (`saveStep`, through usta-api.js) and a failed save shows a red line in
+      the step (`.wizard-step-error`); quiz questions move on;
+    - a preselected package skips the package screen.
+  - **Coach type:** the quiz result broadcasts `updateCoachType` (`membership.js` `broadcastCoachTypeUpdate`); page
+    cards and Join tiers re-rank Recommended.
+  - **RSPA / PTR:** sent as the full object, `null` when cleared (`API Type` `object-or-null`).
+  - **Schools journey:** parked sign-in gate.
+  - **QO-14 needed nothing:** the source's skip label is "Next" (dashboard `skip-button-label="Next"`).
+  - **Checker:** `check-api-requests.mjs` waits for the step to change after Next (the per-step save takes a moment).
+  - **Verified:**
+    - lint 0 errors, breakpoints ✓;
+    - check:forms-api: the 3 known errors (the stage spec lists no `status` in the pro-number object, but the source
+      sends it);
+    - a11y + overflow ✓ on the Join wizard, schools journey, Edit Profile, home;
+    - each fix re-tested in the preview.
+  - **Needs DA on request:** `profile`, `schools-journey` (+ drafts copies), besides the 2026-12-03 list.
+- 2026-12-04 (pre-check of the customer test cases, local): all 183 cases run on the local preview (latest code + sheets;
+  live cases on the `127.0.0.1` simulation), one browser context per case: **183 Pass** after fixes. Results in
+  `docs/testing/results/group{1,2,3}.json`, shown in the workbook's "Pre-check (us)" columns (the customer's "Result"
+  column stays empty).
+  - **Bugs found and fixed:**
+    - "Save School and Continue" skipped its address check (the rows are taken out on load; search.js now always
+      calls `checkAddresses(section)`);
+    - Save on forms with an address check did nothing when no pop-up was needed (`requestSubmit` inside the running
+      submit is ignored; address-check.js defers it);
+    - an edit page's load error crashed the error pop-up (the form wasn't on the page yet; error-modal.js waits).
+  - **Case text corrected after checking the source:**
+    - Settings' two lower panels are 16px apart (source `container--top-margin--16`);
+    - the date of birth month shows the name ("November", source `moment.months()`).
+  - **5 new cases** for the 2026-12-04 fixes (B4-FIX-01…05).
+  - **Noted:** the green Help chat widget covers the wizard Back button at 1280×900; check the source.
+- 2026-12-04 (parity choices + prefill, local; README §19.9): FG-24 date as three dropdowns (`components/date-selects`),
+  FG-26 terms in a pop-up (`components/terms` rewritten, `form-modal.js` `onOpen` + disabled actions), FG-25 only ticked
+  options sent (`API Type` `all-options` for the wizard provider types). Prefill from sample records: several `api.load`
+  rows (`into=` / `display`), `profile-samples.js` per test user, defaults set so a wizard reset returns to the record,
+  wizard step Style `wizard-skip-complete` (WP-7 personal, WP-17 referral). Gap analysis: BUILT 41, PHASE-2 39, PARTLY 4,
+  MISSING 17, N/A 1.
+  - Fix found by the re-run: closing the Join wizard emptied the locked, prefilled date of birth (the reset cleared the
+    dropdowns, which wrote "" into the date) → the reset skips `[data-date-select]`.
+  - Test cases: 6 new (B4-FIX-07…12), 30 reworded for the intended changes (members' wizard counters, filled forms,
+    dropdown dates, terms pop-up), all verified; **189 / 189 Pass** on the local preview. "Ready to test": 149 now,
+    36 after the next code push + DA upload, 4 after merge to main.
+  - Schools journey date: 6 columns (source `aem-GridColumn--default--6`).
+  - Noted: the terms text's "USTA Coaching Platform Terms" link shows the source's raw path
+    (`/content/coaching/en/home/membership-benefits/…`); it comes from the source text as copied.
+- 2026-12-04 (Join wizard parity from the user's source vs migrated screenshots, BASE-WIZ-01, local):
+  - **Navigation out of sight:**
+    - cause 1: form.css gives every `.panel-wrapper` `flex: 1 0 100%` from 1280px, so a wizard step was as tall as the
+      whole card and pushed the dots / Next below it;
+    - cause 2: the card is a `<fieldset>`, whose inner layout box doesn't grow to the card's min-height, so
+      `margin-top: auto` couldn't pin the navigation on short steps;
+    - fix: steps `flex: 0 0 auto`, and the current step takes the free height
+      (`min(795px, 100vh - 48px) - 220px`). Every question step now has the navigation at the card bottom, no scroll
+      at 1525 × 980.
+  - **Provider type as the source's cards** (Style `wizard-provider-cards`, `v-wizard-provider-type`):
+    - 3 per row, 48px apart (2 / 24px from 768, 1 below);
+    - 2px #a3a3a3 outline, black when picked;
+    - title 24px · "SELECT" (`Labels` `select = …`) · a 36px circle, lime when picked.
+    - Join provider + school provider steps, schools-journey provider pop-up.
+  - **Email (i) help** in the Join wizard (Style `field-tooltip`; light bubble, 2px black line, 48px right of the icon).
+    `account-ui.js` now drops `data-description`, so a later check doesn't put the help back under the field.
+  - **Locked date dropdowns** read like the other locked fields (black text).
+  - **Bug:** an empty value in the prefill answer (phone) was "filled" and showed "Required field" on opening → empty
+    answers are skipped.
+  - **Verified:** lint 0 errors, breakpoints ✓, a11y ✓ + overflow ✓ (Join, schools journey, quiz).
+  - **Needs DA:** `join-wizard`, `school-provider-type` (+ drafts copies). Code push by the user.
