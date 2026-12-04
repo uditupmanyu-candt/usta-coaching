@@ -1,9 +1,9 @@
 # USTA Coaching — forms: customer test guide (Batches 1–4)
 
-*Prepared 2026-12-03, pre-checked 2026-12-04. Goes with the spreadsheet `USTA-Coaching-Forms-Test-Cases.xlsx` (183 test
+*Prepared 2026-12-03, pre-checked 2026-12-04. Goes with the spreadsheet `USTA-Coaching-Forms-Test-Cases.xlsx` (189 test
 cases + a package matrix).*
 
-**Pre-check:** we ran all 183 cases ourselves before handing over: **183 Pass** (on our preview with the latest code and
+**Pre-check:** we ran all 189 cases ourselves before handing over: **189 Pass** (on our preview with the latest code and
 form sheets; the 4 live-site cases on a live-site simulation). Our run is in the "Pre-check (us)" columns; the "Result"
 column is yours. The run found and fixed 4 bugs (the "Add a new school" address check, Save on forms with an address
 check, the edit-page load error pop-up, Team / Partner Save going to My Schools).
@@ -66,10 +66,8 @@ Nothing you do is saved at USTA, and no real account is used: USTA's answers are
 
 | Value | Meaning |
 |---|---|
-| **Now** | Testable today (162 cases) |
-| After the next code push | Needs the latest code on the branch (15 cases): Save success ("Updates Saved", "School Saved!", the provider pop-up), a second "Take Quiz", the wizard closing before Safe Play Required, edit pages behind a gate, and the 2026-12-04 fixes (closing a wizard forgets typed answers, hidden sections cleared, cards follow the quiz result, preselected package skips its screen, step save errors) |
-| After DA upload | Needs an updated form sheet published (1 case: Edit Profile "Renew") |
-| After the next code push + DA upload | Both (1 case: Team Save going to My Schools) |
+| **Now** | Testable today (149 cases) |
+| After the next code push + DA upload | Needs the latest code and form sheets (36 cases): forms opening filled in per test user, the Join wizard skipping completed questions, date of birth as Month / Day / Year, the terms pop-up |
 | After merge to main | Live-site cases (4), once the work is on the published site |
 
 ## 4. What is not part of this test

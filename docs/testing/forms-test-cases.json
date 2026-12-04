@@ -31,19 +31,19 @@
       "title": "Required fields block Next",
       "persona": "no-membership",
       "url": "/en/home?as=no-membership",
-      "preconditions": "Join wizard open on \"Personal Information\".",
+      "preconditions": "Join wizard open on \"Personal Information\". First Name \"Sample\", Last Name \"Coach\", Date of Birth (November / 27 / 1990) and Email \"sample.coach@example.com\" are already filled in from the profile; names and date of birth are locked.",
       "steps": [
-        "Leave every field empty.",
+        "Leave the empty fields empty.",
         "Click \"Next\"."
       ],
       "expected": [
-        "\"Required field\" appears under First Name, Last Name, Date of Birth, Address Line 1, City, State, Zip Code, Email and Phone.",
+        "\"Required field\" appears under Address Line 1, City, State, Zip Code and Phone (not under the prefilled names, date of birth or email).",
         "The line \"* Please complete required fields to continue\" is shown.",
-        "The wizard stays on Question 1 and the cursor goes to the first empty field."
+        "The wizard stays on Question 1 and the cursor goes to Address Line 1."
       ],
       "rules": "WP-6, WP-9",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "BASE-WIZ-03",
@@ -52,23 +52,21 @@
       "title": "Format error messages",
       "persona": "no-membership",
       "url": "/en/home?as=no-membership",
-      "preconditions": "Join wizard open on \"Personal Information\".",
+      "preconditions": "Join wizard open on \"Personal Information\" (First Name is prefilled \"Sample\" and locked).",
       "steps": [
-        "Type \"J0hn\" in First Name.",
         "Type \"1234\" in Zip Code.",
-        "Type \"abc\" in Email.",
+        "Type \"abc\" in Email (replace the prefilled email).",
         "Type \"12345\" in Phone.",
         "Click \"Next\"."
       ],
       "expected": [
-        "First Name: \"Please enter a valid name\".",
         "Zip Code: \"Please enter a valid ZIP Code\".",
         "Email: \"Please enter a valid email address\".",
         "Phone: \"Please enter a valid phone number\"."
       ],
       "rules": "WP-9",
-      "notes": "",
-      "ready": "Now"
+      "notes": "The First Name check (\"J0hn\") can no longer be typed in the Join wizard: the name comes from the profile and is locked.",
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "BASE-WIZ-04",
@@ -205,31 +203,31 @@
       "batch": "Batch 1",
       "area": "Join wizard",
       "title": "Shipping address: keep the entered address",
-      "persona": "inactive",
-      "url": "/en/home?as=inactive&address-check=suggest",
+      "persona": "no-membership",
+      "url": "/en/home?as=no-membership&address-check=suggest",
       "preconditions": "",
       "steps": [
         "Open the Join wizard from the header \"Join\".",
-        "Fill the personal step and click \"Next\".",
+        "Fill the empty personal fields (address \"123 main st\", City \"orlando\", State FL, Zip \"32801\", Phone) and click \"Next\".",
         "Choose \"Use the address you entered\", click \"Accept\", then \"Back\"."
       ],
       "expected": [
-        "The wizard moves on; after Back the fields still hold exactly what you typed."
+        "The wizard moves on to \"Question 2 / 4\"; after Back the fields still hold exactly what you typed (123 main st, orlando, 32801)."
       ],
       "rules": "WP-12",
       "notes": "Preview only: ?address-check=suggest / none imitates the USTA answer. Without it no check runs (the real check needs sign-in, Phase 2).",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B1-ADDR-03",
       "batch": "Batch 1",
       "area": "Join wizard",
       "title": "Address pop-up Cancel stays on the step",
-      "persona": "canceled",
-      "url": "/en/home?as=canceled&address-check=suggest",
+      "persona": "no-membership",
+      "url": "/en/home?as=no-membership&address-check=suggest",
       "preconditions": "",
       "steps": [
-        "Open the Join wizard (\"Join\" in the header), fill the personal step, click \"Next\".",
+        "Open the Join wizard (\"Join\" in the header), fill the empty personal fields, click \"Next\".",
         "Click \"Cancel\" in the pop-up."
       ],
       "expected": [
@@ -237,7 +235,7 @@
       ],
       "rules": "WP-12",
       "notes": "Preview only: ?address-check=suggest / none imitates the USTA answer. Without it no check runs (the real check needs sign-in, Phase 2).",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B1-ADDR-04",
@@ -305,10 +303,10 @@
       "title": "Settings checks shipping, then business, on Save",
       "persona": "baseline",
       "url": "/en/home/account?as=baseline&address-check=suggest",
-      "preconditions": "",
+      "preconditions": "Every field is filled in from the profile (Mailing Address 649 W Livingston St, Business Address 10000 USTA Blvd).",
       "steps": [
-        "Fill every required field (Mailing Address, Contact Email Address, Mobile Phone Number and the five Profile Information (Private) questions).",
-        "Fill a Business Address too.",
+        "Change the Mailing Address to \"123 main st\", City \"orlando\", Zip Code \"32801\".",
+        "Change the Business Address to \"10 oak ave\", City \"tampa\", Zip Code \"33601\".",
         "Click \"Save\" in the bar at the bottom.",
         "Click \"Continue\" in each pop-up."
       ],
@@ -319,7 +317,7 @@
       ],
       "rules": "FG-27",
       "notes": "Preview only: ?address-check=suggest / none imitates the USTA answer. Without it no check runs (the real check needs sign-in, Phase 2). Nothing is sent to USTA: on preview the Save is answered by sample data.",
-      "ready": "After the next code push"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B1-ADDR-08",
@@ -347,9 +345,9 @@
       "title": "Schools journey address check",
       "persona": "no-membership",
       "url": "/en/home/account/schools-journey?as=no-membership&address-check=suggest",
-      "preconditions": "",
+      "preconditions": "First Name \"Sample\", Last Name \"Coach\", Date of Birth (November / 27 / 1990) and Email Address are already filled in; names and date of birth are locked.",
       "steps": [
-        "Fill First Name, Last Name, Date of Birth (adult), Mailing Address 1, City, State, Zip Code, Email Address, Mobile Phone and tick the Terms box.",
+        "Fill Mailing Address 1, City, State, Zip Code and Mobile Phone and tick the Terms box.",
         "Click \"Bring tennis to your school\".",
         "Click \"Cancel\"."
       ],
@@ -359,7 +357,7 @@
       ],
       "rules": "FG-27, FG-42",
       "notes": "Preview only: ?address-check=suggest / none imitates the USTA answer. Without it no check runs (the real check needs sign-in, Phase 2).",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B1-ADDR-10",
@@ -487,11 +485,11 @@
         "Open the page."
       ],
       "expected": [
-        "The form shows: \"Your School\", \"Shipping Address\", \"Class Details\", \"Find a School Partner (Required)\", \"USTA Schools Program Terms & Conditions\", Save."
+        "The form shows: \"Your School\", \"Shipping Address\", \"Class Details\", \"Find a School Partner (Required)\", \"USTA Schools Program Terms and Conditions\" with the \"I hereby acknowledge…\" tile (the terms text itself is not on the page), and a disabled \"Save\"."
       ],
       "rules": "FG-2, QO-22",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B1-GATE-06",
@@ -623,7 +621,7 @@
       ],
       "rules": "WP-21, QO-20",
       "notes": "",
-      "ready": "After the next code push"
+      "ready": "Now"
     },
     {
       "id": "B1-SPR-03",
@@ -725,8 +723,8 @@
       "batch": "Batch 2",
       "area": "Join wizard",
       "title": "Phone shown with dashes",
-      "persona": "canceled",
-      "url": "/en/home?as=canceled",
+      "persona": "no-membership",
+      "url": "/en/home?as=no-membership",
       "preconditions": "Join wizard open (\"Join\" in the header).",
       "steps": [
         "Type 3258883284 in Phone."
@@ -736,7 +734,7 @@
       ],
       "rules": "WP-9, FG-22",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-FLD-02",
@@ -745,9 +743,9 @@
       "title": "ZIP formatted while typing",
       "persona": "baseline",
       "url": "/en/home/account?as=baseline",
-      "preconditions": "",
+      "preconditions": "Mailing Address is filled in from the profile (Zip Code \"32801\").",
       "steps": [
-        "In Mailing Address → Zip Code type \"123456789\".",
+        "In Mailing Address → Zip Code delete \"32801\", then type \"123456789\".",
         "Try typing letters."
       ],
       "expected": [
@@ -755,35 +753,35 @@
       ],
       "rules": "WP-9, FG-22",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-FLD-03",
       "batch": "Batch 2",
       "area": "Join wizard",
       "title": "Spaces only count as empty",
-      "persona": "no-membership",
-      "url": "/en/home?as=no-membership",
-      "preconditions": "Join wizard open.",
+      "persona": "off",
+      "url": "/en/home/account/schools-journey?as=off",
+      "preconditions": "Signed out: the form is empty.",
       "steps": [
         "Type only spaces in First Name.",
-        "Fill the rest and click \"Next\"."
+        "Click into Last Name."
       ],
       "expected": [
-        "\"Required field\" under First Name; the wizard stays on Question 1."
+        "\"Required field\" under First Name; the spaces are removed."
       ],
       "rules": "FG-22",
-      "notes": "",
-      "ready": "Now"
+      "notes": "In the Join wizard the First Name now comes from the profile and is locked, so this check runs on the Schools journey (signed out).",
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-FLD-04",
       "batch": "Batch 2",
       "area": "Join wizard",
       "title": "Names trimmed and capitalised",
-      "persona": "no-membership",
-      "url": "/en/home?as=no-membership",
-      "preconditions": "Join wizard open.",
+      "persona": "off",
+      "url": "/en/home/account/schools-journey?as=off",
+      "preconditions": "Signed out: the form is empty.",
       "steps": [
         "Type \"  mary-jo  \" in First Name and \"o'neil\" in Last Name.",
         "Click into another field."
@@ -792,29 +790,29 @@
         "First Name becomes \"Mary-Jo\", Last Name \"O'Neil\"."
       ],
       "rules": "FG-23",
-      "notes": "",
-      "ready": "Now"
+      "notes": "In the Join wizard the names now come from the profile and are locked, so this check runs on the Schools journey (signed out).",
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-FLD-05",
       "batch": "Batch 2",
       "area": "Schools journey",
       "title": "Schools journey needs age 13+",
-      "persona": "under-18",
-      "url": "/en/home/account/schools-journey?as=under-18",
-      "preconditions": "",
+      "persona": "off",
+      "url": "/en/home/account/schools-journey?as=off",
+      "preconditions": "Signed out: the form is empty. Fill every other field and tick the Terms box.",
       "steps": [
-        "Enter a Date of Birth less than 13 years ago (e.g. 1 Jan 2016).",
+        "In Date of Birth pick January / 1 / 2016 (Select Month / Select Day / Select Year).",
         "Click elsewhere.",
-        "Change it to a date more than 13 years ago."
+        "Change the year to 2000."
       ],
       "expected": [
         "Message \"You must be 13 years or older to create a USTA account.\"; \"Bring tennis to your school\" stays disabled.",
         "The message disappears with the older date."
       ],
       "rules": "FG-24",
-      "notes": "",
-      "ready": "Now"
+      "notes": "Signed-in test users open with their date of birth filled in and locked (under-18: May / 1 / 2011).",
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-FLD-06",
@@ -839,11 +837,11 @@
       "batch": "Batch 2",
       "area": "Join wizard",
       "title": "Under 18 from the typed birth date",
-      "persona": "no-membership",
-      "url": "/en/home?as=no-membership",
-      "preconditions": "",
+      "persona": "under-18",
+      "url": "/en/home?as=under-18",
+      "preconditions": "Date of Birth is filled in from the profile (May / 1 / 2011) and locked.",
       "steps": [
-        "Open the Join wizard; enter a Date of Birth in 2012.",
+        "Open the Join wizard (\"Join\" in the header); fill the empty personal fields.",
         "Complete the steps up to the end."
       ],
       "expected": [
@@ -852,7 +850,7 @@
       ],
       "rules": "WP-19, QO-21",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-JOIN-02",
@@ -861,16 +859,16 @@
       "title": "Changing the birth date back to adult",
       "persona": "no-membership",
       "url": "/en/home?as=no-membership",
-      "preconditions": "B2-JOIN-01 done.",
+      "preconditions": "Date of Birth is filled in from the profile (November / 27 / 1990) and locked.",
       "steps": [
-        "Click \"Back\" to Question 1, change Date of Birth to 1990, click \"Next\" through to the end."
+        "Open the Join wizard, fill the empty personal fields and click \"Next\" through to the end."
       ],
       "expected": [
-        "Screen \"Choose your package\" with 4 cards and \"Take Quiz\"; no \"Back to benefits\"."
+        "Screen \"Choose your package\" with 4 cards (Baseline, Rally, Pro \"Recommended\", Pro Plus) and \"Take Quiz\"; no \"Back to benefits\"."
       ],
       "rules": "WP-19",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-JOIN-03",
@@ -881,14 +879,15 @@
       "url": "/en/home?as=under-18",
       "preconditions": "",
       "steps": [
-        "Click \"Join\" in the header; enter an adult Date of Birth; finish the steps."
+        "Click \"Join\" in the header; look at Date of Birth; fill the empty personal fields and finish the steps."
       ],
       "expected": [
+        "Date of Birth already shows May / 1 / 2011 and cannot be changed.",
         "\"Age eligible packages\" with the Baseline card only (the profile age counts)."
       ],
       "rules": "WP-19, QO-21",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-JOIN-04",
@@ -921,14 +920,15 @@
       "preconditions": "",
       "steps": [
         "Click \"Upgrade\" in the header.",
-        "Go through the steps."
+        "Click \"Next\"."
       ],
       "expected": [
-        "Counter \"Question 1 / 3\": Personal Information → Optional business step → How did you hear about us? (no provider type step)."
+        "The wizard opens directly on \"Optional: Tell us about your tennis business\" (no question counter, no Back): personal information and \"How did you hear about us?\" are already on the profile and are skipped.",
+        "Next goes to \"Choose your package\"."
       ],
       "rules": "WP-5, QO-22",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-JOIN-06",
@@ -1185,19 +1185,19 @@
       "title": "Settings Save bar",
       "persona": "baseline",
       "url": "/en/home/account?as=baseline",
-      "preconditions": "",
+      "preconditions": "Every field is filled in from the profile.",
       "steps": [
         "Look at the bottom of the page.",
-        "Fill every required field.",
+        "Change Address Line 1 to \"123 main st\".",
         "Click \"Save\"."
       ],
       "expected": [
-        "No Save bar at first; it slides up once all required fields are valid.",
+        "No Save bar at first; it slides up once a field has been changed (and everything required is valid).",
         "After Save the bar shows \"Updates Saved\" for about 3 seconds; the values stay in the form."
       ],
       "rules": "FG-16, FG-17",
       "notes": "Nothing is sent to USTA: on preview the Save is answered by sample data.",
-      "ready": "After the next code push"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-SAVE-02",
@@ -1206,9 +1206,9 @@
       "title": "Edit Profile Save bar",
       "persona": "pro",
       "url": "/en/home/account/edit-profile?as=pro",
-      "preconditions": "",
+      "preconditions": "Job Title is filled in from the profile (\"Head Tennis Professional\").",
       "steps": [
-        "Type a Job Title.",
+        "Replace the Job Title with \"Head Pro\".",
         "Click \"Save\"."
       ],
       "expected": [
@@ -1216,7 +1216,7 @@
       ],
       "rules": "FG-16, FG-17",
       "notes": "Nothing is sent to USTA: on preview the Save is answered by sample data.",
-      "ready": "After the next code push"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-SAVE-03",
@@ -1377,7 +1377,7 @@
       "url": "/en/home?as=rally",
       "preconditions": "",
       "steps": [
-        "Click \"Upgrade\" in the header; go through the 3 questions.",
+        "Click \"Upgrade\" in the header: the wizard opens straight at \"Optional: Tell us about your tennis business\" with no question counter (your personal details and referral are already on file); click \"Next\".",
         "Click \"Upgrade\" on Pro."
       ],
       "expected": [
@@ -1386,7 +1386,7 @@
       ],
       "rules": "WP-24, WP-27",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-JOIN-06",
@@ -1421,13 +1421,13 @@
         "Click \"Select\" on Pro."
       ],
       "expected": [
-        "Counter \"/ 4\" (provider type asked again).",
+        "The wizard opens at \"Choose your provider type\" with \"Question 1 / 2\" (provider type asked again), then the business question \"Question 2 / 2\"; personal details and referral are not asked.",
         "Pro is lime with an \"Expired\" badge and a \"Select\" button; Pro Plus \"Upgrade\"; Baseline and Rally \"Select\".",
         "Select on Pro opens the Pro disclaimer page."
       ],
       "rules": "WP-24, WP-27",
       "notes": "Once closed, the Safe Play Approved pop-up stays away for 7 days in this browser: use a new private window to see it again.",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-JOIN-08",
@@ -1476,14 +1476,14 @@
       "url": "/en/home?as=school-partner",
       "preconditions": "",
       "steps": [
-        "Click \"Upgrade\" in the header; finish the 3 questions."
+        "Click \"Upgrade\" in the header: the wizard opens at \"Optional: Tell us about your tennis business\" with no question counter; click \"Next\"."
       ],
       "expected": [
         "Pro shows \"Current package\"; Pro Plus \"Upgrade\"; Baseline and Rally \"Select\"."
       ],
       "rules": "WP-24",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-JOIN-11",
@@ -1552,15 +1552,15 @@
       "preconditions": "",
       "steps": [
         "Look at the Pro card.",
-        "Click \"Upgrade\" on Pro Plus and finish the questions."
+        "Click \"Upgrade\" on Pro Plus; the wizard opens at \"Optional: Tell us about your tennis business\" (no question counter); click \"Next\"."
       ],
       "expected": [
         "Pro shows \"Current package\".",
-        "Pro Plus Upgrade → wizard (3 questions) → Pro Plus disclaimer page."
+        "Pro Plus Upgrade → the one business question → Pro Plus disclaimer page."
       ],
       "rules": "WP-2, WP-24",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-JOIN-15",
@@ -1577,12 +1577,12 @@
       ],
       "expected": [
         "No header button; Rally card \"Current package\".",
-        "Pro: wizard with provider steps (/ 4) → \"Safe Play Approval Required\".",
-        "Baseline: no downgrade notice → Baseline disclaimer page."
+        "Pro: wizard opens at \"Choose your provider type\" \"Question 1 / 2\", then the business question \"Question 2 / 2\" → \"Safe Play Approval Required\".",
+        "Baseline: no downgrade notice → the same 2 questions → Baseline disclaimer page."
       ],
       "rules": "WP-2, WP-21, WP-24",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-JOIN-16",
@@ -1612,14 +1612,14 @@
       "preconditions": "",
       "steps": [
         "Click \"Upgrade\" on the Pro Plus card; close the wizard with ×.",
-        "Click \"Upgrade\" in the header and finish the questions."
+        "Click \"Upgrade\" in the header and click \"Next\"."
       ],
       "expected": [
-        "The wizard starts at \"Question 1 / 3\" and ends on the package screen (not straight to Pro Plus)."
+        "The wizard starts at \"Optional: Tell us about your tennis business\" (no question counter) and ends on the package screen \"Choose your package\" (not straight to Pro Plus)."
       ],
       "rules": "WP-23",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-JOIN-18",
@@ -1655,7 +1655,7 @@
       ],
       "rules": "WP-20",
       "notes": "",
-      "ready": "After the next code push"
+      "ready": "Now"
     },
     {
       "id": "B3-QUIZ-01",
@@ -1889,11 +1889,11 @@
         "Look at the cards; click \"Select Rally\" and finish the questions."
       ],
       "expected": [
-        "Plain cards; wizard with provider steps (/ 4); at the end \"Safe Play Approval Required\"."
+        "Plain cards with \"Select …\" and no badges; the wizard opens at \"Choose your provider type\" \"Question 1 / 2\", then the business question \"Question 2 / 2\"; at the end \"Safe Play Approval Required\"."
       ],
       "rules": "WP-24, WP-21",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-CARD-12",
@@ -2056,7 +2056,7 @@
       ],
       "rules": "WP-32, FG-42",
       "notes": "Nothing is sent to USTA: on preview the Save is answered by sample data.",
-      "ready": "After the next code push"
+      "ready": "Now"
     },
     {
       "id": "B3-JRNY-02",
@@ -2078,7 +2078,7 @@
       ],
       "rules": "WP-32",
       "notes": "",
-      "ready": "After the next code push"
+      "ready": "Now"
     },
     {
       "id": "B3-JRNY-03",
@@ -2096,7 +2096,7 @@
       ],
       "rules": "WP-32",
       "notes": "Nothing is sent to USTA: on preview the Save is answered by sample data.",
-      "ready": "After the next code push"
+      "ready": "Now"
     },
     {
       "id": "B3-PE-01",
@@ -2107,19 +2107,21 @@
       "url": "/en/home/account/myschools/add/pe-class-registration?as=pro",
       "preconditions": "",
       "steps": [
-        "Complete the PE form (school, admin email, Class Details, a partner, scroll the Terms to the end and tick).",
+        "Complete the PE form (school, admin email, Class Details, a partner).",
+        "Under \"USTA Schools Program Terms and Conditions\" click the \"I hereby acknowledge…\" tile: the dark pop-up \"USTA SCHOOLS PARTNER PROGRAM TERMS AND CONDITIONS\" opens; scroll it to the end and click \"ACCEPT\".",
         "Click \"Save\".",
         "Press Escape, click outside the pop-up.",
         "Click \"Continue\"."
       ],
       "expected": [
+        "The terms text is only in the pop-up; \"ACCEPT\" stays disabled until the text is scrolled to the end; ACCEPT ticks the box and closes the pop-up (it cannot be unticked).",
         "Dark pop-up \"School Saved!\": \"A USTA Coaching invitation was sent to your School Partner, if added.\"",
         "Escape and outside clicks do not close it.",
         "Continue goes to www.ustacoaching.com/en/home/account/myschools.html#tab=mypeclasses."
       ],
       "rules": "FG-19",
       "notes": "Nothing is sent to USTA: on preview the Save is answered by sample data.",
-      "ready": "After the next code push"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-GATE-01",
@@ -2191,7 +2193,7 @@
       ],
       "rules": "FG-4",
       "notes": "Needs /forms/profile.json re-uploaded to DA (the Renew link was changed 2026-12-03).",
-      "ready": "After DA upload"
+      "ready": "Now"
     },
     {
       "id": "B3-LINK-01",
@@ -2426,14 +2428,14 @@
       "url": "/en/home/account?as=baseline",
       "preconditions": "",
       "steps": [
-        "Type in \"Mobile Phone Number\" and \"Business Phone Number\"."
+        "Clear \"Mobile Phone Number\" (filled in with 325-888-3284) and type 3255551234; do the same in \"Business Phone Number\"."
       ],
       "expected": [
-        "A counter \"n / 12\" shows on both; the number is shown with dashes."
+        "A counter shows on both while typing (\"6 / 12\" after 5 digits, \"12 / 12\" at the end); the number is shown with dashes (325-555-1234)."
       ],
       "rules": "FG-22",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3S-SET-08",
@@ -2461,8 +2463,8 @@
       "batch": "Batch 3 (Settings)",
       "area": "Settings",
       "title": "Private profile questions are required",
-      "persona": "rally",
-      "url": "/en/home/account?as=rally",
+      "persona": "no-membership",
+      "url": "/en/home/account?as=no-membership",
       "preconditions": "",
       "steps": [
         "Fill all contact fields but leave \"Veteran Status\" unanswered."
@@ -2471,8 +2473,8 @@
         "The Save bar does not appear until Race and Ethnicity, Gender Identity, Sexual Orientation, Person with Disabilities and Veteran Status are all answered."
       ],
       "rules": "FG-16",
-      "notes": "",
-      "ready": "Now"
+      "notes": "A user without a membership record opens Settings with only name, email and date of birth, so the Profile Information (Private) questions start unanswered. Members open with every answer filled in, so this cannot be tried with them.",
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3S-SET-10",
@@ -3234,7 +3236,7 @@
       ],
       "rules": "FG-13, FG-16",
       "notes": "Results come from preview sample data, not USTA (real search needs sign-in, Phase 2). Nothing is sent to USTA: on preview the Save is answered by sample data. check: the source goes to My Schools after saving; ours shows the message.",
-      "ready": "After the next code push + DA upload"
+      "ready": "Now"
     },
     {
       "id": "B4-EDIT-03",
@@ -3327,7 +3329,7 @@
       ],
       "rules": "FG-8",
       "notes": "",
-      "ready": "After the next code push"
+      "ready": "Now"
     },
     {
       "id": "B4-LIVE-01",
@@ -3414,16 +3416,16 @@
       "url": "/en/home?as=no-membership",
       "preconditions": "",
       "steps": [
-        "Click \"Join\" in the header.",
-        "Type a First Name.",
+        "Click \"Join\" in the header: First Name \"Sample\", Last Name \"Coach\" and the Date of Birth are already filled and can’t be changed.",
+        "Type an Address Line 1 (e.g. \"123 Main St\") and a City.",
         "Close the pop-up with × and open it again with \"Join\"."
       ],
       "expected": [
-        "The wizard starts at \"Question 1 / 4\" and First Name is empty (source resets on close)."
+        "The wizard starts at \"Question 1 / 4\"; Address Line 1 and City are empty again (source resets on close); the name and date of birth stay filled."
       ],
       "rules": "WP-23",
       "notes": "",
-      "ready": "After the next code push"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B4-FIX-02",
@@ -3442,7 +3444,7 @@
       ],
       "rules": "FG-20",
       "notes": "",
-      "ready": "After the next code push"
+      "ready": "Now"
     },
     {
       "id": "B4-FIX-03",
@@ -3463,7 +3465,7 @@
       ],
       "rules": "QO-10",
       "notes": "Preview only: &quiz-result=… stands in for USTA’s recommended package (Phase 2).",
-      "ready": "After the next code push"
+      "ready": "Now"
     },
     {
       "id": "B4-FIX-04",
@@ -3474,15 +3476,15 @@
       "url": "/en/home?as=rally",
       "preconditions": "",
       "steps": [
-        "Click \"Upgrade\" on the Pro card.",
-        "Answer the 3 questions; click \"Next\" on the last one."
+        "Click \"Upgrade\" on the Pro card: the wizard opens at \"Optional: Tell us about your tennis business\", already filled in, with no question counter (your personal details and referral are on file).",
+        "Click \"Next\"."
       ],
       "expected": [
         "You go straight to the Pro disclaimer page; the package screen is not shown in between."
       ],
       "rules": "WP-20",
       "notes": "",
-      "ready": "After the next code push"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B4-FIX-05",
@@ -3500,7 +3502,128 @@
       ],
       "rules": "WP-18",
       "notes": "",
-      "ready": "After the next code push"
+      "ready": "Now"
+    },
+    {
+      "id": "B4-FIX-07",
+      "batch": "Batch 4",
+      "area": "PE Class",
+      "title": "Terms are read and accepted in a pop-up",
+      "persona": "pro-plus",
+      "url": "/en/home/account/myschools/add/pe-class-registration?as=pro-plus",
+      "preconditions": "",
+      "steps": [
+        "Scroll to \"USTA Schools Program Terms and Conditions\".",
+        "Click the \"I hereby acknowledge…\" tile.",
+        "Try \"ACCEPT\" straight away; then scroll the terms to the end and click \"ACCEPT\".",
+        "Click the tile again, then close the pop-up with × (or Escape)."
+      ],
+      "expected": [
+        "The section shows its heading and the tile only (no terms text on the page).",
+        "A dark pop-up \"USTA SCHOOLS PARTNER PROGRAM TERMS AND CONDITIONS\" with the terms in a scrolling box; \"ACCEPT\" is disabled until the end is reached.",
+        "ACCEPT closes the pop-up and ticks the box (lime with a black tick).",
+        "The box can’t be unticked: clicking opens the pop-up again, and closing it leaves the box ticked."
+      ],
+      "rules": "FG-26",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B4-FIX-08",
+      "batch": "Batch 4",
+      "area": "Schools journey",
+      "title": "Date of birth as Month / Day / Year",
+      "persona": "signed-out",
+      "url": "/en/home/account/schools-journey?as=signed-out",
+      "preconditions": "Signed out: nothing is prefilled, so the date can be chosen.",
+      "steps": [
+        "Under \"Date of Birth\" open the three dropdowns.",
+        "Choose February, then 2023 as the year, and look at the days.",
+        "Choose day 15 and move on; then change the year to 1990."
+      ],
+      "expected": [
+        "Three dropdowns side by side: \"Select Month\" (January…December), \"Select Day\", \"Select Year\" (this year first, back to 1900); one under the other on a phone.",
+        "February 2023 offers 28 days.",
+        "15 Feb 2023: \"You must be 13 years or older to create a USTA account.\"; with 1990 the message goes."
+      ],
+      "rules": "FG-24",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B4-FIX-09",
+      "batch": "Batch 4",
+      "area": "Settings",
+      "title": "Settings opens filled in for a member",
+      "persona": "rally",
+      "url": "/en/home/account?as=rally",
+      "preconditions": "",
+      "steps": [
+        "Open the page and look at every card."
+      ],
+      "expected": [
+        "Member Information: USTA Number 2001234567, Sample / Coach, November 27, 1990, sample.coach@example.com.",
+        "Contact Information: 649 W Livingston St, Orlando, FL, 32801; coach email; 325-888-3284; business \"Sample Coaching LLC\", 10000 USTA Blvd, Orlando, FL 32827.",
+        "Profile Information (Private) answers chosen (e.g. Woman, No, No).",
+        "No Save bar until something changes."
+      ],
+      "rules": "WP-4, FG-21",
+      "notes": "Preview sample record (Phase 2: the coach’s real profile).",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B4-FIX-10",
+      "batch": "Batch 4",
+      "area": "Edit Profile",
+      "title": "Edit Profile opens filled in",
+      "persona": "pro-plus",
+      "url": "/en/home/account/edit-profile?as=pro-plus",
+      "preconditions": "",
+      "steps": [
+        "Open the page and look at Bio, Tennis career and Coaching experience."
+      ],
+      "expected": [
+        "Name \"Sample Coach\"; Public bio filled; Job Title \"Head Tennis Professional\"; years 2005 / 2012; \"Played high school tennis\" and \"Played adult leagues / tournaments\" ticked; Adults and Youth ticked; Spanish ticked; coach type \"Full-time Professional Coach (30+ hours)\"."
+      ],
+      "rules": "FG-21",
+      "notes": "Preview sample record.",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B4-FIX-11",
+      "batch": "Batch 4",
+      "area": "Join wizard",
+      "title": "A member skips the completed questions",
+      "persona": "rally",
+      "url": "/en/home?as=rally",
+      "preconditions": "",
+      "steps": [
+        "Click \"Upgrade\" in the header."
+      ],
+      "expected": [
+        "The wizard opens at the business information step, already filled in (Sample Coaching LLC…): the personal information and \"How did you hear about us?\" are skipped because they are complete (source)."
+      ],
+      "rules": "WP-7, WP-17",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B4-FIX-12",
+      "batch": "Batch 4",
+      "area": "Join wizard",
+      "title": "A new coach starts with name and birth date filled",
+      "persona": "no-membership",
+      "url": "/en/home?as=no-membership",
+      "preconditions": "",
+      "steps": [
+        "Click \"Join\" in the header."
+      ],
+      "expected": [
+        "\"Question 1 / 4\" Personal Information: First Name \"Sample\", Last Name \"Coach\", Date of Birth November 27 1990 and the email are filled; names and date can’t be changed; the address and phone are empty."
+      ],
+      "rules": "WP-4, WP-8",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
     }
   ],
   "matrix": [
@@ -3514,31 +3637,31 @@
       "form": "Join wizard (home, header Join / cards)",
       "persona": "no-membership",
       "url": "/en/home?as=no-membership",
-      "expected": "header Join → 4 questions (+1 for School Coach) → 4 cards Select, Recommended by provider type; paid Select → Safe Play Required"
+      "expected": "header Join → 4 questions (name, email, date of birth already filled and locked) (+1 for School Coach) → 4 cards Select, Recommended by provider type; paid Select → Safe Play Required"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "approved-no-membership",
       "url": "/en/home?as=approved-no-membership",
-      "expected": "header Join → 4 questions → 4 cards Select, Recommended by provider type; paid Select → disclaimer page (+ Safe Play Approved pop-up)"
+      "expected": "header Join → 4 questions (name, email, date of birth already filled and locked) → 4 cards Select, Recommended by provider type; paid Select → disclaimer page (+ Safe Play Approved pop-up)"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "baseline",
       "url": "/en/home?as=baseline",
-      "expected": "header Upgrade → 3 questions → Baseline Current package, Rally/Pro/Pro Plus Upgrade → Safe Play Required"
+      "expected": "header Upgrade → opens at the business question (personal + referral already on the profile: skipped) → Baseline Current package, Rally/Pro/Pro Plus Upgrade → Safe Play Required"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "rally",
       "url": "/en/home?as=rally",
-      "expected": "header Upgrade → 3 questions → Baseline Select, Rally Current package, Pro/Pro Plus Upgrade → disclaimer page"
+      "expected": "header Upgrade → opens at the business question (personal + referral already on the profile: skipped) → Baseline Select, Rally Current package, Pro/Pro Plus Upgrade → disclaimer page"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "pro",
       "url": "/en/home?as=pro",
-      "expected": "header Upgrade → 3 questions → Baseline/Rally Select, Pro Current package, Pro Plus Upgrade"
+      "expected": "header Upgrade → opens at the business question (personal + referral already on the profile: skipped) → Baseline/Rally Select, Pro Current package, Pro Plus Upgrade"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
@@ -3550,43 +3673,43 @@
       "form": "Join wizard (home, header Join / cards)",
       "persona": "pending-expiration",
       "url": "/en/home?as=pending-expiration",
-      "expected": "header Upgrade → 3 questions → Baseline/Rally Select, Pro Current package, Pro Plus Upgrade"
+      "expected": "header Upgrade → opens at the business question (personal + referral already on the profile: skipped) → Baseline/Rally Select, Pro Current package, Pro Plus Upgrade"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "lapsed",
       "url": "/en/home?as=lapsed",
-      "expected": "header Renew → 4 questions → Baseline/Rally Select, Pro Expired + Select, Pro Plus Upgrade (+ Safe Play Approved pop-up)"
+      "expected": "header Renew → Question 1 / 2 (provider type, business) → Baseline/Rally Select, Pro Expired + Select, Pro Plus Upgrade (+ Safe Play Approved pop-up)"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "suspended",
       "url": "/en/home?as=suspended",
-      "expected": "no header button; via card: Baseline Select → 4 questions → disclaimer; Pro/Pro Plus Upgrade → Safe Play Required (package screen never shown)"
+      "expected": "no header button; via card: Baseline Select → Question 1 / 2 → disclaimer; Pro/Pro Plus Upgrade → Safe Play Required (package screen never shown)"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "inactive",
       "url": "/en/home?as=inactive",
-      "expected": "header Join → 4 questions → 4 plain Select cards (no Recommended); paid → Safe Play Required"
+      "expected": "header Join → Question 1 / 2 (provider type, business) → 4 plain Select cards (no Recommended); paid → Safe Play Required"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "canceled",
       "url": "/en/home?as=canceled",
-      "expected": "header Join → 4 questions → 4 plain Select cards (no Recommended); paid → Safe Play Required"
+      "expected": "header Join → Question 1 / 2 (provider type, business) → 4 plain Select cards (no Recommended); paid → Safe Play Required"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "under-18",
       "url": "/en/home?as=under-18",
-      "expected": "header Join → 4 questions → Age eligible packages: Baseline only (Recommended) + Back to benefits"
+      "expected": "header Join → 4 questions (name, email, date of birth already filled and locked) → Age eligible packages: Baseline only (Recommended) + Back to benefits"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "school-partner",
       "url": "/en/home?as=school-partner",
-      "expected": "header Upgrade → 3 questions → Baseline/Rally Select, Pro Current package, Pro Plus Upgrade"
+      "expected": "header Upgrade → opens at the business question (personal + referral already on the profile: skipped) → Baseline/Rally Select, Pro Current package, Pro Plus Upgrade"
     },
     {
       "form": "Quiz (home Start the Quiz)",
@@ -3934,79 +4057,79 @@
       "form": "Settings",
       "persona": "no-membership",
       "url": "/en/home/account?as=no-membership",
-      "expected": "form, 3 cards, sample read-only member info"
+      "expected": "form, 3 cards, sample read-only member info · name / email / date of birth filled"
     },
     {
       "form": "Settings",
       "persona": "approved-no-membership",
       "url": "/en/home/account?as=approved-no-membership",
-      "expected": "form, 3 cards, sample read-only member info (+ Safe Play Approved pop-up)"
+      "expected": "form, 3 cards, sample read-only member info (+ Safe Play Approved pop-up) · name / email / date of birth filled"
     },
     {
       "form": "Settings",
       "persona": "baseline",
       "url": "/en/home/account?as=baseline",
-      "expected": "form, 3 cards, sample read-only member info"
+      "expected": "form, 3 cards, sample read-only member info · opens filled in (sample profile)"
     },
     {
       "form": "Settings",
       "persona": "rally",
       "url": "/en/home/account?as=rally",
-      "expected": "form, 3 cards, sample read-only member info"
+      "expected": "form, 3 cards, sample read-only member info · opens filled in (sample profile)"
     },
     {
       "form": "Settings",
       "persona": "pro",
       "url": "/en/home/account?as=pro",
-      "expected": "form, 3 cards, sample read-only member info"
+      "expected": "form, 3 cards, sample read-only member info · opens filled in (sample profile)"
     },
     {
       "form": "Settings",
       "persona": "pro-plus",
       "url": "/en/home/account?as=pro-plus",
-      "expected": "form, 3 cards, sample read-only member info"
+      "expected": "form, 3 cards, sample read-only member info · opens filled in (sample profile)"
     },
     {
       "form": "Settings",
       "persona": "pending-expiration",
       "url": "/en/home/account?as=pending-expiration",
-      "expected": "form, 3 cards, sample read-only member info"
+      "expected": "form, 3 cards, sample read-only member info · opens filled in (sample profile)"
     },
     {
       "form": "Settings",
       "persona": "lapsed",
       "url": "/en/home/account?as=lapsed",
-      "expected": "form, 3 cards, sample read-only member info (+ Safe Play Approved pop-up)"
+      "expected": "form, 3 cards, sample read-only member info (+ Safe Play Approved pop-up) · opens filled in (sample profile)"
     },
     {
       "form": "Settings",
       "persona": "suspended",
       "url": "/en/home/account?as=suspended",
-      "expected": "form, 3 cards, sample read-only member info"
+      "expected": "form, 3 cards, sample read-only member info · opens filled in (sample profile)"
     },
     {
       "form": "Settings",
       "persona": "inactive",
       "url": "/en/home/account?as=inactive",
-      "expected": "form, 3 cards, sample read-only member info"
+      "expected": "form, 3 cards, sample read-only member info · opens filled in (sample profile)"
     },
     {
       "form": "Settings",
       "persona": "canceled",
       "url": "/en/home/account?as=canceled",
-      "expected": "form, 3 cards, sample read-only member info"
+      "expected": "form, 3 cards, sample read-only member info · opens filled in (sample profile)"
     },
     {
       "form": "Settings",
       "persona": "under-18",
       "url": "/en/home/account?as=under-18",
-      "expected": "form, 3 cards, sample read-only member info"
+      "expected": "form, 3 cards, sample read-only member info · name / email / date of birth filled"
     },
     {
       "form": "Settings",
       "persona": "school-partner",
       "url": "/en/home/account?as=school-partner",
-      "expected": "form, 3 cards, sample read-only member info"
+      "expected": "form, 3 cards, sample read-only member info · opens filled in (sample profile)"
     },
     {
       "form": "Edit Profile",
@@ -4030,31 +4153,31 @@
       "form": "Edit Profile",
       "persona": "baseline",
       "url": "/en/home/account/edit-profile?as=baseline",
-      "expected": "form; chips Over 18 met, Safe Play Not Started + Link Facility missing; switch locked; Baseline note under RSPA/PTR"
+      "expected": "form; chips Over 18 met, Safe Play Not Started + Link Facility missing; switch locked; Baseline note under RSPA/PTR · opens filled in (sample profile)"
     },
     {
       "form": "Edit Profile",
       "persona": "rally",
       "url": "/en/home/account/edit-profile?as=rally",
-      "expected": "form; chips Safe Play Approved + Over 18 met, Link Facility missing; switch unlocks after linking a facility"
+      "expected": "form; chips Safe Play Approved + Over 18 met, Link Facility missing; switch unlocks after linking a facility · opens filled in (sample profile)"
     },
     {
       "form": "Edit Profile",
       "persona": "pro",
       "url": "/en/home/account/edit-profile?as=pro",
-      "expected": "form; chips Safe Play Approved + Over 18 met, Link Facility missing; switch unlocks after linking a facility"
+      "expected": "form; chips Safe Play Approved + Over 18 met, Link Facility missing; switch unlocks after linking a facility · opens filled in (sample profile)"
     },
     {
       "form": "Edit Profile",
       "persona": "pro-plus",
       "url": "/en/home/account/edit-profile?as=pro-plus",
-      "expected": "form; chips Safe Play Approved + Over 18 met, Link Facility missing; switch unlocks after linking a facility"
+      "expected": "form; chips Safe Play Approved + Over 18 met, Link Facility missing; switch unlocks after linking a facility · opens filled in (sample profile)"
     },
     {
       "form": "Edit Profile",
       "persona": "pending-expiration",
       "url": "/en/home/account/edit-profile?as=pending-expiration",
-      "expected": "form; chips Safe Play Approved + Over 18 met, Link Facility missing; switch unlocks after linking a facility"
+      "expected": "form; chips Safe Play Approved + Over 18 met, Link Facility missing; switch unlocks after linking a facility · opens filled in (sample profile)"
     },
     {
       "form": "Edit Profile",
@@ -4090,7 +4213,7 @@
       "form": "Edit Profile",
       "persona": "school-partner",
       "url": "/en/home/account/edit-profile?as=school-partner",
-      "expected": "form; chips Safe Play Approved + Over 18 met, Link Facility missing; switch unlocks after linking a facility"
+      "expected": "form; chips Safe Play Approved + Over 18 met, Link Facility missing; switch unlocks after linking a facility · opens filled in (sample profile)"
     },
     {
       "form": "Schools journey",
@@ -4372,25 +4495,25 @@
       "form": "School Partner registration",
       "persona": "rally",
       "url": "/en/home/account/myschools/add/partner-registration?as=rally",
-      "expected": "form (School Partner Registration)"
+      "expected": "form (School Partner Registration) · opens filled in (sample profile)"
     },
     {
       "form": "School Partner registration",
       "persona": "pro",
       "url": "/en/home/account/myschools/add/partner-registration?as=pro",
-      "expected": "form (School Partner Registration)"
+      "expected": "form (School Partner Registration) · opens filled in (sample profile)"
     },
     {
       "form": "School Partner registration",
       "persona": "pro-plus",
       "url": "/en/home/account/myschools/add/partner-registration?as=pro-plus",
-      "expected": "form (School Partner Registration)"
+      "expected": "form (School Partner Registration) · opens filled in (sample profile)"
     },
     {
       "form": "School Partner registration",
       "persona": "pending-expiration",
       "url": "/en/home/account/myschools/add/partner-registration?as=pending-expiration",
-      "expected": "form (School Partner Registration)"
+      "expected": "form (School Partner Registration) · opens filled in (sample profile)"
     },
     {
       "form": "School Partner registration",
@@ -4426,7 +4549,7 @@
       "form": "School Partner registration",
       "persona": "school-partner",
       "url": "/en/home/account/myschools/add/partner-registration?as=school-partner",
-      "expected": "form (School Partner Registration)"
+      "expected": "form (School Partner Registration) · opens filled in (sample profile)"
     },
     {
       "form": "Safe Play Approved pop-up (any page)",

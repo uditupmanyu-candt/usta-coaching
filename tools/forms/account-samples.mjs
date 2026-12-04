@@ -467,6 +467,8 @@ const profile = [
 // the source's Safe Play Approved pop-up is on the account pages (v-safe-play-approved-modal)
 await writeSheet('account-sample', apiMap([...safePlayApprovedRows(), ...account], {
   requests: [{ value: 'PUT /v1/profile/me/account' }],
+  // prefill (source: ① lightweight, read-only member information · ② the account, saved back)
+  loads: ['GET /v1/profile/lightweight | display', 'GET /v1/profile/me/account'],
   noSend: ['uaid', 'firstName', 'lastName', 'dateOfBirth', 'email'],
 }));
 // Edit Profile is gated by membership state, as on the source (conditional containers on
@@ -509,6 +511,7 @@ const profileGated = [
 
 await writeSheet('profile-sample', apiMap(profileGated, {
   requests: [{ value: 'PUT /v1/profile/me' }],
+  loads: ['GET /v1/profile/me'], // prefill (source container GET / PUT /profile/me)
   // rspa / ptr `.status` + `.certificationType` go with the number (one object, source FG-36)
   noSend: ['fullName', 'facilitySearch', 'picture', 'signInParked'],
   // docs show Java `Year` as { value, leap }; the JSON is most likely the number — confirm (USTA)

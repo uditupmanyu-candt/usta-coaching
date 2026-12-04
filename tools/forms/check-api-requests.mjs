@@ -120,7 +120,10 @@ async function fill(scopeSelector) {
       if (pick) { pick.click(); }
     });
     scope.querySelectorAll('.checkbox-wrapper:not(.checkbox-group-wrapper *) > input[type=checkbox]').forEach((el) => {
-      if (off(el) || el.checked || el.closest('.checkbox-group-wrapper')) return; el.click();
+      if (off(el) || el.checked || el.closest('.checkbox-group-wrapper')) return;
+      // terms boxes only tick through their pop-up (read + ACCEPT): accepted directly here
+      if (el.closest('fieldset.terms')) { el.checked = true; fire(el); return; }
+      el.click();
     });
     // eslint-disable-next-line no-await-in-loop
     await new Promise((r) => { setTimeout(r, 150); });

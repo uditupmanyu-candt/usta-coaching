@@ -793,6 +793,11 @@ async function setupForm(formDef, { pathname, block, editMode = false } = {}) {
     if (form.querySelector('.account-date-split, .field-tooltip, .account-link-row, .account-directory-toggle, .pro-number')) {
       (await import('./account-ui.js')).default(form);
     }
+    // editable dates as Month / Day / Year dropdowns (Style `date-selects`, source v-form-date)
+    if (form.querySelector('.field-wrapper.date-selects')) {
+      loadCSS(`${window.hlx?.codeBasePath || ''}/blocks/form/components/date-selects/date-selects.css`);
+      (await import('./components/date-selects/date-selects.js')).default(form);
+    }
     // Edit Profile photo (Style `account-photo-upload`): saved on its own, apart from Save
     if (form.querySelector('.account-photo-upload')) {
       loadCSS(`${window.hlx?.codeBasePath || ''}/blocks/form/components/photo-upload/photo-upload.css`);

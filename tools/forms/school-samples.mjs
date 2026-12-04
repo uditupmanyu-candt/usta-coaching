@@ -143,10 +143,12 @@ const termsGroup = (checkboxName) => [
   {
     Name: 'termsSection',
     Type: 'fieldset',
-    Label: 'USTA Schools Program Terms & Conditions',
+    // source: heading + the acceptance tile; the terms open in a pop-up (v-form-terms-checkbox)
+    Label: 'USTA Schools Program Terms and Conditions',
     Style: 'account-section',
     'Custom Type': 'terms',
-    Description: 'Scroll to the end of the terms to accept them.',
+    Description: 'You must read and accept the T&C in the modal before this checkbox can be checked.',
+    Labels: ['title = USTA SCHOOLS PARTNER PROGRAM TERMS AND CONDITIONS', 'accept = ACCEPT'].join('\n'),
   },
   {
     Name: 'termsText', Type: 'plain-text', richText: 'true', Fieldset: 'termsSection', 'Column Span': '12', Value: TERMS,
@@ -173,7 +175,7 @@ const schoolsJourney = [
     Name: 'lastName', Type: 'text', Label: 'Last Name', Fieldset: 'journeySection', 'Column Span': '6', Style: 'input-trim input-capitalize lock-if-filled', Autocomplete: 'family-name', ...NAME_PATTERN, Pattern: '^[a-zA-Z\\-\' .]+$', ...REQUIRED,
   },
   {
-    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Fieldset: 'journeySection', 'Column Span': '4', Style: 'account-row-start lock-if-filled', 'Min Age': '13', 'Max Error Message': 'You must be 13 years or older to create a USTA account.', Autocomplete: 'bday', ...REQUIRED,
+    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Fieldset: 'journeySection', 'Column Span': '6', Style: 'account-row-start lock-if-filled date-selects', 'Min Age': '13', 'Max Error Message': 'You must be 13 years or older to create a USTA account.', Autocomplete: 'bday', ...REQUIRED,
   },
   addressCheckRow('shippingAddressCheck', 'journeySection', 'Shipping Address Verification'),
   {
@@ -371,6 +373,8 @@ const schoolProviderType = [
   {
     Name: 'coachProviderTypes',
     Type: 'checkbox-group',
+    // source wizard provider-type payload: every option with isSelected (FG-25 exception)
+    'API Type': 'all-options',
     Label: 'Choose your provider type',
     Mandatory: 'true',
     Fieldset: 'providerTypeStep',
@@ -406,6 +410,7 @@ const journeyGated = [
 ];
 await writeSheet('schools-journey-sample', apiMap(journeyGated, {
   requests: [{ value: 'PUT /v1/profile/me/account/onboard-school-partner' }],
+  loads: ['GET /v1/profile/me/coaching'], // prefill (source container get-endpoint)
   noSend: ['shippingAddress.country'],
   constants: [{ Name: 'shippingAddress.country', Value: 'US', in: 'journeySection' }],
 }));
@@ -420,6 +425,7 @@ const partnerGated = [
 ];
 await writeSheet('partner-registration-sample', apiMap(partnerGated, {
   requests: [{ value: 'POST /v1/school/me/partner/register' }],
+  loads: ['GET /v1/profile/schoolPartner'], // prefill: name + email (read-only), linked facilities
   noSend: ['firstName', 'lastName', 'email', 'facilitySearch'],
 }));
 const schoolApi = (request, extraNoSend = []) => ({

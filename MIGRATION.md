@@ -9972,3 +9972,17 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
     - the date of birth month shows the name ("November", source `moment.months()`).
   - **5 new cases** for the 2026-12-04 fixes (B4-FIX-01…05).
   - **Noted:** the green Help chat widget covers the wizard Back button at 1280×900; check the source.
+- 2026-12-04 (parity choices + prefill, local; README §19.9): FG-24 date as three dropdowns (`components/date-selects`),
+  FG-26 terms in a pop-up (`components/terms` rewritten, `form-modal.js` `onOpen` + disabled actions), FG-25 only ticked
+  options sent (`API Type` `all-options` for the wizard provider types). Prefill from sample records: several `api.load`
+  rows (`into=` / `display`), `profile-samples.js` per test user, defaults set so a wizard reset returns to the record,
+  wizard step Style `wizard-skip-complete` (WP-7 personal, WP-17 referral). Gap analysis: BUILT 41, PHASE-2 39, PARTLY 4,
+  MISSING 17, N/A 1.
+  - Fix found by the re-run: closing the Join wizard emptied the locked, prefilled date of birth (the reset cleared the
+    dropdowns, which wrote "" into the date) → the reset skips `[data-date-select]`.
+  - Test cases: 6 new (B4-FIX-07…12), 30 reworded for the intended changes (members' wizard counters, filled forms,
+    dropdown dates, terms pop-up), all verified; **189 / 189 Pass** on the local preview. "Ready to test": 149 now,
+    36 after the next code push + DA upload, 4 after merge to main.
+  - Schools journey date: 6 columns (source `aem-GridColumn--default--6`).
+  - Noted: the terms text's "USTA Coaching Platform Terms" link shows the source's raw path
+    (`/content/coaching/en/home/membership-benefits/…`); it comes from the source text as copied.

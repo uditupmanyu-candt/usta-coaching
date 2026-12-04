@@ -20,6 +20,8 @@
  *   onboarding); twin questions (same API Name / Name in two steps) share their answers;
  * - a step with a plain-text row Style `wizard-address-check` (or `address-check`) verifies its
  *   address on Next (the source's address verification pop-up — see address-check.js);
+ * - step Style `wizard-skip-complete`: skipped when it is already complete on opening (its fields
+ *   prefilled from the profile — source WP-7 personal information, WP-17 a saved referral);
  * - a step with its own `api.request` rows saves them on Next (source per-step saves, through
  *   usta-api.js: samples on preview hosts). A failed save shows the sheet's Error Map text, else
  *   USTA's message, else the source's "not saved" line, in the step and stays on it (source
@@ -42,8 +44,10 @@ function getSteps(panel) {
   return [...panel.querySelectorAll(':scope > fieldset')];
 }
 
+// Style `wizard-skip-complete` on a step (source WP-7 personal step, WP-17 referral): a step that
+// is already complete when the wizard opens (prefilled from the profile) is passed over
 function visibleSteps(panel) {
-  return getSteps(panel).filter(isVisible);
+  return getSteps(panel).filter((step) => isVisible(step) && step.dataset.skipped !== 'true');
 }
 
 /**
@@ -341,6 +345,14 @@ export default function decorate(panel, fd) {
   footer.append(back, dots, actions);
   panel.append(caption, footer);
 
+  // which `wizard-skip-complete` steps are already done (on opening, and once the prefill is in)
+  const markSkipped = () => {
+    steps.forEach((step) => {
+      if (!step.classList.contains('wizard-skip-complete')) return;
+      step.dataset.skipped = String(isVisible(step) && hasRequired(step) && isStepComplete(step));
+    });
+  };
+  markSkipped();
   let current = visibleSteps(panel)[0];
 
   function render() {
@@ -489,6 +501,9 @@ export default function decorate(panel, fd) {
     const reset = () => {
       panel.querySelectorAll(CONTROLS).forEach((control) => {
         if (control.type === 'hidden' || control.dataset.userContext || control.type === 'file') return;
+        // a date shown as three dropdowns (date-selects.js): the date itself is reset, the
+        // dropdowns follow it
+        if (control.dataset.dateSelect) return;
         let changed = false;
         if (control.type === 'checkbox' || control.type === 'radio') {
           changed = control.checked !== control.defaultChecked;
@@ -507,6 +522,7 @@ export default function decorate(panel, fd) {
       });
     };
     const modal = setupModal(panel, panel.getAttribute('name') || uid, () => {
+      markSkipped();
       current = visibleSteps(panel).find((step) => !isResult(step)) || current;
       render();
     }, reset);
@@ -518,6 +534,20 @@ export default function decorate(panel, fd) {
     label();
   }
 
+  // the profile prefill (api-load.js) arrives after the wizard is built: skip what it completed
+  const onLoaded = () => {
+    const first = current === visibleSteps(panel)[0];
+    markSkipped();
+    if (first || current?.dataset.skipped === 'true') [current] = visibleSteps(panel);
+    render();
+  };
+  // the wizard may be built before it is inside its form
+  const attachLoaded = () => {
+    const form = panel.closest('form');
+    if (form) form.addEventListener('api:loaded', onLoaded);
+    else requestAnimationFrame(attachLoaded);
+  };
+  attachLoaded();
   render();
   return panel;
 }

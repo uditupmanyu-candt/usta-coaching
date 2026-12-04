@@ -1,266 +1,266 @@
 {
-  "tested": "2026-12-04",
-  "where": "local preview http://localhost:3000/content (latest code + sheets)",
-  "results": {
-    "B3-JOIN-01": {
-      "result": "Pass",
-      "note": "header Join href https://www.ustacoaching.com/en/home/account/dashboard.html target \"\"; click → navigation to [\"https://www.ustacoaching.com/en/home/account/dashboard.html\"] (stopped before leaving localhost; same tab)"
-    },
-    "B3-JOIN-02": {
-      "result": "Pass",
-      "note": "Select Rally → [\"https://www.ustacoaching.com/en/home/account/dashboard.html\"]; Start the Quiz → [\"https://www.ustacoaching.com/en/home/account/dashboard.html\"]; pop-ups [], wizard open false"
-    },
-    "B3-JOIN-03": {
-      "result": "Pass",
-      "note": "Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → null:packagestep; \"Choose your package\" / \"Choose your USTA Coaching package to proceed. Can’t decide? Find your perfect fit.\"; links [\"Take Quiz\"]; Baseline(lime)[Recommended]<Select> Rally<Select> Pro<Select> Pro Plus<Select> (lime colour = selected class; visual not checked)"
-    },
-    "B3-JOIN-04": {
-      "result": "Pass",
-      "note": "Part-Time Professional Coach: Recommended [\"Rally\",\"Pro\"] (start Question 1 / 4:personalstep); College Coach: Recommended [\"Pro\"] (start Question 1 / 4:personalstep); Full-time Professional Coach: Recommended [\"Pro\",\"Pro Plus\"] (start Question 1 / 4:personalstep)"
-    },
-    "B3-JOIN-05": {
-      "result": "Pass",
-      "note": "header \"Upgrade\"; Question 1 / 3:personalstep → Question 2 / 3:businessstep → Question 3 / 3:referralstep → null:packagestep; Baseline<Select> Rally(lime){Current package} Pro<Upgrade> Pro Plus<Upgrade>; Pro Upgrade → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro"
-    },
-    "B3-JOIN-06": {
-      "result": "Pass",
-      "note": "header \"Upgrade\"; Question 1 / 3:personalstep → Question 2 / 3:businessstep → Question 3 / 3:referralstep → null:packagestep; Baseline(lime){Current package} Rally<Upgrade> Pro<Upgrade> Pro Plus<Upgrade>; Rally Upgrade → pop-up [\"Safe Play Approval Required\"], url http://localhost:3000/content/en/home?as=baseline"
-    },
-    "B3-JOIN-07": {
-      "result": "Pass",
-      "note": "SPA closed first true; header \"Renew\"; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → null:packagestep; Baseline<Select> Rally<Select> Pro(lime)[Expired]<Select> Pro Plus<Upgrade>; Pro Select → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro"
-    },
-    "B3-JOIN-08": {
-      "result": "Pass",
-      "note": "header \"Join\"; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → null:packagestep; Baseline<Select> Rally<Select> Pro<Select> Pro Plus<Select>"
-    },
-    "B3-JOIN-09": {
-      "result": "Pass",
-      "note": "header membership buttons []; cards Baseline<Select Baseline> Rally<Select Rally> Pro<Select Pro> Pro Plus(lime){Current package}<no button>; baseline: \"Membership package renewals and downgrades are available when your current package has expired.\" [\"Close\"] wizard false; rally: \"Membership package renewals and downgrades are available when your current package has expired.\" [\"Close\"] wizard false; pro: \"Membership package renewals and downgrades are available when your current package has expired.\" [\"Close\"] wizard false"
-    },
-    "B3-JOIN-10": {
-      "result": "Pass",
-      "note": "header \"Upgrade\"; Question 1 / 3:personalstep → Question 2 / 3:businessstep → Question 3 / 3:referralstep → null:packagestep; Baseline<Select> Rally<Select> Pro(lime){Current package} Pro Plus<Upgrade>"
-    },
-    "B3-JOIN-11": {
-      "result": "Pass",
-      "note": "SPA closed true; Select Pro → \"Question 1 / 4\" \"Personal Information\"; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep end nav:http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro; → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro"
-    },
-    "B3-JOIN-12": {
-      "result": "Pass",
-      "note": "Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep end closed; pop-up [\"Safe Play Approval Required\"]; url http://localhost:3000/content/en/home?as=no-membership"
-    },
-    "B3-JOIN-13": {
-      "result": "Pass",
-      "note": "pop-up \"Membership package renewals and downgrades are available when your current package has expired.\" buttons [\"Close\"]; wizard open false; after Close: pop-ups [], wizard false"
-    },
-    "B3-JOIN-14": {
-      "result": "Pass",
-      "note": "cards Baseline<Select Baseline> Rally<Select Rally> Pro(lime){Current package}<no button> Pro Plus<Upgrade>; Question 1 / 3:personalstep → Question 2 / 3:businessstep → Question 3 / 3:referralstep; → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro-plus"
-    },
-    "B3-JOIN-15": {
-      "result": "Pass",
-      "note": "header buttons []; cards Baseline<Select Baseline> Rally(lime){Current package}<no button> Pro<Upgrade> Pro Plus<Upgrade>; Pro: Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → [\"Safe Play Approval Required\"]; Baseline: notice [], Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-baseline"
-    },
-    "B3-JOIN-16": {
-      "result": "Pass",
-      "note": "Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → null:packagestepunder18; \"Age eligible packages\" Baseline(lime)[Recommended]<Select>; url http://localhost:3000/content/en/home?as=under-18"
-    },
-    "B3-JOIN-17": {
-      "result": "Pass",
-      "note": "after × pop-ups []; header Upgrade → \"Question 1 / 3\"; Question 1 / 3:personalstep → Question 2 / 3:businessstep → Question 3 / 3:referralstep → null:packagestep; end \"Choose your package\" url http://localhost:3000/content/en/home?as=rally"
-    },
-    "B3-JOIN-18": {
-      "result": "Pass",
-      "note": "join open false; quiz open true \"Question 1 / 4\""
-    },
-    "B3-JOIN-19": {
-      "result": "Pass",
-      "note": "header \"Join\"; 1st package, 2nd Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → null:packagestep; after 2nd Take Quiz join open false, quiz open true \"Question 1 / 4\"; after closing quiz {\"y\":600,\"bo\":\"visible\",\"ho\":\"visible\",\"open\":0}, wheel scrollY 1400"
-    },
-    "B3-QUIZ-01": {
-      "result": "Pass",
-      "note": "quiz open true \"Question 1 / 4\" \"Coach or Not, What’s Your Current Tennis Vibe?\"; url http://localhost:3000/content/en/home/membership-benefits?as=rally"
-    },
-    "B3-QUIZ-02": {
-      "result": "Pass",
-      "note": "quiz open true \"Question 1 / 4\" \"Coach or Not, What’s Your Current Tennis Vibe?\" (English, as noted)"
-    },
-    "B3-CARD-01": {
-      "result": "Pass",
-      "note": "Baseline<Select Baseline> Rally(lime){Current package}<no button> Pro<Upgrade> Pro Plus<Upgrade>; Rally bg rgb(207, 255, 5)"
-    },
-    "B3-CARD-02": {
-      "result": "Pass",
-      "note": "SPA closed true; Baseline<Select Baseline> Rally<Select Rally> Pro(lime)[Expired]<Select Pro> Pro Plus<Upgrade>; Select Pro → pop-ups [], wizard \"Question 1 / 4\""
-    },
-    "B3-CARD-03": {
-      "result": "Pass",
-      "note": "Baseline(lime)[Recommended]<Select Baseline> Rally<Select Rally> Pro<Select Pro> Pro Plus<Select Pro Plus>"
-    },
-    "B3-CARD-04": {
-      "result": "Pass",
-      "note": "Baseline<Select Baseline> Rally<Select Rally> Pro<Select Pro> Pro Plus<Select Pro Plus>"
-    },
-    "B3-CARD-05": {
-      "result": "Pass",
-      "note": "Baseline(lime){Current package}<no button> Rally<Upgrade> Pro<Upgrade> Pro Plus<Upgrade>; Rally Upgrade: Question 1 / 3:personalstep → Question 2 / 3:businessstep → Question 3 / 3:referralstep → [\"Safe Play Approval Required\"]"
-    },
-    "B3-CARD-06": {
-      "result": "Pass",
-      "note": "SPA closed true; Baseline<Select> Rally<Select> Pro(lime)[Expired]<Select> Pro Plus<Upgrade>"
-    },
-    "B3-CARD-07": {
-      "result": "Pass",
-      "note": "cards Baseline<Select> Rally<Select> Pro<Select> Pro Plus<Select>; Select Pro → wizard \"Question 1 / 4\" on http://localhost:3000/content/en/home/results/college-coach?as=no-membership"
-    },
-    "B3-CARD-08": {
-      "result": "Pass",
-      "note": "Baseline<Select> Rally<Select> Pro<Select> Pro Plus(lime){Current package}<no button>; Rally → \"Membership package renewals and downgrades are available when your current package has expired.\""
-    },
-    "B3-CARD-09": {
-      "result": "Pass",
-      "note": "Línea<Seleccione> Reunión(lime){Current package}<no button> Profesional<Upgrade> Pro Plus<Upgrade> (cards Línea/Reunión/Profesional/Pro Plus; labels English, as noted); Pro → Join wizard \"Question 1 / 3\"; pop-ups []"
-    },
-    "B3-CARD-10": {
-      "result": "Pass",
-      "note": "375px: tabs [\"Baseline\",\"Rally*\",\"Pro\",\"Pro Plus\"] (visible true); visible card Rally{Current package}"
-    },
-    "B3-CARD-11": {
-      "result": "Pass",
-      "note": "Baseline<Select Baseline> Rally<Select Rally> Pro<Select Pro> Pro Plus<Select Pro Plus>; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → [\"Safe Play Approval Required\"]"
-    },
-    "B3-CARD-12": {
-      "result": "Pass",
-      "note": "SPA closed true; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-rally"
-    },
-    "B3-HDR-01": {
-      "result": "Pass",
-      "note": "header \"Upgrade\"; click → wizard \"Question 1 / 3\" on http://localhost:3000/content/en/home/news?as=baseline"
-    },
-    "B3-HDR-02": {
-      "result": "Pass",
-      "note": "SPA closed true; header \"Renew\"; click → wizard \"Question 1 / 4\""
-    },
-    "B3-HDR-03": {
-      "result": "Pass",
-      "note": "header \"Join\"; click → wizard \"Question 1 / 4\", external navigation []"
-    },
-    "B3-HDR-04": {
-      "result": "Pass",
-      "note": "desktop [\"Sign In|https://www.ustacoaching.com/en/home/account/dashboard.html|\"]; phone menu [\"Sign In|https://www.ustacoaching.com/en/home/account/dashboard.html|\"]"
-    },
-    "B3-SPA-01": {
-      "result": "Pass",
-      "note": "1 pop-up(s): \"Safe Play Approved\" buttons [\"Join\"]"
-    },
-    "B3-SPA-02": {
-      "result": "Pass",
-      "note": "pop-up [\"Safe Play Approved\"]; after Join pop-ups [], wizard \"Question 1 / 4\""
-    },
-    "B3-SPA-03": {
-      "result": "Pass",
-      "note": "pop-ups [\"Safe Play Approved\"]; gate cards [\"USTA Coaching Package Required\"]"
-    },
-    "B3-JRNY-01": {
-      "result": "Pass",
-      "note": "pop-up \"Choose your provider type\" options [\"PE Teacher: Access free standards-based \",\"Team Coach: Access free practice plans a\",\"School Partner: Become a school partner \"]; counter shown false, dots shown false; Next before choice {\"vis\":true,\"dis\":true,\"t\":\"Next\"} → click stays on step (providertypestep); after PE Teacher {\"vis\":true,\"dis\":false,\"t\":\"Next\"} → Next → [\"https://www.ustacoaching.com/en/home/account/myschools.html\"]"
-    },
-    "B3-JRNY-02": {
-      "result": "Pass",
-      "note": "× → \"BEFORE YOU GO\\n\\nRequired information has not yet been submitted. If you exit now, your input will be discarded and you will be returned to the registration page.\" buttons [\"Complete Registration\",\"Cancel and exit now\"]; Complete Registration → wizard on \"Choose your provider type\" (true); Cancel and exit now → page loads 1, url http://localhost:3000/content/en/home/account/schools-journey?as=rally, wizard open after undefined"
-    },
-    "B3-JRNY-03": {
-      "result": "Pass",
-      "note": "pop-up \"Choose your provider type\"; Team Coach + Next → navigation [\"https://www.ustacoaching.com/en/home/account/myschools.html\"] (stopped before leaving localhost)"
-    },
-    "B3-PE-01": {
-      "result": "Pass",
-      "note": "school options 4; partner options 1; terms checkbox disabled before scroll false, after false, ticked true; Save disabled false; pop-up \"School Saved!\" class form-modal form-modal-page form-modal-dark text \"SCHOOL SAVED!\\n\\nA USTA Coaching invitation was sent to your School Partner, if added.\\n\\nContinue\" close× false; open after Escape 1, after outside click 1; Continue → [\"https://www.ustacoaching.com/en/home/account/myschools.html#tab=mypeclasses\"] (dark colour: class only, visual not checked)"
-    },
-    "B3-GATE-01": {
-      "result": "Pass",
-      "note": "gate Join → wizard open true \"Question 1 / 4\"; external []"
-    },
-    "B3-GATE-02": {
-      "result": "Pass",
-      "note": "SPA closed true; Renew → wizard \"Question 1 / 4\"; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → null:packagestep; Baseline<Select> Rally<Select> Pro(lime)[Expired]<Select> Pro Plus<Upgrade>"
-    },
-    "B3-GATE-03": {
-      "result": "Pass",
-      "note": "Join → \"Question 1 / 4\"; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → null:packagestepunder18; \"Age eligible packages\" Baseline(lime)[Recommended]<Select>"
-    },
-    "B3-GATE-04": {
-      "result": "Pass",
-      "note": "SPA closed true; Renew href [\"http://localhost:3000/content/en/home/account/edit-profile?as=lapsed#join\"] → wizard open true \"Question 1 / 4\"; external []"
-    },
-    "B3-LINK-01": {
-      "result": "Pass",
-      "note": "localhost:3000/ → 301 Location /en/home; root page (/content/index) has [\"Start the Quiz\",\"Select Baseline\",\"Select Rally\",\"Select Pro\",\"Select Pro Plus\"]"
-    },
-    "B3-LINK-02": {
-      "result": "Pass",
-      "note": "Equivalency Chart ×1 and Industry Equivalent ×4 → https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf; Learn more → [\"/en/home/learning-pathway/usta-coaching-equivalency-application\",\"/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf\"] (the first Learn more, equivalency recognition, goes to the application page); hrefs checked, PDF not opened (external host)"
-    },
-    "B3-LINK-03": {
-      "result": "Pass",
-      "note": "Industry Equivalent → [\"https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/results/coaching-education-equivalency-graphic.pdf\"]; href checked, PDF not fetched (external host, so \"no not found page\" not verified live)"
-    },
-    "B3-LINK-04": {
-      "result": "Pass",
-      "note": "USTA Coaching Equivalency → [\"https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf\"]; href checked, not opened"
-    },
-    "B3-LINK-05": {
-      "result": "Pass",
-      "note": "→ [\"https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/news/usta-coaching-launches-inaugural-women-coaching-cohort/usta-coaching-women-sports-report.pdf\"]; href checked, not opened"
-    },
-    "B3-LINK-06": {
-      "result": "Pass",
-      "note": "Select Baseline → wizard \"Question 1 / 4\"; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-baseline"
-    },
-    "B3S-SET-01": {
-      "result": "Pass",
-      "note": "Re-checked against the source: the bottom panel has container--top-margin--16 (16px apart, square inner corners) — case text corrected; cards 64px from the edges at 1440."
-    },
-    "B3S-SET-02": {
-      "result": "Pass",
-      "note": "Re-checked against the source: v-date-input lists month names (moment.months()) → \"November\" is correct; case text corrected. Read-only fields, help line and coachcare link pass."
-    },
-    "B3S-SET-03": {
-      "result": "Pass",
-      "note": "Update Account Settings: Update → https://www.usta.com/en/home/myaccount/profile.html [_blank]; Update Communication Preferences: Update → https://www.usta.com/en/home/myaccount/notifications.html [_blank]; Data Privacy: View → https://www.usta.com/en/home/myaccount/data-privacy.html [_blank] (hrefs/targets checked, not opened)"
-    },
-    "B3S-SET-04": {
-      "result": "Pass",
-      "note": "intro \"Before you can save, make sure all required fields are completed in the Contact \"…; note \"Please provide your preferred mailing address. Your USTA Coa\"…; \"* Required fields\" star rgb(255, 46, 46) / text rgb(255, 255, 255); sub-headings [\"Mailing Address\",\"Business Address\"]"
-    },
-    "B3S-SET-05": {
-      "result": "Pass",
-      "note": "email open {\"t\":\"Used by benefit partners and for player messages. Your email won’t be publicly visible on your profile.\",\"bg\":\"rgb(255, 255, 255)\"}; after Escape null; mobilephone: \"Your mobile phone number will not appear on your p\" → outside click closed true; businessinfo-businessname: \"Tell us if you work with a business or USTA organi\" → outside click closed true; businessinfo-businessphone: \"Your business phone number will not appear on your\" → outside click closed true; × closes true"
-    },
-    "B3S-SET-06": {
-      "result": "Pass",
-      "note": "1280: ship side, business side, overflow 0px, select arrow bg url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='8' viewBox='0 0 19 8'%3E%3Cpath fil (appearance none); 768: ship side, business side, overflow 0px; 375: ship stacked, business stacked, overflow 0px (arrow colour/shape: visual not checked)"
-    },
-    "B3S-SET-07": {
-      "result": "Pass",
-      "note": "mobilephone: \"325-55\" [\"6 / 12\"] → \"325-555-1234\" [\"12 / 12\"]; businessinfo-businessphone: \"325-55\" [\"6 / 12\"] → \"325-555-1234\" [\"12 / 12\"] (counter updates a tick after each key, form.js:196)"
-    },
-    "B3S-SET-08": {
-      "result": "Pass",
-      "note": "bar with all answered true; \"I use a different term\" → field \"Enter your preferred term (required)\", bar false; focus+leave untouched → message null (shows only once the field was typed in and emptied); typed+emptied → \"Please provide a custom term or select a different option\", bar false; other option → field gone true, bar true"
-    },
-    "B3S-SET-09": {
-      "result": "Pass",
-      "note": "Save bar shown: contact only: false, +raceethnicity: false, +genderidentity: false, +sexualorientation: false, +personwithdisabilities: false, +veteranstatus: true"
-    },
-    "B3S-SET-10": {
-      "result": "Pass",
-      "note": "cards 3, gates 0, member values [\"2001234567\",\"Sample\",\"Coach\",\"sample.coach@example.com\"]"
-    },
-    "B3S-SET-11": {
-      "result": "Pass",
-      "note": "pop-up [\"Safe Play Approved\"]; after outside click []; Save bar true; Save → \"Shipping Address Verification\" \"We found a similar address. Please verify your address below.\" [\"Continue\",\"Cancel\"]"
-    }
+ "tested": "2026-12-04",
+ "where": "local preview http://localhost:3000/content (latest code + sheets)",
+ "results": {
+  "B3-JOIN-01": {
+   "result": "Pass",
+   "note": "header Join href https://www.ustacoaching.com/en/home/account/dashboard.html target \"\"; click → navigation to [\"https://www.ustacoaching.com/en/home/account/dashboard.html\"] (stopped before leaving localhost; same tab)"
+  },
+  "B3-JOIN-02": {
+   "result": "Pass",
+   "note": "Select Rally → [\"https://www.ustacoaching.com/en/home/account/dashboard.html\"]; Start the Quiz → [\"https://www.ustacoaching.com/en/home/account/dashboard.html\"]; pop-ups [], wizard open false"
+  },
+  "B3-JOIN-03": {
+   "result": "Pass",
+   "note": "Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → null:packagestep; \"Choose your package\" / \"Choose your USTA Coaching package to proceed. Can’t decide? Find your perfect fit.\"; links [\"Take Quiz\"]; Baseline(lime)[Recommended]<Select> Rally<Select> Pro<Select> Pro Plus<Select> (lime colour = selected class; visual not checked)"
+  },
+  "B3-JOIN-04": {
+   "result": "Pass",
+   "note": "Part-Time Professional Coach: Recommended [\"Rally\",\"Pro\"] (start Question 1 / 4:personalstep); College Coach: Recommended [\"Pro\"] (start Question 1 / 4:personalstep); Full-time Professional Coach: Recommended [\"Pro\",\"Pro Plus\"] (start Question 1 / 4:personalstep)"
+  },
+  "B3-JOIN-05": {
+   "result": "Pass",
+   "note": "rewritten: OUTDATED: the rally wizard no longer has 3 questions: it opens at \"Optional: Tell us about your tennis business\" with no counter (personal + referral skipped). Re-run as rewritten: header \"Upgrade\"; opens {\"counter\":null,\"title\":\"Optional: Tell us about your tennis business\",\"back\":false}; null:businessstep → null:packagestep; Baseline<Select> Rally(lime){Current package} Pro<Upgrade> Pro Plus<Upgrade>; Pro Upgrade → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro"
+  },
+  "B3-JOIN-06": {
+   "result": "Pass",
+   "note": "header \"Upgrade\"; null:businessstep → null:packagestep; Baseline(lime){Current package} Rally<Upgrade> Pro<Upgrade> Pro Plus<Upgrade>; Rally Upgrade → pop-up [\"Safe Play Approval Required\"], url http://localhost:3000/content/en/home?as=baseline"
+  },
+  "B3-JOIN-07": {
+   "result": "Pass",
+   "note": "rewritten: OUTDATED: counter is now \"Question 1 / 2\" (provider type + business), not \"/ 4\". Re-run as rewritten: SPA closed true; header \"Renew\"; opens {\"counter\":\"Question 1 / 2\",\"title\":\"Choose your provider type\",\"back\":false}; Question 1 / 2:providerstep → Question 2 / 2:businessstep → null:packagestep; Baseline<Select> Rally<Select> Pro(lime)[Expired]<Select> Pro Plus<Upgrade>; Pro Select → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro"
+  },
+  "B3-JOIN-08": {
+   "result": "Pass",
+   "note": "header \"Join\"; Question 1 / 2:providerstep → Question 2 / 2:businessstep → null:packagestep; Baseline<Select> Rally<Select> Pro<Select> Pro Plus<Select>"
+  },
+  "B3-JOIN-09": {
+   "result": "Pass",
+   "note": "header membership buttons []; cards Baseline<Select Baseline> Rally<Select Rally> Pro<Select Pro> Pro Plus(lime){Current package}<no button>; baseline: \"Membership package renewals and downgrades are available when your current package has expired.\" [\"Close\"] wizard false; rally: \"Membership package renewals and downgrades are available when your current package has expired.\" [\"Close\"] wizard false; pro: \"Membership package renewals and downgrades are available when your current package has expired.\" [\"Close\"] wizard false"
+  },
+  "B3-JOIN-10": {
+   "result": "Pass",
+   "note": "rewritten: OUTDATED: school-partner opens at \"Optional: Tell us about your tennis business\" with no counter, not 3 questions. Re-run as rewritten: header \"Upgrade\"; opens {\"counter\":null,\"title\":\"Optional: Tell us about your tennis business\",\"back\":false}; null:businessstep → null:packagestep; Baseline<Select> Rally<Select> Pro(lime){Current package} Pro Plus<Upgrade>"
+  },
+  "B3-JOIN-11": {
+   "result": "Pass",
+   "note": "SPA closed true; Select Pro → \"Question 1 / 4\" \"Personal Information\"; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep end nav:http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro; → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro"
+  },
+  "B3-JOIN-12": {
+   "result": "Pass",
+   "note": "Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep end closed; pop-up [\"Safe Play Approval Required\"]; url http://localhost:3000/content/en/home?as=no-membership"
+  },
+  "B3-JOIN-13": {
+   "result": "Pass",
+   "note": "pop-up \"Membership package renewals and downgrades are available when your current package has expired.\" buttons [\"Close\"]; wizard open false; after Close: pop-ups [], wizard false"
+  },
+  "B3-JOIN-14": {
+   "result": "Pass",
+   "note": "rewritten: OUTDATED: pending-expiration gets one question (\"Optional: Tell us about your tennis business\", no counter), not 3. Re-run as rewritten: cards Baseline<Select Baseline> Rally<Select Rally> Pro(lime){Current package}<no button> Pro Plus<Upgrade>; Pro Plus Upgrade opens {\"counter\":null,\"title\":\"Optional: Tell us about your tennis business\",\"back\":false}; null:businessstep end nav:http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro-plus; → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro-plus"
+  },
+  "B3-JOIN-15": {
+   "result": "Pass",
+   "note": "rewritten: OUTDATED: suspended gets \"Question 1 / 2\", not \"/ 4\". Re-run as rewritten: header buttons []; cards Baseline<Select Baseline> Rally(lime){Current package}<no button> Pro<Upgrade> Pro Plus<Upgrade>; Pro: opens {\"counter\":\"Question 1 / 2\",\"title\":\"Choose your provider type\",\"back\":false}, Question 1 / 2:providerstep → Question 2 / 2:businessstep → [\"Safe Play Approval Required\"]; Baseline: notice [], Question 1 / 2:providerstep → Question 2 / 2:businessstep → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-baseline"
+  },
+  "B3-JOIN-16": {
+   "result": "Pass",
+   "note": "Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → null:packagestepunder18; \"Age eligible packages\" Baseline(lime)[Recommended]<Select>; url http://localhost:3000/content/en/home?as=under-18"
+  },
+  "B3-JOIN-17": {
+   "result": "Pass",
+   "note": "rewritten: OUTDATED: header Upgrade starts at \"Optional: Tell us about your tennis business\" with no counter, not \"Question 1 / 3\". Re-run as rewritten: Pro Plus Upgrade opened {\"counter\":null,\"title\":\"Optional: Tell us about your tennis business\",\"back\":false}; after × pop-ups []; header Upgrade → {\"counter\":null,\"title\":\"Optional: Tell us about your tennis business\",\"back\":false}; null:businessstep → null:packagestep; end \"Choose your package\" url http://localhost:3000/content/en/home?as=rally"
+  },
+  "B3-JOIN-18": {
+   "result": "Pass",
+   "note": "join open false; quiz open true \"Question 1 / 4\""
+  },
+  "B3-JOIN-19": {
+   "result": "Pass",
+   "note": "header \"Join\"; 1st package, 2nd Question 1 / 2:providerstep → Question 2 / 2:businessstep → null:packagestep; after 2nd Take Quiz join open false, quiz open true \"Question 1 / 4\"; after closing quiz {\"y\":600,\"bo\":\"visible\",\"ho\":\"visible\",\"open\":0}, wheel scrollY 1400"
+  },
+  "B3-QUIZ-01": {
+   "result": "Pass",
+   "note": "quiz open true \"Question 1 / 4\" \"Coach or Not, What’s Your Current Tennis Vibe?\"; url http://localhost:3000/content/en/home/membership-benefits?as=rally"
+  },
+  "B3-QUIZ-02": {
+   "result": "Pass",
+   "note": "quiz open true \"Question 1 / 4\" \"Coach or Not, What’s Your Current Tennis Vibe?\" (English, as noted)"
+  },
+  "B3-CARD-01": {
+   "result": "Pass",
+   "note": "Baseline<Select Baseline> Rally(lime){Current package}<no button> Pro<Upgrade> Pro Plus<Upgrade>; Rally bg rgb(207, 255, 5)"
+  },
+  "B3-CARD-02": {
+   "result": "Pass",
+   "note": "SPA closed true; Baseline<Select Baseline> Rally<Select Rally> Pro(lime)[Expired]<Select Pro> Pro Plus<Upgrade>; Select Pro → pop-ups [], wizard \"Question 1 / 2\""
+  },
+  "B3-CARD-03": {
+   "result": "Pass",
+   "note": "Baseline(lime)[Recommended]<Select Baseline> Rally<Select Rally> Pro<Select Pro> Pro Plus<Select Pro Plus>"
+  },
+  "B3-CARD-04": {
+   "result": "Pass",
+   "note": "Baseline<Select Baseline> Rally<Select Rally> Pro<Select Pro> Pro Plus<Select Pro Plus>"
+  },
+  "B3-CARD-05": {
+   "result": "Pass",
+   "note": "Baseline(lime){Current package}<no button> Rally<Upgrade> Pro<Upgrade> Pro Plus<Upgrade>; Rally Upgrade: null:businessstep → [\"Safe Play Approval Required\"]"
+  },
+  "B3-CARD-06": {
+   "result": "Pass",
+   "note": "SPA closed true; Baseline<Select> Rally<Select> Pro(lime)[Expired]<Select> Pro Plus<Upgrade>"
+  },
+  "B3-CARD-07": {
+   "result": "Pass",
+   "note": "cards Baseline<Select> Rally<Select> Pro<Select> Pro Plus<Select>; Select Pro → wizard \"Question 1 / 4\" on http://localhost:3000/content/en/home/results/college-coach?as=no-membership"
+  },
+  "B3-CARD-08": {
+   "result": "Pass",
+   "note": "Baseline<Select> Rally<Select> Pro<Select> Pro Plus(lime){Current package}<no button>; Rally → \"Membership package renewals and downgrades are available when your current package has expired.\""
+  },
+  "B3-CARD-09": {
+   "result": "Pass",
+   "note": "Línea<Seleccione> Reunión(lime){Current package}<no button> Profesional<Upgrade> Pro Plus<Upgrade> (cards Línea/Reunión/Profesional/Pro Plus; labels English, as noted); Pro → Join wizard \"null\"; pop-ups []"
+  },
+  "B3-CARD-10": {
+   "result": "Pass",
+   "note": "375px: tabs [\"Baseline\",\"Rally*\",\"Pro\",\"Pro Plus\"] (visible true); visible card Rally{Current package}"
+  },
+  "B3-CARD-11": {
+   "result": "Pass",
+   "note": "rewritten: OUTDATED: canceled gets \"Question 1 / 2\", not \"/ 4\". Re-run as rewritten: cards Baseline<Select Baseline> Rally<Select Rally> Pro<Select Pro> Pro Plus<Select Pro Plus>; opens {\"counter\":\"Question 1 / 2\",\"title\":\"Choose your provider type\",\"back\":false}; Question 1 / 2:providerstep → Question 2 / 2:businessstep → [\"Safe Play Approval Required\"]"
+  },
+  "B3-CARD-12": {
+   "result": "Pass",
+   "note": "SPA closed true; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-rally"
+  },
+  "B3-HDR-01": {
+   "result": "Pass",
+   "note": "header \"Upgrade\"; click → wizard \"null\" on http://localhost:3000/content/en/home/news?as=baseline"
+  },
+  "B3-HDR-02": {
+   "result": "Pass",
+   "note": "SPA closed true; header \"Renew\"; click → wizard \"Question 1 / 2\""
+  },
+  "B3-HDR-03": {
+   "result": "Pass",
+   "note": "header \"Join\"; click → wizard \"Question 1 / 4\", external navigation []"
+  },
+  "B3-HDR-04": {
+   "result": "Pass",
+   "note": "desktop [\"Sign In|https://www.ustacoaching.com/en/home/account/dashboard.html|\"]; phone menu [\"Sign In|https://www.ustacoaching.com/en/home/account/dashboard.html|\"]"
+  },
+  "B3-SPA-01": {
+   "result": "Pass",
+   "note": "1 pop-up(s): \"Safe Play Approved\" buttons [\"Join\"]"
+  },
+  "B3-SPA-02": {
+   "result": "Pass",
+   "note": "pop-up [\"Safe Play Approved\"]; after Join pop-ups [], wizard \"Question 1 / 4\""
+  },
+  "B3-SPA-03": {
+   "result": "Pass",
+   "note": "pop-ups [\"Safe Play Approved\"]; gate cards [\"USTA Coaching Package Required\"]"
+  },
+  "B3-JRNY-01": {
+   "result": "Pass",
+   "note": "pop-up \"Choose your provider type\" options [\"PE Teacher: Access free standards-based \",\"Team Coach: Access free practice plans a\",\"School Partner: Become a school partner \"]; counter shown false, dots shown false; Next before choice {\"vis\":true,\"dis\":true,\"t\":\"Next\"} → click stays on step (providertypestep); after PE Teacher {\"vis\":true,\"dis\":false,\"t\":\"Next\"} → Next → [\"https://www.ustacoaching.com/en/home/account/myschools.html\"] (pro opens the journey with every field already filled in; only the Terms box was ticked)"
+  },
+  "B3-JRNY-02": {
+   "result": "Pass",
+   "note": "× → \"BEFORE YOU GO\\n\\nRequired information has not yet been submitted. If you exit now, your input will be discarded and you will be returned to the registration page.\" buttons [\"Complete Registration\",\"Cancel and exit now\"]; Complete Registration → wizard on \"Choose your provider type\" (true); Cancel and exit now → page loads 1, url http://localhost:3000/content/en/home/account/schools-journey?as=rally, wizard open after undefined"
+  },
+  "B3-JRNY-03": {
+   "result": "Pass",
+   "note": "pop-up \"Choose your provider type\"; Team Coach + Next → navigation [\"https://www.ustacoaching.com/en/home/account/myschools.html\"] (stopped before leaving localhost)"
+  },
+  "B3-PE-01": {
+   "result": "Pass",
+   "note": "rewritten: OUTDATED: the terms text is no longer on the page to scroll; it opens in a pop-up from the \"I hereby acknowledge…\" tile. Re-run as rewritten: school options 4; partner options 1; terms section {\"legend\":\"USTA Schools Program Terms and Conditions\",\"textVisible\":false,\"tile\":\"I hereby acknowledge that I have read and agree to the USTA Schools Program Terms & Conditions which will govern my participation as a registered school in the USTA Schools Program.\"}; tile → pop-up {\"cls\":\"form-modal form-modal-page form-modal-dark form-modal-terms\",\"title\":\"USTA SCHOOLS PARTNER PROGRAM TERMS AND CONDITIONS\",\"accept\":\"ACCEPT\",\"dis\":true,\"bg\":\"rgb(0, 0, 0)\",\"len\":21961}; box ticked while open false; scrolled → ACCEPT disabled false; ACCEPT → ticked true, pop-ups 0; tile again → [\"USTA SCHOOLS PARTNER PROGRAM TERMS AND CONDITIONS\"], still ticked true; after × ticked true; Save disabled false; pop-up \"School Saved!\" class form-modal form-modal-page form-modal-dark text \"SCHOOL SAVED!\\n\\nA USTA Coaching invitation was sent to your School Partner, if added.\\n\\nContinue\"; open after Escape 1, after outside click 1; Continue → [\"https://www.ustacoaching.com/en/home/account/myschools.html#tab=mypeclasses\"]"
+  },
+  "B3-GATE-01": {
+   "result": "Pass",
+   "note": "gate Join → wizard open true \"Question 1 / 4\"; external []"
+  },
+  "B3-GATE-02": {
+   "result": "Pass",
+   "note": "SPA closed true; Renew → wizard \"Question 1 / 2\"; Question 1 / 2:providerstep → Question 2 / 2:businessstep → null:packagestep; Baseline<Select> Rally<Select> Pro(lime)[Expired]<Select> Pro Plus<Upgrade>"
+  },
+  "B3-GATE-03": {
+   "result": "Pass",
+   "note": "Join → \"Question 1 / 4\"; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → null:packagestepunder18; \"Age eligible packages\" Baseline(lime)[Recommended]<Select>"
+  },
+  "B3-GATE-04": {
+   "result": "Pass",
+   "note": "SPA closed true; Renew href [\"http://localhost:3000/content/en/home/account/edit-profile?as=lapsed#join\"] → wizard open true \"Question 1 / 2\"; external []"
+  },
+  "B3-LINK-01": {
+   "result": "Pass",
+   "note": "localhost:3000/ → 301 Location /en/home; root page (/content/index) has [\"Start the Quiz\",\"Select Baseline\",\"Select Rally\",\"Select Pro\",\"Select Pro Plus\"]"
+  },
+  "B3-LINK-02": {
+   "result": "Pass",
+   "note": "Equivalency Chart ×1 and Industry Equivalent ×4 → https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf; Learn more → [\"/en/home/learning-pathway/usta-coaching-equivalency-application\",\"/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf\"] (the first Learn more, equivalency recognition, goes to the application page); hrefs checked, PDF not opened (external host)"
+  },
+  "B3-LINK-03": {
+   "result": "Pass",
+   "note": "Industry Equivalent → [\"https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/results/coaching-education-equivalency-graphic.pdf\"]; href checked, PDF not fetched (external host, so \"no not found page\" not verified live)"
+  },
+  "B3-LINK-04": {
+   "result": "Pass",
+   "note": "USTA Coaching Equivalency → [\"https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf\"]; href checked, not opened"
+  },
+  "B3-LINK-05": {
+   "result": "Pass",
+   "note": "→ [\"https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/news/usta-coaching-launches-inaugural-women-coaching-cohort/usta-coaching-women-sports-report.pdf\"]; href checked, not opened"
+  },
+  "B3-LINK-06": {
+   "result": "Pass",
+   "note": "Select Baseline → wizard \"Question 1 / 4\"; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-baseline"
+  },
+  "B3S-SET-01": {
+   "result": "Pass",
+   "note": "1440 wide: h1 \"Settings\" 64px centred (mid 720); cards [\"Member Information (Read Only)\",\"Update Account Settings\",\"Contact Information\"] at x [[64,1376],[64,1376],[64,1376]]; link rows [\"Update Account Settings:rgb(29, 29, 29)/rgba(0, 0, 0, 0)\",\"Update Communication Preferences:rgb(29, 29, 29)/rgba(0, 0, 0, 0)\",\"Data Privacy:rgb(29, 29, 29)/rgba(0, 0, 0, 0)\"]; \"Contact Information\" radius [\"20px\",\"20px\",\"0px\",\"0px\"] → 16px → \"Profile Information (Private)\" radius [\"0px\",\"0px\",\"20px\",\"20px\"] (re-checked at 1440 against the corrected case text)"
+  },
+  "B3S-SET-02": {
+   "result": "Pass",
+   "note": "values {\"uaid\":\"2001234567\",\"firstname\":\"Sample\",\"lastname\":\"Coach\",\"email\":\"sample.coach@example.com\"}; after typing {\"uaid\":\"2001234567\",\"firstname\":\"Sample\",\"lastname\":\"Coach\",\"email\":\"sample.coach@example.com\"}; DOB [\"Month November\",\"Day 27\",\"Year 1990\"]; help \"As per USTA policy, Name, Date of Birth cannot be changed online.\\n\\nNeed help? Contact coachcare@usta.com.\" link mailto:coachcare@usta.com; typing changes nothing (Month stays \"November\"), as the case expects."
+  },
+  "B3S-SET-03": {
+   "result": "Pass",
+   "note": "Update Account Settings: Update → https://www.usta.com/en/home/myaccount/profile.html [_blank]; Update Communication Preferences: Update → https://www.usta.com/en/home/myaccount/notifications.html [_blank]; Data Privacy: View → https://www.usta.com/en/home/myaccount/data-privacy.html [_blank] (hrefs/targets checked, not opened)"
+  },
+  "B3S-SET-04": {
+   "result": "Pass",
+   "note": "intro \"Before you can save, make sure all required fields are completed in the Contact \"…; note \"Please provide your preferred mailing address. Your USTA Coa\"…; \"* Required fields\" star rgb(255, 46, 46) / text rgb(255, 255, 255); sub-headings [\"Mailing Address\",\"Business Address\"]"
+  },
+  "B3S-SET-05": {
+   "result": "Pass",
+   "note": "email open {\"t\":\"Used by benefit partners and for player messages. Your email won’t be publicly visible on your profile.\",\"bg\":\"rgb(255, 255, 255)\"}; after Escape null; mobilephone: \"Your mobile phone number will not appear on your p\" → outside click closed true; businessinfo-businessname: \"Tell us if you work with a business or USTA organi\" → outside click closed true; businessinfo-businessphone: \"Your business phone number will not appear on your\" → outside click closed true; × closes true"
+  },
+  "B3S-SET-06": {
+   "result": "Pass",
+   "note": "1280: ship side, business side, overflow 0px, select arrow bg url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='8' viewBox='0 0 19 8'%3E%3Cpath fil (appearance none); 768: ship side, business side, overflow 0px; 375: ship stacked, business stacked, overflow 0px (arrow colour/shape: visual not checked)"
+  },
+  "B3S-SET-07": {
+   "result": "Pass",
+   "note": "rewritten: OUTDATED: both phone fields open filled in (325-888-3284, \"12 / 12\"), so typing adds nothing. Re-run as rewritten: mobilephone: prefilled \"325-888-3284\" [\"12 / 12\"]; cleared, \"32555\" → \"325-55\" [\"6 / 12\"]; +\"51234\" → \"325-555-1234\" [\"12 / 12\"]; businessinfo-businessphone: prefilled \"325-888-3284\" [\"12 / 12\"]; cleared, \"32555\" → \"325-55\" [\"6 / 12\"]; +\"51234\" → \"325-555-1234\" [\"12 / 12\"]"
+  },
+  "B3S-SET-08": {
+   "result": "Pass",
+   "note": "bar with all answered true; \"I use a different term\" → field \"Enter your preferred term (required)\", bar false; focus+leave untouched → message null (shows only once the field was typed in and emptied); typed+emptied → \"Please provide a custom term or select a different option\", bar false; other option → field gone true, bar true"
+  },
+  "B3S-SET-09": {
+   "result": "Pass",
+   "note": "rewritten: OUTDATED: rally opens with all 5 private questions answered, so the Save bar shows as soon as the contact fields change (Veteran Status cannot be left unanswered). Re-run as rewritten: no-membership: answers on opening [\"raceethnicity:0\",\"genderidentity:0\",\"sexualorientation:0\",\"personwithdisabilities:0\",\"veteranstatus:0\"]; Save bar shown: contact only: false, +raceethnicity: false, +genderidentity: false, +sexualorientation: false, +personwithdisabilities: false, +veteranstatus: true"
+  },
+  "B3S-SET-10": {
+   "result": "Pass",
+   "note": "cards 3, gates 0, member values [\"2001234567\",\"Sample\",\"Coach\",\"sample.coach@example.com\"]"
+  },
+  "B3S-SET-11": {
+   "result": "Pass",
+   "note": "pop-up [\"Safe Play Approved\"]; after outside click []; Save bar true; Save → \"Shipping Address Verification\" \"We found a similar address. Please verify your address below.\" [\"Continue\",\"Cancel\"]"
   }
+ }
 }

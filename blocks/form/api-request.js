@@ -24,11 +24,14 @@
  *   `integer` | `number` | `boolean` | `digits` | `string` (`string` also sends "" when empty) |
  *   `json` (the value is JSON, e.g. a hidden `facilities` row `[{"id":1}]` set by a search field) |
  *   `object-or-null` on a dotted field (`rspa.number`): empty → the whole object is sent as `null`
- *   (`rspa: null`, its other fields left out); filled → the object as usual (source pro numbers).
+ *   (`rspa: null`, its other fields left out); filled → the object as usual (source pro numbers) |
+ *   `all-options` on a checkbox group: every option with its `isSelected` (the source's wizard
+ *   provider-type payloads; other groups send only the ticked ones, source v-form-option-group).
  *
- * Automatic conversions: dotted Names → nested JSON; checkbox group → [{ code, isSelected }] (every
- * option); radio group → its value ("true" / "false" → boolean); single checkbox → boolean; number
- * input → number; tel → digits only; empty values are left out.
+ * Automatic conversions: dotted Names → nested JSON; checkbox group → [{ code, isSelected: true }]
+ * for the ticked options only (API Type `all-options`: every option); radio group → its value
+ * ("true" / "false" → boolean); single checkbox → boolean; number input → number; tel → digits
+ * only; empty values are left out.
  */
 
 const CONFIG = 'api.request';
@@ -57,6 +60,7 @@ function convert(value, type) {
     case 'digits': return String(value).replace(/\D/g, '');
     case 'string': return String(value);
     case 'object-or-null': return value;
+    case 'all-options': return value;
     case 'json':
       try { return JSON.parse(value); } catch { return undefined; }
     default: return value;
@@ -96,7 +100,11 @@ export function collectApiData(scope) {
     if (wrapper.matches('.checkbox-group-wrapper')) {
       const boxes = [...wrapper.querySelectorAll('input[type="checkbox"]')];
       if (!boxes.length || boxes.every((b) => b.disabled)) return;
-      value = boxes.map((b) => ({ code: b.value, isSelected: b.checked }));
+      // source v-form-option-group: only the ticked options; the wizards' provider-type payloads
+      // (API Type `all-options`) send every option with its state
+      value = apiType === 'all-options'
+        ? boxes.map((b) => ({ code: b.value, isSelected: b.checked }))
+        : boxes.filter((b) => b.checked).map((b) => ({ code: b.value, isSelected: true }));
     } else if (wrapper.matches('.radio-group-wrapper')) {
       const radios = [...wrapper.querySelectorAll('input[type="radio"]')];
       if (!radios.length || radios.every((r) => r.disabled)) return;
@@ -204,7 +212,10 @@ export function buildApiRequests(scope, form = scope.closest('form') || scope) {
     const cfg = parseConfig(row.value);
     const path = fillPath(cfg.path);
     if (!path) return null;
-    const data = withLoaded(form, scope, collectApiData(scope));
+    // a whole-form save sends the loaded record back with the edits (source container); a wizard
+    // step sends its own fields only (source per-step payloads)
+    const data = scope.matches('form')
+      ? withLoaded(form, scope, collectApiData(scope)) : collectApiData(scope);
     let body = data;
     if (cfg.body === 'question') {
       // the question = the step's first visible group, plus every other group with the same code

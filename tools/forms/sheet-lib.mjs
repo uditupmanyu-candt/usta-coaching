@@ -32,7 +32,7 @@ export const COLUMNS = ['Name', 'Type', 'Label', 'Mandatory', 'Options', 'Option
  * Hidden rows go right after their fieldset row (or first, for the whole form).
  */
 export function apiMap(rows, {
-  requests = [], noSend = [], constants = [], types = {},
+  requests = [], noSend = [], constants = [], types = {}, loads = [],
 } = {}) {
   const out = rows.map((r) => ({
     ...r,
@@ -51,6 +51,8 @@ export function apiMap(rows, {
     ...constants.map((c) => ({
       Name: c.Name, Type: 'hidden', Value: c.Value, Fieldset: c.in,
     })),
+    // the prefill GETs (blocks/form/api-load.js), in order
+    ...loads.map((value) => ({ Name: 'api.load', Type: 'hidden', Value: value })),
   ];
   // inserted after the fieldset row, keeping the listed order (requests run in that order)
   const placed = {};

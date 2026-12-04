@@ -1467,3 +1467,48 @@ objects ×2, Team `address.id` on create), both edit PUTs ✓.
 `profile.json`, `team-registration.json`, `pe-class-registration.json`, `partner-registration.json`, the new
 `team-registration-edit.json` and `pe-class-registration-edit.json` (+ their `drafts/meet/forms/*-sample.json` copies); the
 two new edit pages; then preview. The code needs a push of `complex-formsv2`.
+
+### 19.9 Parity choices + prefill from sample records (2026-12-04)
+
+All three parity choices follow the source:
+- **Date of birth as three dropdowns** (Style `date-selects` on a date row; `components/date-selects/`):
+  - Month (names) / Day (the days of that month) / Year (this year back to 1900), each with a "Select …" first option;
+  - 22px apart, one under the other below 768px;
+  - the date stays `YYYY-MM-DD` in the row's own (hidden) input, so Mandatory, `Min Age`, rules, prefill, locking and the
+    wizard reset work unchanged;
+  - wording: `Labels` column (`month = …` / `day = …` / `year = …`);
+  - used on the Join wizard and the schools journey (6 columns, as on the source).
+- **Terms in a pop-up** (`Custom Type: terms`):
+  - the section shows its heading and the "I hereby acknowledge…" tile only;
+  - a click / Enter / Space opens the dark pop-up (fieldset `Labels`: `title = …`, `accept = …`);
+  - ACCEPT is disabled until the text is scrolled to the end, and ACCEPT ticks the box (no untick);
+  - the fieldset Description is the source's screen-reader line.
+- **Checkbox groups send only the ticked options** (`[{code, isSelected: true}]`). `API Type` `all-options` keeps every
+  option (the wizards' provider-type payloads).
+
+**Prefill** (`api-load.js`):
+- **Sheet rows:** `api.load` rows, several per sheet, in order:
+  - `GET /path`;
+  - `| into=<path>` puts the answer under that path;
+  - `| display` shows the answer without sending it back.
+- **Where it fills:** the answers fill every field by its API path; not-sent rows (API Name `-`) by their Name. The
+  filled values become the fields' defaults (a wizard reset goes back to them). Prefilled `lock-if-filled` fields are
+  locked.
+- **Saving:** whole-form saves send the record back with the edits (source container); wizard steps send only their own
+  fields.
+- **Which forms load what:**
+  - Settings: lightweight (display) + `/profile/me/account`;
+  - Edit Profile: `/profile/me`;
+  - schools journey: `/profile/me/coaching`;
+  - Partner registration: `/profile/schoolPartner`;
+  - Join wizard: lightweight (display), `pii`, `shipping-address` → `shippingAddress`, `business-info` → `businessInfo`,
+    `referral` → `referral`.
+- **Join wizard skips:** step Style `wizard-skip-complete` skips a step already complete on opening: the personal step
+  (WP-7) and the referral (WP-17). Members open at the business question; lapsed / inactive / cancelled at the provider
+  type.
+- **Preview answers** (`profile-samples.js`, per test user):
+  - signed out: none;
+  - no membership record (no-membership, approved-no-membership, under-18): name / email / date of birth;
+  - anyone who has had a membership: a complete profile (Orlando address, phone, business, demographics, saved referral,
+    Edit Profile bio).
+- **On live hosts:** nothing loads until sign-in (Phase 2 adds the token in `usta-api.js`).

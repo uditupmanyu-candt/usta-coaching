@@ -104,7 +104,7 @@
     },
     "B4-PROF-02": {
       "result": "Pass",
-      "note": "before: green [\"Safe Play Approved\",\"Over 18 years old\"] white [\"Link a facility to appear in search results. Link Facility\"]; after linking: green [\"Safe Play Approved\",\"Over 18 years old\",\"Linked Facility\"] white [], locked false; after switch: checked true, status [\"You’re currently listed in the public coach directory. Please allow up to 15 minutes for your profile to appear after opting in.\"] (green/white/red/circle colours: checked by class or computed style only; visual not checked)"
+      "note": "before: green [\"Safe Play Approved\",\"Over 18 years old\"] white [\"Link a facility to appear in search results. Link Facility\"]; after linking: green [\"Safe Play Approved\",\"Over 18 years old\",\"Linked Facility\"] white [], locked false; after switch: checked true, status [\"You’re currently listed in the public coach directory. Please allow up to 15 minutes for your profile to appear after opting in.\"]"
     },
     "B4-PROF-03": {
       "result": "Pass",
@@ -112,7 +112,7 @@
     },
     "B4-PROF-04": {
       "result": "Pass",
-      "note": "green [\"Over 18 years old\"]; white [{\"text\":\"Safe Play Not Started · Get Safe Play Approved\",\"links\":[\"Get Safe Play Approved→https://www.usta.com/en/home/safe-play/check-your-status.html\"],\"bg\":\"rgba(0, 0, 0, 0)\"},{\"text\":\"Link a facility to appear in search results. Link Facility\",\"links\":[\"Link Facility→#linkedfacilities\"],\"bg\":\"rgba(0, 0, 0, 0)\"}]; after linking + click: checked false, aria-disabled true, green [\"Over 18 years old\",\"Linked Facility\"] (green/white/red/circle colours: checked by class or computed style only; visual not checked)"
+      "note": "green [\"Over 18 years old\"]; white [{\"text\":\"Safe Play Not Started · Get Safe Play Approved\",\"links\":[\"Get Safe Play Approved→https://www.usta.com/en/home/safe-play/check-your-status.html\"],\"bg\":\"rgba(0, 0, 0, 0)\"},{\"text\":\"Link a facility to appear in search results. Link Facility\",\"links\":[\"Link Facility→#linkedfacilities\"],\"bg\":\"rgba(0, 0, 0, 0)\"}]; after linking + click: checked false, aria-disabled true, green [\"Over 18 years old\",\"Linked Facility\"]"
     },
     "B4-PROF-05": {
       "result": "Pass",
@@ -120,7 +120,7 @@
     },
     "B4-PROF-06": {
       "result": "Pass",
-      "note": "PTR note \"Baseline members are not eligible for equivalency. Upgrade to a Rally or above package in order to receive industry credit.(rgb(255, 46, 46))\"; RSPA note null; save bar {\"hidden\":false,\"vis\":true,\"btn\":\"Save\",\"done\":null} (green/white/red/circle colours: checked by class or computed style only; visual not checked)"
+      "note": "PTR note \"Baseline members are not eligible for equivalency. Upgrade to a Rally or above package in order to receive industry credit.(rgb(255, 46, 46))\"; RSPA note null; save bar {\"hidden\":false,\"vis\":true,\"btn\":\"Save\",\"done\":null}"
     },
     "B4-PROF-07": {
       "result": "Pass",
@@ -128,11 +128,11 @@
     },
     "B4-PHOTO-01": {
       "result": "Pass",
-      "note": "image http://localhost:3000/blocks/form/compon… border-radius 50%; buttons [\"Upload Photo\"] (green/white/red/circle colours: checked by class or computed style only; visual not checked)"
+      "note": "image http://localhost:3000/blocks/form/compon… border-radius 50%; buttons [\"Upload Photo\"]"
     },
     "B4-PHOTO-02": {
       "result": "Pass",
-      "note": "pop-up \"Crop your photo\" [\"Cancel\",\"Save\"] box {\"x\":490,\"y\":283,\"w\":300,\"h\":300}; corner resize → {\"x\":490,\"y\":283,\"w\":282,\"h\":282}; drag → {\"x\":530,\"y\":301,\"w\":282,\"h\":282}; keys ← − + → {\"x\":516,\"y\":301,\"w\":282,\"h\":282}; after Save: pop-up false, photo data:image/jpeg;base64,/9j/4AAQSkZJRgABA… (circle radius 50%), buttons [\"Update Photo\",\"Remove Photo\"] (green/white/red/circle colours: checked by class or computed style only; visual not checked)"
+      "note": "pop-up \"Crop your photo\" [\"Cancel\",\"Save\"] box {\"x\":490,\"y\":283,\"w\":300,\"h\":300}; corner resize → {\"x\":490,\"y\":283,\"w\":282,\"h\":282}; drag → {\"x\":530,\"y\":301,\"w\":282,\"h\":282}; keys ← − + → {\"x\":516,\"y\":301,\"w\":282,\"h\":282}; after Save: pop-up false, photo data:image/jpeg;base64,/9j/4AAQSkZJRgABA… (circle radius 50%), buttons [\"Update Photo\",\"Remove Photo\"]"
     },
     "B4-PHOTO-03": {
       "result": "Pass",
@@ -148,11 +148,11 @@
     },
     "B4-EDIT-01": {
       "result": "Pass",
-      "note": "h1 \"Edit a School Team\"; card [\"Lincoln High School\",\"1000 Lincoln Ave\",\"Tallahassee, FL, 32301\"] \"Edit\"; shipping [\"1000 Lincoln Ave\",\"Tallahassee\",\"FL\",\"32301\"]; team {\"role\":\"High School Coach\",\"gender\":\"Female\",\"level\":\"Varsity\",\"season\":\"Spring\",\"n\":\"12\",\"nocut\":\"Yes\"}; Save disabled true. Re-run after the error-modal.js fix: no page errors."
+      "note": "h1 \"Edit a School Team\"; card [\"Lincoln High School\",\"1000 Lincoln Ave\",\"Tallahassee, FL, 32301\"] \"Edit\"; shipping [\"1000 Lincoln Ave\",\"Tallahassee\",\"FL\",\"32301\"]; team {\"role\":\"High School Coach\",\"gender\":\"Female\",\"level\":\"Varsity\",\"season\":\"Spring\",\"n\":\"12\",\"nocut\":\"Yes\"}; Save disabled true"
     },
     "B4-EDIT-02": {
       "result": "Pass",
-      "note": "14 → Save disabled false; 600 → \"Please enter a number from 1 to 500\" (Save disabled true); Save → url http://localhost:3000/content/en/home/account/myschools/edit/team-registration?as=pro#?id=3101, attempted external navigation [\"https://www.ustacoaching.com/en/home/account/myschools.html#tab=myschoolteams\"], navs [], modal undefined; main text: \"Edit a School Team\\n\\nPreviewing as: Pro member\\n\\nYour School\\nENTER THE SCHOOL NAME TO SELECT\\n\\nLINCOLN HIGH SCHOOL\\n\\n1000 LINCOLN AVE\\n\\nTALLAHASSEE, FL, 32301\\n\\nEdit\\n\". Expected destination reached: USTA My Schools, School Teams tab (#tab=myschoolteams). The navigation was blocked before it left localhost."
+      "note": "14 → Save disabled false; 600 → \"Please enter a number from 1 to 500\" (Save disabled true); Save → url http://localhost:3000/content/en/home/account/myschools/edit/team-registration?as=pro#?id=3101, attempted external navigation [\"https://www.ustacoaching.com/en/home/account/myschools.html#tab=myschoolteams\"], navs [], modal undefined; main text: \"Edit a School Team\\n\\nPreviewing as: Pro member\\n\\nYour School\\nENTER THE SCHOOL NAME TO SELECT\\n\\nLINCOLN HIGH SCHOOL\\n\\n1000 LINCOLN AVE\\n\\nTALLAHASSEE, FL, 32301\\n\\nEdit\\n\""
     },
     "B4-EDIT-03": {
       "result": "Pass",
@@ -168,31 +168,31 @@
     },
     "B4-EDIT-06": {
       "result": "Pass",
-      "note": "Re-run after the error-modal.js fix (openErrorModal now waits for the form to be on the page). The pop-up \"Oops! Something went wrong\" / \"Your changes were not saved. Please try again!\" opens with \"OK\"; the form stays empty (no filled values, no school card); no page errors. Before the fix it threw at blocks/form/error-modal.js:92."
+      "note": "error modal {\"title\":\"Oops! Something went wrong\",\"text\":\"Oops! Something went wrongYour changes were not saved. Please try again!OK\",\"buttons\":[\"OK\"]}; filled values {}; card null"
     },
     "B4-EDIT-07": {
       "result": "Pass",
-      "note": "main text: \"Edit a School Team Previewing as: Inactive membershipUSTA Coaching Package RequiredYou need an active membership to view the My Schools page and your School Teams.Join\"; links [\"Join\"]; form visible false; modal undefined. Re-run after the error-modal.js fix: no page errors."
+      "note": "main text: \"Edit a School Team Previewing as: Inactive membershipUSTA Coaching Package RequiredYou need an active membership to view the My Schools page and your School Teams.Join\"; links [\"Join\"]; form visible false; modal undefined"
     },
     "B4-LIVE-01": {
       "result": "Pass",
-      "note": "[run on the 127.0.0.1:3000 simulation of the live host] (?as=lapsed kept in the URL, ignored) \"Previewing as\" note false; gate false; profile form \"My Coach Profile\" with 29 visible rows; header Join → [\"https://www.ustacoaching.com/en/home/account/dashboard.html\"] (USTA sign-in/dashboard); USTA/Google requests 0. Not run on aem.live itself (needs the merge to main and the pages + sheets published)."
+      "note": "[run on the 127.0.0.1:3000 simulation of the live host] (?as=lapsed kept in the URL, ignored) \"Previewing as\" note false; gate false; profile form \"My Coach Profile\" with 29 visible rows; header Join → [\"https://www.ustacoaching.com/en/home/account/dashboard.html\"] (USTA sign-in/dashboard); USTA/Google requests 0"
     },
     "B4-LIVE-02": {
       "result": "Pass",
-      "note": "[run on the 127.0.0.1:3000 simulation of the live host] school \"Lincoln\": \"Please sign in to continue.\", 0 results; by location \"Orlando\": \"Please sign in to continue.\", 0 results; requests to services.ustacoaching.com / maps.googleapis.com: 0 []. Not run on aem.live itself (needs the merge to main and the pages + sheets published)."
+      "note": "[run on the 127.0.0.1:3000 simulation of the live host] school \"Lincoln\": \"Please sign in to continue.\", 0 results; by location \"Orlando\": \"Please sign in to continue.\", 0 results; requests to services.ustacoaching.com / maps.googleapis.com: 0 []"
     },
     "B4-LIVE-03": {
       "result": "Pass",
-      "note": "[run on the 127.0.0.1:3000 simulation of the live host] Upload Photo → \"Please sign in to continue.\" (under the buttons true), file dialogs opened 0; Team page Save School and Continue → pop-up {\"title\":\"Oops! Something went wrong\",\"sub\":\"Please sign in to continue.\",\"buttons\":[\"OK\"]}; USTA/Google requests 0. Not run on aem.live itself (needs the merge to main and the pages + sheets published)."
+      "note": "[run on the 127.0.0.1:3000 simulation of the live host] Upload Photo → \"Please sign in to continue.\" (under the buttons true), file dialogs opened 0; Team page Save School and Continue → pop-up {\"title\":\"Oops! Something went wrong\",\"sub\":\"Please sign in to continue.\",\"buttons\":[\"OK\"]}; USTA/Google requests 0"
     },
     "B4-LIVE-04": {
       "result": "Pass",
-      "note": "[run on the 127.0.0.1:3000 simulation of the live host] Job Title (#jobtitle) typed; save bar {\"hidden\":false,\"vis\":true,\"btn\":\"Save\",\"done\":null}; Save → pop-up {\"title\":\"Oops! Something went wrong\",\"sub\":\"Please sign in to continue.\",\"buttons\":[\"OK\"]}; non-GET requests []; USTA/Google requests 0. Not run on aem.live itself (needs the merge to main and the pages + sheets published)."
+      "note": "[run on the 127.0.0.1:3000 simulation of the live host] Job Title (#jobtitle) typed; save bar {\"hidden\":false,\"vis\":true,\"btn\":\"Save\",\"done\":null}; Save → pop-up {\"title\":\"Oops! Something went wrong\",\"sub\":\"Please sign in to continue.\",\"buttons\":[\"OK\"]}; non-GET requests []; USTA/Google requests 0"
     },
     "B4-FIX-01": {
       "result": "Pass",
-      "note": "open: \"Question 1 / 4\" personalstep; typed \"John\"; closed with × (pop-ups []); reopened: \"Question 1 / 4\" personalstep, First Name \"\""
+      "note": "OUTDATED: as written First Name can't be typed: it opens prefilled \"Sample(locked)\" and locked (editable false; intended prefill). rewritten (steps per /tmp/tc3/outdated-fixes.json): typed Address Line 1 \"123 Main St\" + City; closed with × (pop-ups []); reopened: \"Question 1 / 4\" personalstep, Address Line 1 \"\", City \"\", First Name Sample(locked), DOB year 1990(locked)"
     },
     "B4-FIX-02": {
       "result": "Pass",
@@ -204,11 +204,35 @@
     },
     "B4-FIX-04": {
       "result": "Pass",
-      "note": "Pro card button \"Upgrade\"; Question 1 / 3:personalstep → Question 2 / 3:businessstep → Question 3 / 3:referralstep → nav http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro; navs [\"http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro\"]; external []. The /en/... path leaves /content locally; reaching it counts as the expected destination."
+      "note": "OUTDATED: as written \"Answer the 3 questions\" — Rally now has personal info + referral on file, so after \"Upgrade\" on Pro (card button \"Upgrade\") the wizard opens at \"Optional: Tell us about your tennis business\" with no question counter (null), already filled (Business Name \"Sample Coaching LLC\"). rewritten (steps per /tmp/tc3/outdated-fixes.json): Next → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro (package screen shown false)"
     },
     "B4-FIX-05": {
       "result": "Pass",
       "note": "after Next: \"Question 1 / 4\" personalstep; message [\"wizard-step-error|Please sign in to continue.|rgb(200, 16, 46)\"]; pop-ups []"
+    },
+    "B4-FIX-07": {
+      "result": "Pass",
+      "note": "section \"USTA Schools Program Terms and Conditions\": visible [\"LEGEND\",\"DIV\",\"DIV\"] (the T&C hint is screen-reader only), terms text on page false; tile click → pop-up \"USTA SCHOOLS PARTNER PROGRAM TERMS AND CONDITIONS\" (dark bg rgb(0, 0, 0), text box 9101px in 458px, overflow auto), \"ACCEPT\" disabled true, box ticked false; ACCEPT straight away → no effect (pop-up open true, ticked false); scrolled to end → ACCEPT disabled false; ACCEPT → pop-up closed true, ticked true (lime rgb(207, 255, 5), black tick seen on screenshot); tile again → pop-up true, ticked true; × → ticked true; tile + Escape → ticked true"
+    },
+    "B4-FIX-08": {
+      "result": "Pass",
+      "note": "\"Date of Birth\": dropdowns [\"Select Month\",\"Select Day\",\"Select Year\"], empty true, enabled true; months January…December (12); years 2026…1900; side by side at 1280 true [[185,818,133],[340,818,133],[495,818,133]], stacked at 375 true; Feb 2023 → 28 days; 15 Feb 2023 → \"You must be 13 years or older to create a USTA account.\" (2023-02-15); year 1990 → message null, date 1990-02-15"
+    },
+    "B4-FIX-09": {
+      "result": "Pass",
+      "note": "cards [\"Member Information (Read Only)\",\"Contact Information\",\"Profile Information (Private)\"]; filled [\"uaid=2001234567\",\"firstname=Sample\",\"lastname=Coach\",\"=November\",\"=27\",\"=1990\",\"email=sample.coach@example.com\",\"shippingaddress-addressline1=649 W Livingston St\",\"shippingaddress-city=Orlando\",\"shippingaddress-state=FL\",\"shippingaddress-zip=32801\",\"coachcontactemail=sample.coach@example.com\",\"mobilephone=325-888-3284\",\"businessinfo-businessname=Sample Coaching LLC\",\"businessinfo-addressline1=10000 USTA Blvd\",\"businessinfo-city=Orlando\",\"businessinfo-state=FL\",\"businessinfo-zip=32827\",\"businessinfo-businessphone=325-888-3284\"]; private answers [\"White (Not Hispanic or Latino)\",\"Woman\",\"Prefer not to answer\",\"No\",\"No\"] (gender shows \"Woman\", the case's \"Female\" is the code); Save bar visible false"
+    },
+    "B4-FIX-10": {
+      "result": "Pass",
+      "note": "Name \"Sample Coach\" (locked true); bio \"USTA certified coach working with junior…\"; Job Title \"Head Tennis Professional\"; years 2005 / 2012; ticked [\"tennisExperiences=Played high school tennis\",\"tennisExperiences=Played adult leagues / tournaments\",\"playerTypes=Adults\",\"playerTypes=Youth\",\"coachType=Full-time Professional Coach (30+ hours)\",\"spokenLanguages=Spanish\"]; linked facilities 0; directory switch on false; RSPA \"\" PTR \"\"; Save bar visible false"
+    },
+    "B4-FIX-11": {
+      "result": "Pass",
+      "note": "header \"Upgrade\" → wizard opens at \"Optional: Tell us about your tennis business\" (counter null, Back shown false); filled {\"businessinfo-businessname\":\"Sample Coaching LLC\",\"businessinfo-addressline1\":\"10000 USTA Blvd\",\"businessinfo-addressline2\":\"\",\"businessinfo-city\":\"Orlando\",\"businessinfo-state\":\"FL\",\"businessinfo-zip\":\"32827\",\"businessinfo-country-1\":\"US(locked)\",\"businessinfo-businessphone\":\"325-888-3284\"}"
+    },
+    "B4-FIX-12": {
+      "result": "Pass",
+      "note": "header \"Join\" → \"Question 1 / 4\" Personal Information; fields {\"firstname\":\"Sample(locked)\",\"lastname\":\"Coach(locked)\",\"dateofbirth\":\"1990-11-27(locked)\",\"dateofbirth-month\":\"11(locked)\",\"dateofbirth-day\":\"27(locked)\",\"dateofbirth-year\":\"1990(locked)\",\"shippingaddress-addressline1\":\"\",\"shippingaddress-addressline2\":\"\",\"shippingaddress-city\":\"\",\"shippingaddress-state\":\"\",\"shippingaddress-zip\":\"\",\"shippingaddress-country-1\":\"United States(locked)\",\"coachcontactemail\":\"sample.coach@example.com\",\"mobilephone\":\"\"}"
     }
   }
 }

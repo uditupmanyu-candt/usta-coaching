@@ -371,7 +371,7 @@ const joinWizard = [
   },
   // Step 1 — personal information (name / date of birth come read-only from the USTA account)
   {
-    Name: 'personalStep', Type: 'fieldset', Label: 'Personal Information', Fieldset: 'join',
+    Name: 'personalStep', Type: 'fieldset', Label: 'Personal Information', Fieldset: 'join', Style: 'wizard-skip-complete',
   },
   REQUIRED_INFO('personalRequired', 'personalStep'),
   {
@@ -382,7 +382,7 @@ const joinWizard = [
     Name: 'lastName', Type: 'text', Label: 'Last Name', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '3', Style: NAME_STYLE, Autocomplete: 'family-name', ...NAME_RULE("^[a-zA-Z\\-' .]+$"),
   },
   {
-    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '6', Style: 'lock-if-filled', Autocomplete: 'bday', 'Required Error Message': 'Required field',
+    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '6', Style: 'lock-if-filled date-selects', Autocomplete: 'bday', 'Required Error Message': 'Required field',
   },
   {
     Name: 'shippingNote',
@@ -439,6 +439,8 @@ const joinWizard = [
   {
     Name: 'coachProviderTypes',
     Type: 'checkbox-group',
+    // source wizard provider-type payload: every option with isSelected (FG-25 exception)
+    'API Type': 'all-options',
     Label: 'Choose your school provider type',
     Mandatory: 'true',
     Fieldset: 'schoolProviderStep',
@@ -465,6 +467,7 @@ const joinWizard = [
   {
     Name: 'referralStep',
     Type: 'fieldset',
+    Style: 'wizard-skip-complete', // source WP-17: skipped when a referral is already saved
     Label: 'How did you hear about us?',
     Description: 'Please select one',
     Fieldset: 'join',
@@ -764,6 +767,14 @@ await writeSheet('quiz-sample', apiMap(quiz, {
   requests: ['statusStep', 'roleStep', 'roleStepNew', 'courtStep', 'courtStepNew', 'playerStep'].map((step) => ({ value: 'PUT /v1/profile/coach/quiz/question/me | body=question', in: step })),
 }));
 await writeSheet('join-wizard-sample', apiMap(joinWizard, {
+  // source WP-4: loaded on opening; a complete personal step and a saved referral are skipped
+  loads: [
+    'GET /v1/profile/lightweight | display',
+    'GET /v1/profile/me/pii',
+    'GET /v1/profile/me/shipping-address | into=shippingAddress',
+    'GET /v1/profile/me/business-info | into=businessInfo',
+    'GET /v1/profile/me/referral | into=referral',
+  ],
   requests: [
     { value: 'PUT /v1/profile/me/shipping-address | body=shippingAddress', in: 'personalStep' },
     { value: 'PUT /v1/profile/me/pii | body=-shippingAddress', in: 'personalStep' },
