@@ -203,13 +203,11 @@ Forms built **inside blocks** (not sheets): `unsubscribe` (email-lead unsubscrib
 | Add / Edit a School Team | /drafts/meet/school-forms/team-registration | `team-registration-sample.json` | myschools/add\|edit/team-registration |
 | Add / Edit a PE Class | /drafts/meet/school-forms/pe-class-registration | `pe-class-registration-sample.json` | myschools/add\|edit/pe-class-registration |
 
-### 2.3 On the source — the school forms are now samples (🟢 / 🟡), the rest not built (⬜)
+### 2.3 On the source — the school forms are built (✅), the rest not built yet (⬜)
 
-The four school forms below are samples (§2.2): all fields, lists, rules (school search after a
-state, "Add a new school" swap, partner search by name / location), the no-P.O.-Box rule, number
-ranges and the scroll-to-accept terms work; 🟡 school / partner / facility search are plain fields
-(no results list, no read-only selection card) and the add-school sub-form is part of the main form
-(source: its own "Save School and Continue").
+The four school forms below are built (§19.8, §19.9): search with results and a picked card, "Add a new school" with
+its own Save, partner search by name / location, terms in a pop-up, prefill, edit pages. Still to build: My Schools,
+cancellation and checkout (Batch 5 / Phase 2, §19.2).
 
 | Form | Source page | Fields / behaviour | API (services.ustacoaching.com/v1) |
 |---|---|---|---|
@@ -904,8 +902,14 @@ in `VARIANT_STYLES` (form.js) or Style classes; never put form-specific rules in
 - A sample sheet becomes a real form by uploading its JSON as a DA sheet under `/forms` and pointing
   the page's Form block at it (on request only — DA is outward-facing).
 - Checks before calling a form done: `npm run lint`, `node tools/quality/breakpoint-check.mjs`,
-  overflow at 360 / 768 / 1024 / 1280 / 1920, axe on the form with errors shown, and never press a
-  real Submit in tests (it posts to the submission service).
+  overflow at 360 / 768 / 1024 / 1280 / 1920, axe on the form with errors shown, `npm run check:forms-api`.
+  Saves on USTA-backed forms are safe to press on preview hosts (sample answers, nothing leaves the browser);
+  other forms (subscribe, lead, Gallagher) post to the Adobe Forms service.
+- **Customer test cases** (`docs/testing/`): `forms-test-cases.json` (189 cases: id, batch, area, test user, link,
+  steps, expected, ready-to-test, source rules + a form × test-user matrix), our pre-check results in
+  `results/group{1,2,3}.json`, the workbook `USTA-Coaching-Forms-Test-Cases.xlsx` (built by
+  `python3 tools/testing/build-test-report.py`) and the guide `forms-test-guide.md`. Add or reword a case whenever a
+  form's behaviour changes, re-run it, then rebuild the workbook.
 
 ---
 
@@ -1180,37 +1184,57 @@ Logout:
 
 ## 19. Status and next steps
 
-*As of 2026-12-03.*
+*As of 2026-12-04. Branch `complex-formsv2` (holds every batch); sheets in DA `coaching-dev` `/forms/`.*
+
+### 19.0 Where we stand — the 102 source rules (`migration-work/source-logic/gap-analysis.md`)
+
+| Status | Rules | Meaning |
+|---|---|---|
+| **Done** | **41** | Works like the source today (preview test users + sample data) |
+| **Done, waiting only for sign-in** | **39** | Screens and logic complete; the real profile / token / USTA call is the only missing piece (Phase 2) |
+| **Partly built** | **4** | WP-22 (Gallagher → subscription vs checkout: the choice can be built now, Stripe needs sign-in), FG-19 (Stripe step), QO-16 ("already registered" needs USTA's answer), FG-2 (gates on the non-form pages, Batch 5) |
+| **Not built** | **17** | 11 on the Batch 5 pages · 5 need sign-in / payment (QO-3, QO-4, QO-17, FG-15, WP-31) · 1 unused by the source (FG-43) |
+| **Not applicable** | **1** | QO-24 (source editing mode) |
+
+**Left without sign-in:** Batch 5 (12 rules: My Schools FG-38/39/40, dashboard / benefits FG-6/7/41, onboarding teaser
+QO-12/13, membership + purchase tiles WP-28/29, comparison table WP-26, page gates FG-2), WP-22's choice, FG-43 (only
+if wanted); outside the rules: the membership cancellation pop-up, Spanish package labels (an `es` site-messages sheet).
+Everything else waits on sign-in (§18, §19.3), payment (Stripe) or USTA answers (§16).
 
 ### 19.1 Done
 
 | Area | What is built (sections) |
 |---|---|
-| Authoring | Every form, wizard step, rule, option list and message is a DA sheet. Generators in `tools/forms/`, 9 samples in DA (§0–§8, §13) |
-| Look | Source CSS values at 375 / 768 / 1024 / 1440 for the Join wizard, quiz, onboarding, account and school forms, package cards, gate card, and pop-ups (§8.1) |
-| Wizards | Pop-up presentation (`wizard-modal`), steps / counter / dots / Back / Next, quiz Q2 in titled groups, quiz result screens with Discover My Pathway + Start Over, package screen + under-18 Baseline only (§8, §17) |
-| By user | "Leave out by user": what a visitor may not use is never on the page. Source user values incl. the 3 meanings of "active". Gates on Edit Profile, Partner, Team, PE; sign-in parked (§9, §17) |
-| Pop-ups | Address verification (wizard + Settings + schools journey + Add a new school), Safe Play Required + Safe Play Approved (§8.1, §17.4) |
-| USTA API | Field → request mapping in the sheets, checked offline against the stage OpenAPI: 20 of 23 match (§10) |
-| Source logic | The source's complete client-side logic extracted (102 rules) + a gap analysis (§17, `migration-work/source-logic/`) |
-| Sign-in design | Validated against USTA's Authentication document (§18) |
-| Batch 2 (2026-12-02) | Address check lat/long + business rule; Join: under 18 from the typed date of birth, shipping before pii, no provider save for School Coach, "Back to benefits" only for under 18, business-name message, trimmed / capitalised / lockable names; quiz + onboarding: Next hidden until answered, twin answers kept; onboarding: school partners end on the result, others on the school-partner screen, Baseline notice, RSPA / PTR sent empty; ZIP mask, spaces-only = empty, 13+ on schools journey; sticky Save (Settings, Edit Profile), Save disabled until changed (school forms), error maps; personas pending-expiration, inactive, canceled, approved-no-membership + coach types (§8.0) |
-| Batch 4 (2026-12-03) | School / partner / facility searches with Google Places by location, "Add a new school" → auto-picked; Edit Profile directory switch + eligibility chips, RSPA / PTR status + Baseline note, photo upload with crop; edit pages for Team / PE (`#?id=` prefill, PUT) (§19.8) |
-| Batch 3 (2026-12-03) | Entry points and user-aware screens, site-wide (§19.4): `#join` / `#join-<package>` / `#quiz` / `#onboarding` links open the pop-ups on any page (loaded on demand; signed out → USTA sign-in, reopened after); package preselect skips the package screen; downgrade notice; Take Quiz closes Join and opens the quiz; package cards Current package / Upgrade / Expired / Recommended (by coach type, under 18 = Baseline) in the wizard and on the home + Benefits cards; header Join / Upgrade / Renew / none; Safe Play Approved on every page; schools journey → provider-type pop-up + "Before you go"; PE "School Saved!" pop-up; gate Join / Renew → the wizard |
-
-Gap analysis: 11 built, 39 partly, 40 not built, 11 only need Phase 2, 1 N/A. This is a strict reading:
-a rule counts as built only if every part of it matches the source.
+| Authoring | Every form, wizard step, rule, option list and message is a DA sheet; generators in `tools/forms/`; 13 site sheets in DA `/forms/` + drafts copies (§0–§8, §13, §19.6) |
+| Look | Source CSS values at 375 / 768 / 1024 / 1440 for the Join wizard, quiz, onboarding, account and school forms, package cards, gate card, pop-ups; Settings in the source's 3-card layout (§8.1, §19.7) |
+| Wizards | Pop-ups (`wizard-modal`), steps / counter / dots / Back / Next, per-step saves with a step error line, closing resets typed answers, skip of completed steps (personal, referral), quiz result screens, package screen + under 18 Baseline only (§8, §19.9) |
+| By user | "Leave out by user"; the 3 meanings of "active"; gates on Edit Profile, Partner, Team, PE, schools journey (parked sign-in); header Join / Upgrade / Renew; package cards Current / Upgrade / Expired / Recommended (follow the quiz result) (§9, §17, §19.4) |
+| Entry points | `#join`, `#join-<package>`, `#quiz`, `#onboarding` open the pop-ups on any page; Take Quiz from Join; downgrade notice; Safe Play Approved on every page (no ×) (§19.4) |
+| Pop-ups | Address verification (wizard, Settings, schools journey, Add a new school), Safe Play Required (closes the wizard first), Safe Play Approved, School Saved!, provider type + "Before you go", terms (§8.1, §17.4, §19.9) |
+| Fields | Phone / ZIP formats, trim / capitalise, lock when filled, min age, date of birth as Month / Day / Year, hidden sections cleared, only ticked options sent (§8.0, §19.9) |
+| School + profile | School / partner / facility search (Google Places by location), Add a new school → picked, Edit Profile switch + eligibility chips + RSPA / PTR + photo upload with crop, edit pages `#?id=` (§19.8) |
+| Prefill | Settings, Edit Profile, schools journey, Partner registration, Join wizard and the edit pages open filled in from sample records per test user (§19.9) |
+| Saving | USTA-backed forms save through `usta-api.js` (never the Adobe Forms service): preview = sample answers (Updates Saved, School Saved!, My Schools redirect…), live signed out = "Please sign in to continue."; Error Map texts in the error pop-up (§10) |
+| Live site | Signed out on aem.live: no USTA / Google call; searches, photo, Save say "Please sign in to continue." (§19.8) |
+| USTA API | Every request checked offline against the stage OpenAPI (`npm run check:forms-api`): only 3 known spec questions left (§10.4, §16) |
+| Testing | 189 customer test cases + a package matrix (`docs/testing/`), all pre-checked Pass on 2026-12-04 (§13) |
 
 ### 19.2 Next steps
 
 | Batch | What | Needs USTA? | Size |
 |---|---|---|---|
-| ~~**2: fixes on existing forms**~~ | ✅ **done 2026-12-02** (§8.0, §19.1) | No | done |
-| ~~**3: entry points and user-aware screens**~~ | ✅ **done 2026-12-03** (§19.4). Left: Spanish package labels (an `es` site-messages sheet); `check-paid-package` (no saved source page uses it) | No | done |
-| **Merge `complex-forms` → `main`** | Batch 3 code is only on the branch: on `main--…aem.live` the `#join-…` / `#quiz` buttons on the 13 published pages do nothing until the merge (§19.5) | No | PR |
-| ~~**4: school and profile components**~~ | ✅ **built 2026-12-03** on `complex-formsv2` (§19.8). Left for Phase 2: the live calls (token), the Google Maps key for our domains, Edit Profile's own prefill (`GET /profile/me`) | No | done (local) |
-| **5: other account pages** | dashboard, learning, My Schools lists / tabs / invitations, Safe Play banners, onboarding teaser, membership tiles | No | M–L |
-| **Phase 2: sign-in + real data** | `/en/login.html` + `/en/errors/auth-error`, `usta-account.js` sign-in / sign-up / refresh / logout, the per-environment API base, real `/profile/lightweight` → user values, prefill, sending every save, the address check, quiz result, school-partner status | **Yes** (§19.3) | after the back-end decision |
+| ~~1–4 + parity + prefill~~ | ✅ done 2026-12-02 … 12-04 (§17.4, §8.0, §19.4–§19.9) | No | done |
+| **Merge `complex-formsv2` → `develop` → `main`** | the published site (`main…aem.live`) gets the work only after the merge | No | PR |
+| **5: other account pages** | import Dashboard, My Benefits, Learning, My Membership, My Schools; build My Schools lists / tabs / Edit / Renew / Remove / invitations, dashboard cards + Safe Play / school banners, onboarding teaser, membership tiles, comparison table, page gates | No (built on test users + samples) | M–L |
+| **Small extras** | Gallagher → subscription vs checkout choice (WP-22), cancellation pop-up, Spanish package labels, "Rally or above" pop-up (FG-43, only if wanted) | No | S each |
+| **Phase 2: sign-in + real data** | sign-in / sign-up / refresh / sign-out (`usta-account.js`), the token in `usta-api.js`, the real profile instead of samples, address validation, quiz result, Stripe, school-partner status | **Yes** (§19.3) | after USTA's back-end answer |
+
+### 19.2a What the customer can test now (`docs/testing/`)
+
+On `https://complex-formsv2--coaching-dev--usta-digital.aem.page` with test users (`?as=<user>`), sample data, nothing
+saved at USTA. 185 of the 189 cases (the 4 live-site cases need the merge to `main`); 36 of them need the 2026-12-04
+sheets previewed. Batch 5 adds new pages and does not change these cases, except that the school forms' "Save" will
+then go to our My Schools page instead of the USTA Coaching one.
 
 ### 19.3 Waiting on USTA
 
