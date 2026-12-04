@@ -716,13 +716,29 @@ function decoratePathway(block) {
  * loads and decorates the block
  * @param {Element} block The block element
  */
+/**
+ * Course-card links to another site (the USTA learning platform) open in a new tab, as on
+ * the source (EDS-369).
+ * @param {Element} block The block element
+ */
+function openCourseLinksInNewTab(block) {
+  block.querySelectorAll('.accordion-timeline-course a[href]').forEach((a) => {
+    if (a.host && a.host !== window.location.host) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+  });
+}
+
 export default function decorate(block) {
   if (block.classList.contains('timeline')) {
     decorateTimeline(block);
+    openCourseLinksInNewTab(block);
     return;
   }
   if (block.classList.contains('pathway')) {
     decoratePathway(block);
+    openCourseLinksInNewTab(block);
     return;
   }
   decorateDefault(block);
