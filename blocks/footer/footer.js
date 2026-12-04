@@ -19,9 +19,11 @@ function currentFooterLocale() {
  */
 async function loadFooterFragment() {
   const locale = currentFooterLocale();
-  const candidates = locale === 'es'
+  // the /content/… paths exist only on the local preview (pages served under /content/)
+  const local = window.location.pathname.startsWith('/content/');
+  const candidates = (locale === 'es'
     ? ['/content/es/footer.plain.html', '/es/footer.plain.html', '/content/footer.plain.html', '/footer.plain.html']
-    : ['/content/footer.plain.html', '/footer.plain.html'];
+    : ['/content/footer.plain.html', '/footer.plain.html']).filter((p) => local || !p.startsWith('/content/'));
   let resp = null;
   // eslint-disable-next-line no-restricted-syntax
   for (const path of candidates) {
