@@ -91,7 +91,7 @@ const PROGRAMS = {
       schoolPeRole: 'ELEMENTARY_SCHOOL_TEACHER',
       participantCount: 60,
       seasons: [{ code: 'FALL', isSelected: true }, { code: 'SPRING', isSelected: true }],
-      schoolPartnerId: 7700,
+      partner: { id: 7700 }, // source: the record's partner (prepopulation `{partner.id}`)
       tcAccepted: true,
       isRenewed: false,
     },

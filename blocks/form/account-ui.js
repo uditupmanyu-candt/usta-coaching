@@ -72,6 +72,18 @@ function addTooltip(wrapper) {
   const bubble = document.createElement('div');
   bubble.className = 'field-tooltip-bubble';
   bubble.id = `${help.id || `${wrapper.dataset.id}-help`}-bubble`;
+  // the help moves into the bubble under its own id: the field's error message (util.js
+  // updateOrCreateInvalidMsg) takes the original `…-description` id, so the two never share one
+  // and a screen reader reads the error, then the help
+  if (help.id) {
+    const oldId = help.id;
+    help.id = `${oldId}-tip`;
+    wrapper.querySelectorAll('[aria-describedby]').forEach((control) => {
+      const ids = control.getAttribute('aria-describedby').split(/\s+/)
+        .map((id) => (id === oldId ? help.id : id));
+      control.setAttribute('aria-describedby', ids.join(' '));
+    });
+  }
   bubble.hidden = true;
   const button = document.createElement('button');
   button.type = 'button';

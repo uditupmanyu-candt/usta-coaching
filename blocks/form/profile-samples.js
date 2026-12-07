@@ -3,6 +3,7 @@
  * through usta-api.js) — one coach per test user (`?as=…`, scripts/user-context.js). Shapes =
  * the USTA stage OpenAPI (LightweightProfileResponse, AccountResponse, ProfileDto,
  * CoachInfoResponse, SchoolCoachDetailsResponse, ProfilePiiDto, ProfileAddressDto,
+ * CoachProviderTypeResponse,
  * ProfileBusinessInfoDto, ReferralSourceDto). Never used on aem.live or production.
  *
  * Who has what (as on the source):
@@ -109,6 +110,22 @@ export default async function profileSample(method, path) {
         shippingAddress: complete ? { ...ADDRESS } : {},
         membershipStatus: profile.membership?.status || '',
       };
+    case '/v1/profile/me/coach-provider-types':
+      // the saved school provider types (source WP-15 / WP-32 preselect)
+      return {
+        coachType,
+        coachProviderTypes: ['PE_TEACHER', 'TEAM_COACH', 'SCHOOL_PARTNER']
+          .map((code) => ({ code, isSelected: (profile.providerTypes || []).includes(code) })),
+      };
+    case '/v1/profile/me/onboarding':
+      // OnboardingResponse: no quiz answers saved yet; the demographics of a complete profile
+      return {
+        quizAnswers: [],
+        certifications: {},
+        demographics: complete ? { genderIdentity: 'FEMALE', ethnicity: 'ETHNWHIT' } : {},
+      };
+    case '/v1/profile/coach/quiz/me':
+      return []; // no saved quiz answers (the quiz opens with nothing ticked)
     case '/v1/profile/schoolPartner':
       return {
         firstName: basics.firstName, lastName: basics.lastName, email: basics.email, facilities: [],

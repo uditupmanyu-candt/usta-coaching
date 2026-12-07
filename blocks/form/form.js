@@ -376,7 +376,8 @@ function inputDecorator(field, element) {
     if (field.default !== undefined) {
       input.setAttribute('value', field.default);
     }
-    if (input.type === 'email') {
+    // the sheet's own Pattern wins (e.g. the source's stricter wizard email regex, WP-9)
+    if (input.type === 'email' && !field.pattern) {
       input.pattern = emailPattern;
     }
     setConstraintsMessage(element, field.constraintMessages);
@@ -812,6 +813,14 @@ async function setupForm(formDef, { pathname, block, editMode = false } = {}) {
     // "unchanged" snapshot — api-load.js
     if (form.querySelector('input[name="api.load"]')) {
       if (await (await import('./api-load.js')).default(form)) lockFilledFields(form);
+      // a wizard on the page saved profile data (e.g. the Join wizard's personal step): reload
+      // this form's record so it shows the saved values (source: the wizard refreshes the account
+      // forms after a save, WP-13)
+      document.addEventListener('wizard:saved', async (e) => {
+        // the account forms only (sticky Save: Settings, Edit Profile), as on the source
+        if (!form.stickySave || e.target === form || form.contains(e.target)) return;
+        if (await (await import('./api-load.js')).default(form)) form.stickySave?.clean();
+      });
     }
     // package cards by visitor: Current / Upgrade / Expired / Recommended (Join wizard)
     if (form.querySelector('.wizard-tier')) {

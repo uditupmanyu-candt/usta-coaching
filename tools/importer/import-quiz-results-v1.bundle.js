@@ -117,7 +117,7 @@ var CustomImportScript = (() => {
       });
     });
     main.querySelectorAll("a").forEach((a) => {
-      if (/^(start the quiz|iniciar el cuestionario)$/i.test(a.textContent.trim())) a.setAttribute("href", "#quiz");
+      if (/^(start the quiz|take the quiz|iniciar el cuestionario)$/i.test(a.textContent.trim())) a.setAttribute("href", "#quiz");
     });
   };
   var EQUIVALENCY_PDF = "https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/results/coaching-education-equivalency-graphic.pdf";

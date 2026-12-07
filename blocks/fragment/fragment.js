@@ -39,6 +39,10 @@ export async function loadFragment(path) {
       resetAttributeBase('source', 'srcset');
 
       decorateMain(main);
+      if (main.querySelector(':scope > [data-show-when]')) {
+        const { default: applyShowWhen } = await import('../../scripts/show-when.js');
+        await applyShowWhen(main);
+      }
       await loadSections(main);
       return main;
     }

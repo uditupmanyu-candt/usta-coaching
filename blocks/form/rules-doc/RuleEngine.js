@@ -256,7 +256,10 @@ export default class RuleEngine {
     if (field.type === 'checkbox') {
       this.data[fieldName] = field.checked ? coerceValue(field.value) : undefined;
     } else {
-      this.data[fieldName] = coerceValue(field.value);
+      // a typed value counts as the visitor sees it: spaces only = empty (source trims)
+      const value = typeof field.value === 'string' && field.matches?.('input[type="text"], input:not([type]), textarea')
+        ? field.value.trim() : field.value;
+      this.data[fieldName] = coerceValue(value);
     }
   }
 
@@ -317,7 +320,7 @@ export default class RuleEngine {
     // fields hidden from the start (sheet `Visible: false`) are off until a rule shows them
     this.formTag.querySelectorAll('[data-visible="false"]')
       .forEach((wrapper) => setHiddenControlsDisabled(wrapper, true));
-    this.formTag.addEventListener('change', (e) => {
+    const onChange = (e) => {
       const field = e.target;
       const valid = e.target.checkValidity();
       if (valid) {
@@ -346,6 +349,12 @@ export default class RuleEngine {
         rules = [...rules, ...this.groupAndNameRules(field)];
         this.applyRules([...new Set(rules)]);
       }
+    };
+    this.formTag.addEventListener('change', onChange);
+    // a field with Style `live-rules`: its rules run while typing too (source: the onboarding
+    // Baseline credit note shows as the number is typed, QO-16)
+    this.formTag.addEventListener('input', (e) => {
+      if (e.isTrusted && e.target.closest?.('.live-rules')) onChange(e);
     });
 
     // this.formTag.addEventListener('item:add', (e) => {

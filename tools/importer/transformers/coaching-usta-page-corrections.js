@@ -22,7 +22,8 @@ const wizardLinks = (main) => {
     });
   });
   main.querySelectorAll('a').forEach((a) => {
-    if (/^(start the quiz|iniciar el cuestionario)$/i.test(a.textContent.trim())) a.setAttribute('href', '#quiz');
+    // (coachtennis "TAKE THE QUIZ" is a data-button-action="quiz" button too, QO-1)
+    if (/^(start the quiz|take the quiz|iniciar el cuestionario)$/i.test(a.textContent.trim())) a.setAttribute('href', '#quiz');
   });
 };
 

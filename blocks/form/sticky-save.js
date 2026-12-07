@@ -60,6 +60,11 @@ export default function setupStickySave(form) {
   form.addEventListener('input', onEdit);
   form.addEventListener('change', onEdit);
   form.stickySave = {
+    // the form was reloaded (another form saved the same data): nothing of the visitor's to save
+    clean() {
+      dirty = false;
+      update();
+    },
     done() {
       dirty = false;
       button.hidden = true;

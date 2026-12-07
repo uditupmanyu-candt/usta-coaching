@@ -20,12 +20,16 @@
  *   onboarding); twin questions (same API Name / Name in two steps) share their answers;
  * - a step with a plain-text row Style `wizard-address-check` (or `address-check`) verifies its
  *   address on Next (the source's address verification pop-up — see address-check.js);
- * - step Style `wizard-skip-complete`: skipped when it is already complete on opening (its fields
- *   prefilled from the profile — source WP-7 personal information, WP-17 a saved referral);
+ * - step Style `wizard-skip-complete`: passed over going forward when it is already complete on
+ *   opening (its fields prefilled from the profile — source WP-7 personal information, WP-17 a
+ *   saved referral); it still counts in "Question n / N" and Back can return to it (source);
  * - a step with its own `api.request` rows saves them on Next (source per-step saves, through
  *   usta-api.js: samples on preview hosts). A failed save shows the sheet's Error Map text, else
  *   USTA's message, else the source's "not saved" line, in the step and stays on it (source
- *   WP-18); a quiz question (`body=question`) moves on anyway (source QO-9).
+ *   WP-18); a quiz question (`body=question`) moves on anyway (source QO-9), and so does a
+ *   failed request marked `| optional` (source: shipping address, referral, onboarding answers).
+ *   The wizard row's `Error Map` column (`50002 = Account already exists. Please sign in.`)
+ *   maps USTA's errorCode to the step error text.
  */
 import { checkValidation, updateOrCreateInvalidMsg } from '../../util.js';
 import { checkAddresses } from './address-check.js';
@@ -44,10 +48,24 @@ function getSteps(panel) {
   return [...panel.querySelectorAll(':scope > fieldset')];
 }
 
-// Style `wizard-skip-complete` on a step (source WP-7 personal step, WP-17 referral): a step that
-// is already complete when the wizard opens (prefilled from the profile) is passed over
+// the steps shown to this visitor (a step hidden by its rule is left out)
 function visibleSteps(panel) {
-  return getSteps(panel).filter((step) => isVisible(step) && step.dataset.skipped !== 'true');
+  return getSteps(panel).filter(isVisible);
+}
+
+// Style `wizard-skip-complete` on a step (source WP-7 personal step, WP-17 referral): a step that
+// is already complete when the wizard opens (prefilled from the profile) is passed over going
+// forward, but it still counts ("Question 2 / 3") and Back can return to it (source skipStep /
+// shouldSkipRefferalStep keep it in the step list)
+const isSkipped = (step) => step?.dataset.skipped === 'true';
+
+/** the step after `from` going forward (skipped steps passed over); `from` null = the start.
+ * Style `wizard-skip-start` (onboarding questions answered on an earlier visit): only passed over
+ * when opening — later the visitor goes through them in order (source start index) */
+function nextStep(panel, from) {
+  const visible = visibleSteps(panel);
+  return visible.slice(from ? visible.indexOf(from) + 1 : 0).find((step) => !isSkipped(step)
+    || (from && step.classList.contains('wizard-skip-start')));
 }
 
 /**
@@ -130,15 +148,34 @@ async function saveStep(step, form) {
   ]);
   try {
     // eslint-disable-next-line no-restricted-syntax
-    for (const { method, path, body } of buildApiRequests(step, form)) {
-      // eslint-disable-next-line no-await-in-loop
-      await usta.default(method, path, body, () => ({}));
+    for (const {
+      method, path, body, optional,
+    } of buildApiRequests(step, form)) {
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        await usta.default(method, path, body, () => ({}));
+      } catch (e) {
+        // `| optional` (source: the shipping-address / referral PUT failures are swallowed)
+        if (!optional || e?.signedOut) throw e;
+      }
     }
+    // saved: these answers are now what the coach has (a later close / reopen keeps them, as the
+    // source reloads them on opening), and the page's other forms reload theirs (source WP-13)
+    step.querySelectorAll(CONTROLS).forEach((control) => {
+      if (control.type === 'checkbox' || control.type === 'radio') control.defaultChecked = control.checked;
+      else if (control.tagName === 'SELECT') {
+        [...control.options].forEach((option) => { option.defaultSelected = option.selected; });
+      } else if (control.type !== 'file') control.defaultValue = control.value;
+    });
+    form.dispatchEvent(new CustomEvent('wizard:saved', { bubbles: true, detail: { step: step.id } }));
     return true;
   } catch (e) {
     if (question) return true; // the source moves on even when a quiz answer isn't saved
+    // the wizard row's `Error Map` (source v-wizard error-map, e.g. 50002), else the form's
+    const panel = step.closest('.wizard');
+    const map = { dataset: { errorMap: panel?.dataset.errorMap || form.dataset.errorMap || '' } };
     stepError(step).textContent = e?.signedOut ? await usta.signInMessage()
-      : (mappedError(e, form) || messageOf(e) || await saveErrorText());
+      : (mappedError(e, map) || messageOf(e) || await saveErrorText());
     return false;
   }
 }
@@ -286,6 +323,8 @@ export default function decorate(panel, fd) {
     next: fd?.['Next Label'] || DEFAULT_LABELS.next,
     error: fd?.['Step Error Message'] || '',
   };
+  // `Error Map` on the wizard row: errorCode → the step error text (source v-wizard error-map)
+  if (fd?.['Error Map']) panel.dataset.errorMap = fd['Error Map'];
   const uid = panel.id || panel.dataset.id || 'wizard';
 
   // counter above the steps ("QUESTION 1 / 4")
@@ -365,20 +404,22 @@ export default function decorate(panel, fd) {
   // which `wizard-skip-complete` steps are already done (on opening, and once the prefill is in)
   const markSkipped = () => {
     steps.forEach((step) => {
-      if (!step.classList.contains('wizard-skip-complete')) return;
+      if (!step.matches('.wizard-skip-complete, .wizard-skip-start')) return;
       step.dataset.skipped = String(isVisible(step) && hasRequired(step) && isStepComplete(step));
     });
   };
   markSkipped();
-  let current = visibleSteps(panel)[0];
+  let current = nextStep(panel, null);
 
   function render() {
     const visible = visibleSteps(panel);
-    if (!visible.includes(current)) [current] = visible;
+    if (!visible.includes(current)) current = nextStep(panel, null);
     const position = visible.indexOf(current);
-    const last = position === visible.length - 1;
-    // result screens (Style `wizard-result`) are not counted and carry no navigation
-    const counted = visible.filter((step) => !isResult(step));
+    // the last step: nothing left to go forward to (a skipped step after it doesn't count)
+    const last = !nextStep(panel, current);
+    // result screens (Style `wizard-result`) are not counted and carry no navigation, except one
+    // with Style `wizard-counted` (the onboarding School Partner screen, source stepsNumber)
+    const counted = visible.filter((step) => !isResult(step) || step.classList.contains('wizard-counted'));
     const onResult = isResult(current);
 
     steps.forEach((step) => {
@@ -445,13 +486,11 @@ export default function decorate(panel, fd) {
     } finally {
       moving = false;
     }
-    let visible = visibleSteps(panel);
     // leaving the last question for the result screen: the quiz result picks which one (source)
-    if (isResult(visible[visible.indexOf(current) + 1]) && panel.querySelector('input[name="quizResult"]')) {
+    if (isResult(nextStep(panel, current)) && panel.querySelector('input[name="quizResult"]')) {
       await resolveQuizResult(panel.closest('form'));
-      visible = visibleSteps(panel);
     }
-    goTo(visible[visible.indexOf(current) + 1]);
+    goTo(nextStep(panel, current));
     return true;
   }
 
@@ -482,8 +521,7 @@ export default function decorate(panel, fd) {
   panel.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || !e.target.matches('input:not([type="checkbox"], [type="radio"])')) return;
     if (e.target.closest('.form-modal')) return;
-    const visible = visibleSteps(panel);
-    if (visible.indexOf(current) < visible.length - 1) {
+    if (nextStep(panel, current)) {
       e.preventDefault();
       forward();
     }
@@ -540,7 +578,7 @@ export default function decorate(panel, fd) {
     };
     const modal = setupModal(panel, panel.getAttribute('name') || uid, () => {
       markSkipped();
-      current = visibleSteps(panel).find((step) => !isResult(step)) || current;
+      current = nextStep(panel, null) || current;
       render();
     }, reset);
     const label = () => {
@@ -553,9 +591,9 @@ export default function decorate(panel, fd) {
 
   // the profile prefill (api-load.js) arrives after the wizard is built: skip what it completed
   const onLoaded = () => {
-    const first = current === visibleSteps(panel)[0];
+    const first = current === nextStep(panel, null);
     markSkipped();
-    if (first || current?.dataset.skipped === 'true') [current] = visibleSteps(panel);
+    if (first || isSkipped(current)) current = nextStep(panel, null);
     render();
   };
   // the wizard may be built before it is inside its form

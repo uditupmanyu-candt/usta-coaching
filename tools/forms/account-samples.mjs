@@ -488,7 +488,7 @@ const gateNote = (Name, state, title, text, link) => ({
   Style: 'account-gate',
   Visible: 'false',
   'Visible Expression': state === 'signedout' ? `and(userState = "signedout", not(${PARKED}))` : `userState = "${state}"`,
-  Value: `<h2>${title}</h2><p>${text}</p><p><a href="${link.href}">${link.label}</a></p>`,
+  Value: `<h2>${title}</h2><p>${text}</p><p><a href="${link.href}"${link.aria ? ` aria-label="${link.aria}"` : ''}${link.newTab ? ' target="_blank" rel="noopener"' : ''}>${link.label}</a></p>`,
 });
 const PACKAGE_REQUIRED = 'USTA Coaching Package Required';
 const profileGated = [
@@ -502,7 +502,10 @@ const profileGated = [
   gateNote('gateSignedOut', 'signedout', 'Sign in', 'Sign in to edit your coach profile.', { href: `${SOURCE}/en/home/account/dashboard.html`, label: 'Sign In' }),
   gateNote('gateNoPackage', 'none', PACKAGE_REQUIRED, 'You must have an active USTA Coaching package to access the Edit Profile page.', { href: '/drafts/meet/wizard/join', label: 'Join' }),
   gateNote('gateLapsed', 'lapsed', PACKAGE_REQUIRED, 'You must have an active USTA Coaching package to access the Edit Profile page.', { href: '/drafts/meet/wizard/join', label: 'Renew' }), // the Join wizard, as every gate (source FG-4)
-  gateNote('gateSuspended', 'suspended', PACKAGE_REQUIRED, 'You must be Safe Play approved to access the Edit Profile page.', { href: `${USTA}/en/home/safe-play/check-your-status.html`, label: 'Start Safe Play' }),
+  gateNote('gateSuspended', 'suspended', PACKAGE_REQUIRED, 'You must be Safe Play approved to access the Edit Profile page.', {
+    // source: "Start" (aria-label "Start Safe Play"), in a new tab (FG-3)
+    href: `${USTA}/en/home/safe-play/check-your-status.html`, label: 'Start', aria: 'Start Safe Play', newTab: true,
+  }),
   // every top-level panel + Save: only for an active member (or signed out while sign-in is parked)
   ...profile.map((r) => (r.Fieldset || !(r.Style === 'account-section' || r.Type === 'submit') ? r : {
     ...r, Visible: 'false', 'Visible Expression': `or(userState = "active", and(userState = "signedout", ${PARKED}))`,

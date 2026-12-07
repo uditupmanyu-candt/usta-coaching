@@ -31,13 +31,15 @@ PERSONAS = OrderedDict([
     ('inactive', 'Inactive membership'),
     ('canceled', 'Cancelled membership'),
     ('under-18', 'Under 18, no membership'),
-    ('school-partner', 'Pro member, school partner'),
+    ('school-partner', 'Pro member, school partner (invitations received)'),
+    ('new-school-partner', 'Rally member, school partner (no invitations yet)'),
+    ('school-coach', 'Pro member, PE teacher + school team coach'),
 ])
 
 READY = OrderedDict([
     ('Now', 'Can be tested now on the branch preview.'),
     ('After DA upload', 'Needs the updated form sheet in DA (preview + publish).'),
-    ('After the next code push', 'Needs the latest code pushed to the complex-formsv2 branch.'),
+    ('After the next code push', 'Needs the latest code pushed to the branch.'),
     ('After the next code push + DA upload', 'Needs both of the above.'),
     ('After merge to main', 'Live site (aem.live): needs the code merged to main.'),
 ])
@@ -172,7 +174,7 @@ readme = Sheet('Read me', [26, 110])
 readme.add(['USTA Coaching — forms test cases (Batches 1–4)', ''], style=4)
 readme.add(['', ''], style=0)
 rows = [
-    ('Where to test', f'{HOST} (branch complex-formsv2: it holds the work of every batch). '
+    ('Where to test', f'{HOST} (branch complex-formsv3: it holds the work of every batch, incl. My Schools and the audit corrections). '
                       'The published site (main) gets it after the merge.'),
     ('Test users', 'Add ?as=<test user> to a link (e.g. ?as=rally). A "Previewing as …" note confirms it. The choice stays '
                    'for that browser tab; ?as=off clears it. Test users only work on the preview (…aem.page), never on the '

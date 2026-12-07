@@ -1053,7 +1053,15 @@ The source uses three different meanings of "active", plus a few other values:
 | `userSafePlay` / `userIsSafePlayApproved` | raw `safePlayStatus` / APPROVED | Safe Play pop-ups, partner registration, directory listing |
 | `userAge` / `userIsUnder18` | whole years since `dateOfBirth` (local calendar) / under 18 | under 18 = Baseline only; 13+ schools journey; 18+ directory |
 | `userCoachType` | `coachType` | recommended packages |
-| `userIsSchoolPartner` | Phase 2: from `GET /profile/me/school-partner/info` (not in lightweight) | onboarding last step, My Schools |
+| `userPackageCode` | the raw `packageCode` whatever the status | onboarding Baseline credit note (source `hasBaselineMembershipOnly`) |
+| `userIsSchoolPartner` · `userIsPeTeacher` · `userHasReceivedInvitations` · `userHasSentInvitations` | Phase 2: from `GET /profile/me/school-partner/info` (`isSchoolPartner`, `isPeTeacher`, `hasReceivedInvitations`, `hasSentInvitations`; not in lightweight). Test users: `profile.schoolInfo` | onboarding last step, My Schools (Section Metadata `Show When`) |
+
+The same values drive page sections: Section Metadata **`Show When`** (`scripts/show-when.js`), e.g.
+`userState = lapsed`, `userHasAccess or not userIsSignedIn`, `userIsSchoolPartner and not userHasReceivedInvitations`.
+
+**Test users** (`?as=`): signed-out, no-membership, approved-no-membership, baseline, rally, pro, pro-plus,
+pending-expiration, lapsed, suspended, inactive, canceled, under-18, school-partner (3 invitations received),
+new-school-partner (none yet), school-coach (PE teacher + team coach: classes, teams, invitations sent).
 
 ### 17.2 "Leave out by user" (decided 2026-12-02)
 
@@ -1185,21 +1193,22 @@ Logout:
 
 ## 19. Status and next steps
 
-*As of 2026-12-04. Branch `complex-formsv2` (holds every batch); sheets in DA `coaching-dev` `/forms/`.*
+*As of 2026-12-07. Branch `complex-formsv3` (from `develop`, which holds batches 1–4; 5A + the audit are on this branch,
+pushed and published); sheets in DA `coaching-dev` `/forms/`. **New to this work? Start with §19.12.***
 
 ### 19.0 Where we stand — the 102 source rules (`migration-work/source-logic/gap-analysis.md`)
 
 | Status | Rules | Meaning |
 |---|---|---|
-| **Done** | **41** | Works like the source today (preview test users + sample data) |
-| **Done, waiting only for sign-in** | **39** | Screens and logic complete; the real profile / token / USTA call is the only missing piece (Phase 2) |
-| **Partly built** | **4** | WP-22 (Gallagher → subscription vs checkout: the choice can be built now, Stripe needs sign-in), FG-19 (Stripe step), QO-16 ("already registered" needs USTA's answer), FG-2 (gates on the non-form pages, Batch 5) |
-| **Not built** | **17** | 11 on the Batch 5 pages · 5 need sign-in / payment (QO-3, QO-4, QO-17, FG-15, WP-31) · 1 unused by the source (FG-43) |
+| **Done** | **40** | Works like the source today (preview test users + sample data) |
+| **Done, waiting only for sign-in** | **42** | Screens and logic complete; the real profile / token / USTA call is the only missing piece (Phase 2) |
+| **Partly built** | **4** | WP-22 (Gallagher → subscription vs checkout: the choice can be built now, Stripe needs sign-in), FG-19 (Stripe step), QO-16 ("already registered" needs USTA's answer), FG-2 (gates on the non-form pages: My Schools done, Learning / Dashboard in 5B / 5D) |
+| **Not built** | **15** | 8 on the Batch 5B–5D pages · FG-45 sign-out (comes with sign-in) · 5 need sign-in / payment (QO-3, QO-4, QO-17, FG-15, WP-31) · 1 unused by the source (FG-43) |
 | **Not applicable** | **1** | QO-24 (source editing mode) |
 
-**Left without sign-in:** Batch 5 (12 rules: My Schools FG-38/39/40, dashboard / benefits FG-6/7/41, onboarding teaser
-QO-12/13, membership + purchase tiles WP-28/29, comparison table WP-26, page gates FG-2), WP-22's choice, FG-43 (only
-if wanted); outside the rules: the membership cancellation pop-up, Spanish package labels (an `es` site-messages sheet).
+**Left without sign-in:** Batch 5B–5D (9 rules: dashboard / benefits FG-6/7/41, onboarding teaser QO-12/13, membership +
+purchase tiles WP-28/29, comparison table WP-26, page gates FG-2 on Learning / Dashboard), WP-22's choice, FG-43 (only
+if wanted); 5C Notifications and 5E Edit Profile extras (rules still to be read from the source); outside the rules: the membership cancellation pop-up, Spanish package labels (an `es` site-messages sheet).
 Everything else waits on sign-in (§18, §19.3), payment (Stripe) or USTA answers (§16).
 
 ### 19.1 Done
@@ -1218,24 +1227,27 @@ Everything else waits on sign-in (§18, §19.3), payment (Stripe) or USTA answer
 | Saving | USTA-backed forms save through `usta-api.js` (never the Adobe Forms service): preview = sample answers (Updates Saved, School Saved!, My Schools redirect…), live signed out = "Please sign in to continue."; Error Map texts in the error pop-up (§10) |
 | Live site | Signed out on aem.live: no USTA / Google call; searches, photo, Save say "Please sign in to continue." (§19.8) |
 | USTA API | Every request checked offline against the stage OpenAPI (`npm run check:forms-api`): only 3 known spec questions left (§10.4, §16) |
-| Testing | 189 customer test cases + a package matrix (`docs/testing/`), all pre-checked Pass on 2026-12-04 (§13) |
+| My Schools | The page with its 3 tabs (auto tab by school role), the `my-schools` lists (PE classes, School Teams, invitations received / sent) with filters, Edit / Remove / Accept / Decline / Cancel pop-ups, the School Partner states and the package gates (Section Metadata `Show When`) (§19.10) |
+| Testing | 226 customer test cases + a package matrix (`docs/testing/`), all pre-checked Pass on 2026-12-04 after a second full audit of the 102 rules (§13, §19.11) |
 
 ### 19.2 Next steps
 
 | Batch | What | Needs USTA? | Size |
 |---|---|---|---|
 | ~~1–4 + parity + prefill~~ | ✅ done 2026-12-02 … 12-04 (§17.4, §8.0, §19.4–§19.9) | No | done |
-| **Merge `complex-formsv2` → `develop` → `main`** | the published site (`main…aem.live`) gets the work only after the merge | No | PR |
-| **5: other account pages** | import Dashboard, My Benefits, Learning, My Membership, My Schools; build My Schools lists / tabs / Edit / Renew / Remove / invitations, dashboard cards + Safe Play / school banners, onboarding teaser, membership tiles, comparison table, page gates | No (built on test users + samples) | M–L |
+| **Merge `complex-formsv3` → `develop` → `main`** | the published site (`main…aem.live`) gets the code only after the merge (content — sheets, pages — is shared and already published) | No | PR |
+| ~~**5A: My Schools**~~ | ✅ done 2026-12-04, published 2026-12-07 (§19.10) | No | done |
+| ~~**Second audit of the 102 rules**~~ | ✅ done 2026-12-04, published 2026-12-07 (§19.11) | No | done |
+| **Open decision: signed-in header** | the round profile photo + name menu + Log out at the top right (source v-header user menu; listens to `updateProfilePhoto`). Not in the 102 rules. Can be built now with the test users, or with sign-in (Phase 2) — the customer has not decided | No (test users) / Yes (real) | S–M |
+| **5B Dashboard · 5C Notifications · 5D Membership / benefits / learning · 5E Edit Profile extras** | import the pages; dashboard cards + Safe Play / school banners, quiz auto-open, My Events; notifications rules + header badge; membership + purchase tiles, cancellation pop-up, benefit cards, comparison table, gated learning; public profile link, badges, collapsible groups, zip look-up; page gates (`Show When` + `package-gate`) | No (built on test users + samples) | M–L |
 | **Small extras** | Gallagher → subscription vs checkout choice (WP-22), cancellation pop-up, Spanish package labels, "Rally or above" pop-up (FG-43, only if wanted) | No | S each |
 | **Phase 2: sign-in + real data** | sign-in / sign-up / refresh / sign-out (`usta-account.js`), the token in `usta-api.js`, the real profile instead of samples, address validation, quiz result, Stripe, school-partner status | **Yes** (§19.3) | after USTA's back-end answer |
 
 ### 19.2a What the customer can test now (`docs/testing/`)
 
-On `https://complex-formsv2--coaching-dev--usta-digital.aem.page` with test users (`?as=<user>`), sample data, nothing
-saved at USTA. 185 of the 189 cases (the 4 live-site cases need the merge to `main`); code and sheets checked on the preview
-and live on 2026-12-04. Batch 5 adds new pages and does not change these cases, except that the school forms' "Save" will
-then go to our My Schools page instead of the USTA Coaching one.
+On `https://complex-formsv3--coaching-dev--usta-digital.aem.page` with test users (`?as=<user>`), sample data, nothing
+saved at USTA: **221 of the 226 cases** (the workbook links point there); the 5 live-site cases after the merge to `main`.
+The school forms' "Save" (and PE "Continue", the provider-type Next) go to our My Schools page.
 
 ### 19.3 Waiting on USTA
 
@@ -1537,3 +1549,184 @@ All three parity choices follow the source:
   - anyone who has had a membership: a complete profile (Orlando address, phone, business, demographics, saved referral,
     Edit Profile bio).
 - **On live hosts:** nothing loads until sign-in (Phase 2 adds the token in `usta-api.js`).
+
+### 19.10 Batch 5A: the My Schools page (2026-12-04)
+
+**Page** `/en/home/account/myschools` (imported: `node tools/importer/import-my-schools.mjs --from
+migration-work/account-forms/source-html/account_myschools.html --force`, then `node tools/assets/fetch-page-images.mjs
+en/home/account/myschools`). The importer reads the source's server HTML (the live page is behind sign-in) and turns its
+tabs, conditional containers, package-required fragment and `v-my-schools` settings into:
+
+| Source | Our page |
+|---|---|
+| core-tabs `--narrow` + v-my-schools-tabs-switcher | `Toc (narrow)`: label · anchor · coach provider types (`PE_TEACHER` / `TEAM_COACH` / `SCHOOL_PARTNER`). No `#tab=` → `GET /v1/profile/me/coach-provider-types` → first matching tab opens (FG-39) |
+| conditional containers (`data-remove-from-dom`) | Section Metadata **`Show When`** (`scripts/show-when.js`): the section is removed before its blocks load unless the condition holds. Grammar: `test and test or test`, a test = `[not] name [= / <> value]` over the user values (§17.1) + the new `userIsPeTeacher`, `userHasReceivedInvitations`, `userHasSentInvitations` (Phase 2: `GET /profile/me/school-partner/info`) |
+| package-required fragment (Renew / Join) | one `package-gate` section per state: `userState = lapsed` → Renew, `userState = none` → Join (both `#join`). Members' content: `userHasAccess or not userIsSignedIn` (signed out sees the members' view while sign-in is parked, as the forms do) |
+| `v-my-schools` (pe / teams / partners-invitations / pe-invitations) | `My Schools (<type>)` block: rows Title, Description, Add, Edit (`{id}`), Renew, No Items, Filters, Labels (`key = text`), Remove / Accept / Cancel Pop-up (question · confirm · cancel), Safe Play Icon. Contract in `blocks/my-schools/my-schools.js` |
+| white-bordered containers, tiles | `bordered` (+ `center`) sections; `Cards (text)` |
+
+**Behaviour (FG-38, FG-40):** lists `GET …?pageSize=100` + reference names; active = `endDate` after today; filter only
+when the list has items; empty / filtered-empty → the No Items text; Remove pop-up → `DELETE`; Accept pop-up → `ACCEPT`,
+Decline → `DECLINE`, Remove Partner / Remove pop-up → `REMOVE`, Cancel pop-up → `CANCEL` (`POST …/invitation/{id}/action`),
+the card shows the new status; a failed call → the generic error pop-up; signed out on live → "Please sign in to
+continue.", no USTA call.
+
+**Test users (new):** `school-coach` (PE teacher + team coach: 2 classes, 2 teams, 3 sent invitations — ids 5201 / 3101
+are the edit pages' records), `new-school-partner` (partner, no invitations: "rock star"); `school-partner` now has 3
+received invitations. Samples: `blocks/my-schools/samples.js` (a removal / an answer lasts until reload).
+
+**Also changed:** the school forms' redirects (Team Save → `#tab=myschoolteams`, Partner Save → `#tab=schoolpartners`, PE
+"Continue" → `#tab=mypeclasses`, schools-journey provider-type Next → My Schools) now point to our page; `Toc` binds every
+section with the same `toc-anchor` (a tab can be several sections); new section styles `package-gate`, `sr-heading`
+(the page's h1 for screen readers: the source shows none); the error pop-up CSS also applies inside `my-schools`.
+
+**Open (USTA):** the stage spec's list items have fewer fields than the source reads (PE `schoolPeRole` vs `role`, no
+`schoolRegistry.section`, invitations without school / teacher / partner details): our block reads both role names.
+Deviation: the "rock star" message and the received list are two framed sections (the source frames them together).
+
+**DA: done 2026-12-07.** The page (its images now on content.da.live) and the 6 sheets + drafts copies are previewed and
+published. The page's `#` links were broken by the app's Preview/Publish dialog and repaired through the DA source API
+(see §19.12, "Uploading").
+
+### 19.11 Second full audit of the 102 rules (2026-12-04, night)
+
+Three independent reviews (WP / QO / FG) re-read every rule against the source bundle and our code, sheets and test
+cases; a fourth re-ran every case. Every finding was re-checked against the source before changing anything.
+
+**Regression fixed:** the school forms' site-path redirects (`/en/home/account/myschools#tab=…`) were shown as a
+message: `transform.js` now takes any site path (`/…`) or https URL as the redirect (local review adds `/content`).
+
+**Engine features added (all authorable in the sheets):**
+
+| Where | What |
+|---|---|
+| `api.request` option `\| optional` | in a wizard step, a failed request doesn't stop the step (source: shipping address, referral, onboarding demographics / certification) |
+| wizard row column `Error Map` | errorCode → the step error line (Join: `50002 = Account already exists. Please sign in.`) |
+| step Style `wizard-skip-start` | passed over only when opening (onboarding: answered questions) |
+| result step Style `wizard-counted` | a closing screen that counts in "Question n / N" (onboarding School Partner screen) |
+| `api.load` options `\| fill-empty`, `\| pick=a,b`, `\| fallback=to:from`, `\| questions=<path>` | keep earlier values; only some keys; an empty field takes another value; tick saved quiz answers |
+| field Style `live-rules` | its rules run while typing (onboarding Baseline note) |
+| user value `userPackageCode` | the package code whatever the status (source `hasBaselineMembershipOnly`) |
+| `error-modal.js` `loadErrorText()` (placeholders `Error Modal Load`) | "An error has occurred while retrieving your data." for failed GETs (source `showErrorModalOnGet`) |
+
+**Behaviour now as on the source:**
+- **Join wizard:**
+  - skipped steps still count ("Question 2 / 3") and Back returns to them;
+  - email regex;
+  - lightweight profile wins over pii, and email falls back to the account email;
+  - a saved step keeps its values on the next open, and the page's account forms reload;
+  - Address Line 2 / lat / long are sent as "";
+  - saved provider types are ticked.
+- **Quiz:**
+  - saved answers are kept and ticked;
+  - group codes are sent;
+  - an unknown result code shows the no-result screen.
+- **Onboarding:**
+  - "/ 7" for non-partners, "/ 6" for partners;
+  - "Select one";
+  - prefill;
+  - opens at the first unanswered question;
+  - non-blocking saves;
+  - the Baseline note shows for any status, while typing, trimmed;
+  - its links go to our pages.
+- **coachtennis:** "TAKE THE QUIZ" opens the quiz.
+- **Edit pages and School Team / PE:**
+  - an edit page without `#?id=` reports an error, not "saved";
+  - an emptied loaded text is sent as "";
+  - PE sends `isRenewed: false`;
+  - Save is hidden while "Add a new school" is open;
+  - the PE partner is optional;
+  - the partner is prefilled from `partner.id`;
+  - the P.O. Box check is case-insensitive, catches "Boxes", and applies only to the shipping address.
+- **Other fixes:**
+  - photo upload: only errorCode 5000 shows the file-type text;
+  - Safe Play gate: "Start" in a new tab;
+  - schools journey: "Sign up" gate;
+  - help bubble and error message have their own ids (a11y).
+
+**Statuses:** BUILT 40, PHASE-2 42, PARTLY 4, MISSING 15, N/A 1. QO-14 moved to PHASE-2: its prefill needs the real
+onboarding GET. FG-45 moved to MISSING: nothing is built for sign-out yet.
+
+**Tests:** 24 cases reworded, 18 new (B5-AUD-01…18), **226 / 226 Pass** (`docs/testing/results/group5.json`).
+
+**Kept as deviations:**
+- Team / PE use one Error Map for Save and "Save School" (FG-18).
+- The Safe Play Approved pop-up runs on every page; the source only shows it on account pages.
+- Escape also closes the Join wizard.
+
+**DA: done 2026-12-07.** The 11 changed sheets + drafts copies (join-wizard, onboarding, quiz, profile,
+partner-registration, pe-class-registration, pe-class-registration-edit, team-registration, team-registration-edit,
+school-provider-type, schools-journey) and the pages `/en/home/coachtennis`, `/en/home/account/myschools` are previewed and
+published; all read back identical to the workspace.
+
+### 19.12 Handoff — start here (2026-12-07)
+
+**Where everything is**
+
+| What | Where |
+|---|---|
+| Running project log (every batch, decision, gotcha, newest at the bottom) | `MIGRATION.md` (root) |
+| This forms handbook: how a form works, sheet columns, components, every engine option | `blocks/form/README.md` (§0–§18); status §19 |
+| The 102 source rules: what the current site does, with offsets into its code | `migration-work/source-logic/wizard-and-packages.md` (WP), `quiz-onboarding-safeplay.md` (QO), `forms-and-gates.md` (FG; §3.17 = My Schools) |
+| Rule-by-rule status (BUILT / PHASE-2 / PARTLY / MISSING), what is left, sizes | `migration-work/source-logic/gap-analysis.md` |
+| The current site's saved code and pages (read-only evidence) | `migration-work/source-js/` (clientlib-vue.js / .css), `migration-work/account-forms/source-html/` (account pages' server HTML), `…/usta-openapi-stage/` (USTA stage API spec), `…/api-reference/` (public reference lists) |
+| Customer test assets | `docs/testing/` (`forms-test-cases.json` = source of truth, `USTA-Coaching-Forms-Test-Cases.xlsx` built by `python3 tools/testing/build-test-report.py`, `results/group*.json` = our pre-checks, `forms-test-guide.md`, `customer-narrative.md`); not served (`.hlxignore`) |
+
+**Where the code is**
+
+| Piece | Files |
+|---|---|
+| Form engine (DA sheets) | `blocks/form/` (form.js, transform.js, rules-doc/, submit.js, api-request.js, api-load.js, usta-api.js, user-rules.js, account-ui.js, sticky-save.js, safe-play.js, error-modal.js, form-modal.js) |
+| Components | `blocks/form/components/` (wizard/, search/, photo-upload/, date-selects/, terms/) |
+| Test users + segment values | `scripts/user-context.js` (`?as=<user>` on local / `*.aem.page` only); preview sample answers: `blocks/form/profile-samples.js`, `components/search/samples.js`, `blocks/my-schools/samples.js` |
+| Site-wide entry points | `scripts/wizard-links.js` (`#join`, `#join-<package>`, `#quiz`, `#onboarding`), `scripts/delayed.js` (Safe Play Approved), `blocks/header/header.js` (Join / Upgrade / Renew), `blocks/cards/cards.js` (package cards) |
+| Non-form account pages | `blocks/my-schools/` (lists), `blocks/toc/` (tabs, several sections per tab, auto tab), `scripts/show-when.js` (Section Metadata `Show When`), `styles/styles.css` section styles `package-gate`, `sr-heading` |
+| Sheet generators (never hand-edit the sheet JSON) | `tools/forms/*.mjs` → `content/forms/*.json` + `content/drafts/meet/forms/*-sample.json`; `npm run check:forms-api` checks every request against the stage spec |
+| Page importers | `tools/importer/` (`import-my-schools.mjs` reads the saved server HTML; then `node tools/assets/fetch-page-images.mjs <page>`) |
+
+**How a new account page / batch is built (the 5A recipe — reuse it for 5B–5E)**
+1. Read the source page's server HTML (`migration-work/account-forms/source-html/account_<page>.html`, parse it with an
+   HTML parser) and its Vue components in `clientlib-vue.js`. Write the rules into the `migration-work/source-logic/*.md`
+   (new IDs for new areas, e.g. Notifications) and the gap analysis.
+2. Write an importer once per page template (`tools/importer/import-<page>.mjs`, see `import-my-schools.mjs`): tabs →
+   `Toc`, conditional containers → `Show When`, package-required fragment → `package-gate` sections, components →
+   blocks with their props as rows. Never hand-write content pages.
+3. Live data → a block that calls USTA through `blocks/form/usta-api.js` with a preview `samples.js` per test user
+   (on aem.live, signed out: the "Please sign in" text, no call). Authored wording in block rows, not in code.
+4. New user values / test users in `scripts/user-context.js` (document what Phase 2 reads them from).
+5. Check: `npm run lint`, `node tools/quality/breakpoint-check.mjs`, `npm run check:overflow <url>`,
+   `npm run test:a11y <url>`, `npm run check:typography <url>` (global CSS), `npm run check:forms-api` (sheets).
+   On this machine Chromium is `/ms-playwright/chromium-1254/chrome-linux64/chrome`; overflow / typography need
+   `NODE_OPTIONS="--import=file:///tmp/pwpatch/patch.mjs"` if the default browser is missing.
+6. Test cases into `docs/testing/forms-test-cases.json` (+ matrix rows, new test users in `build-test-report.py`
+   `PERSONAS`), run them, results into `docs/testing/results/group<N>.json`, rebuild the workbook.
+7. Update the gap analysis, this README (§19) and `MIGRATION.md`.
+
+**Uploading (only when the user asks)**
+- Sheets: `POST https://admin.da.live/source/usta-digital/coaching-dev/forms/<name>.json` (`-F data=@file;type=application/json`)
+  and the drafts copy at `/drafts/meet/forms/<name>-sample.json`; read back and compare rows.
+- Pages: the DA source API with the `.plain.html` wrapped in `<body><header></header><main>…</main><footer></footer></body>`;
+  keep `content/<path>.plain.html` identical to what was uploaded.
+- **Pages with `#` links (`#join`, `#quiz`, `#?id={id}`) must never go through the app's Preview/Publish dialog**: it
+  rewrites them to `/` (happened 2026-12-07). Preview / publish them from DA, the Sidekick or
+  `POST https://admin.hlx.page/{preview|live}/usta-digital/coaching-dev/main/<path>`, then check the delivered
+  `.plain.html` for `href="/"`.
+- A 401 from DA / admin.hlx.page = the Adobe session expired: sign in to AEM Coder again.
+
+**Standing decisions** (keep them): forms are DA sheets (no forms-excat plugin); no test accounts on production
+(test users + samples only); no client secrets in code or sheets; document links go to absolute aem.live
+`/assets/docs/…`; the forms-demo draft page is not maintained; sign-in is "parked" (signed-out visitors see the
+members' view and get "Please sign in to continue." on any USTA call) until Phase 2.
+
+**Open items**
+- **Next:** 5B Dashboard (FG-2 rest, FG-6, FG-7, FG-41, QO-12, QO-13, WP-28; source `account_dashboard.html`: gate,
+  Safe Play and school banners, onboarding teaser, My Benefits by package, membership tiles, My Learning Progress, My
+  Events), then 5C Notifications, 5D Membership / Benefits / Learning, 5E Edit Profile extras.
+- **Decision pending:** the signed-in header (photo + name menu), §19.2.
+- **USTA questions:** §16, §19.3 (sign-in back end, test domain, stage accounts, Maps key, PE partner id(s), Team
+  `address.id`, year objects, the My Schools list fields).
+- **Test automation:** the 226-case pre-checks were run with temporary Playwright scripts that are not in the repo; the
+  cases themselves (`forms-test-cases.json`) are complete and can be followed by hand. A repo runner
+  (`tools/testing/`) would make re-runs repeatable (S–M).
+- **Deviations kept on purpose:** §19.11 ("Kept as deviations"), §19.10 (two framed sections on School Partners).
+
