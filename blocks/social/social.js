@@ -122,11 +122,12 @@ export default async function decorate(block) {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     const label = `${shareVia} ${network.name}`;
-    a.title = label;
     const img = document.createElement('img');
     img.src = `${window.hlx.codeBasePath}/icons/share-${key}.svg`;
-    // the image is the link's only content, so its alt is the link's accessible name
+    // the image is the link's only content, so its alt is the link's accessible name;
+    // alt + title on the image, as on the source (EDS-349)
     img.alt = label;
+    img.title = label;
     img.loading = 'lazy';
     a.append(img);
     li.append(a);

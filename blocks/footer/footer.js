@@ -113,6 +113,8 @@ export default async function decorate(block) {
   const brand = document.createElement('div');
   brand.className = 'footer-brand';
   if (brandSrc) while (brandSrc.firstChild) brand.append(brandSrc.firstChild);
+  // the logo's hover tooltip = its alt text, as on the source (EDS-349)
+  brand.querySelectorAll('img[alt]:not([title])').forEach((img) => { if (img.alt) img.title = img.alt; });
 
   // --- Bottom row: links (left) + social (right) ---
   const row = document.createElement('div');
