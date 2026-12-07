@@ -10128,3 +10128,8 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
   standing decisions; open items: 5B Dashboard next, the signed-in header decision, USTA questions, a repo test runner).
   README §17.1 now lists every user value and test user; §19.2 / §19.2a / §19.10 / §19.11 updated for the 2026-12-07
   rollout (all of 5A + the audit published on complex-formsv3; workbook: 226 cases, 221 testable there).
+- 2026-12-07 (later): `complex-formsv3` merged into `develop`; work continues on `complex-formsv4`. All 137 block / script /
+  style files on develop and complex-formsv4 match the workspace; all 13 sheets on develop match. The My Schools and
+  Coach Tennis pages had been re-published through the app dialog again (05:18), stripping their `#` links a second
+  time; corrected copies (only the 9 links) uploaded to DA through the source API (read back identical); the user
+  previews / publishes them from DA. Workbook, test guide, customer update and README now point to the develop preview.
