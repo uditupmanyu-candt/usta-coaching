@@ -234,7 +234,8 @@ function decorate(wrapper) {
       show(cropped);
       announce(cropped);
     } catch (e) {
-      fail(/5000/.test(e?.message || '') ? labels.errorFileType : labels.errorDefault);
+      // errorCode exactly 5000 (not 50001, 50002…), FG-37
+      fail(/"errorCode"\s*:\s*"?5000"?\s*[,}]/.test(e?.message || '') ? labels.errorFileType : labels.errorDefault);
     }
   });
   remove.addEventListener('click', async () => {

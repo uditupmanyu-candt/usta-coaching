@@ -21,7 +21,7 @@ import ustaRequest, { useSamples } from './usta-api.js';
 import { fillPath, getPath } from './api-request.js';
 import sampleAnswer from './components/search/samples.js';
 import profileSample from './profile-samples.js';
-import openErrorModal from './error-modal.js';
+import openErrorModal, { loadErrorText } from './error-modal.js';
 
 const fire = (control) => {
   control.dispatchEvent(new Event('input', { bubbles: true }));
@@ -67,8 +67,17 @@ function fill(wrapper, value) {
   fire(control);
 }
 
-/** one `api.load` row: `GET /path/{id}` + options `| into=<path>` (the answer goes under that
- * path, e.g. `shippingAddress`), `| display` (shown only: not sent back with the save) */
+/** one `api.load` row: `GET /path/{id}` + options:
+ * `| into=<path>`   the answer goes under that path (e.g. `shippingAddress`);
+ * `| display`       shown only: not sent back with the save;
+ * `| fill-empty`    only fills what the earlier rows left empty (source Join wizard: pii fills
+ *                   the empty keys of the lightweight profile, WP-4);
+ * `| pick=<a,b>`    only these keys of the answer (e.g. `coachProviderTypes`);
+ * `| fallback=<to>:<from>[,…]`  after every row: an empty `<to>` takes `<from>` (WP-8: the
+ *                   contact email, else the account email);
+ * `| questions=<path>`  quiz answers `[{ code, answers: [{ code, isSelected }] }]` at that path:
+ *                   each question's group (Name / API Name = the question code) shows the saved
+ *                   answers (source quiz / onboarding preselect) */
 function parseLoad(value) {
   const [head, ...options] = value.split('|').map((part) => part.trim());
   const [method, rawPath] = head.split(/\s+/);
@@ -77,8 +86,37 @@ function parseLoad(value) {
     return [k, v];
   }));
   return {
-    method: (method || 'GET').toUpperCase(), path: fillPath(rawPath || ''), into: opts.into || '', display: opts.display === 'true',
+    method: (method || 'GET').toUpperCase(),
+    path: fillPath(rawPath || ''),
+    into: opts.into || '',
+    display: opts.display === 'true',
+    fillEmpty: opts['fill-empty'] === 'true',
+    pick: opts.pick ? opts.pick.split(',').map((k) => k.trim()) : null,
+    fallback: (opts.fallback || '').split(',').map((pair) => pair.split(':').map((k) => k.trim()))
+      .filter(([to, from]) => to && from),
+    questions: opts.questions || '',
   };
+}
+
+const isEmpty = (v) => v === undefined || v === null || v === '';
+
+/** `part` into `target`; `onlyEmpty`: keep what `target` already has */
+function mergeInto(target, part, onlyEmpty) {
+  Object.entries(part).forEach(([key, value]) => {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      if (!target[key] || typeof target[key] !== 'object') target[key] = {};
+      mergeInto(target[key], value, onlyEmpty);
+    } else if (!onlyEmpty || isEmpty(target[key])) {
+      target[key] = structuredClone(value);
+    }
+  });
+}
+
+function setAt(target, path, value) {
+  const keys = path.split('.');
+  let node = target;
+  keys.slice(0, -1).forEach((k) => { node[k] = node[k] || {}; node = node[k]; });
+  node[keys[keys.length - 1]] = value;
 }
 
 const answer = async (method, path, body) => {
@@ -105,23 +143,32 @@ export default async function loadRecord(form) {
     // eslint-disable-next-line no-restricted-syntax
     for (const load of loads) {
       // eslint-disable-next-line no-await-in-loop
-      const part = await ustaRequest(load.method, load.path, null, answer);
+      let part = await ustaRequest(load.method, load.path, null, answer);
+      if (part && typeof part === 'object' && load.pick) {
+        part = Object.fromEntries(load.pick.filter((k) => k in part).map((k) => [k, part[k]]));
+      }
+      if (load.questions && part && typeof part === 'object') {
+        const list = load.questions === 'true' ? part : getPath(part, load.questions);
+        (Array.isArray(list) ? list : []).forEach((question) => {
+          const chosen = (question.answers || []).filter((a) => a.isSelected).map((a) => a.code);
+          if (question.code && chosen.length) shown[question.code] = chosen;
+        });
+      }
       if (part && typeof part === 'object') {
-        const targets = load.display ? [shown] : [record, shown];
-        targets.forEach((target) => {
-          if (load.into) {
-            const keys = load.into.split('.');
-            let node = target;
-            keys.slice(0, -1).forEach((k) => { node[k] = node[k] || {}; node = node[k]; });
-            node[keys[keys.length - 1]] = { ...(node[keys[keys.length - 1]] || {}), ...part };
-          } else {
-            Object.assign(target, structuredClone(part));
-          }
+        const wrapped = load.into ? {} : part;
+        if (load.into) setAt(wrapped, load.into, part);
+        (load.display ? [shown] : [record, shown]).forEach((target) => {
+          mergeInto(target, wrapped, load.fillEmpty);
         });
       }
     }
+    loads.forEach((load) => load.fallback.forEach(([to, from]) => {
+      const value = getPath(shown, from);
+      if (isEmpty(getPath(shown, to)) && !isEmpty(value)) setAt(shown, to, value);
+    }));
   } catch {
-    openErrorModal(form);
+    // source showErrorModalOnGet: "An error has occurred while retrieving your data."
+    openErrorModal(form, await loadErrorText());
     return false;
   }
   if (!Object.keys(shown).length) return false;

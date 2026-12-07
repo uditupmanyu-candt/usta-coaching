@@ -31,9 +31,10 @@ const TERMS = (await readFile(join(ROOT, 'tools', 'forms', 'data', 'schools-prog
 const USTA = 'https://www.usta.com';
 
 const REQUIRED = { Mandatory: 'true', 'Required Error Message': 'Required field' };
-// source pattern-type physicalAddress: no P.O. Box / Post Office Box / APO / DPO / FPO
+// source pattern-type physicalAddress (case-insensitive; an HTML pattern has no `i` flag, so each
+// letter is a class): no P.O. Box(es) / Post Office Box(es) / APO / DPO / FPO (FG-22)
 const PHYSICAL = {
-  Pattern: '(?![\\s\\S]*\\b([Pp][\\s.\\-]*[Oo][\\s.\\-]*[Bb][Oo][Xx]|[Pp]ost[\\s\\-]+[Oo]ffice[\\s\\-]+[Bb]ox|APO|DPO|FPO)\\b)[\\s\\S]*',
+  Pattern: '(?![\\s\\S]*(\\b[Pp]\\.?[\\s\\-]*[Oo]\\.?[\\s\\-]*[Bb][Oo][Xx]([Ee][Ss])?|\\b[Pp][Oo][Ss][Tt][\\s\\-]+[Oo][Ff][Ff][Ii][Cc][Ee][\\s\\-]+[Bb][Oo][Xx]([Ee][Ss])?)(?![A-Za-z])|[\\s\\S]*\\b([Aa][Pp][Oo]|[Dd][Pp][Oo]|[Ff][Pp][Oo])\\b)[\\s\\S]*',
   'Pattern Error Message': 'P.O. Boxes are not accepted for this field. Please provide a physical address.',
 };
 const NAME_PATTERN = { Pattern: '^[a-zA-Z\\-\' ]+$', 'Pattern Error Message': 'Please use letters, spaces, hyphens or apostrophes only' };
@@ -91,7 +92,7 @@ const schoolPicker = (
   // the source checks the new school's address (v-form-address-check in the Add-New-School form)
   addressCheckRow('newSchoolAddressCheck', 'newSchoolSection', 'Address Verification'),
   {
-    Name: 'newSchool.address.address1', Type: 'text', Label: 'School Address (P.O Box Addresses will not be accepted)', Fieldset: 'newSchoolSection', 'Column Span': '12', Style: 'account-row-start', Autocomplete: 'section-school address-line1', ...PHYSICAL, ...REQUIRED,
+    Name: 'newSchool.address.address1', Type: 'text', Label: 'School Address (P.O Box Addresses will not be accepted)', Fieldset: 'newSchoolSection', 'Column Span': '12', Style: 'account-row-start', Autocomplete: 'section-school address-line1', ...REQUIRED,
   },
   {
     Name: 'newSchool.address.city', Type: 'text', Label: 'City', Fieldset: 'newSchoolSection', 'Column Span': '4', Style: 'account-row-start', Autocomplete: 'section-school address-level2', ...REQUIRED,
@@ -271,8 +272,8 @@ const partnerRegistration = [
   },
   ...termsGroup('isTcAccepted'),
   {
-    // source post-submit redirect: My Schools, School Partners tab (our My Schools page: Batch 5)
-    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', Value: `${SOURCE}/en/home/account/myschools.html#tab=schoolpartners`, 'Error Map': '50002 = You are already registered to be a School Partner.',
+    // source post-submit redirect: My Schools, School Partners tab (our My Schools page)
+    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', Value: `/en/home/account/myschools#tab=schoolpartners`, 'Error Map': '50002 = You are already registered to be a School Partner.',
   },
 ];
 
@@ -300,8 +301,12 @@ const teamRegistration = [
     Name: 'isNoCut', Type: 'radio-group', Label: 'Are you a no-cut Coach/Team?', Fieldset: 'teamSection', Style: 'account-choices', 'Column Span': '4', ...opts([['true', 'Yes'], ['false', 'No']]), ...REQUIRED,
   },
   {
-    // source post-submit redirect: My Schools, School Teams tab (our My Schools page: Batch 5)
-    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', Value: `${SOURCE}/en/home/account/myschools.html#tab=myschoolteams`, 'Error Map': SCHOOL_EXISTS,
+    // source post-submit redirect: My Schools, School Teams tab (our My Schools page)
+    // hidden while "Add a new school" is open: that sub-form has its own Save School (source:
+    // the program form is hidden meanwhile, FG-29)
+    Name: 'save', Type: 'submit', Label: 'Save', Style: 'save-when-changed', Value: `/en/home/account/myschools#tab=myschoolteams`, 'Visible Expression': 'not(addNewSchool = true())',
+    // read by "Save School and Continue" (search.js; the form's one Error Map)
+    'Error Map': SCHOOL_EXISTS,
   },
 ];
 
@@ -333,19 +338,26 @@ const peClassRegistration = [
     Name: 'partnerSearchBy', Type: 'radio-group', Label: 'Search by', Value: 'NAME', Fieldset: 'partnerSection', Style: 'account-choices', 'Column Span': '6', ...opts([['NAME', 'Search by coach name'], ['LOCATION', 'Search by location']]), ...REQUIRED,
   },
   {
-    Name: 'partnerByName', Type: 'text', Label: 'Search by coach name', Placeholder: 'Enter coach name', Fieldset: 'partnerSection', 'Column Span': '8', Style: 'account-row-start', ...REQUIRED, Search: 'partner-name', 'No Results Message': 'No matching results found. Please try your search again.', 'Change Label': 'Change', 'Visible Expression': 'partnerSearchBy <> "LOCATION"',
+    // optional, as on the source (v-form-search without is-required; "…to your School Partner, if
+    // added"), FG-32
+    Name: 'partnerByName', Type: 'text', Label: 'Search by coach name', Placeholder: 'Enter coach name', Fieldset: 'partnerSection', 'Column Span': '8', Style: 'account-row-start', Search: 'partner-name', 'No Results Message': 'No matching results found. Please try your search again.', 'Change Label': 'Change', 'Visible Expression': 'partnerSearchBy <> "LOCATION"',
   },
   {
-    Name: 'partnerByLocation', Type: 'text', Label: 'Search by location', Placeholder: 'Search by Zip code, City or State', Fieldset: 'partnerSection', 'Column Span': '8', Style: 'account-row-start', ...REQUIRED, Search: 'partner-location', 'No Results Message': 'We can’t find a school partner in your area. Please try again.', 'Change Label': 'Change', Visible: 'false', 'Visible Expression': 'partnerSearchBy = "LOCATION"',
+    Name: 'partnerByLocation', Type: 'text', Label: 'Search by location', Placeholder: 'Search by Zip code, City or State', Fieldset: 'partnerSection', 'Column Span': '8', Style: 'account-row-start', Search: 'partner-location', 'No Results Message': 'We can’t find a school partner in your area. Please try again.', 'Change Label': 'Change', Visible: 'false', 'Visible Expression': 'partnerSearchBy = "LOCATION"',
   },
   ...termsGroup('tcAccepted'),
+  // source additional-payload-mapping: a static `isRenewed: false` on every PE save (FG-14)
+  {
+    Name: 'isRenewed', Type: 'hidden', Value: 'false', 'API Type': 'boolean',
+  },
   {
     // source v-modal "School Saved!" (dark, no close): Continue → My Schools, PE classes tab
     Name: 'save',
     Type: 'submit',
     Label: 'Save',
     Style: 'save-when-changed success-modal',
-    Value: `<h2>School Saved!</h2><p>A USTA Coaching invitation was sent to your School Partner, if added.</p><p><a href="${SOURCE}/en/home/account/myschools.html#tab=mypeclasses">Continue</a></p>`,
+    Value: `<h2>School Saved!</h2><p>A USTA Coaching invitation was sent to your School Partner, if added.</p><p><a href="/en/home/account/myschools#tab=mypeclasses">Continue</a></p>`,
+    'Visible Expression': 'not(addNewSchool = true())', // FG-29, as on Team
     'Error Map': SCHOOL_EXISTS,
   },
 ];
@@ -394,11 +406,13 @@ const schoolProviderType = [
     Value: '<h2>Before you go</h2><p>Required information has not yet been submitted. If you exit now, your input will be discarded and you will be returned to the registration page. To continue registering, please make your selections and click ‘Next’ to continue to submit and create USTA Coaching Dashboard.</p><p><a href="#continue">Complete Registration</a> <a href="#exit">Cancel and exit now</a></p>',
   },
   {
-    Name: 'providerTypeNext', Type: 'submit', Label: 'Next', Fieldset: 'schoolProviderType', Value: `${SOURCE}/en/home/account/myschools.html`,
+    Name: 'providerTypeNext', Type: 'submit', Label: 'Next', Fieldset: 'schoolProviderType', Value: `/en/home/account/myschools`,
   },
 ];
 await writeSheet('school-provider-type-sample', apiMap(schoolProviderType, {
   requests: [{ value: 'PUT /v1/profile/me/coach-provider-types' }],
+  // source loadExistingSelections: the saved provider types are ticked on opening (WP-32)
+  loads: ['GET /v1/profile/me/coach-provider-types | pick=coachProviderTypes'],
 }));
 
 // source FG-42: a signed-out visitor is sent to sign up first. Here: the same parked sign-in gate
@@ -406,7 +420,9 @@ await writeSheet('school-provider-type-sample', apiMap(schoolProviderType, {
 const journeyGated = [
   { Name: 'userState', Type: 'hidden' },
   parkedRow,
-  gateRow('journeyGateSignedOut', `and(userState = "signedout", not(${PARKED}))`, 'Sign in', '<p>Sign in to continue.</p>', { href: `${SOURCE}/en/home/account/dashboard.html`, label: 'Sign In' }),
+  // source init(true): signed-out visitors are sent to USTA sign-UP (screen_hint=signup); Phase 2
+  // points the link at the sign-up flow (usta-account.js)
+  gateRow('journeyGateSignedOut', `and(userState = "signedout", not(${PARKED}))`, 'Sign up', '<p>Create your USTA account to continue.</p>', { href: `${SOURCE}/en/home/account/schools-journey.html`, label: 'Sign Up' }),
   ...gateContent(schoolsJourney, 'userState <> "signedout"'),
 ];
 await writeSheet('schools-journey-sample', apiMap(journeyGated, {

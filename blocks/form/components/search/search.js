@@ -413,14 +413,22 @@ function decorate(wrapper, form) {
         renderFacilities();
         return;
       }
-      const id = (kind === 'school' ? target('schoolRegistry.id', 'schoolRegistry') : target('schoolPartnerId'))?.value;
+      // the PE record names its partner as `partner.id` (source prepopulation
+      // `/profile/me/school-partner/{partner.id}`; stage spec `partners[]`), FG-33
+      const { record = {} } = e.detail;
+      const partnerId = record.partner?.id ?? record.partners?.[0]?.id ?? record.schoolPartnerId;
+      const id = kind === 'school' ? target('schoolRegistry.id', 'schoolRegistry')?.value
+        : (partnerId ?? target('schoolPartnerId')?.value);
       if (!id) return;
       // the partner picker shown for this record: by name (the location one stays parked)
       if (kind === 'partner-location') return;
       const path = `${kind === 'school' ? '/v1/schools' : '/v1/profile/me/school-partner'}/${encodeURIComponent(id)}`;
       const item = await ustaRequest('GET', path, null, sampleAnswer);
       if (item) pick(item, true);
-    } catch { openErrorModal(form); }
+    } catch {
+      const { loadErrorText } = await import('../../error-modal.js');
+      openErrorModal(form, await loadErrorText());
+    }
   })()));
 }
 

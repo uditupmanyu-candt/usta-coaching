@@ -116,23 +116,25 @@
       "title": "Close and reopen",
       "persona": "no-membership",
       "url": "/en/home?as=no-membership",
-      "preconditions": "Join wizard open on Question 2 or later.",
+      "preconditions": "Join wizard open on \"Choose your provider type\" (Question 2 / 4): the personal step was filled and \"Next\" clicked.",
       "steps": [
+        "On Question 2 pick \"College Coach\" but do not click \"Next\".",
         "Click ×.",
         "Scroll the page.",
         "Click \"Join\" in the header again.",
+        "Click \"Back\".",
         "Press Escape."
       ],
       "expected": [
         "× closes the pop-up and the page scrolls again.",
-        "Reopening starts again at \"Question 1 / 4\".",
+        "Reopening starts at \"Question 2 / 4\" \"Choose your provider type\": the personal step was saved by its \"Next\", so it is not asked again; the unsaved pick (\"College Coach\") is gone.",
+        "\"Back\" shows the personal step with the values you saved (address, phone, email).",
         "Escape also closes it.",
-        "While open, Tab keeps focus inside the pop-up.",
-        "Anything typed before closing is gone when it reopens (as on the source)."
+        "While open, Tab keeps focus inside the pop-up."
       ],
-      "rules": "WP-23, QO-11",
-      "notes": "Typed values are kept after closing (the source empties them) — known difference WP-23.",
-      "ready": "Now"
+      "rules": "WP-23",
+      "notes": "As on the source: a step is saved when its \"Next\" succeeds; closing keeps the saved steps and drops anything typed since (see B4-FIX-01).",
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "BASE-WIZ-07",
@@ -923,12 +925,12 @@
         "Click \"Next\"."
       ],
       "expected": [
-        "The wizard opens directly on \"Optional: Tell us about your tennis business\" (no question counter, no Back): personal information and \"How did you hear about us?\" are already on the profile and are skipped.",
-        "Next goes to \"Choose your package\"."
+        "The wizard opens on \"Question 2 / 3\" \"Optional: Tell us about your tennis business\" with a \"Back\" button: the personal information is already on the profile, it is counted and Back returns to it.",
+        "Next goes straight to \"Choose your package\" (\"How did you hear about us?\" is skipped: the referral is already saved)."
       ],
       "rules": "WP-5, QO-22",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-JOIN-06",
@@ -1078,31 +1080,34 @@
         "Answer each question."
       ],
       "expected": [
-        "\"Question 1 / 6\"; Next appears only after an answer.",
-        "Questions: tennis vibe, \"Tennis hat time. What role do you rock?\", court time, \"Who’s On Your Tennis Dream Team?\", \"Demographic information\", \"Fast-Track Your USTA Coaching Education Journey\"."
+        "\"Question 1 / 7\" (the closing School Partner screen counts); Next appears only after an answer.",
+        "Questions: tennis vibe, \"Tennis hat time. What role do you rock?\", court time, \"Who’s On Your Tennis Dream Team?\", \"Demographic information\", \"Fast-Track Your USTA Coaching Education Journey\".",
+        "\"Demographic information\" opens already answered from the profile (Gender Identity \"Woman\", Race & Ethnicity \"White (Not Hispanic or Latino)\"), so its Next shows at once."
       ],
       "rules": "QO-8, QO-14",
       "notes": "No site page links the onboarding yet (dashboard teaser is Batch 5), so the drafts sample page is used.",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-ONB-02",
       "batch": "Batch 2",
       "area": "Onboarding",
       "title": "Demographics are required",
-      "persona": "pro",
-      "url": "/drafts/meet/wizard/onboarding?as=pro",
+      "persona": "no-membership",
+      "url": "/drafts/meet/wizard/onboarding?as=no-membership",
       "preconditions": "Onboarding on \"Demographic information\".",
       "steps": [
+        "Look at the two selects.",
         "Pick only \"Gender Identity\".",
         "Then pick \"Race & Ethnicity\"."
       ],
       "expected": [
+        "Both selects show \"Select one\".",
         "Next stays hidden until both selects have a value."
       ],
       "rules": "QO-14",
-      "notes": "",
-      "ready": "Now"
+      "notes": "Members with a complete profile open this step already answered (B2-ONB-01), so it is tried with a user without a membership record.",
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-ONB-03",
@@ -1113,16 +1118,18 @@
       "url": "/drafts/meet/wizard/onboarding?as=baseline",
       "preconditions": "Onboarding on \"Fast-Track Your USTA Coaching Education Journey\".",
       "steps": [
-        "Type \"12345\" in RSPA.",
+        "Type three spaces in RSPA.",
+        "Replace them with \"12345\".",
         "Click \"Next\"."
       ],
       "expected": [
-        "Red box: \"Baseline members are not eligible for Industry Credit. Upgrade to a Rally or above package in order to receive industry credit.\"",
+        "Spaces only: no red box.",
+        "While typing the number a red box appears: \"Baseline members are not eligible for Industry Credit. Upgrade to a Rally or above package in order to receive industry credit.\"",
         "Next still works."
       ],
       "rules": "QO-16",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-ONB-04",
@@ -1154,11 +1161,12 @@
         "Click \"Next\"."
       ],
       "expected": [
-        "Screen \"Work with school-age kids? Here’s a way to grow your program\" with \"Get Started\" and \"Not for me right now\"; no counter, Back or Next."
+        "Screen \"Work with school-age kids? Here’s a way to grow your program\" with \"Get Started\" and \"Not for me right now\"; no counter, Back or Next.",
+        "\"Get Started\" links to /en/home/account/myschools/add/partner-registration (our page)."
       ],
       "rules": "QO-14, QO-18",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-ONB-06",
@@ -1172,11 +1180,12 @@
         "Click \"Next\"."
       ],
       "expected": [
-        "Screen \"Thanks for sharing – you’re off to a great start\" with \"Finish profile\"; no School Partner pitch."
+        "Screen \"Thanks for sharing – you’re off to a great start\" with \"Finish profile\"; no School Partner pitch.",
+        "\"Finish profile\" links to /en/home/account/edit-profile (our page)."
       ],
       "rules": "QO-14, QO-18",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B2-SAVE-01",
@@ -1377,7 +1386,7 @@
       "url": "/en/home?as=rally",
       "preconditions": "",
       "steps": [
-        "Click \"Upgrade\" in the header: the wizard opens straight at \"Optional: Tell us about your tennis business\" with no question counter (your personal details and referral are already on file); click \"Next\".",
+        "Click \"Upgrade\" in the header: the wizard opens at \"Optional: Tell us about your tennis business\", \"Question 2 / 3\", with a \"Back\" button (your personal details are counted as question 1 and the referral is already on file); click \"Next\".",
         "On the wizard’s “Choose your package” screen: click \"Upgrade\" on Pro."
       ],
       "expected": [
@@ -1386,7 +1395,7 @@
       ],
       "rules": "WP-24, WP-27",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-JOIN-06",
@@ -1421,13 +1430,13 @@
         "On the wizard’s “Choose your package” screen: click \"Select\" on Pro."
       ],
       "expected": [
-        "The wizard opens at \"Choose your provider type\" with \"Question 1 / 2\" (provider type asked again), then the business question \"Question 2 / 2\"; personal details and referral are not asked.",
+        "The wizard opens at \"Choose your provider type\" with \"Question 2 / 4\" and a \"Back\" button (Back returns to the saved personal details), your coach type already ticked; then the business question \"Question 3 / 4\"; \"How did you hear about us?\" is not asked (saved).",
         "Pro is lime with an \"Expired\" badge and a \"Select\" button; Pro Plus \"Upgrade\"; Baseline and Rally \"Select\".",
         "Select on Pro opens the Pro disclaimer page."
       ],
       "rules": "WP-24, WP-27",
       "notes": "Once closed, the Safe Play Approved pop-up stays away for 7 days in this browser: use a new private window to see it again.",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-JOIN-08",
@@ -1476,14 +1485,14 @@
       "url": "/en/home?as=school-partner",
       "preconditions": "",
       "steps": [
-        "Click \"Upgrade\" in the header: the wizard opens at \"Optional: Tell us about your tennis business\" with no question counter; click \"Next\"."
+        "Click \"Upgrade\" in the header: the wizard opens at \"Optional: Tell us about your tennis business\", \"Question 2 / 3\", with \"Back\"; click \"Next\"."
       ],
       "expected": [
         "Pro shows \"Current package\"; Pro Plus \"Upgrade\"; Baseline and Rally \"Select\"."
       ],
       "rules": "WP-24",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-JOIN-11",
@@ -1552,7 +1561,7 @@
       "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
         "Look at the Pro card.",
-        "Click \"Upgrade\" on Pro Plus; the wizard opens at \"Optional: Tell us about your tennis business\" (no question counter); click \"Next\"."
+        "Click \"Upgrade\" on Pro Plus; the wizard opens at \"Optional: Tell us about your tennis business\" (\"Question 2 / 3\", with \"Back\"); click \"Next\"."
       ],
       "expected": [
         "Pro shows \"Current package\".",
@@ -1560,7 +1569,7 @@
       ],
       "rules": "WP-2, WP-24",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-JOIN-15",
@@ -1577,12 +1586,12 @@
       ],
       "expected": [
         "No header button; Rally card \"Current package\".",
-        "Pro: wizard opens at \"Choose your provider type\" \"Question 1 / 2\", then the business question \"Question 2 / 2\" → \"Safe Play Approval Required\".",
+        "Pro: wizard opens at \"Choose your provider type\" \"Question 2 / 4\" (with \"Back\"), then the business question \"Question 3 / 4\" → \"Safe Play Approval Required\".",
         "Baseline: no downgrade notice → the same 2 questions → Baseline disclaimer page."
       ],
       "rules": "WP-2, WP-21, WP-24",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-JOIN-16",
@@ -1615,11 +1624,11 @@
         "Click \"Upgrade\" in the header and click \"Next\"."
       ],
       "expected": [
-        "The wizard starts at \"Optional: Tell us about your tennis business\" (no question counter) and ends on the package screen \"Choose your package\" (not straight to Pro Plus)."
+        "The wizard starts at \"Optional: Tell us about your tennis business\" (\"Question 2 / 3\") and ends on the package screen \"Choose your package\" (not straight to Pro Plus)."
       ],
       "rules": "WP-23",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-JOIN-18",
@@ -1889,11 +1898,11 @@
         "Look at the cards; click \"Select Rally\" and finish the questions."
       ],
       "expected": [
-        "Plain cards with \"Select …\" and no badges; the wizard opens at \"Choose your provider type\" \"Question 1 / 2\", then the business question \"Question 2 / 2\"; at the end \"Safe Play Approval Required\"."
+        "Plain cards with \"Select …\" and no badges; the wizard opens at \"Choose your provider type\" \"Question 2 / 4\" (with \"Back\"), then the business question \"Question 3 / 4\"; at the end \"Safe Play Approval Required\"."
       ],
       "rules": "WP-24, WP-21",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-CARD-12",
@@ -2056,7 +2065,7 @@
       ],
       "rules": "WP-32, FG-42",
       "notes": "Nothing is sent to USTA: on preview the Save is answered by sample data.",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-JRNY-02",
@@ -2092,11 +2101,11 @@
         "Tick \"Team Coach\", click \"Next\"."
       ],
       "expected": [
-        "You are taken to www.ustacoaching.com/en/home/account/myschools.html."
+        "You are taken to our My Schools page (/en/home/account/myschools)."
       ],
       "rules": "WP-32",
       "notes": "Nothing is sent to USTA: on preview the Save is answered by sample data.",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-PE-01",
@@ -2117,11 +2126,11 @@
         "The terms text is only in the pop-up; \"ACCEPT\" stays disabled until the text is scrolled to the end; ACCEPT ticks the box and closes the pop-up (it cannot be unticked).",
         "Dark pop-up \"School Saved!\": \"A USTA Coaching invitation was sent to your School Partner, if added.\"",
         "Escape and outside clicks do not close it.",
-        "Continue goes to www.ustacoaching.com/en/home/account/myschools.html#tab=mypeclasses."
+        "Continue goes to our My Schools page on the My PE Classes tab (/en/home/account/myschools#tab=mypeclasses)."
       ],
       "rules": "FG-19",
       "notes": "Nothing is sent to USTA: on preview the Save is answered by sample data.",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B3-GATE-01",
@@ -2889,11 +2898,12 @@
       ],
       "expected": [
         "\"Select a State\" and the school search hide; section \"Add School Information\" shows School Name, Phone Number, School Address (P.O Box Addresses will not be accepted), City, State, Zip/Postal Code, School Type and \"Save School and Continue\".",
-        "Off: the section goes, the search is back."
+        "While the switch is on, the form's own \"Save\" is hidden: \"Save School and Continue\" is the only button.",
+        "Off: the section goes, the search and \"Save\" are back."
       ],
       "rules": "FG-29",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B4-ADD-02",
@@ -2904,15 +2914,16 @@
       "url": "/en/home/account/myschools/add/team-registration?as=rally",
       "preconditions": "\"Add a new school\" on.",
       "steps": [
-        "Type \"PO Box 12\" as School Address; click elsewhere.",
-        "Do the same in Shipping Address → School Address."
+        "Type \"PO Box 12\" as the new school's School Address; click elsewhere.",
+        "Type \"PO Box 12\" in Shipping Address → School Address; click elsewhere."
       ],
       "expected": [
-        "\"P.O. Boxes are not accepted for this field. Please provide a physical address.\" in both."
+        "New school: no message (as on the source, only its label says \"P.O Box Addresses will not be accepted\").",
+        "Shipping Address → School Address: \"P.O. Boxes are not accepted for this field. Please provide a physical address.\""
       ],
       "rules": "FG-22",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B4-ADD-03",
@@ -3232,11 +3243,11 @@
       "expected": [
         "Save becomes active after the change.",
         "600: \"Please enter a number from 1 to 500\".",
-        "You are taken to the USTA Coaching My Schools page, School Teams tab (it asks you to sign in there: My Schools is not migrated yet)."
+        "You are taken to our My Schools page on the My School Teams tab (/en/home/account/myschools#tab=myschoolteams)."
       ],
       "rules": "FG-13, FG-16",
-      "notes": "Results come from preview sample data, not USTA (real search needs sign-in, Phase 2). Nothing is sent to USTA: on preview the Save is answered by sample data. check: the source goes to My Schools after saving; ours shows the message.",
-      "ready": "Now"
+      "notes": "Results come from preview sample data, not USTA (real search needs sign-in, Phase 2). Nothing is sent to USTA: on preview the Save is answered by sample data.",
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B4-EDIT-03",
@@ -3307,11 +3318,11 @@
         "Open the page."
       ],
       "expected": [
-        "Pop-up \"Oops! Something went wrong\" / \"Your changes were not saved. Please try again!\" with \"OK\"; the form stays empty."
+        "Pop-up \"Oops! Something went wrong\" / \"An error has occurred while retrieving your data.\" with \"OK\"; the form stays empty."
       ],
       "rules": "FG-12",
       "notes": "Results come from preview sample data, not USTA (real search needs sign-in, Phase 2).",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B4-EDIT-07",
@@ -3424,8 +3435,8 @@
         "The wizard starts at \"Question 1 / 4\"; Address Line 1 and City are empty again (source resets on close); the name and date of birth stay filled."
       ],
       "rules": "WP-23",
-      "notes": "",
-      "ready": "Now"
+      "notes": "Only answers saved with \"Next\" are kept when the wizard is closed (BASE-WIZ-06); typing on a step that was not saved is reset, as on the source.",
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B4-FIX-02",
@@ -3476,7 +3487,7 @@
       "url": "/en/home?as=rally",
       "preconditions": "The package cards are on the page itself, about halfway down under “PACKAGES FOR EVERY KIND OF TENNIS COACH” — not in the header. Scroll down to them.",
       "steps": [
-        "Click \"Upgrade\" on the Pro card: the wizard opens at \"Optional: Tell us about your tennis business\", already filled in, with no question counter (your personal details and referral are on file).",
+        "Click \"Upgrade\" on the Pro card: the wizard opens at \"Optional: Tell us about your tennis business\", already filled in, as \"Question 2 / 3\" with a \"Back\" button (your personal details are on file; the referral is saved).",
         "Click \"Next\"."
       ],
       "expected": [
@@ -3484,7 +3495,7 @@
       ],
       "rules": "WP-20",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B4-FIX-05",
@@ -3598,14 +3609,16 @@
       "url": "/en/home?as=rally",
       "preconditions": "",
       "steps": [
-        "Click \"Upgrade\" in the header."
+        "Click \"Upgrade\" in the header.",
+        "Click \"Back\"."
       ],
       "expected": [
-        "The wizard opens at the business information step, already filled in (Sample Coaching LLC…): the personal information and \"How did you hear about us?\" are skipped because they are complete (source)."
+        "The wizard opens at the business information step \"Question 2 / 3\", already filled in (Sample Coaching LLC…), with a \"Back\" button.",
+        "Back shows the personal information, already filled in (it is complete, so the wizard started after it, as on the source; it still counts as question 1). \"How did you hear about us?\" is skipped (saved)."
       ],
       "rules": "WP-7, WP-17",
       "notes": "",
-      "ready": "Now"
+      "ready": "After the next code push + DA upload"
     },
     {
       "id": "B4-FIX-12",
@@ -3624,6 +3637,736 @@
       "rules": "WP-4, WP-8",
       "notes": "",
       "ready": "Now"
+    },
+    {
+      "id": "B5-MS-01",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — PE Classes",
+      "title": "PE classes list with active and expired cards",
+      "persona": "school-coach",
+      "url": "/en/home/account/myschools?as=school-coach",
+      "preconditions": "",
+      "steps": [
+        "Open the link (My PE Classes tab)."
+      ],
+      "expected": [
+        "Tabs My PE Classes (selected) / My School Teams / School Partners.",
+        "Heading \"My PE Classes\", \"New Class\" button, a filter (All) and the renewal text.",
+        "Two cards: \"2026-2029 Lincoln Elementary School\" with an \"Active\" pill, ROLE • ELEMENTARY SCHOOL TEACHER, YOUR CLASS • Fall, Spring, 60 in school, USTA SECTION • USTA FLORIDA, Edit + Remove; \"2022-2025 Lincoln Middle School\" with an \"Expired\" pill and no buttons."
+      ],
+      "rules": "FG-38",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-02",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — PE Classes",
+      "title": "Filter Active / Expired",
+      "persona": "school-coach",
+      "url": "/en/home/account/myschools?as=school-coach",
+      "preconditions": "",
+      "steps": [
+        "Choose \"Expired\" in the filter.",
+        "Choose \"Active\".",
+        "Choose \"All\"."
+      ],
+      "expected": [
+        "Expired: only Lincoln Middle School.",
+        "Active: only Lincoln Elementary School.",
+        "All: both cards."
+      ],
+      "rules": "FG-38",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-03",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — PE Classes",
+      "title": "Remove a PE class (pop-up)",
+      "persona": "school-coach",
+      "url": "/en/home/account/myschools?as=school-coach",
+      "preconditions": "",
+      "steps": [
+        "Click \"Remove\" on Lincoln Elementary School.",
+        "Click \"Cancel\".",
+        "Click \"Remove\" again, then \"Remove Now\"."
+      ],
+      "expected": [
+        "A pop-up: \"Are you sure you would like to remove your PE Class?\" + \"Lincoln Elementary School\", buttons \"Remove Now\" and \"Cancel\".",
+        "Cancel: the pop-up closes, the card stays.",
+        "Remove Now: the card is gone (sample data: it comes back on reload)."
+      ],
+      "rules": "FG-38",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-04",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — PE Classes",
+      "title": "Edit opens the PE class edit page with the record",
+      "persona": "school-coach",
+      "url": "/en/home/account/myschools?as=school-coach",
+      "preconditions": "",
+      "steps": [
+        "Click \"Edit\" on Lincoln Elementary School."
+      ],
+      "expected": [
+        "The \"Edit a PE Class\" page opens with #?id=5201 and the form filled from that class (Lincoln Elementary School)."
+      ],
+      "rules": "FG-38",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-05",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — School Teams",
+      "title": "School Teams cards with No-cut",
+      "persona": "school-coach",
+      "url": "/en/home/account/myschools?as=school-coach#tab=myschoolteams",
+      "preconditions": "",
+      "steps": [
+        "Open the link (My School Teams tab)."
+      ],
+      "expected": [
+        "\"My School Teams\" heading with \"New School Team\".",
+        "\"2026-2027 Lincoln High School\" Active: ROLE • HIGH SCHOOL COACH, TEAM DETAILS • Female, Varsity, Spring, 12 Players, USTA SECTION, 'NO-CUT' • YES with the no-cut description, Edit + Remove.",
+        "\"2024-2025 Lake Nona High School\" Expired, 'NO-CUT' • NO, no buttons."
+      ],
+      "rules": "FG-38",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-06",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — School Teams",
+      "title": "New School Team opens the add page",
+      "persona": "school-coach",
+      "url": "/en/home/account/myschools?as=school-coach#tab=myschoolteams",
+      "preconditions": "",
+      "steps": [
+        "Click \"New School Team\"."
+      ],
+      "expected": [
+        "The \"Add a School Team\" page opens."
+      ],
+      "rules": "FG-38",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-07",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — tabs",
+      "title": "The tab follows the coach's school role",
+      "persona": "school-partner",
+      "url": "/en/home/account/myschools?as=school-partner",
+      "preconditions": "",
+      "steps": [
+        "Open the link without #tab.",
+        "Open My Schools with ?as=school-coach (no #tab)."
+      ],
+      "expected": [
+        "School partner: the School Partners tab opens and the address ends in #tab=schoolpartners.",
+        "PE teacher + team coach: My PE Classes stays selected."
+      ],
+      "rules": "FG-39",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-08",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — tabs",
+      "title": "A #tab= link wins over the automatic tab",
+      "persona": "school-partner",
+      "url": "/en/home/account/myschools?as=school-partner#tab=myschoolteams",
+      "preconditions": "",
+      "steps": [
+        "Open the link."
+      ],
+      "expected": [
+        "My School Teams is selected (not School Partners)."
+      ],
+      "rules": "FG-39",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-09",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — School Partners",
+      "title": "Accept an invitation (pop-up)",
+      "persona": "school-partner",
+      "url": "/en/home/account/myschools?as=school-partner#tab=schoolpartners",
+      "preconditions": "",
+      "steps": [
+        "Under \"My Invitations To Connect\", click \"Accept\" on Lincoln Elementary School (Invitation Pending).",
+        "Click \"YES\"."
+      ],
+      "expected": [
+        "Pop-up \"Are you sure you would like to partner with:\" + \"Lincoln Elementary School\", buttons YES / Cancel.",
+        "The card now says \"Accepted\" and shows \"Remove Partner\"."
+      ],
+      "rules": "FG-38, FG-40",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-10",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — School Partners",
+      "title": "Decline, and remove a partnership",
+      "persona": "school-partner",
+      "url": "/en/home/account/myschools?as=school-partner#tab=schoolpartners",
+      "preconditions": "",
+      "steps": [
+        "Click \"Decline\" on the pending invitation.",
+        "Click \"Remove Partner\" on Lincoln Middle School (Accepted), then \"REMOVE NOW\"."
+      ],
+      "expected": [
+        "Decline: no pop-up; the card says \"Declined\" with no buttons.",
+        "Pop-up \"Are you sure you want to cancel your partnership with:\" + the school; after REMOVE NOW the card says \"Invitation Cancelled\"."
+      ],
+      "rules": "FG-38",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-11",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — School Partners",
+      "title": "Received invitations: details and filter",
+      "persona": "school-partner",
+      "url": "/en/home/account/myschools?as=school-partner#tab=schoolpartners",
+      "preconditions": "",
+      "steps": [
+        "Look at the three cards.",
+        "Choose \"Pending\" in the filter."
+      ],
+      "expected": [
+        "Each card: status pill, years, school, ADDRESS, CITY / STATE / ZIP, NAME, EMAIL ADDRESS, PHONE as (407) 555-0134.",
+        "Only the pending invitation is shown.",
+        "No \"Become a School Partner\" pitch, no \"rock star\" message, no \"My School Partner Connections\" list."
+      ],
+      "rules": "FG-38, FG-40",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-12",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — School Partners",
+      "title": "PE teacher: pitch and sent invitations",
+      "persona": "school-coach",
+      "url": "/en/home/account/myschools?as=school-coach#tab=schoolpartners",
+      "preconditions": "",
+      "steps": [
+        "Look at the tab.",
+        "Click \"Cancel\" on Jordan Lee's pending invitation, then \"YES\".",
+        "Click \"Remove\" on Alex Morgan (Accepted), then \"Cancel\"."
+      ],
+      "expected": [
+        "\"why Become a School Partner?\" with 3 tiles; \"BECOME A SCHOOL PARTNER & KEEP KIDS IN THE GAME\" with a \"Become a School Partner\" button (→ partner registration).",
+        "\"My School Partner Connections\": Safe Play badge on approved partners, PARTNER DETAILS, NAME, EMAIL, PHONE, SAFE PLAY EXPIRATION 03/15/2027.",
+        "Pop-up \"Are you sure you would like to cancel your invitation to:\" + \"Jordan Lee\"; after YES \"Invitation Cancelled\".",
+        "Remove pop-up \"Are you sure you want to cancel your partnership with:\" + \"Alex Morgan\"; Cancel keeps it Accepted."
+      ],
+      "rules": "FG-38, FG-40",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-13",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — School Partners",
+      "title": "New school partner without invitations",
+      "persona": "new-school-partner",
+      "url": "/en/home/account/myschools?as=new-school-partner",
+      "preconditions": "",
+      "steps": [
+        "Open the link."
+      ],
+      "expected": [
+        "The School Partners tab opens.",
+        "\"Woo HOO, YOU\"RE A ROCK STAR\" message; \"My Invitations To Connect\" says \"You currently have no invitations received\" (no filter).",
+        "No pitch and no sent-invitations list."
+      ],
+      "rules": "FG-39, FG-40",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-14",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — gates",
+      "title": "Lapsed member sees Renew on every tab",
+      "persona": "lapsed",
+      "url": "/en/home/account/myschools?as=lapsed",
+      "preconditions": "",
+      "steps": [
+        "Look at each tab.",
+        "Click \"Renew\"."
+      ],
+      "expected": [
+        "Each tab: white \"USTA COACHING PACKAGE REQUIRED\" card with the tab's text (\"…your PE Classes.\", \"…your School Teams.\", \"…to be a USTA School Partner…\") and \"Renew\"; no lists. School Partners still shows \"why Become a School Partner?\".",
+        "Renew opens the Join wizard."
+      ],
+      "rules": "FG-2, FG-4",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-15",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — gates",
+      "title": "No membership sees Join",
+      "persona": "no-membership",
+      "url": "/en/home/account/myschools?as=no-membership",
+      "preconditions": "",
+      "steps": [
+        "Look at the tabs.",
+        "Click \"Join\"."
+      ],
+      "expected": [
+        "The same cards with \"Join\" instead of Renew.",
+        "Join opens the Join wizard."
+      ],
+      "rules": "FG-2",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-16",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — gates",
+      "title": "Suspended member still sees the lists",
+      "persona": "suspended",
+      "url": "/en/home/account/myschools?as=suspended",
+      "preconditions": "",
+      "steps": [
+        "Look at My PE Classes and My School Teams."
+      ],
+      "expected": [
+        "No gate; \"We couldn't find any PE classes to display right now.\" and \"We couldn't find any School Teams to display right now.\" (no filter)."
+      ],
+      "rules": "FG-2",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-17",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — lists",
+      "title": "A member with no school records",
+      "persona": "pro",
+      "url": "/en/home/account/myschools?as=pro",
+      "preconditions": "",
+      "steps": [
+        "Look at the three tabs."
+      ],
+      "expected": [
+        "Empty-list texts on PE and Teams with the New buttons; School Partners shows the pitch with \"Become a School Partner\"."
+      ],
+      "rules": "FG-38, FG-40",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-18",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — after saving",
+      "title": "School forms come back to My Schools",
+      "persona": "school-coach",
+      "url": "/en/home/account/myschools/add/team-registration?as=school-coach",
+      "preconditions": "",
+      "steps": [
+        "Fill and save a new School Team (sample data)."
+      ],
+      "expected": [
+        "After \"Save\", the browser goes to My Schools on the My School Teams tab (#tab=myschoolteams). PE: \"Continue\" on \"School Saved!\" goes to My PE Classes; Partner: My Schools School Partners."
+      ],
+      "rules": "FG-38",
+      "notes": "Needs the updated Team / PE / Partner sheets in DA.",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-MS-19",
+      "batch": "Batch 5A (My Schools)",
+      "area": "My Schools — live",
+      "title": "Signed out on the published site",
+      "persona": "signed-out",
+      "url": "/en/home/account/myschools",
+      "preconditions": "",
+      "steps": [
+        "Open the page on the published (aem.live) site, signed out."
+      ],
+      "expected": [
+        "Members' view with \"Please sign in to continue.\" in each list; no gate; no call to USTA."
+      ],
+      "rules": "FG-38, FG-44",
+      "notes": "",
+      "ready": "After merge to main"
+    },
+    {
+      "id": "B5-AUD-01",
+      "batch": "Audit 2026-12-04",
+      "area": "Join wizard",
+      "title": "Coach type is preselected from the profile",
+      "persona": "lapsed",
+      "url": "/en/home?as=lapsed",
+      "preconditions": "This persona is Safe Play approved without an active package: a \"Safe Play Approved\" pop-up may open first; close it with ×.",
+      "steps": [
+        "Click \"Renew\" in the header."
+      ],
+      "expected": [
+        "The wizard opens on \"Question 2 / 4\" \"Choose your provider type\" with \"Part-Time Professional Coach (< 30 hours)\" already selected (the coach type on the profile); \"Next\" works straight away."
+      ],
+      "rules": "WP-14",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-AUD-02",
+      "batch": "Audit 2026-12-04",
+      "area": "Join wizard",
+      "title": "Each step is saved on its Next (shipping address, then personal details)",
+      "persona": "no-membership",
+      "url": "/en/home?as=no-membership",
+      "preconditions": "",
+      "steps": [
+        "Click \"Join\", fill the personal step, click \"Next\".",
+        "Close the wizard with × and click \"Join\" again.",
+        "Tester only: with the dev server running, run `npm run check:forms-api` and read the \"Join wizard (no membership)\" block."
+      ],
+      "expected": [
+        "The wizard reopens at \"Question 2 / 4\": the personal step was saved by its Next.",
+        "check:forms-api lists for personalStep first \"PUT /v1/profile/me/shipping-address\" (the address, country \"US\"), then \"PUT /v1/profile/me/pii\" (names, date of birth, contact email, phone as 10 digits); then providerStep \"PUT /v1/profile/me/coach-provider-types\", businessStep \"PUT …/business-info\", referralStep \"PUT …/referral\"."
+      ],
+      "rules": "WP-13",
+      "notes": "Nothing is sent to USTA on preview (the step saves are answered by sample data); the order can only be seen in the offline check or by inspecting the requests.",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-AUD-03",
+      "batch": "Audit 2026-12-04",
+      "area": "Schools journey",
+      "title": "Saved school provider types are ticked in the pop-up",
+      "persona": "school-coach",
+      "url": "/en/home/account/schools-journey?as=school-coach",
+      "preconditions": "",
+      "steps": [
+        "The form opens filled in from the profile: tick the Terms box.",
+        "Click \"Bring tennis to your school\"."
+      ],
+      "expected": [
+        "The pop-up \"Choose your provider type\" opens with \"PE Teacher\" and \"Team Coach\" already ticked (the coach's saved provider types) and \"Next\" active."
+      ],
+      "rules": "WP-15, WP-32",
+      "notes": "The Join wizard's school provider step loads the same saved types, but this test user is a Pro member, so the Join wizard never asks the provider questions; the journey pop-up is where it can be seen.",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-AUD-04",
+      "batch": "Audit 2026-12-04",
+      "area": "Join wizard",
+      "title": "\"Account already exists\" error text is configured",
+      "persona": "no-membership",
+      "url": "/forms/join-wizard.json",
+      "preconditions": "",
+      "steps": [
+        "Open the Join wizard sheet (/forms/join-wizard.json on the preview host).",
+        "Find the row with Name \"join\" (Custom Type \"wizard\")."
+      ],
+      "expected": [
+        "Its \"Error Map\" column reads \"50002 = Account already exists. Please sign in.\""
+      ],
+      "rules": "WP-18",
+      "notes": "This can only be checked in the sheet on preview: on preview the step saves are answered by sample data, so USTA's 50002 answer cannot be produced (with sign-in it shows as the red line under the step, see B4-FIX-05).",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-AUD-05",
+      "batch": "Audit 2026-12-04",
+      "area": "Join wizard",
+      "title": "Email address must match the source format",
+      "persona": "no-membership",
+      "url": "/en/home?as=no-membership",
+      "preconditions": "",
+      "steps": [
+        "Open the Join wizard; replace the Email with \"a@b\", fill the other empty fields and click \"Next\".",
+        "Try \"a+b@x.com\".",
+        "Try \"john@example.com\"."
+      ],
+      "expected": [
+        "\"a@b\" and \"a+b@x.com\": \"Please enter a valid email address\" and the wizard stays on Question 1.",
+        "\"john@example.com\" is accepted and the wizard moves to \"Question 2 / 4\"."
+      ],
+      "rules": "WP-9",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-AUD-06",
+      "batch": "Audit 2026-12-04",
+      "area": "Quiz",
+      "title": "Unknown result code shows the no-result screen",
+      "persona": "rally",
+      "url": "/en/home?as=rally&quiz-result=FOO_BAR",
+      "preconditions": "",
+      "steps": [
+        "Click \"Start the Quiz\", answer the 4 questions and click \"Next\" on the last one."
+      ],
+      "expected": [
+        "The result screen shows the \"Congrats! …\" text with no title and only \"Start Over\" (no dead end, no blank screen)."
+      ],
+      "rules": "QO-10",
+      "notes": "Preview only: ?quiz-result=<code> stands in for the USTA recommendation (Phase 2); FOO_BAR is not a known code.",
+      "ready": "After the next code push"
+    },
+    {
+      "id": "B5-AUD-07",
+      "batch": "Audit 2026-12-04",
+      "area": "Quiz",
+      "title": "Reopening the quiz keeps the saved answers",
+      "persona": "rally",
+      "url": "/en/home?as=rally",
+      "preconditions": "",
+      "steps": [
+        "Click \"Start the Quiz\", pick \"Yes, I’m a coach right now.\" and click \"Next\".",
+        "On question 2 tick an answer but do not click \"Next\".",
+        "Close the quiz with × and click \"Start the Quiz\" again.",
+        "Click \"Next\"."
+      ],
+      "expected": [
+        "The quiz reopens at \"Question 1 / 4\" with \"Yes, I’m a coach right now.\" already ticked (saved by its Next).",
+        "Question 2 has nothing ticked (that answer was not saved)."
+      ],
+      "rules": "QO-11",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-AUD-08",
+      "batch": "Audit 2026-12-04",
+      "area": "Onboarding",
+      "title": "Question count and prefilled demographics",
+      "persona": "school-partner",
+      "url": "/drafts/meet/wizard/onboarding?as=school-partner",
+      "preconditions": "",
+      "steps": [
+        "Open the page (the pop-up opens by itself) and note the counter.",
+        "Answer the first 4 questions.",
+        "Open the same page with ?as=pro and note the counter."
+      ],
+      "expected": [
+        "School partner: \"Question 1 / 6\"; Pro: \"Question 1 / 7\" (for non-partners the closing School Partner screen counts).",
+        "\"Demographic information\" opens already answered from the profile: Gender Identity \"Woman\", Race & Ethnicity \"White (Not Hispanic or Latino)\"; Next is shown at once."
+      ],
+      "rules": "QO-14",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-AUD-09",
+      "batch": "Audit 2026-12-04",
+      "area": "Onboarding",
+      "title": "Baseline Industry Credit note for an inactive Baseline package",
+      "persona": "inactive",
+      "url": "/drafts/meet/wizard/onboarding?as=inactive",
+      "preconditions": "",
+      "steps": [
+        "Answer the questions up to \"Fast-Track Your USTA Coaching Education Journey\".",
+        "Type spaces only in \"PTR Coaches\".",
+        "Type \"1\" (do not leave the field)."
+      ],
+      "expected": [
+        "Spaces only: no red note.",
+        "As soon as the digit is typed: \"Baseline members are not eligible for Industry Credit. Upgrade to a Rally or above package in order to receive industry credit.\" (the note follows the package code, Baseline, whatever the membership status)."
+      ],
+      "rules": "QO-16",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-AUD-10",
+      "batch": "Audit 2026-12-04",
+      "area": "Edit Profile",
+      "title": "Suspended member: Safe Play gate with \"Start\"",
+      "persona": "suspended",
+      "url": "/en/home/account/edit-profile?as=suspended",
+      "preconditions": "",
+      "steps": [
+        "Open the page.",
+        "Click \"Start\"."
+      ],
+      "expected": [
+        "Card \"USTA Coaching Package Required\": \"You must be Safe Play approved to access the Edit Profile page.\" with a \"Start\" button (read out as \"Start Safe Play\").",
+        "Start opens the usta.com Safe Play status page in a new tab."
+      ],
+      "rules": "FG-3",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-AUD-11",
+      "batch": "Audit 2026-12-04",
+      "area": "School forms — edit pages",
+      "title": "Edit page without a record id cannot save",
+      "persona": "pro",
+      "url": "/en/home/account/myschools/edit/team-registration?as=pro",
+      "preconditions": "",
+      "steps": [
+        "Open the page with no #?id=.",
+        "Fill every required field (pick FL and \"Lincoln High School\", Team Details).",
+        "Click \"Save\"."
+      ],
+      "expected": [
+        "The form opens empty (nothing is loaded).",
+        "Save shows the pop-up \"Oops! Something went wrong\" / \"Your changes were not saved. Please try again!\" with \"OK\"; no success and no move to My Schools."
+      ],
+      "rules": "FG-12",
+      "notes": "Results come from preview sample data, not USTA (real search needs sign-in, Phase 2).",
+      "ready": "After the next code push"
+    },
+    {
+      "id": "B5-AUD-12",
+      "batch": "Audit 2026-12-04",
+      "area": "School forms — saving",
+      "title": "PE save sends isRenewed false",
+      "persona": "pro",
+      "url": "/en/home/account/myschools/add/pe-class-registration?as=pro",
+      "preconditions": "",
+      "steps": [
+        "Tester only: fill and save a PE class (school, admin email, Class Details, Terms) and inspect the save request; or run `npm run check:forms-api` and read \"PE Class\" / \"Edit PE Class\"."
+      ],
+      "expected": [
+        "The PE save body contains \"isRenewed\": false (new class and edit), as on the source."
+      ],
+      "rules": "FG-14",
+      "notes": "Nothing is sent to USTA on preview; the body can only be seen by inspecting the request (or in the offline check, which lists body.isRenewed).",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-AUD-13",
+      "batch": "Audit 2026-12-04",
+      "area": "School forms — fields",
+      "title": "P.O. Box check is case-insensitive",
+      "persona": "rally",
+      "url": "/en/home/account/myschools/add/team-registration?as=rally",
+      "preconditions": "",
+      "steps": [
+        "In Shipping Address → School Address type each value and click elsewhere: \"POST OFFICE BOX 12\", \"apo ae 09012\", \"P.O. Boxes 4\", \"Box Elder Rd 5\", \"1 Apollo Dr\"."
+      ],
+      "expected": [
+        "\"POST OFFICE BOX 12\", \"apo ae 09012\" and \"P.O. Boxes 4\": \"P.O. Boxes are not accepted for this field. Please provide a physical address.\"",
+        "\"Box Elder Rd 5\" and \"1 Apollo Dr\": accepted (no message)."
+      ],
+      "rules": "FG-22",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-AUD-14",
+      "batch": "Audit 2026-12-04",
+      "area": "School forms — add a new school",
+      "title": "Only \"Save School and Continue\" while adding a school",
+      "persona": "pro",
+      "url": "/en/home/account/myschools/add/team-registration?as=pro",
+      "preconditions": "",
+      "steps": [
+        "Look at the buttons.",
+        "Switch on \"Add a new school\".",
+        "Do the same on the PE page (/en/home/account/myschools/add/pe-class-registration?as=pro).",
+        "Switch it off again."
+      ],
+      "expected": [
+        "Team and PE: while \"Add a new school\" is on, the form's \"Save\" is hidden and \"Save School and Continue\" is the only button.",
+        "Switched off, \"Save\" is back."
+      ],
+      "rules": "FG-29",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-AUD-15",
+      "batch": "Audit 2026-12-04",
+      "area": "School forms — PE",
+      "title": "PE class can be saved without a School Partner",
+      "persona": "pro",
+      "url": "/en/home/account/myschools/add/pe-class-registration?as=pro",
+      "preconditions": "",
+      "steps": [
+        "Fill the school, School Admin Email Address, Class Details and accept the Terms; leave \"Find a School Partner\" empty.",
+        "Click \"Save\"."
+      ],
+      "expected": [
+        "\"Save\" becomes active without a partner.",
+        "The \"School Saved!\" pop-up opens (\"A USTA Coaching invitation was sent to your School Partner, if added.\")."
+      ],
+      "rules": "FG-32",
+      "notes": "The section heading still reads \"Find a School Partner (Required)\" (source text). Nothing is sent to USTA: on preview the Save is answered by sample data.",
+      "ready": "After the next code push + DA upload"
+    },
+    {
+      "id": "B5-AUD-16",
+      "batch": "Audit 2026-12-04",
+      "area": "School forms — saving",
+      "title": "Only ticked options are sent",
+      "persona": "pro",
+      "url": "/en/home/account/myschools/add/pe-class-registration?as=pro",
+      "preconditions": "",
+      "steps": [
+        "Tester only: fill the PE form ticking only \"Fall\" under seasons, save, and inspect the save request."
+      ],
+      "expected": [
+        "\"seasons\" holds only the ticked option: [{\"code\": \"FALL\", \"isSelected\": true}] (no unticked options with isSelected false)."
+      ],
+      "rules": "FG-25",
+      "notes": "Nothing is sent to USTA on preview; the body can only be seen by inspecting the request (or in `npm run check:forms-api`).",
+      "ready": "After the next code push"
+    },
+    {
+      "id": "B5-AUD-17",
+      "batch": "Audit 2026-12-04",
+      "area": "Accessibility",
+      "title": "Help bubble and error message are read separately",
+      "persona": "pro",
+      "url": "/en/home/account?as=pro",
+      "preconditions": "",
+      "steps": [
+        "Replace \"Contact Email Address\" (it has an (i) help bubble) with \"abc\" and leave the field.",
+        "Tester: inspect the field."
+      ],
+      "expected": [
+        "\"Please enter a valid email address\" shows under the field.",
+        "The field points (aria-describedby) to both its help text and its error message, each with its own id; no id is used twice on the page."
+      ],
+      "rules": "a11y (WCAG 4.1.1 / 1.3.1)",
+      "notes": "",
+      "ready": "After the next code push"
+    },
+    {
+      "id": "B5-AUD-18",
+      "batch": "Audit 2026-12-04",
+      "area": "Quiz",
+      "title": "TAKE THE QUIZ on the coachtennis page",
+      "persona": "rally",
+      "url": "/en/home/coachtennis?as=rally",
+      "preconditions": "",
+      "steps": [
+        "Click \"TAKE THE QUIZ\"."
+      ],
+      "expected": [
+        "The quiz pop-up opens on this page at \"Question 1 / 4\"."
+      ],
+      "rules": "QO-1",
+      "notes": "",
+      "ready": "After the next code push + DA upload"
     }
   ],
   "matrix": [
@@ -3649,19 +4392,19 @@
       "form": "Join wizard (home, header Join / cards)",
       "persona": "baseline",
       "url": "/en/home?as=baseline",
-      "expected": "header Upgrade → opens at the business question (personal + referral already on the profile: skipped) → Baseline Current package, Rally/Pro/Pro Plus Upgrade → Safe Play Required"
+      "expected": "header Upgrade → opens at Question 2 / 3, the business question (personal info already on the profile: counted, Back returns to it; saved referral skipped) → Baseline Current package, Rally/Pro/Pro Plus Upgrade → Safe Play Required"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "rally",
       "url": "/en/home?as=rally",
-      "expected": "header Upgrade → opens at the business question (personal + referral already on the profile: skipped) → Baseline Select, Rally Current package, Pro/Pro Plus Upgrade → disclaimer page"
+      "expected": "header Upgrade → opens at Question 2 / 3, the business question (personal info already on the profile: counted, Back returns to it; saved referral skipped) → Baseline Select, Rally Current package, Pro/Pro Plus Upgrade → disclaimer page"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "pro",
       "url": "/en/home?as=pro",
-      "expected": "header Upgrade → opens at the business question (personal + referral already on the profile: skipped) → Baseline/Rally Select, Pro Current package, Pro Plus Upgrade"
+      "expected": "header Upgrade → opens at Question 2 / 3, the business question (personal info already on the profile: counted, Back returns to it; saved referral skipped) → Baseline/Rally Select, Pro Current package, Pro Plus Upgrade"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
@@ -3673,31 +4416,31 @@
       "form": "Join wizard (home, header Join / cards)",
       "persona": "pending-expiration",
       "url": "/en/home?as=pending-expiration",
-      "expected": "header Upgrade → opens at the business question (personal + referral already on the profile: skipped) → Baseline/Rally Select, Pro Current package, Pro Plus Upgrade"
+      "expected": "header Upgrade → opens at Question 2 / 3, the business question (personal info already on the profile: counted, Back returns to it; saved referral skipped) → Baseline/Rally Select, Pro Current package, Pro Plus Upgrade"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "lapsed",
       "url": "/en/home?as=lapsed",
-      "expected": "header Renew → Question 1 / 2 (provider type, business) → Baseline/Rally Select, Pro Expired + Select, Pro Plus Upgrade (+ Safe Play Approved pop-up)"
+      "expected": "header Renew → Question 2 / 4 (provider type, then business; personal info counted, Back returns to it) → Baseline/Rally Select, Pro Expired + Select, Pro Plus Upgrade (+ Safe Play Approved pop-up)"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "suspended",
       "url": "/en/home?as=suspended",
-      "expected": "no header button; via card: Baseline Select → Question 1 / 2 → disclaimer; Pro/Pro Plus Upgrade → Safe Play Required (package screen never shown)"
+      "expected": "no header button; via card: Baseline Select → Question 2 / 4 → disclaimer; Pro/Pro Plus Upgrade → Safe Play Required (package screen never shown)"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "inactive",
       "url": "/en/home?as=inactive",
-      "expected": "header Join → Question 1 / 2 (provider type, business) → 4 plain Select cards (no Recommended); paid → Safe Play Required"
+      "expected": "header Join → Question 2 / 4 (provider type, then business; personal info counted, Back returns to it) → 4 plain Select cards (no Recommended); paid → Safe Play Required"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
       "persona": "canceled",
       "url": "/en/home?as=canceled",
-      "expected": "header Join → Question 1 / 2 (provider type, business) → 4 plain Select cards (no Recommended); paid → Safe Play Required"
+      "expected": "header Join → Question 2 / 4 (provider type, then business; personal info counted, Back returns to it) → 4 plain Select cards (no Recommended); paid → Safe Play Required"
     },
     {
       "form": "Join wizard (home, header Join / cards)",
@@ -3709,7 +4452,7 @@
       "form": "Join wizard (home, header Join / cards)",
       "persona": "school-partner",
       "url": "/en/home?as=school-partner",
-      "expected": "header Upgrade → opens at the business question (personal + referral already on the profile: skipped) → Baseline/Rally Select, Pro Current package, Pro Plus Upgrade"
+      "expected": "header Upgrade → opens at Question 2 / 3, the business question (personal info already on the profile: counted, Back returns to it; saved referral skipped) → Baseline/Rally Select, Pro Current package, Pro Plus Upgrade"
     },
     {
       "form": "Quiz (home Start the Quiz)",
@@ -3799,85 +4542,85 @@
       "form": "Onboarding (drafts sample page)",
       "persona": "signed-out",
       "url": "/drafts/meet/wizard/onboarding?as=signed-out",
-      "expected": "opens → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12)"
+      "expected": "Question n / 7 → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12)"
     },
     {
       "form": "Onboarding (drafts sample page)",
       "persona": "no-membership",
       "url": "/drafts/meet/wizard/onboarding?as=no-membership",
-      "expected": "opens → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12)"
+      "expected": "Question n / 7 → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12)"
     },
     {
       "form": "Onboarding (drafts sample page)",
       "persona": "approved-no-membership",
       "url": "/drafts/meet/wizard/onboarding?as=approved-no-membership",
-      "expected": "opens → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12) (+ Safe Play Approved pop-up)"
+      "expected": "Question n / 7 → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12) (+ Safe Play Approved pop-up)"
     },
     {
       "form": "Onboarding (drafts sample page)",
       "persona": "baseline",
       "url": "/drafts/meet/wizard/onboarding?as=baseline",
-      "expected": "6 questions, Industry Credit notice when RSPA/PTR typed → School Partner pitch"
+      "expected": "Question n / 7 (4 questions, demographics prefilled, RSPA / PTR, Industry Credit notice while RSPA/PTR is typed, School Partner pitch) → Get Started / Not for me right now"
     },
     {
       "form": "Onboarding (drafts sample page)",
       "persona": "rally",
       "url": "/drafts/meet/wizard/onboarding?as=rally",
-      "expected": "6 questions → School Partner pitch (Get Started / Not for me right now)"
+      "expected": "Question n / 7 (4 questions, demographics prefilled, RSPA / PTR, School Partner pitch) → Get Started / Not for me right now"
     },
     {
       "form": "Onboarding (drafts sample page)",
       "persona": "pro",
       "url": "/drafts/meet/wizard/onboarding?as=pro",
-      "expected": "6 questions → School Partner pitch (Get Started / Not for me right now)"
+      "expected": "Question n / 7 (4 questions, demographics prefilled, RSPA / PTR, School Partner pitch) → Get Started / Not for me right now"
     },
     {
       "form": "Onboarding (drafts sample page)",
       "persona": "pro-plus",
       "url": "/drafts/meet/wizard/onboarding?as=pro-plus",
-      "expected": "6 questions → School Partner pitch (Get Started / Not for me right now)"
+      "expected": "Question n / 7 (4 questions, demographics prefilled, RSPA / PTR, School Partner pitch) → Get Started / Not for me right now"
     },
     {
       "form": "Onboarding (drafts sample page)",
       "persona": "pending-expiration",
       "url": "/drafts/meet/wizard/onboarding?as=pending-expiration",
-      "expected": "6 questions → School Partner pitch (Get Started / Not for me right now)"
+      "expected": "Question n / 7 (4 questions, demographics prefilled, RSPA / PTR, School Partner pitch) → Get Started / Not for me right now"
     },
     {
       "form": "Onboarding (drafts sample page)",
       "persona": "lapsed",
       "url": "/drafts/meet/wizard/onboarding?as=lapsed",
-      "expected": "opens → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12) (+ Safe Play Approved pop-up)"
+      "expected": "Question n / 7 → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12) (+ Safe Play Approved pop-up)"
     },
     {
       "form": "Onboarding (drafts sample page)",
       "persona": "suspended",
       "url": "/drafts/meet/wizard/onboarding?as=suspended",
-      "expected": "opens → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12)"
+      "expected": "Question n / 7 → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12)"
     },
     {
       "form": "Onboarding (drafts sample page)",
       "persona": "inactive",
       "url": "/drafts/meet/wizard/onboarding?as=inactive",
-      "expected": "opens → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12)"
+      "expected": "Question n / 7 → School Partner pitch; Industry Credit notice while RSPA/PTR is typed (Baseline package code) (check: the source shows no teaser for this state; teaser not built, QO-12)"
     },
     {
       "form": "Onboarding (drafts sample page)",
       "persona": "canceled",
       "url": "/drafts/meet/wizard/onboarding?as=canceled",
-      "expected": "opens → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12)"
+      "expected": "Question n / 7 → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12)"
     },
     {
       "form": "Onboarding (drafts sample page)",
       "persona": "under-18",
       "url": "/drafts/meet/wizard/onboarding?as=under-18",
-      "expected": "opens → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12)"
+      "expected": "Question n / 7 → School Partner pitch (check: the source shows no teaser for this state; teaser not built, QO-12)"
     },
     {
       "form": "Onboarding (drafts sample page)",
       "persona": "school-partner",
       "url": "/drafts/meet/wizard/onboarding?as=school-partner",
-      "expected": "6 questions → \"Thanks for sharing\" + Finish profile"
+      "expected": "Question n / 6 (4 questions, demographics prefilled, RSPA / PTR) → \"Thanks for sharing\" + Finish profile"
     },
     {
       "form": "Header button",
@@ -4634,6 +5377,102 @@
       "persona": "school-partner",
       "url": "/en/home?as=school-partner",
       "expected": "no Safe Play Approved pop-up"
+    },
+    {
+      "form": "My Schools",
+      "persona": "signed-out",
+      "url": "/en/home/account/myschools?as=signed-out",
+      "expected": "members' view; each list says \"Please sign in to continue.\" (live: the same, no USTA call)"
+    },
+    {
+      "form": "My Schools",
+      "persona": "no-membership",
+      "url": "/en/home/account/myschools?as=no-membership",
+      "expected": "every tab: \"USTA COACHING PACKAGE REQUIRED\" + Join"
+    },
+    {
+      "form": "My Schools",
+      "persona": "approved-no-membership",
+      "url": "/en/home/account/myschools?as=approved-no-membership",
+      "expected": "every tab: package required + Join"
+    },
+    {
+      "form": "My Schools",
+      "persona": "baseline",
+      "url": "/en/home/account/myschools?as=baseline",
+      "expected": "lists (empty); School Partners: pitch"
+    },
+    {
+      "form": "My Schools",
+      "persona": "rally",
+      "url": "/en/home/account/myschools?as=rally",
+      "expected": "lists (empty); School Partners: pitch"
+    },
+    {
+      "form": "My Schools",
+      "persona": "pro",
+      "url": "/en/home/account/myschools?as=pro",
+      "expected": "lists (empty); School Partners: pitch"
+    },
+    {
+      "form": "My Schools",
+      "persona": "pro-plus",
+      "url": "/en/home/account/myschools?as=pro-plus",
+      "expected": "lists (empty); School Partners: pitch"
+    },
+    {
+      "form": "My Schools",
+      "persona": "pending-expiration",
+      "url": "/en/home/account/myschools?as=pending-expiration",
+      "expected": "lists (empty); School Partners: pitch"
+    },
+    {
+      "form": "My Schools",
+      "persona": "lapsed",
+      "url": "/en/home/account/myschools?as=lapsed",
+      "expected": "every tab: package required + Renew"
+    },
+    {
+      "form": "My Schools",
+      "persona": "suspended",
+      "url": "/en/home/account/myschools?as=suspended",
+      "expected": "lists (empty) — suspended keeps access"
+    },
+    {
+      "form": "My Schools",
+      "persona": "inactive",
+      "url": "/en/home/account/myschools?as=inactive",
+      "expected": "every tab: package required + Join"
+    },
+    {
+      "form": "My Schools",
+      "persona": "canceled",
+      "url": "/en/home/account/myschools?as=canceled",
+      "expected": "every tab: package required + Join"
+    },
+    {
+      "form": "My Schools",
+      "persona": "under-18",
+      "url": "/en/home/account/myschools?as=under-18",
+      "expected": "every tab: package required + Join"
+    },
+    {
+      "form": "My Schools",
+      "persona": "school-partner",
+      "url": "/en/home/account/myschools?as=school-partner",
+      "expected": "opens School Partners: 3 received invitations (Accept / Decline / Remove Partner)"
+    },
+    {
+      "form": "My Schools",
+      "persona": "school-coach",
+      "url": "/en/home/account/myschools?as=school-coach",
+      "expected": "PE classes + School Teams (active + expired), Edit / Remove; School Partners: pitch + 3 sent invitations"
+    },
+    {
+      "form": "My Schools",
+      "persona": "new-school-partner",
+      "url": "/en/home/account/myschools?as=new-school-partner",
+      "expected": "opens School Partners: \"rock star\" message, no invitations yet"
     }
   ]
 }

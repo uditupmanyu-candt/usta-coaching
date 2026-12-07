@@ -426,6 +426,11 @@ async function loadEager(doc) {
       decorateLibraryPreview(main);
     }
     decorateMain(main);
+    // Section Metadata `Show When` (account pages): drop the sections not meant for this visitor
+    if (main.querySelector(':scope > [data-show-when]')) {
+      const { default: applyShowWhen } = await import('./show-when.js');
+      await applyShowWhen(main);
+    }
     document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);
   }

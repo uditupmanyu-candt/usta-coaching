@@ -11,6 +11,7 @@
  *                        `{ code: <group API Name / Name>, answers: [{ code, isSelected }] }`
  *                        (groups with the same API Name in the step = one question)
  *     `| with=<Name>`    add a field from elsewhere in the form (a previous wizard step)
+ *     `| optional`       in a wizard step: a failure doesn't stop the step (the source ignores it)
  *   Put the row in a wizard step (Fieldset = the step) for a per-step save; in a group that can be
  *   hidden, it only applies while the group is shown. Rows are never submitted as data.
  * - `{name}` in a path is read from the page's hash, `#?id=123` (source v-form-container edit
@@ -186,7 +187,20 @@ function withLoaded(form, scope, data) {
   // a field `x.id` (the picked school) owns the whole `x` object: a new pick must not keep the
   // old school's name next to the new id
   fieldPaths(scope).forEach((path) => deletePath(base, path.endsWith('.id') ? path.slice(0, -3) : path));
-  return merge(base, data);
+  const result = merge(base, data);
+  // a loaded text the coach emptied is sent as "" (source: the whole store goes back), so clearing
+  // e.g. Address Line 2 on an edit page clears it at USTA (FG-13); hidden fields are left out
+  [...scope.querySelectorAll('.field-wrapper')]
+    .filter((w) => !w.closest('[data-visible="false"]')
+      && w.querySelector(':scope > input:not([type="hidden"]), :scope > textarea'))
+    .map(fieldInfo)
+    .filter(({ name, apiName }) => name && apiName !== '-')
+    .map(({ name, apiName }) => apiName || name)
+    .forEach((path) => {
+      const had = getPath(form.apiLoaded, path);
+      if (typeof had === 'string' && had !== '' && getPath(result, path) === undefined) setPath(result, path, '');
+    });
+  return result;
 }
 
 function parseConfig(value) {
@@ -194,7 +208,11 @@ function parseConfig(value) {
   const [method, path] = head.split(/\s+/);
   const opts = Object.fromEntries(options.map((o) => o.split('=').map((s) => s.trim())));
   return {
-    method: method.toUpperCase(), path, body: opts.body || '', with: opts.with ? opts.with.split(',').map((s) => s.trim()) : [],
+    method: method.toUpperCase(),
+    path,
+    body: opts.body || '',
+    with: opts.with ? opts.with.split(',').map((s) => s.trim()) : [],
+    optional: 'optional' in opts,
   };
 }
 
@@ -224,10 +242,15 @@ export function buildApiRequests(scope, form = scope.closest('form') || scope) {
         .filter((g) => !g.closest('[data-visible="false"]'));
       const code = groups[0] ? fieldInfo(groups[0]).apiName || groups[0].name : '';
       const same = groups.filter((g) => (fieldInfo(g).apiName || g.name) === code);
+      // a question split into titled groups (Style `wizard-group`): each answer carries its
+      // group's code (the group Name), as the source sends the question back with `group_code`
       body = same.length ? {
         code,
-        answers: same.flatMap((g) => [...g.querySelectorAll('input')])
-          .map((i) => ({ code: i.value, isSelected: i.checked })),
+        answers: same.flatMap((g) => [...g.querySelectorAll('input')].map((i) => ({
+          code: i.value,
+          isSelected: i.checked,
+          ...(g.classList.contains('wizard-group') && g.name ? { group_code: g.name } : {}),
+        }))),
       } : {};
     } else if (cfg.body.startsWith('-')) {
       body = { ...data };
@@ -242,6 +265,8 @@ export function buildApiRequests(scope, form = scope.closest('form') || scope) {
         if (v !== undefined) setPath(body, name, v);
       });
     }
-    return { method: cfg.method, path, body };
+    return {
+      method: cfg.method, path, body, optional: cfg.optional,
+    };
   }).filter(Boolean);
 }

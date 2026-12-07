@@ -1,0 +1,82 @@
+{
+  "tested": "2026-12-04",
+  "where": "local preview http://localhost:3000/content (latest code + content); live case on the 127.0.0.1 simulation",
+  "results": {
+    "B5-MS-01": {
+      "result": "Pass",
+      "note": "tabs My PE Classes*,My School Teams,School Partners; 2026-2029 Lincoln Elementary School Active ROLE ELEMENTARY SCHOOL TEACHER YOUR CLASS Fall Spring 60 in school USTA SECTION USTA FLORIDA Edit Remove | 2022-2025 Lincoln Middle School Expired ROLE MIDDLE SCHOOL TEACHER YOUR CLASS Winter 45 in school USTA SECTION USTA FLORIDA"
+    },
+    "B5-MS-02": {
+      "result": "Pass",
+      "note": "{\"expired\":[\"Lincoln Middle School\"],\"active\":[\"Lincoln Elementary School\"],\"all\":[\"Lincoln Elementary School\",\"Lincoln Middle School\"]}"
+    },
+    "B5-MS-03": {
+      "result": "Pass",
+      "note": "pop-up \"Are you sure you would like to remove your PE Class? Lincoln Elementary School Remove Now Cancel\"; after Cancel 2 cards; after Remove Now 1"
+    },
+    "B5-MS-04": {
+      "result": "Pass",
+      "note": "Edit → /en/home/account/myschools/edit/pe-class-registration#?id=5201; the edit page shows Lincoln Elementary School"
+    },
+    "B5-MS-05": {
+      "result": "Pass",
+      "note": "2026-2027 Lincoln High School Active ROLE HIGH SCHOOL COACH TEAM DETAILS Female Varsity Spring 12 Players USTA SECTION USTA FLORIDA 'NO-CUT' YES No-cut coaches allow students of all abilities to join their school teams and participate in practices. Interested players are not excluded because of their skill level. Edit Remove | 2024-2025 Lake Nona High School Expired ROLE HIGH SCHOOL COACH TEAM DETAILS Male Junior Varsity Fall 10 Players USTA SECTION USTA FLORIDA 'NO-CUT' NO No-cut coaches allow students of all abilities to join their school teams and participate in practices. Interested players are not excluded because of their skill level."
+    },
+    "B5-MS-06": {
+      "result": "Pass",
+      "note": "/en/home/account/myschools/add/team-registration → \"Add a School Team\""
+    },
+    "B5-MS-07": {
+      "result": "Pass",
+      "note": "school-partner #tab=schoolpartners,School Partners; school-coach ,My PE Classes"
+    },
+    "B5-MS-08": {
+      "result": "Pass",
+      "note": "selected My School Teams"
+    },
+    "B5-MS-09": {
+      "result": "Pass",
+      "note": "pop-up \"Are you sure you would like to partner with: Lincoln Elementary School YES Cancel\"; card now \"Accepted 2026-2028 Lincoln Elementary School ADDRESS 12 SCHO… Remove Partner\""
+    },
+    "B5-MS-10": {
+      "result": "Pass",
+      "note": "Decline → \"Declined 2026-2028 Lincoln Elementary Sc…\"; pop-up \"Are you sure you want to cancel your partnership with: Lincoln Middle School REMOVE NOW Cancel\"; → \"Invitation Cancelled 2025-2027 Lincoln M…\""
+    },
+    "B5-MS-11": {
+      "result": "Pass",
+      "note": "Invitation Pending 2026-2028 Lincoln Elementary School ADDRESS 12 SCHOOL RD CITY ORLANDO STATE FL ZIP 32801 NAME PAT TAYLOR EMAIL ADDRESS PAT.TAYLOR@EXAMPLE.ORG PHONE (407) 555-0134 Accept Decline; Pending filter → Lincoln Elementary School"
+    },
+    "B5-MS-12": {
+      "result": "Pass",
+      "note": "pitch + button /en/home/account/myschools/add/partner-registration; 2 Safe Play badges; cancel pop-up \"Are you sure you would like to cancel your invitation to: Jordan Lee YES Cancel\"; remove pop-up \"Are you sure you want to cancel your partnership with: Alex Morgan REMOVE NOW Cancel\""
+    },
+    "B5-MS-13": {
+      "result": "Pass",
+      "note": "tab School Partners; rock star + \"You currently have no invitations received\"; filter hidden"
+    },
+    "B5-MS-14": {
+      "result": "Pass",
+      "note": "3 tabs: package required + Renew; no lists; Renew opens the wizard"
+    },
+    "B5-MS-15": {
+      "result": "Pass",
+      "note": "3 tabs: package required + Join; no lists; Join opens the wizard"
+    },
+    "B5-MS-16": {
+      "result": "Pass",
+      "note": "We couldn't find any PE classes to display right now. | We couldn't find any School Teams to display right now."
+    },
+    "B5-MS-17": {
+      "result": "Pass",
+      "note": "We couldn't find any PE classes to display right now. | We couldn't find any School Teams to display right now.; New Class,New School Team; pitch shown"
+    },
+    "B5-MS-18": {
+      "result": "Pass",
+      "note": "sheet values: Team /en/home/account/myschools#tab=myschoolteams; Partner /en/home/account/myschools#tab=schoolpartners; PE Continue /en/home/account/myschools#tab=mypeclasses (local sheets; the save itself is covered by B4 cases)"
+    },
+    "B5-MS-19": {
+      "result": "Pass",
+      "note": "live-host simulation (127.0.0.1): Please sign in to continue. | Please sign in to continue.; 0 USTA calls"
+    }
+  }
+}

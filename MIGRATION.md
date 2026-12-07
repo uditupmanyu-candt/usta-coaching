@@ -10007,3 +10007,105 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
     answers are skipped.
   - **Verified:** lint 0 errors, breakpoints ✓, a11y ✓ + overflow ✓ (Join, schools journey, quiz).
   - **Needs DA:** `join-wizard`, `school-provider-type` (+ drafts copies). Code push by the user.
+- 2026-12-04 (Batch 5A — the My Schools page, branch `complex-formsv3`, local):
+  - **Source read** (`account_myschools.html` server HTML + clientlib-vue `VPeCard` / `VTeamCard` /
+    `VPartnersReceivedCard` / `VPeInvitation` / `VMySchools` / `VMySchoolsTabsSwitcher`; details in
+    `migration-work/source-logic/forms-and-gates.md` §3.17). Stage spec gaps: PE `schoolPeRole` vs the source's `role`,
+    no `schoolRegistry.section`, invitation items without school / teacher / partner (USTA question).
+  - **Page:** `/en/home/account/myschools`, imported by the new `tools/importer/import-my-schools.mjs` (Node +
+    Playwright, scripts off, server HTML — the live page sends a scripted browser to sign-in). Profile: core-tabs →
+    `Toc (narrow)`; each tab = several sections with `toc-anchor`; conditional containers → Section Metadata `Show When`
+    (membership sets → `userState` / `userHasAccess`, school-partner info flags, nested = AND, contradictions dropped);
+    package-required XF → a `package-gate` section per button state; `v-my-schools` → `My Schools (<type>)`; white
+    frames → `bordered`; tile rows → `Cards (text)`; lime spans → `<em>`. Images → `media-da` (fetch-page-images).
+  - **New, generic:** `scripts/show-when.js` (run in `loadEager` and in fragments, only when a section has one; the
+    section is removed before its blocks load = source `data-remove-from-dom` + `data-prevent-vue-if-hidden`);
+    section styles `package-gate` (the white "USTA COACHING PACKAGE REQUIRED" card, 12 / 8 / 6 columns) and `sr-heading`
+    (screen-reader h1 — the source page has no visible title); `Toc`: every section with the anchor belongs to the tab,
+    optional 3rd column = coach provider types → the auto tab (GET `/v1/profile/me/coach-provider-types`), `narrow`
+    variant (source `core-tabs__coaching--narrow`).
+  - **Block `my-schools`:** 4 variants, rows Title / Description / Add / Edit / Renew / Renew Note / No Items / Filters /
+    Labels / Remove · Accept · Cancel Pop-up / Safe Play Icon; source CSS values (card #141414, 1px #0373f3, radius 20;
+    pills; "LABEL • value" lines; 2 columns from 1024; white confirm pop-up). Calls through `blocks/form/usta-api.js`;
+    preview answers in `blocks/my-schools/samples.js`. The forms' error pop-up CSS now also applies in `.my-schools`.
+  - **Test users:** + `school-coach`, `new-school-partner`; `school-partner` flags moved to `profile.schoolInfo` (+
+    received invitations). New user values `userIsPeTeacher`, `userHasReceivedInvitations`, `userHasSentInvitations`.
+  - **School forms:** Team / Partner Save, PE "Continue", provider-type Next → our `/en/home/account/myschools#tab=…`
+    (6 sheets regenerated).
+  - **Gotchas:** a `(width >= 1024px) and (width < 1280px)` range is a max-width in disguise (breakpoint rule) → base +
+    override at 1280; modal buttons outside the block needed their own classes (stylelint descending-specificity);
+    the gate fragment's texts sit inside the outer conditional container, so "texts not inside a nested condition"
+    must be tested against the box's own conditions.
+  - **Deviation:** the "rock star" text and the received list are two framed sections (one frame on the source).
+  - **Verified:** lint 0 errors (8 old warnings), breakpoints ✓, overflow ✓ (4 users × 5 widths), a11y ✓ (6 runs incl.
+    every tab), typography ✓; the workshops `Toc` page unchanged; onboarding school-partner ending unchanged.
+    19 new cases B5-MS-01…19 **19 / 19 Pass** (`docs/testing/results/group4.json`); workbook 208 cases, matrix 13 × 16.
+    Gap analysis: FG-38 / 39 / 40 → PHASE-2 (BUILT 41, PARTLY 4, MISSING 14, PHASE-2 42, N/A 1).
+  - **Needs DA (on request):** the My Schools page + 6 sheets (+ drafts copies). Code push by the user.
+- 2026-12-04 (night — second full audit of the 102 source rules + all test cases, local):
+  - **How:**
+    - three independent reviews (WP / QO / FG) re-read each rule against the source bundle, our code, sheets and cases;
+    - a fourth re-ran every case;
+    - every finding was re-checked in `clientlib-vue.js` / the saved source HTML before a fix. 2 reviewer claims were
+      corrected on checking:
+      - the Team / PE Error Map is kept, because "Save School" reads it;
+      - the "Updates Saved" / "Updates saved" difference is the source's own.
+  - **Regression (from 5A):**
+    - the site-path redirects of the school forms were shown as text;
+    - `transform.js` now treats any `/path` or https URL as the redirect;
+    - `submit.js` adds `/content` on local review.
+  - **New engine options:** `api.request | optional`, wizard `Error Map`, `wizard-skip-start`, `wizard-counted`,
+    `api.load | fill-empty | pick= | fallback= | questions=`, Style `live-rules`, `userPackageCode`,
+    `loadErrorText()`; README §19.11 has the table.
+  - **Fixes (31 rules):**
+    - **Join wizard:**
+      - skipped steps still count and Back returns to them (WP-6/7/17);
+      - email regex (WP-9; form.js no longer overrides a sheet Pattern);
+      - prefill precedence + email fallback (WP-4/8);
+      - non-blocking shipping / referral saves + Error Map 50002 (WP-13/18);
+      - Line 2 / lat / long sent as "";
+      - the saved step's values kept on reopen + account forms reload (`wizard:saved`);
+      - provider types preselected (WP-15/32).
+    - **Quiz / onboarding:**
+      - saved answers kept / ticked (QO-11, QO-1);
+      - source group codes sent (QO-9);
+      - unknown result code → no-result screen (QO-10);
+      - onboarding "/ 7" vs "/ 6", "Select one", prefill, start at the first unanswered (QO-14);
+      - non-blocking saves (QO-15);
+      - Baseline note for any status, live, trimmed (QO-16);
+      - our pages in the links (QO-18).
+    - **coachtennis:** TAKE THE QUIZ → `#quiz` (QO-1): importer correction + bundles + the page.
+    - **School and edit forms:**
+      - edit page without an id → error, not "saved" (FG-12);
+      - emptied loaded text sent as "" (FG-13);
+      - PE `isRenewed: false` (FG-14);
+      - P.O. Box check case-insensitive and only on the shipping address (FG-22);
+      - Save hidden while adding a school (FG-29);
+      - PE partner optional (FG-32);
+      - partner prefill from `partner.id` (FG-33).
+    - **Other fixes:**
+      - photo upload: errorCode 5000 only (FG-37);
+      - Safe Play gate: "Start" in a new tab (FG-3);
+      - load-error text (FG-38);
+      - schools journey: "Sign up" gate (FG-42);
+      - help bubble and error message no longer share an id (a11y).
+  - **Gotchas:**
+    - the form engine set its default email pattern over the sheet's;
+    - the rule engine only listened to `change`;
+    - an HTML `pattern` has no `i` flag, so the P.O. Box check spells each letter as a class;
+    - the quiz group Names were invented: the source codes are in the account pages' key-values JSON.
+  - **Statuses:**
+    - BUILT 40, PHASE-2 42, PARTLY 4, MISSING 15, N/A 1;
+    - QO-14 → PHASE-2 (prefill needs the real GET);
+    - FG-45 → MISSING (sign-out not built);
+    - evidence refreshed on 30+ rows; the 2026-12-03 bug list is marked fixed.
+  - **Tests:** 24 cases reworded, 18 new (B5-AUD-01…18), matrix updated; **226 / 226 Pass**
+    (`docs/testing/results/group5.json`); workbook rebuilt.
+  - **Verified:**
+    - lint 0 errors (8 old warnings); breakpoints ✓;
+    - `check:forms-api` 22 requests, the same 3 known schema errors (2 profile year objects, Team `address.id`).
+  - **Needs DA (on request):**
+    - 11 sheets + drafts copies (join-wizard, onboarding, quiz, profile, partner / pe / team registration + both edit
+      sheets, school-provider-type, schools-journey);
+    - pages `/en/home/coachtennis`, `/en/home/account/myschools`.
+    - Code push by the user.

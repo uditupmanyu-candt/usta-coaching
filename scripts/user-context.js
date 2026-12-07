@@ -67,9 +67,36 @@ const PERSONAS = {
   canceled: { label: 'Cancelled membership', profile: { dateOfBirth: '1990-11-27', safePlayStatus: 'NOTSTARTED', membership: { status: 'CANCELED', packageCode: 'RALLY' } } },
   'under-18': { label: 'Under 18, no membership', profile: { dateOfBirth: '2011-05-01', safePlayStatus: 'NOTSTARTED', membership: {} } },
   'school-partner': {
-    label: 'Pro member, school partner',
+    label: 'Pro member, school partner (invitations received)',
     profile: {
-      dateOfBirth: '1990-11-27', safePlayStatus: 'APPROVED', coachType: 'SCHOOL_COACH', isSchoolPartner: true, membership: { status: 'ACTIVE', packageCode: 'PRO' },
+      dateOfBirth: '1990-11-27',
+      safePlayStatus: 'APPROVED',
+      coachType: 'SCHOOL_COACH',
+      membership: { status: 'ACTIVE', packageCode: 'PRO' },
+      schoolInfo: { isSchoolPartner: true, hasReceivedInvitations: true },
+      providerTypes: ['SCHOOL_PARTNER'],
+    },
+  },
+  'new-school-partner': {
+    label: 'Rally member, school partner (no invitations yet)',
+    profile: {
+      dateOfBirth: '1990-11-27',
+      safePlayStatus: 'APPROVED',
+      coachType: 'SCHOOL_COACH',
+      membership: { status: 'ACTIVE', packageCode: 'RALLY' },
+      schoolInfo: { isSchoolPartner: true },
+      providerTypes: ['SCHOOL_PARTNER'],
+    },
+  },
+  'school-coach': {
+    label: 'Pro member, PE teacher + school team coach',
+    profile: {
+      dateOfBirth: '1990-11-27',
+      safePlayStatus: 'APPROVED',
+      coachType: 'SCHOOL_COACH',
+      membership: { status: 'ACTIVE', packageCode: 'PRO' },
+      schoolInfo: { isPeTeacher: true, hasSentInvitations: true },
+      providerTypes: ['PE_TEACHER', 'TEAM_COACH'],
     },
   },
 };
@@ -104,6 +131,7 @@ export function contextFromProfile(profile) {
       userState: 'signedout',
       userMembershipStatus: '',
       userPackage: '',
+      userPackageCode: '',
       userTierOrder: -1,
       userIsMember: false,
       userHasAccess: false,
@@ -115,6 +143,9 @@ export function contextFromProfile(profile) {
       userIsUnder18: false,
       userCoachType: '',
       userIsSchoolPartner: false,
+      userIsPeTeacher: false,
+      userHasReceivedInvitations: false,
+      userHasSentInvitations: false,
     };
   }
   const status = profile.membership?.status || '';
@@ -130,6 +161,8 @@ export function contextFromProfile(profile) {
     userState: state,
     userMembershipStatus: status,
     userPackage: hasPackage ? pkg : '',
+    // the package code whatever the status (source hasBaselineMembershipOnly, QO-16)
+    userPackageCode: pkg,
     userTierOrder: hasPackage ? TIER_ORDER.indexOf(pkg) : -1,
     userIsMember: state === 'active',
     userHasAccess: state === 'active' || state === 'suspended',
@@ -141,7 +174,11 @@ export function contextFromProfile(profile) {
     userIsUnder18: years !== null && years < 18,
     userCoachType: profile.coachType || '',
     // not in /profile/lightweight (USTA): Phase 2 reads GET /profile/me/school-partner/info
-    userIsSchoolPartner: !!profile.isSchoolPartner,
+    // (SchoolMeInfoResponse) on the pages that use these values (My Schools)
+    userIsSchoolPartner: !!profile.schoolInfo?.isSchoolPartner,
+    userIsPeTeacher: !!profile.schoolInfo?.isPeTeacher,
+    userHasReceivedInvitations: !!profile.schoolInfo?.hasReceivedInvitations,
+    userHasSentInvitations: !!profile.schoolInfo?.hasSentInvitations,
   };
 }
 

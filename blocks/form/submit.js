@@ -79,7 +79,10 @@ export function submitSuccess(e, form) {
     // `#<wizard>`: the next pop-up (schools journey → provider type), source post-submit event
     import('../../scripts/wizard-links.js').then(({ openWizard }) => openWizard(redirectUrl.slice(1)));
   } else if (redirectUrl) {
-    window.location.assign(encodeURI(redirectUrl));
+    // local review: pages served from the dev server's /content/ folder go to their sibling there
+    const local = redirectUrl.startsWith('/') && window.location.pathname.startsWith('/content/')
+      && !redirectUrl.startsWith('/content/');
+    window.location.assign(encodeURI(local ? `/content${redirectUrl}` : redirectUrl));
   } else if (form.querySelector('.submit-wrapper.success-modal')) {
     // submit row Style `success-modal` (source v-modal on success, e.g. PE "School Saved!")
     openSuccessModal(form, thankYouMsg || DEFAULT_THANK_YOU_MESSAGE);
@@ -237,7 +240,15 @@ async function submitToUsta(form) {
     import('./api-request.js'), import('./usta-api.js'),
   ]);
   const requests = buildApiRequests(form).filter((r) => !r.path.includes('/schools/registry'));
+  // rows that should have made a request (shown, not a wizard step's, not the registry POST)
+  const expected = [...form.querySelectorAll('input[type="hidden"][name="api.request"]')]
+    .filter((row) => !row.closest('[data-visible="false"], .wizard-step')
+      && !row.value.includes('/schools/registry'));
   try {
+    if (!usta.canCallUsta()) throw usta.signedOutError();
+    // an edit page opened without its `#?id=`: nothing can be saved, so it must not say "saved"
+    // (FG-12)
+    if (expected.length && !requests.length) throw new Error('{"message":"The record to save is missing"}');
     // eslint-disable-next-line no-restricted-syntax
     for (const { method, path, body } of requests) {
       // eslint-disable-next-line no-await-in-loop

@@ -41,11 +41,12 @@ like the current site; any difference makes it "partly built".
 On the current site, most of these forms require a signed-in coach. Sign-in is not connected to the new site yet
 (Phase 2: it needs USTA's back end and allow-listed domains). So that everything can be validated now:
 
-- **Test users** stand in for a signed-in coach: add `?as=<test user>` to a preview link. There are 14 of them: signed
+- **Test users** stand in for a signed-in coach: add `?as=<test user>` to a preview link. There are 16 of them: signed
   out, no membership, Safe Play approved without a package, Baseline, Rally, Pro, Pro Plus, cancelled but still active,
-  lapsed, suspended, inactive, cancelled, under 18, and school partner.
+  lapsed, suspended, inactive, cancelled, under 18, school partner (with invitations), new school partner (none yet),
+  and a PE teacher who also coaches a school team.
 - **Sample data** stands in for USTA's answers: the coach's profile (forms open filled in), schools, school partners,
-  facilities, the Team / PE class records, and every save.
+  facilities, the Team / PE class records, the My Schools lists and invitations, and every save.
 - **Nothing reaches USTA** and nothing is stored. On the published site, a signed-out visitor is asked to sign in
   instead, and no USTA call is made.
 
@@ -55,32 +56,35 @@ directly: Join opens the wizard.
 
 ## 4. From rules to test cases
 
-The workbook turns the rules into **189 test cases** a person can follow:
+The workbook turns the rules into **226 test cases** a person can follow:
 
 - **Test case:** ID, area, test user, a ready-made link, the steps, the expected result, and the source rules it
   checks.
-- **Package matrix:** for 12 forms and entry points, what each of the 14 test users should see.
+- **Package matrix:** for 13 forms, pages and entry points, what each of the 16 test users should see.
 - **Source rules:** the 102 rules with their status, why any are pending, and the cases that test them.
 
-The **Base** cases cover the basics that every form relies on. **B1–B4** cover what each delivery batch added.
+The **Base** cases cover the basics that every form relies on. **B1–B4** and **B5-MS** (My Schools) cover what each
+delivery batch added, and **B5-AUD** what the second full audit corrected.
 
 **Coverage:**
-- **68 of the 102 rules** are checked by at least one test case.
+- **76 of the 102 rules** are checked by at least one test case.
 - **Most of the others** are behind the scenes: what exactly is sent to USTA, or how a condition is worked out. Those
   are checked automatically against USTA's stage API description, not by clicking.
 - **The rest** can't be seen yet: they need sign-in, payment, or pages not migrated yet.
 
-**We ran all 189 cases ourselves before handing over: all pass.** That run found 6 real bugs, which are fixed. Our
+**We ran all 226 cases ourselves before handing over: all pass.** The first run found 6 real bugs, which are fixed.
+Then we audited all 102 rules a second time, one by one, against the current site's code. That found one regression
+(the school forms' new "go to My Schools" redirect) and about 30 smaller differences, all fixed and re-tested. Our
 results are in the "Pre-check (us)" columns; the "Result" column is yours.
 
-## 5. What is covered: 80 of the 102 rules are built
+## 5. What is covered: 82 of the 102 rules are built
 
 | Status | Rules | What it means for you |
 |---|---|---|
-| **Done** | **41** | Works like the current site. Testable now |
-| **Done, waiting only for sign-in** | **39** | Screens and logic are complete; only the real profile or the real USTA call is missing. Testable now with test users and sample data |
+| **Done** | **40** | Works like the current site. Testable now |
+| **Done, waiting only for sign-in** | **42** | Screens and logic are complete; only the real profile or the real USTA call is missing. Testable now with test users and sample data |
 | Partly built | 4 | See section 6 |
-| Not built yet | 17 | See section 6 |
+| Not built yet | 15 | See section 6 |
 | Not applicable | 1 | The current site's editing mode: nothing to rebuild |
 
 What you can validate today, by area:
@@ -105,18 +109,23 @@ What you can validate today, by area:
   - "Add a new school";
   - date of birth as Month / Day / Year;
   - terms in a pop-up;
-  - "School Saved!"; edit pages for an existing team or class.
+  - "School Saved!"; edit pages for an existing team or class; after a save the forms return to My Schools.
+- **My Schools page:**
+  - the three tabs, opened on the coach's own school role (PE teacher, team coach, school partner);
+  - PE classes and School Teams: Active / Expired cards, filter, Edit, Remove with its pop-up;
+  - School Partner invitations received (Accept / Decline / Remove Partner) and sent (Cancel / Remove);
+  - the School Partner pitch, the "rock star" message, and the "Package required" gates (Renew / Join).
 
-## 6. What is pending, and why (21 rules)
+## 6. What is pending, and why (19 rules)
 
 | Why | Rules | What |
 |---|---|---|
-| **Pages not migrated yet** (next batch, no sign-in needed) | 12 | My Schools (lists, tabs, Edit / Renew / Remove, partner invitations), Dashboard and My Benefits cards, Safe Play and school banners, onboarding teaser, membership and purchase tiles, package comparison table, gates on those pages |
-| **Sign-in** | 5 | The quiz opening by itself after sign-in, and its counter; refreshing the coach type after onboarding; a save address sent by USTA; "already registered" answers |
+| **Pages not migrated yet** (next batches, no sign-in needed) | 9 | Dashboard and My Benefits cards, Safe Play and school banners, onboarding teaser, membership and purchase tiles, package comparison table, gates on those pages (Learning, Dashboard) |
+| **Sign-in** | 6 | The quiz opening by itself after sign-in, and its counter; refreshing the coach type after onboarding; a save address sent by USTA; "already registered" answers; sign-out |
 | **Payment (Stripe)** | 3 | Choosing subscription vs checkout after the Gallagher disclaimer (the choice can be built now), the checkout step, the welcome pop-up after paying |
 | **Not used by the current site** | 1 | A "Rally or above" pop-up that no current page uses (only if wanted) |
 
-On top of these, **the 39 "waiting only for sign-in" rules** become fully live once sign-in is connected (Phase 2).
+On top of these, **the 42 "waiting only for sign-in" rules** become fully live once sign-in is connected (Phase 2).
 That needs:
 
 - USTA's answer on where the sign-in back end runs;
@@ -129,7 +138,9 @@ Open questions for USTA:
 - whether a new team needs `address.id`;
 - one PE partner id, or a list?
 - photo limits;
-- the year fields shown as objects in the stage spec.
+- the year fields shown as objects in the stage spec;
+- the My Schools lists: the stage spec has fewer fields than the current site reads (PE `schoolPeRole` vs `role`,
+  no school section, invitations without school / teacher / partner details).
 
 ## 7. How to validate
 
@@ -138,7 +149,8 @@ Open questions for USTA:
    expected result.
 3. **Record the outcome.** Choose Pass / Fail / Blocked in "Result" and add a comment (and a screenshot) for anything
    that differs.
-4. **Testable now:** 185 of the 189 cases. The other 4 are live-site checks and run after the branch is merged to the
-   published site.
+4. **Testable now:** 161 of the 226 cases. 60 need the latest code on the branch (4 of them) plus the updated sheets
+   and the My Schools page in Document Authoring (56); the other 5 are live-site checks and run after the branch is
+   merged to the published site.
 
 The guide `forms-test-guide.md` has the test users, sample data and tips.

@@ -31,13 +31,15 @@ PERSONAS = OrderedDict([
     ('inactive', 'Inactive membership'),
     ('canceled', 'Cancelled membership'),
     ('under-18', 'Under 18, no membership'),
-    ('school-partner', 'Pro member, school partner'),
+    ('school-partner', 'Pro member, school partner (invitations received)'),
+    ('new-school-partner', 'Rally member, school partner (no invitations yet)'),
+    ('school-coach', 'Pro member, PE teacher + school team coach'),
 ])
 
 READY = OrderedDict([
     ('Now', 'Can be tested now on the branch preview.'),
     ('After DA upload', 'Needs the updated form sheet in DA (preview + publish).'),
-    ('After the next code push', 'Needs the latest code pushed to the complex-formsv2 branch.'),
+    ('After the next code push', 'Needs the latest code pushed to the branch.'),
     ('After the next code push + DA upload', 'Needs both of the above.'),
     ('After merge to main', 'Live site (aem.live): needs the code merged to main.'),
 ])
