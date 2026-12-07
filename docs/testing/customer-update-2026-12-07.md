@@ -20,41 +20,41 @@ saved at USTA.*
 
 | Check | Link |
 |---|---|
-| PE classes: Active / Expired cards, filter, Edit, Remove (PE teacher + team coach) | [My PE Classes](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=school-coach) |
-| School Teams with "No-cut" | [My School Teams](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=school-coach#tab=myschoolteams) |
-| Invitations a PE teacher sent (Safe Play badge, Cancel / Remove) + the "Become a School Partner" pitch | [School Partners tab, PE teacher](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=school-coach#tab=schoolpartners) |
-| A school partner: the page opens on School Partners; Accept / Decline / Remove Partner | [School Partners tab, partner](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=school-partner) |
-| A new partner without invitations ("rock star" message) | [New school partner](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=new-school-partner) |
-| Gate for an expired package: "USTA Coaching Package Required" + Renew | [Lapsed member](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=lapsed) |
-| Gate without a package: the same + Join | [No package](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=no-membership) |
-| Edit reopens the record (also reachable from the cards' Edit button) | [Edit PE class 5201](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools/edit/pe-class-registration?as=school-coach#?id=5201) · [Edit School Team 3101](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools/edit/team-registration?as=school-coach#?id=3101) |
-| Save on a school form now lands on My Schools (fill the form, press Save) | [Add a School Team](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools/add/team-registration?as=school-coach) |
+| PE classes: Active / Expired cards, filter, Edit, Remove (PE teacher + team coach) | [My PE Classes](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=school-coach) |
+| School Teams with "No-cut" | [My School Teams](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=school-coach#tab=myschoolteams) |
+| Invitations a PE teacher sent (Safe Play badge, Cancel / Remove) + the "Become a School Partner" pitch | [School Partners tab, PE teacher](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=school-coach#tab=schoolpartners) |
+| A school partner: the page opens on School Partners; Accept / Decline / Remove Partner | [School Partners tab, partner](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=school-partner) |
+| A new partner without invitations ("rock star" message) | [New school partner](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=new-school-partner) |
+| Gate for an expired package: "USTA Coaching Package Required" + Renew | [Lapsed member](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=lapsed) |
+| Gate without a package: the same + Join | [No package](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=no-membership) |
+| Edit reopens the record (also reachable from the cards' Edit button) | [Edit PE class 5201](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/myschools/edit/pe-class-registration?as=school-coach#?id=5201) · [Edit School Team 3101](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/myschools/edit/team-registration?as=school-coach#?id=3101) |
+| Save on a school form now lands on My Schools (fill the form, press Save) | [Add a School Team](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/myschools/add/team-registration?as=school-coach) |
 
 **2. The school forms behave even more like today's site**
 
 | Check | Link |
 |---|---|
-| Tick "Add a new school": Save disappears, only "Save School and Continue" stays | [Add a School Team](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools/add/team-registration?as=rally) |
+| Tick "Add a new school": Save disappears, only "Save School and Continue" stays | [Add a School Team](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/myschools/add/team-registration?as=rally) |
 | Shipping Address → School Address: type "po box 12" or "POST OFFICE BOX 12" → refused | same page |
-| A PE class can be saved without a School Partner | [Add a PE Class](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools/add/pe-class-registration?as=rally) |
-| An edit page opened without a record does not report "saved" | [Edit School Team, no record](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools/edit/team-registration?as=pro) |
+| A PE class can be saved without a School Partner | [Add a PE Class](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/myschools/add/pe-class-registration?as=rally) |
+| An edit page opened without a record does not report "saved" | [Edit School Team, no record](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/myschools/edit/team-registration?as=pro) |
 
 **3. A second, rule-by-rule check of everything**
 
 | Check | Link |
 |---|---|
-| Join wizard as a member: click **Upgrade** in the header → "Question 2 / 3", Back returns to your saved details | [Home, Rally member](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home?as=rally) |
-| Join wizard without a package: click **Join** → the stricter email check (try `a@b`) | [Home, no package](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home?as=no-membership) |
-| Quiz: click **Start the Quiz**, answer, close and reopen → your answers are kept | [Home, Pro member](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home?as=pro) |
-| Onboarding: "Question 1 / 7", your details filled in, Baseline credit note while you type an RSPA / PTR number | [Onboarding, Rally](https://complex-formsv3--coaching-dev--usta-digital.aem.page/drafts/meet/wizard/onboarding?as=rally) · [Onboarding, Baseline](https://complex-formsv3--coaching-dev--usta-digital.aem.page/drafts/meet/wizard/onboarding?as=baseline) |
-| Coach Tennis: **TAKE THE QUIZ** opens the quiz | [Coach Tennis](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/coachtennis?as=pro) |
-| Edit Profile, Safe Play expired: "Start" opens in a new tab | [Edit Profile, suspended](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/edit-profile?as=suspended) |
-| Edit Profile with the photo upload and crop | [Edit Profile, Pro Plus](https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/edit-profile?as=pro-plus) |
+| Join wizard as a member: click **Upgrade** in the header → "Question 2 / 3", Back returns to your saved details | [Home, Rally member](https://develop--coaching-dev--usta-digital.aem.page/en/home?as=rally) |
+| Join wizard without a package: click **Join** → the stricter email check (try `a@b`) | [Home, no package](https://develop--coaching-dev--usta-digital.aem.page/en/home?as=no-membership) |
+| Quiz: click **Start the Quiz**, answer, close and reopen → your answers are kept | [Home, Pro member](https://develop--coaching-dev--usta-digital.aem.page/en/home?as=pro) |
+| Onboarding: "Question 1 / 7", your details filled in, Baseline credit note while you type an RSPA / PTR number | [Onboarding, Rally](https://develop--coaching-dev--usta-digital.aem.page/drafts/meet/wizard/onboarding?as=rally) · [Onboarding, Baseline](https://develop--coaching-dev--usta-digital.aem.page/drafts/meet/wizard/onboarding?as=baseline) |
+| Coach Tennis: **TAKE THE QUIZ** opens the quiz | [Coach Tennis](https://develop--coaching-dev--usta-digital.aem.page/en/home/coachtennis?as=pro) |
+| Edit Profile, Safe Play expired: "Start" opens in a new tab | [Edit Profile, suspended](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/edit-profile?as=suspended) |
+| Edit Profile with the photo upload and crop | [Edit Profile, Pro Plus](https://develop--coaching-dev--usta-digital.aem.page/en/home/account/edit-profile?as=pro-plus) |
 
 **Where the rules stand:** 82 of the 102 are built. 40 work exactly like today's site; 42 are complete and wait only
 for USTA sign-in.
 
-**4. Everything is published for testing** on **https://complex-formsv3--coaching-dev--usta-digital.aem.page**.
+**4. Everything is published for testing** on **https://develop--coaching-dev--usta-digital.aem.page**.
 
 ## What to check and validate
 

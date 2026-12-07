@@ -174,7 +174,7 @@ readme = Sheet('Read me', [26, 110])
 readme.add(['USTA Coaching — forms test cases (Batches 1–4)', ''], style=4)
 readme.add(['', ''], style=0)
 rows = [
-    ('Where to test', f'{HOST} (branch complex-formsv3: it holds the work of every batch, incl. My Schools and the audit corrections). '
+    ('Where to test', f'{HOST} (branch develop: it holds the work of every batch, incl. My Schools and the audit corrections). '
                       'The published site (main) gets it after the merge.'),
     ('Test users', 'Add ?as=<test user> to a link (e.g. ?as=rally). A "Previewing as …" note confirms it. The choice stays '
                    'for that browser tab; ?as=off clears it. Test users only work on the preview (…aem.page), never on the '

@@ -1193,8 +1193,8 @@ Logout:
 
 ## 19. Status and next steps
 
-*As of 2026-12-07. Branch `complex-formsv3` (from `develop`, which holds batches 1–4; 5A + the audit are on this branch,
-pushed and published); sheets in DA `coaching-dev` `/forms/`. **New to this work? Start with §19.12.***
+*As of 2026-12-07. `develop` holds batches 1–4, 5A and the audit (complex-formsv3 merged); work continues on
+`complex-formsv4` (from `develop`); sheets in DA `coaching-dev` `/forms/`. **New to this work? Start with §19.12.***
 
 ### 19.0 Where we stand — the 102 source rules (`migration-work/source-logic/gap-analysis.md`)
 
@@ -1235,7 +1235,7 @@ Everything else waits on sign-in (§18, §19.3), payment (Stripe) or USTA answer
 | Batch | What | Needs USTA? | Size |
 |---|---|---|---|
 | ~~1–4 + parity + prefill~~ | ✅ done 2026-12-02 … 12-04 (§17.4, §8.0, §19.4–§19.9) | No | done |
-| **Merge `complex-formsv3` → `develop` → `main`** | the published site (`main…aem.live`) gets the code only after the merge (content — sheets, pages — is shared and already published) | No | PR |
+| **Merge `develop` → `main`** | `complex-formsv3` is merged into `develop` (2026-12-07); the published site (`main…aem.live`) gets the code only after `develop` → `main` (content — sheets, pages — is shared and already published) | No | PR |
 | ~~**5A: My Schools**~~ | ✅ done 2026-12-04, published 2026-12-07 (§19.10) | No | done |
 | ~~**Second audit of the 102 rules**~~ | ✅ done 2026-12-04, published 2026-12-07 (§19.11) | No | done |
 | **Open decision: signed-in header** | the round profile photo + name menu + Log out at the top right (source v-header user menu; listens to `updateProfilePhoto`). Not in the 102 rules. Can be built now with the test users, or with sign-in (Phase 2) — the customer has not decided | No (test users) / Yes (real) | S–M |
@@ -1245,7 +1245,7 @@ Everything else waits on sign-in (§18, §19.3), payment (Stripe) or USTA answer
 
 ### 19.2a What the customer can test now (`docs/testing/`)
 
-On `https://complex-formsv3--coaching-dev--usta-digital.aem.page` with test users (`?as=<user>`), sample data, nothing
+On `https://develop--coaching-dev--usta-digital.aem.page` with test users (`?as=<user>`), sample data, nothing
 saved at USTA: **221 of the 226 cases** (the workbook links point there); the 5 live-site cases after the merge to `main`.
 The school forms' "Save" (and PE "Continue", the provider-type Next) go to our My Schools page.
 
