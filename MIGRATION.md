@@ -10123,3 +10123,8 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
     - TAKE THE QUIZ opens the quiz;
     - tabs, lists, images and signed-out "Please sign in" are correct.
   - **Rule:** pages with `#` links go to DA through the source API, never the app dialog.
+- 2026-12-07 (handoff notes): **anyone continuing this work starts at `blocks/form/README.md` §19.12** (where every
+  file, rule, test asset and tool is; the 5A recipe for the next account pages; upload rules incl. the `#`-link trap;
+  standing decisions; open items: 5B Dashboard next, the signed-in header decision, USTA questions, a repo test runner).
+  README §17.1 now lists every user value and test user; §19.2 / §19.2a / §19.10 / §19.11 updated for the 2026-12-07
+  rollout (all of 5A + the audit published on complex-formsv3; workbook: 226 cases, 221 testable there).
