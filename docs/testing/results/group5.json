@@ -1,0 +1,910 @@
+{
+  "tested": "2026-12-04 (audit re-run)",
+  "where": "local preview http://localhost:3000/content (latest local code + sheets); live cases on the 127.0.0.1:3000 simulation of the live host",
+  "results": {
+    "BASE-WIZ-01": {
+      "result": "Pass",
+      "note": "counter \"Question 1 / 4\", 4 dots, title \"Personal Information\", req \"* Required Information\", backdrop rgba(0, 0, 0, 0.5), × top-right true, back false, next true"
+    },
+    "BASE-WIZ-02": {
+      "result": "Pass",
+      "note": "prefilled {\"fn\":\"Sample\",\"ln\":\"Coach\",\"em\":\"sample.coach@example.com\",\"dob\":\"November / 27 / 1990\",\"locked\":true}; errors {\"shippingaddress-addressline1\":\"Required field\",\"shippingaddress-city\":\"Required field\",\"shippingaddress-state\":\"Required field\",\"shippingaddress-zip\":\"Required field\",\"mobilephone\":\"Required field\"}; missing ; extra ; caption \"* Please complete required fields to continue\"; Question 1 / 4; focus #shippingaddress-addressline1"
+    },
+    "BASE-WIZ-03": {
+      "result": "Pass",
+      "note": "first name Sample(locked); messages {\"shippingaddress-zip\":\"Please enter a valid ZIP Code\",\"coachcontactemail\":\"Please enter a valid email address\",\"mobilephone\":\"Please enter a valid phone number\"}"
+    },
+    "BASE-WIZ-04": {
+      "result": "Pass",
+      "note": "Enter → \"Question 2 / 4\" \"Choose your provider type\" 6 cards, no submit/nav true; Back → \"Question 1 / 4\", values kept true"
+    },
+    "BASE-WIZ-05": {
+      "result": "Pass",
+      "note": "business \"Optional: Tell us about your tennis business\" required-line false error-line null; next → \"Question 4 / 4\" \"How did you hear about us?\", \"Please select one\" true, 19 tiles"
+    },
+    "BASE-WIZ-06": {
+      "result": "Pass",
+      "note": "before close \"Question 2 / 4\" providerstep, picked (not saved) [\"COLLEGE_COACH\"]; × closed true, scrollY 800; reopen \"Question 2 / 4\" providerstep, provider ticked []; Back → \"Question 1 / 4\" a1 \"123 main st\" city \"orlando\" phone \"325-555-1234\" email \"john@example.com\" (saved kept true); Escape closed true; Tab trapped true"
+    },
+    "BASE-WIZ-07": {
+      "result": "Pass",
+      "note": "pop-up open true; counter \"Question 1 / 4\"; title \"Coach or Not, What’s Your Current Tennis Vibe?\"; 3 answers; back false"
+    },
+    "BASE-PROF-01": {
+      "result": "Pass",
+      "note": "start [{\"id\":\"coachprovidertypes-1\",\"legend\":\"School Coach Sub-Types\",\"opts\":[\"School Partner\"],\"req\":false}]; School Coach [{\"id\":\"coachprovidertypes\",\"legend\":\"School Coach Sub-Types\",\"opts\":[\"PE Teacher\",\"Team Coach\",\"School Partner\"],\"req\":true}] (save bar right after picking School Coach, nothing ticked: false); tick PE Teacher + untick all: save bar {\"hidden\":true,\"vis\":false,\"btn\":\"Save\",\"done\":null}, errors [[\"coachprovidertypes\",\"Please select at least one option\"]]; Full-time [{\"id\":\"coachprovidertypes-1\",\"legend\":\"School Coach Sub-Types\",\"opts\":[\"School Partner\"],\"req\":false}]"
+    },
+    "B1-ADDR-01": {
+      "result": "Pass",
+      "note": "modal \"Shipping Address Verification\" / \"We found similar address. Please verify your address below.\"; cols [{\"lines\":[\"123 MAIN ST\",\"ORLANDO, FL 32801-0001\"],\"label\":\"Use this address\",\"checked\":true},{\"lines\":[\"123 main st\",\"orlando, FL 32801\"],\"label\":\"Use the address you entered\",\"checked\":false}]; buttons [\"Accept\",\"Cancel\"]; after Accept \"Question 2 / 4\"; Back fields 123 MAIN ST, ORLANDO, FL 32801-0001"
+    },
+    "B1-ADDR-02": {
+      "result": "Pass",
+      "note": "header button \"Join\"; modal \"Shipping Address Verification\"; moved on to \"Question 2 / 4\"; after Back fields unchanged true (123 main st, orlando, 32801)"
+    },
+    "B1-ADDR-03": {
+      "result": "Pass",
+      "note": "header \"Join\"; modal \"Shipping Address Verification\"; after Cancel modal gone true, counter \"Question 1 / 4\", fields unchanged true"
+    },
+    "B1-ADDR-04": {
+      "result": "Pass",
+      "note": "header \"Join\"; modal \"Shipping Address Verification\" / \"No address found. Would you like to continue with this address.\", 0 choices, buttons [\"Accept\",\"Cancel\"]; Accept → \"Question 2 / 4\" \"Choose your provider type\"; address kept \"123 main st\""
+    },
+    "B1-ADDR-05": {
+      "result": "Pass",
+      "note": "start \"Question 2 / 4\"; Back+Next unchanged: pop-up false, now \"Question 2 / 4\"; after City change: pop-up \"Shipping Address Verification\""
+    },
+    "B1-ADDR-06": {
+      "result": "Pass",
+      "note": "on \"Optional: Tell us about your tennis business\"; modal \"Business Address Verification\"; cols [{\"lines\":[\"10 OAK AVE\",\"TAMPA, FL 33601-0001\"],\"label\":\"Use this address\",\"checked\":true},{\"lines\":[\"10 oak ave\",\"tampa, FL 33601\"],\"label\":\"Use the address you entered\",\"checked\":false}]; buttons [\"Accept\",\"Cancel\"]"
+    },
+    "B1-ADDR-07": {
+      "result": "Pass",
+      "note": "bar shown true; 1st \"Shipping Address Verification\" / \"We found a similar address. Please verify your address below.\" [\"Continue\",\"Cancel\"]; 2nd \"Business Address Verification\"; bar after: {\"hidden\":false,\"vis\":true,\"btn\":null,\"done\":\"Updates Saved\"}"
+    },
+    "B1-ADDR-08": {
+      "result": "Pass",
+      "note": "(filled required fields first so Save bar shows) modal \"Shipping Address Verification\" / \"No address found. Would you like to continue with this address?\" [\"Continue\",\"Cancel\"]; after Cancel modal gone true; bar {\"hidden\":false,\"vis\":true,\"btn\":\"Save\",\"done\":null}"
+    },
+    "B1-ADDR-09": {
+      "result": "Pass",
+      "note": "label-click ticked true; dbg  tc=true; locked/skipped #firstname,#lastname,#dateofbirth; terms label \"I agree to USTA Coaching Program Terms and Conditions and USTA Privacy Policy\", pop-up on tick none; button enabled true; modal \"Shipping Address Verification\" choices [\"Use this address\",\"Use the address you entered\"] buttons [\"Continue\",\"Cancel\"]; Cancel closed true, stayed true"
+    },
+    "B1-ADDR-10": {
+      "result": "Pass",
+      "note": "modal \"Address Verification\" / \"No address found. Would you like to continue with this address?\" [\"Continue\",\"Cancel\"]; after Continue: {\"toggle\":false,\"search\":\"Test Academy\"}"
+    },
+    "B1-MOD-01": {
+      "result": "Pass",
+      "note": "modal \"Shipping Address Verification\"; 8 Tabs stay inside true (cycled Accept, Cancel, address-choice-gmty8x-suggested); Escape closed true; on \"Question 1 / 4\""
+    },
+    "B1-GATE-01": {
+      "result": "Pass",
+      "note": "Previewing as: Signed in, no membership; gate [{\"h\":\"USTA Coaching Package Required\",\"p\":[\"You need an active membership to view the My Schools page and your School Teams.\"],\"ol\":0,\"a\":[\"Join\"]}]; visible fields 0; save []"
+    },
+    "B1-GATE-02": {
+      "result": "Pass",
+      "note": "Previewing as: Lapsed member (expired); gate [{\"h\":\"USTA Coaching Package Required\",\"p\":[\"You need an active membership to view the My Schools page and your School Teams.\"],\"ol\":0,\"a\":[\"Renew\"]}]; visible fields 0; save []; pop-up \"Safe Play Approved\""
+    },
+    "B1-GATE-03": {
+      "result": "Pass",
+      "note": "Previewing as: Suspended member (Safe Play); sections [\"Your School\",\"Shipping Address\",\"Team Details\",\"What is your primary role for this team?\",\"Are you a no-cut Coach/Team?\"]; save [\"Save(disabled)\"]; gates 0"
+    },
+    "B1-GATE-04": {
+      "result": "Pass",
+      "note": "Previewing as: Cancelled membership; gate [{\"h\":\"USTA Coaching Package Required\",\"p\":[\"You need an active membership to view the My Schools page and your PE Classes.\"],\"ol\":0,\"a\":[\"Join\"]}]; visible fields 0; save []"
+    },
+    "B1-GATE-05": {
+      "result": "Pass",
+      "note": "Previewing as: Pro member, cancelled (active until it ends); sections [\"Your School\",\"Shipping Address\",\"Class Details\",\"What is your Primary role for this class?\",\"When is your PE Tennis unit?\",\"Find a School Partner (Required)\",\"Search by\",\"USTA Schools Program Terms and Conditions\"]; missing []; \"I hereby acknowledge\" tile true; terms text on page false; save [\"Save(disabled)\"]"
+    },
+    "B1-GATE-06": {
+      "result": "Pass",
+      "note": "Previewing as: Baseline member; gate [{\"h\":\"Safe Play Required\",\"p\":[\"In order to be a registered school partner you have to be Safe Play approved.\",\"Once your Safe Play certification is complete and approved, you’ll be ready to register as a School Partner.\"],\"ol\":4,\"a\":[\"USTA.com\",\"Get started with Safe Play\"]}]; visible fields 0"
+    },
+    "B1-GATE-07": {
+      "result": "Pass",
+      "note": "Previewing as: Suspended member (Safe Play); gate [{\"h\":\"Safe Play Required\",\"p\":[\"In order to be a registered school partner you have to be Safe Play approved.\",\"Once your Safe Play certification is complete and approved, you’ll be ready to register as a School Partner.\"],\"ol\":4,\"a\":[\"USTA.com\",\"Get started with Safe Play\"]}]; visible fields 0"
+    },
+    "B1-GATE-08": {
+      "result": "Pass",
+      "note": "Previewing as: Inactive membership; gate [{\"h\":\"USTA Coaching Package Required\",\"p\":[\"You need an active membership package in order to be a USTA School Partner. Click the Join button below in order to get started.\"],\"ol\":0,\"a\":[\"Join\"]}]; fields 0"
+    },
+    "B1-GATE-09": {
+      "result": "Pass",
+      "note": "Previewing as: Lapsed member (expired); gate [{\"h\":\"USTA Coaching Package Required\",\"p\":[\"You need an active membership package in order to be a USTA School Partner. Click the Join button below in order to get started.\"],\"ol\":0,\"a\":[\"Renew\"]}]; fields 0"
+    },
+    "B1-GATE-10": {
+      "result": "Pass",
+      "note": "h1 \"Register to be a School Partner\"; first {\"v\":\"Sample\",\"ro\":true,\"req\":false,\"vis\":true} last {\"v\":\"Coach\",\"ro\":true,\"req\":false,\"vis\":true} email {\"v\":\"sample.coach@example.com\",\"ro\":true,\"req\":false,\"vis\":true} org {\"v\":\"\",\"ro\":false,\"req\":false,\"vis\":true}; facility true; terms true; save [\"Save(disabled)\"]; labels [\"School Partner Registration\",\"First Name\",\"Last Name\",\"Preferred Contact Email Address\",\"Organization Name (optional)\",\"Facility Search\",\"USTA Schools Program Terms and Conditions\",\"I hereby acknowledge that I have read and agree to the USTA Schools Program Terms & Conditions which will govern my participation as a registered school in the USTA Schools Program.\"]"
+    },
+    "B1-SPR-01": {
+      "result": "Pass",
+      "note": "\"Safe Play Approval Required\"; bold [\"In order to purchase a USTA Coaching Rally, Pro, or Pro Plus membership, you must first be Safe Play approved.\"]; 4 steps; button {\"t\":\"Get started with Safe Play\",\"href\":\"https://www.usta.com/en/home/safe-play/check-your-status.html\",\"target\":\"_blank\"} (new tab, not clicked); after × url /content/en/home?as=no-membership"
+    },
+    "B1-SPR-02": {
+      "result": "Pass",
+      "note": "Safe Play pop-up \"Safe Play Approval Required\"; wizard open behind it false; after × wizard open false, url /content/en/home?as=no-membership"
+    },
+    "B1-SPR-03": {
+      "result": "Pass",
+      "note": "no pop-up; navigated to /en/home/membership-benefits/gallagher-disclaimer-baseline"
+    },
+    "B1-SPR-04": {
+      "result": "Pass",
+      "note": "(closed the on-load \"Safe Play Approved\" pop-up first) no Safe Play Required pop-up; navigated to /en/home/membership-benefits/gallagher-disclaimer-pro"
+    },
+    "B1-SPA-01": {
+      "result": "Pass",
+      "note": "1 pop-up(s): \"Safe Play Approved\" text \"Safe Play Approved\\n\\nCongratulations on your Safe Play approval\\n\\nYou can now proceed to purchase a USTA Coaching package.\\n\\nJoin\" buttons [\"Join\"] × false; veil click closed true; after reload 0"
+    },
+    "B1-SPA-02": {
+      "result": "Pass",
+      "note": "account: none (Previewing as: Pro member); edit-profile: none (Previewing as: Pro member); team-registration: none (Previewing as: Pro member)"
+    },
+    "B1-SPA-03": {
+      "result": "Pass",
+      "note": "pop-up none; gates [{\"h\":\"USTA Coaching Package Required\",\"p\":[\"You must have an active USTA Coaching package to access the Edit Profile page.\"],\"ol\":0,\"a\":[\"Join\"]}]; fields 0"
+    },
+    "B2-FLD-01": {
+      "result": "Pass",
+      "note": "while typing: 3 → 32 → 325 → 325-8 → 325-88 → 325-888 → 325-888-3 → 325-888-32 → 325-888-328 → 325-888-3284"
+    },
+    "B2-FLD-02": {
+      "result": "Pass",
+      "note": "prefilled \"32801\", cleared; \"123456789\" → \"12345-6789\"; + letters → \"12345-6789\"; + more digits → \"12345-6789\" (10)"
+    },
+    "B2-FLD-03": {
+      "result": "Pass",
+      "note": "signed out, spaces in First Name → errors {\"firstname\":\"Required field\"}; value \"\""
+    },
+    "B2-FLD-04": {
+      "result": "Pass",
+      "note": "First \"Mary-Jo\", Last \"O'Neil\""
+    },
+    "B2-FLD-05": {
+      "result": "Pass",
+      "note": "dropdowns [\"Select Month\",\"Select Day\",\"Select Year\"]; Jan 1 2016 → msgs [\"You must be 13 years or older to create a USTA account.\"] button disabled true; year 2000 → msgs [] disabled false"
+    },
+    "B2-FLD-06": {
+      "result": "Pass",
+      "note": "typed 60 → 50 kept; counter {\"t\":\"50 / 50\",\"right\":true,\"top\":true}"
+    },
+    "B2-JOIN-01": {
+      "result": "Pass",
+      "note": "DOB May(locked) / 1(locked) / 2011(locked); {\"title\":\"Age eligible packages\",\"desc\":\"Heads up! Based on your age, Baseline is the only package available for you.\",\"cards\":[\"Baseline[Recommended]\"],\"links\":[\"Back to benefits\"]}; card colours rgb(207, 255, 5) rgb(0, 0, 0)"
+    },
+    "B2-JOIN-02": {
+      "result": "Pass",
+      "note": "DOB November(locked) / 27(locked) / 1990(locked); {\"title\":\"Choose your package\",\"desc\":\"Choose your USTA Coaching package to proceed. Can’t decide? Find your perfect fit.\",\"cards\":[\"Baseline\",\"Rally\",\"Pro[Recommended]\",\"Pro Plus\"],\"links\":[\"Take Quiz\"]}"
+    },
+    "B2-JOIN-03": {
+      "result": "Pass",
+      "note": "DOB May(locked) / 1(locked) / 2011(locked); {\"title\":\"Age eligible packages\",\"desc\":\"Heads up! Based on your age, Baseline is the only package available for you.\",\"cards\":[\"Baseline[Recommended]\"],\"links\":[\"Back to benefits\"]}; card colours rgb(207, 255, 5) rgb(0, 0, 0)"
+    },
+    "B2-JOIN-04": {
+      "result": "Pass",
+      "note": "after School Coach: Q2 counter \"Question 2 / 5\"; Next → \"Question 3 / 5\" \"Choose your school provider type\" opts [\"PE Teacher: Access free standards-based curricula and equipment to hel\",\"Team Coach: Access free practice plans and additional resources to hel\",\"School Partner: Become a school partner and grow the game of tennis — \"]; Next with none ticked stays on schoolproviderstep (next disabled true, errors {\"coachprovidertypes\":\"Please fill in this field.\"}); tick PE → next disabled false; other type → \"Question 2 / 4\""
+    },
+    "B2-JOIN-05": {
+      "result": "Pass",
+      "note": "header \"Upgrade\"; opens on businessstep \"Optional: Tell us about your tennis business\" counter Question 2 / 3 back true; Next → \"Choose your package\" (packagestep)"
+    },
+    "B2-JOIN-06": {
+      "result": "Pass",
+      "note": "pop-up none; now \"Question 4 / 4\" \"How did you hear about us?\""
+    },
+    "B2-QUIZ-01": {
+      "result": "Pass",
+      "note": "before: next false, caption \"* Please select an option to continue\"; after answer: next true"
+    },
+    "B2-QUIZ-02": {
+      "result": "Pass",
+      "note": "\"What coaching role do you rock?\" groups [\"School Coach Stars\",\"Parents and Volunteer Heroes\",\"Professional Coaches\"]; next before false, after tick true"
+    },
+    "B2-QUIZ-03": {
+      "result": "Pass",
+      "note": "Q2 \"What coaching role are you interested in rocking?\" (Question 2 / 4); Q3 \"How Much Court Time do you want to put in?\" (Question 3 / 4)"
+    },
+    "B2-QUIZ-04": {
+      "result": "Pass",
+      "note": "Q2 \"What coaching role are you interested in rocking?\"; ticked [\"I am interested in running tennis during PE.\"]"
+    },
+    "B2-QUIZ-05": {
+      "result": "Pass",
+      "note": "result \"Part-Time Professional Coach (< 30 hours)\" text \"PART-TIME PROFESSIONAL COACH (< 30 HOURS)\\nCongrats! Based on your answers, we’ve matched y\" buttons [\"Discover My Pathway\",\"Start Over\"] counter false back false; Start Over → \"Question 1 / 4\" kept [\"Yes, I’m a coach right now.\",\"I am employed as a coach at a \",\"I am interested in becoming a \",\"Less than 20 hours\",\"Less than 20 hours\",\"Adults\"]; Discover href /en/home/results/pt-pro-coach → /en/home/results/pt-pro-coach"
+    },
+    "B2-QUIZ-06": {
+      "result": "Pass",
+      "note": "result resultnone title null text \"Congrats! Based on your answers, we’ve matched you to your perfect membership package and learning pathway. Keep explori\" buttons [\"Start Over\"]"
+    },
+    "B2-ONB-01": {
+      "result": "Pass",
+      "note": "opened by itself; Question 1 / 7 next-before=false, after=true, next-before=false, after=true, next-before=false, after=true, next-before=false, after=true, demographics prefilled [\"Woman\",\"White (Not Hispanic or Latino)\"] next=true, fasttrack next=true counter=Question 6 / 7; titles [\"Coach or Not, What’s Your Current Tennis Vibe?\",\"Tennis hat time. What role do you rock?\",\"How Much Court Time Are You Putting In?\",\"Who’s On Your Tennis Dream Team?\",\"Demographic information\",\"Fast-Track Your USTA Coaching Education Journey\"]"
+    },
+    "B2-ONB-02": {
+      "result": "Pass",
+      "note": "on \"Demographic information\" (Question 5 / 7): selects show [\"Select one\",\"Select one\"]; next none false, gender only false, both true"
+    },
+    "B2-ONB-03": {
+      "result": "Pass",
+      "note": "spaces only → notice 0; while typing \"12345\" (focus #rspa) → [{\"t\":\"Baseline members are not eligible for Industry Credit. Upgrade to a Rally or above package in order to receive industry credit.\",\"color\":\"rgb(200, 16, 46)\",\"bg\":\"rgba(0, 0, 0, 0)\",\"border\":\"rgb(200, 16, 46)\",\"cls\":\"\"}]; after Next on schoolpartnerstep \"Work with school-age kids? Here’s a way to grow your program\""
+    },
+    "B2-ONB-04": {
+      "result": "Pass",
+      "note": "Baseline notice 0; links [\"Apply\"]; note \"* Note - your approval can take up to 48 hours to display in your USTA Coaching \""
+    },
+    "B2-ONB-05": {
+      "result": "Pass",
+      "note": "Get Started href /en/home/account/myschools/add/partner-registration; \"Work with school-age kids? Here’s a way to grow your program\" buttons [\"Get Started\",\"Not for me right now\"] counter false back false next false"
+    },
+    "B2-ONB-06": {
+      "result": "Pass",
+      "note": "Finish profile href /en/home/account/edit-profile; \"Thanks for sharing – you’re off to a great start\" (resultstep) buttons [\"Finish profile\"]"
+    },
+    "B2-SAVE-01": {
+      "result": "Pass",
+      "note": "prefilled a1 \"649 W Livingston St\"; bar at first false; after change true; \"Updates Saved\" for ~2999ms (272ms after click); value \"123 main st\"; pop-up none"
+    },
+    "B2-SAVE-02": {
+      "result": "Pass",
+      "note": "prefilled \"Head Tennis Professional\"; bar at first false; after change true; \"Updates saved\" for ~2999ms; value \"Head Pro\""
+    },
+    "B2-SAVE-03": {
+      "result": "Pass",
+      "note": "Save disabled at first true; search options 3; after school true; after address true; all filled → disabled false; still invalid []"
+    },
+    "B2-PERS-01": {
+      "result": "Pass",
+      "note": "\"Previewing as: Pro member, cancelled (active until it ends)\", above form true"
+    },
+    "B2-PERS-02": {
+      "result": "Pass",
+      "note": "\"Previewing as: Cancelled membership\"; gate [{\"h\":\"USTA Coaching Package Required\",\"a\":[\"Join\"]}]"
+    },
+    "B2-PERS-03": {
+      "result": "Pass",
+      "note": "previewing note null; visible profile fields 47; gates []"
+    },
+    "B3-JOIN-01": {
+      "result": "Pass",
+      "note": "header Join href https://www.ustacoaching.com/en/home/account/dashboard.html target \"\"; click → navigation to [\"https://www.ustacoaching.com/en/home/account/dashboard.html\"] (stopped before leaving localhost; same tab)"
+    },
+    "B3-JOIN-02": {
+      "result": "Pass",
+      "note": "Select Rally → [\"https://www.ustacoaching.com/en/home/account/dashboard.html\"]; Start the Quiz → [\"https://www.ustacoaching.com/en/home/account/dashboard.html\"]; pop-ups [], wizard open false"
+    },
+    "B3-JOIN-03": {
+      "result": "Pass",
+      "note": "Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → null:packagestep; \"Choose your package\" / \"Choose your USTA Coaching package to proceed. Can’t decide? Find your perfect fit.\"; links [\"Take Quiz\"]; Baseline(lime)[Recommended]<Select> Rally<Select> Pro<Select> Pro Plus<Select> (lime colour = selected class; visual not checked)"
+    },
+    "B3-JOIN-04": {
+      "result": "Pass",
+      "note": "Part-Time Professional Coach: Recommended [\"Rally\",\"Pro\"] (start Question 1 / 4:personalstep); College Coach: Recommended [\"Pro\"] (start Question 2 / 4:providerstep); Full-time Professional Coach: Recommended [\"Pro\",\"Pro Plus\"] (start Question 2 / 4:providerstep)"
+    },
+    "B3-JOIN-05": {
+      "result": "Pass",
+      "note": "header \"Upgrade\"; opens {\"counter\":\"Question 2 / 3\",\"title\":\"Optional: Tell us about your tennis business\",\"back\":true,\"ticked\":[]}; Question 2 / 3:businessstep → null:packagestep; Baseline<Select> Rally(lime){Current package} Pro<Upgrade> Pro Plus<Upgrade>; Pro Upgrade → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro"
+    },
+    "B3-JOIN-06": {
+      "result": "Pass",
+      "note": "header \"Upgrade\"; Question 2 / 3:businessstep → null:packagestep; Baseline(lime){Current package} Rally<Upgrade> Pro<Upgrade> Pro Plus<Upgrade>; Rally Upgrade → pop-up [\"Safe Play Approval Required\"], url http://localhost:3000/content/en/home?as=baseline"
+    },
+    "B3-JOIN-07": {
+      "result": "Pass",
+      "note": "SPA closed true; header \"Renew\"; opens {\"counter\":\"Question 2 / 4\",\"title\":\"Choose your provider type\",\"back\":true,\"ticked\":[\"PT_PROF_COACH\"]}; Question 2 / 4:providerstep → Question 3 / 4:businessstep → null:packagestep; Baseline<Select> Rally<Select> Pro(lime)[Expired]<Select> Pro Plus<Upgrade>; Pro Select → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro"
+    },
+    "B3-JOIN-08": {
+      "result": "Pass",
+      "note": "header \"Join\"; Question 2 / 4:providerstep → Question 3 / 4:businessstep → null:packagestep; Baseline<Select> Rally<Select> Pro<Select> Pro Plus<Select>"
+    },
+    "B3-JOIN-09": {
+      "result": "Pass",
+      "note": "header membership buttons []; cards Baseline<Select Baseline> Rally<Select Rally> Pro<Select Pro> Pro Plus(lime){Current package}<no button>; baseline: \"Membership package renewals and downgrades are available when your current package has expired.\" [\"Close\"] wizard false; rally: \"Membership package renewals and downgrades are available when your current package has expired.\" [\"Close\"] wizard false; pro: \"Membership package renewals and downgrades are available when your current package has expired.\" [\"Close\"] wizard false"
+    },
+    "B3-JOIN-10": {
+      "result": "Pass",
+      "note": "header \"Upgrade\"; opens {\"counter\":\"Question 2 / 3\",\"title\":\"Optional: Tell us about your tennis business\",\"back\":true,\"ticked\":[]}; Question 2 / 3:businessstep → null:packagestep; Baseline<Select> Rally<Select> Pro(lime){Current package} Pro Plus<Upgrade>"
+    },
+    "B3-JOIN-11": {
+      "result": "Pass",
+      "note": "SPA closed true; Select Pro → \"Question 1 / 4\" \"Personal Information\"; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep end nav:http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro; → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro"
+    },
+    "B3-JOIN-12": {
+      "result": "Pass",
+      "note": "Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep end closed; pop-up [\"Safe Play Approval Required\"]; url http://localhost:3000/content/en/home?as=no-membership"
+    },
+    "B3-JOIN-13": {
+      "result": "Pass",
+      "note": "pop-up \"Membership package renewals and downgrades are available when your current package has expired.\" buttons [\"Close\"]; wizard open false; after Close: pop-ups [], wizard false"
+    },
+    "B3-JOIN-14": {
+      "result": "Pass",
+      "note": "cards Baseline<Select Baseline> Rally<Select Rally> Pro(lime){Current package}<no button> Pro Plus<Upgrade>; Pro Plus Upgrade opens {\"counter\":\"Question 2 / 3\",\"title\":\"Optional: Tell us about your tennis business\",\"back\":true,\"ticked\":[]}; Question 2 / 3:businessstep end nav:http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro-plus; → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro-plus"
+    },
+    "B3-JOIN-15": {
+      "result": "Pass",
+      "note": "header buttons []; cards Baseline<Select Baseline> Rally(lime){Current package}<no button> Pro<Upgrade> Pro Plus<Upgrade>; Pro: opens {\"counter\":\"Question 2 / 4\",\"title\":\"Choose your provider type\",\"back\":true,\"ticked\":[\"PT_PROF_COACH\"]}, Question 2 / 4:providerstep → Question 3 / 4:businessstep → [\"Safe Play Approval Required\"]; Baseline: notice [], Question 2 / 4:providerstep → Question 3 / 4:businessstep → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-baseline"
+    },
+    "B3-JOIN-16": {
+      "result": "Pass",
+      "note": "Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → null:packagestepunder18; \"Age eligible packages\" Baseline(lime)[Recommended]<Select>; url http://localhost:3000/content/en/home?as=under-18"
+    },
+    "B3-JOIN-17": {
+      "result": "Pass",
+      "note": "Pro Plus Upgrade opened {\"counter\":\"Question 2 / 3\",\"title\":\"Optional: Tell us about your tennis business\",\"back\":true,\"ticked\":[]}; after × pop-ups []; header Upgrade → {\"counter\":\"Question 2 / 3\",\"title\":\"Optional: Tell us about your tennis business\",\"back\":true,\"ticked\":[]}; Question 2 / 3:businessstep → null:packagestep; end \"Choose your package\" url http://localhost:3000/content/en/home?as=rally"
+    },
+    "B3-JOIN-18": {
+      "result": "Pass",
+      "note": "join open false; quiz open true \"Question 1 / 4\""
+    },
+    "B3-JOIN-19": {
+      "result": "Pass",
+      "note": "header \"Join\"; 1st package, 2nd Question 2 / 4:providerstep → Question 3 / 4:businessstep → null:packagestep; after 2nd Take Quiz join open false, quiz open true \"Question 1 / 4\"; after closing quiz {\"y\":600,\"bo\":\"visible\",\"ho\":\"visible\",\"open\":0}, wheel scrollY 1400"
+    },
+    "B3-QUIZ-01": {
+      "result": "Pass",
+      "note": "quiz open true \"Question 1 / 4\" \"Coach or Not, What’s Your Current Tennis Vibe?\"; url http://localhost:3000/content/en/home/membership-benefits?as=rally"
+    },
+    "B3-QUIZ-02": {
+      "result": "Pass",
+      "note": "quiz open true \"Question 1 / 4\" \"Coach or Not, What’s Your Current Tennis Vibe?\" (English, as noted)"
+    },
+    "B3-CARD-01": {
+      "result": "Pass",
+      "note": "Baseline<Select Baseline> Rally(lime){Current package}<no button> Pro<Upgrade> Pro Plus<Upgrade>; Rally bg rgb(207, 255, 5)"
+    },
+    "B3-CARD-02": {
+      "result": "Pass",
+      "note": "SPA closed true; Baseline<Select Baseline> Rally<Select Rally> Pro(lime)[Expired]<Select Pro> Pro Plus<Upgrade>; Select Pro → pop-ups [], wizard \"Question 2 / 4\""
+    },
+    "B3-CARD-03": {
+      "result": "Pass",
+      "note": "Baseline(lime)[Recommended]<Select Baseline> Rally<Select Rally> Pro<Select Pro> Pro Plus<Select Pro Plus>"
+    },
+    "B3-CARD-04": {
+      "result": "Pass",
+      "note": "Baseline<Select Baseline> Rally<Select Rally> Pro<Select Pro> Pro Plus<Select Pro Plus>"
+    },
+    "B3-CARD-05": {
+      "result": "Pass",
+      "note": "Baseline(lime){Current package}<no button> Rally<Upgrade> Pro<Upgrade> Pro Plus<Upgrade>; Rally Upgrade: Question 2 / 3:businessstep → [\"Safe Play Approval Required\"]"
+    },
+    "B3-CARD-06": {
+      "result": "Pass",
+      "note": "SPA closed true; Baseline<Select> Rally<Select> Pro(lime)[Expired]<Select> Pro Plus<Upgrade>"
+    },
+    "B3-CARD-07": {
+      "result": "Pass",
+      "note": "cards Baseline<Select> Rally<Select> Pro<Select> Pro Plus<Select>; Select Pro → wizard \"Question 1 / 4\" on http://localhost:3000/content/en/home/results/college-coach?as=no-membership"
+    },
+    "B3-CARD-08": {
+      "result": "Pass",
+      "note": "Baseline<Select> Rally<Select> Pro<Select> Pro Plus(lime){Current package}<no button>; Rally → \"Membership package renewals and downgrades are available when your current package has expired.\""
+    },
+    "B3-CARD-09": {
+      "result": "Pass",
+      "note": "Línea<Seleccione> Reunión(lime){Current package}<no button> Profesional<Upgrade> Pro Plus<Upgrade> (cards Línea/Reunión/Profesional/Pro Plus; labels English, as noted); Pro → Join wizard \"Question 2 / 3\"; pop-ups []"
+    },
+    "B3-CARD-10": {
+      "result": "Pass",
+      "note": "375px: tabs [\"Baseline\",\"Rally*\",\"Pro\",\"Pro Plus\"] (visible true); visible card Rally{Current package}"
+    },
+    "B3-CARD-11": {
+      "result": "Pass",
+      "note": "cards Baseline<Select Baseline> Rally<Select Rally> Pro<Select Pro> Pro Plus<Select Pro Plus>; opens {\"counter\":\"Question 2 / 4\",\"title\":\"Choose your provider type\",\"back\":true,\"ticked\":[\"PT_PROF_COACH\"]}; Question 2 / 4:providerstep → Question 3 / 4:businessstep → [\"Safe Play Approval Required\"]"
+    },
+    "B3-CARD-12": {
+      "result": "Pass",
+      "note": "SPA closed true; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-rally"
+    },
+    "B3-HDR-01": {
+      "result": "Pass",
+      "note": "header \"Upgrade\"; click → wizard \"Question 2 / 3\" on http://localhost:3000/content/en/home/news?as=baseline"
+    },
+    "B3-HDR-02": {
+      "result": "Pass",
+      "note": "SPA closed true; header \"Renew\"; click → wizard \"Question 2 / 4\""
+    },
+    "B3-HDR-03": {
+      "result": "Pass",
+      "note": "header \"Join\"; click → wizard \"Question 1 / 4\", external navigation []"
+    },
+    "B3-HDR-04": {
+      "result": "Pass",
+      "note": "desktop [\"Sign In|https://www.ustacoaching.com/en/home/account/dashboard.html|\"]; phone menu [\"Sign In|https://www.ustacoaching.com/en/home/account/dashboard.html|\"]"
+    },
+    "B3-SPA-01": {
+      "result": "Pass",
+      "note": "1 pop-up(s): \"Safe Play Approved\" buttons [\"Join\"]"
+    },
+    "B3-SPA-02": {
+      "result": "Pass",
+      "note": "pop-up [\"Safe Play Approved\"]; after Join pop-ups [], wizard \"Question 1 / 4\""
+    },
+    "B3-SPA-03": {
+      "result": "Pass",
+      "note": "pop-ups [\"Safe Play Approved\"]; gate cards [\"USTA Coaching Package Required\"]"
+    },
+    "B3-JRNY-01": {
+      "result": "Pass",
+      "note": "pop-up \"Choose your provider type\" options [\"PE Teacher: Access free standards-based \",\"Team Coach: Access free practice plans a\",\"School Partner: Become a school partner \"]; counter shown false, dots shown false; Next before choice {\"vis\":true,\"dis\":true,\"t\":\"Next\"} → click stays on step (providertypestep); after PE Teacher {\"vis\":true,\"dis\":false,\"t\":\"Next\"} → Next → [\"http://localhost:3000/content/en/home/account/myschools\"]"
+    },
+    "B3-JRNY-02": {
+      "result": "Pass",
+      "note": "× → \"BEFORE YOU GO\\n\\nRequired information has not yet been submitted. If you exit now, your input will be discarded and you will be returned to the registration page.\" buttons [\"Complete Registration\",\"Cancel and exit now\"]; Complete Registration → wizard on \"Choose your provider type\" (true); Cancel and exit now → page loads 1, url http://localhost:3000/content/en/home/account/schools-journey?as=rally, wizard open after undefined"
+    },
+    "B3-JRNY-03": {
+      "result": "Pass",
+      "note": "pop-up \"Choose your provider type\"; Team Coach + Next → navigation [\"http://localhost:3000/content/en/home/account/myschools\"]"
+    },
+    "B3-PE-01": {
+      "result": "Pass",
+      "note": "school options 4; partner options 1; terms section {\"legend\":\"USTA Schools Program Terms and Conditions\",\"textVisible\":false,\"tile\":\"I hereby acknowledge that I have read and agree to the USTA Schools Program Terms & Conditions which will govern my participation as a registered school in the USTA Schools Program.\"}; tile → pop-up {\"cls\":\"form-modal form-modal-page form-modal-dark form-modal-terms\",\"title\":\"USTA SCHOOLS PARTNER PROGRAM TERMS AND CONDITIONS\",\"accept\":\"ACCEPT\",\"dis\":true,\"bg\":\"rgb(0, 0, 0)\",\"len\":21961}; box ticked while open false; scrolled → ACCEPT disabled false; ACCEPT → ticked true, pop-ups 0; tile again → [\"USTA SCHOOLS PARTNER PROGRAM TERMS AND CONDITIONS\"], still ticked true; after × ticked true; Save disabled false; pop-up \"School Saved!\" class form-modal form-modal-page form-modal-dark text \"SCHOOL SAVED!\\n\\nA USTA Coaching invitation was sent to your School Partner, if added.\\n\\nContinue\"; open after Escape 1, after outside click 1; Continue → [\"http://localhost:3000/en/home/account/myschools#tab=mypeclasses\"]"
+    },
+    "B3-GATE-01": {
+      "result": "Pass",
+      "note": "gate Join → wizard open true \"Question 1 / 4\"; external []"
+    },
+    "B3-GATE-02": {
+      "result": "Pass",
+      "note": "SPA closed true; Renew → wizard \"Question 2 / 4\"; Question 2 / 4:providerstep → Question 3 / 4:businessstep → null:packagestep; Baseline<Select> Rally<Select> Pro(lime)[Expired]<Select> Pro Plus<Upgrade>"
+    },
+    "B3-GATE-03": {
+      "result": "Pass",
+      "note": "Join → \"Question 1 / 4\"; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → null:packagestepunder18; \"Age eligible packages\" Baseline(lime)[Recommended]<Select>"
+    },
+    "B3-GATE-04": {
+      "result": "Pass",
+      "note": "SPA closed true; Renew href [\"http://localhost:3000/content/en/home/account/edit-profile?as=lapsed#join\"] → wizard open true \"Question 2 / 4\"; external []"
+    },
+    "B3-LINK-01": {
+      "result": "Pass",
+      "note": "localhost:3000/ → 301 Location /en/home; root page (/content/index) has [\"Start the Quiz\",\"Select Baseline\",\"Select Rally\",\"Select Pro\",\"Select Pro Plus\"]"
+    },
+    "B3-LINK-02": {
+      "result": "Pass",
+      "note": "Equivalency Chart ×1 and Industry Equivalent ×4 → https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf; Learn more → [\"/en/home/learning-pathway/usta-coaching-equivalency-application\",\"/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf\"] (the first Learn more, equivalency recognition, goes to the application page); hrefs checked, PDF not opened (external host)"
+    },
+    "B3-LINK-03": {
+      "result": "Pass",
+      "note": "Industry Equivalent → [\"https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/results/coaching-education-equivalency-graphic.pdf\"]; href checked, PDF not fetched (external host, so \"no not found page\" not verified live)"
+    },
+    "B3-LINK-04": {
+      "result": "Pass",
+      "note": "USTA Coaching Equivalency → [\"https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/courses/coaching-education-equivalency-graphic.pdf\"]; href checked, not opened"
+    },
+    "B3-LINK-05": {
+      "result": "Pass",
+      "note": "→ [\"https://main--coaching-dev--usta-digital.aem.live/assets/docs/en/home/news/usta-coaching-launches-inaugural-women-coaching-cohort/usta-coaching-women-sports-report.pdf\"]; href checked, not opened"
+    },
+    "B3-LINK-06": {
+      "result": "Pass",
+      "note": "Select Baseline → wizard \"Question 1 / 4\"; Question 1 / 4:personalstep → Question 2 / 4:providerstep → Question 3 / 4:businessstep → Question 4 / 4:referralstep → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-baseline"
+    },
+    "B3S-SET-01": {
+      "result": "Pass",
+      "note": "1440 wide: h1 \"Settings\" 64px centred (mid 720); cards [\"Member Information (Read Only)\",\"Update Account Settings\",\"Contact Information\"] at x [[64,1376],[64,1376],[64,1376]]; link rows [\"Update Account Settings:rgb(29, 29, 29)/rgba(0, 0, 0, 0)\",\"Update Communication Preferences:rgb(29, 29, 29)/rgba(0, 0, 0, 0)\",\"Data Privacy:rgb(29, 29, 29)/rgba(0, 0, 0, 0)\"]; \"Contact Information\" radius [\"20px\",\"20px\",\"0px\",\"0px\"] → 16px → \"Profile Information (Private)\" radius [\"0px\",\"0px\",\"20px\",\"20px\"]"
+    },
+    "B3S-SET-02": {
+      "result": "Pass",
+      "note": "values {\"uaid\":\"2001234567\",\"firstname\":\"Sample\",\"lastname\":\"Coach\",\"email\":\"sample.coach@example.com\"}; after typing {\"uaid\":\"2001234567\",\"firstname\":\"Sample\",\"lastname\":\"Coach\",\"email\":\"sample.coach@example.com\"}; DOB [\"Month November\",\"Day 27\",\"Year 1990\"] (typing → Month \"November\"); help \"As per USTA policy, Name, Date of Birth cannot be changed online.\\n\\nNeed help? Contact coachcare@usta.com.\" link mailto:coachcare@usta.com"
+    },
+    "B3S-SET-03": {
+      "result": "Pass",
+      "note": "Update Account Settings: Update → https://www.usta.com/en/home/myaccount/profile.html [_blank]; Update Communication Preferences: Update → https://www.usta.com/en/home/myaccount/notifications.html [_blank]; Data Privacy: View → https://www.usta.com/en/home/myaccount/data-privacy.html [_blank] (hrefs/targets checked, not opened)"
+    },
+    "B3S-SET-04": {
+      "result": "Pass",
+      "note": "intro \"Before you can save, make sure all required fields are completed in the Contact \"…; note \"Please provide your preferred mailing address. Your USTA Coa\"…; \"* Required fields\" star rgb(255, 46, 46) / text rgb(255, 255, 255); sub-headings [\"Mailing Address\",\"Business Address\"]"
+    },
+    "B3S-SET-05": {
+      "result": "Pass",
+      "note": "email open {\"t\":\"Used by benefit partners and for player messages. Your email won’t be publicly visible on your profile.\",\"bg\":\"rgb(255, 255, 255)\"}; after Escape null; mobilephone: \"Your mobile phone number will not appear on your p\" → outside click closed true; businessinfo-businessname: \"Tell us if you work with a business or USTA organi\" → outside click closed true; businessinfo-businessphone: \"Your business phone number will not appear on your\" → outside click closed true; × closes true"
+    },
+    "B3S-SET-06": {
+      "result": "Pass",
+      "note": "1280: ship side, business side, overflow 0px, select arrow bg url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='8' viewBox='0 0 19 8'%3E%3Cpath fil (appearance none); 768: ship side, business side, overflow 0px; 375: ship stacked, business stacked, overflow 0px (arrow colour/shape: visual not checked)"
+    },
+    "B3S-SET-07": {
+      "result": "Pass",
+      "note": "mobilephone: prefilled \"325-888-3284\" [\"12 / 12\"]; cleared, \"32555\" → \"325-55\" [\"6 / 12\"]; +\"51234\" → \"325-555-1234\" [\"12 / 12\"]; businessinfo-businessphone: prefilled \"325-888-3284\" [\"12 / 12\"]; cleared, \"32555\" → \"325-55\" [\"6 / 12\"]; +\"51234\" → \"325-555-1234\" [\"12 / 12\"]"
+    },
+    "B3S-SET-08": {
+      "result": "Pass",
+      "note": "bar with all answered true; \"I use a different term\" → field \"Enter your preferred term (required)\", bar false; focus+leave untouched → message null (shows only once the field was typed in and emptied); typed+emptied → \"Please provide a custom term or select a different option\", bar false; other option → field gone true, bar true"
+    },
+    "B3S-SET-09": {
+      "result": "Pass",
+      "note": "no-membership: answers on opening [\"raceethnicity:0\",\"genderidentity:0\",\"sexualorientation:0\",\"personwithdisabilities:0\",\"veteranstatus:0\"]; Save bar shown: contact only: false, +raceethnicity: false, +genderidentity: false, +sexualorientation: false, +personwithdisabilities: false, +veteranstatus: true"
+    },
+    "B3S-SET-10": {
+      "result": "Pass",
+      "note": "cards 3, gates 0, member values [\"2001234567\",\"Sample\",\"Coach\",\"sample.coach@example.com\"]"
+    },
+    "B3S-SET-11": {
+      "result": "Pass",
+      "note": "pop-up [\"Safe Play Approved\"]; after outside click []; Save bar true; Save → \"Shipping Address Verification\" \"We found a similar address. Please verify your address below.\" [\"Continue\",\"Cancel\"]"
+    },
+    "B4-SRCH-01": {
+      "result": "Pass",
+      "note": "before state: visible rows in Your School [\"state\",\"addnewschool\"]; after FL: search row visible true, label \"Enter the School Name to select\""
+    },
+    "B4-SRCH-02": {
+      "result": "Pass",
+      "note": "\"Li\": panel false, 0 items; \"Lin\": [\"Lincoln High School / 1000 Lincoln Ave / Tallahassee, FL, 32301\",\"Lincoln Middle School / 450 Park St / Gainesville, FL, 32601\",\"Lincoln Elementary School / 12 School Rd / Orlando, FL, 32801\",\"Lincoln Park Academy / 1806 Avenue I / Fort Pierce, FL, 34950\"]"
+    },
+    "B4-SRCH-03": {
+      "result": "Pass",
+      "note": "card [\"Lincoln High School\",\"1000 Lincoln Ave\",\"Tallahassee, FL, 32301\"] button \"Edit\", input visible false; Select a State visible false; shipping [\"1000 Lincoln Ave\",\"Tallahassee\",\"FL\",\"32301\"]"
+    },
+    "B4-SRCH-04": {
+      "result": "Pass",
+      "note": "after Edit: card null, search visible true value \"\"; Select a State visible true = FL"
+    },
+    "B4-SRCH-05": {
+      "result": "Pass",
+      "note": "\"Lake\" → [\"Lake Nona High School\",\"Lakewood Ranch High School\"]; highlight Down 0, Down 1, Up 0; Enter picked \"Lake Nona High School\"; search again panel true → Escape panel false"
+    },
+    "B4-SRCH-06": {
+      "result": "Pass",
+      "note": "panel true, items 0, status \"No results found. Add a new school by clicking the button below.\""
+    },
+    "B4-SRCH-07": {
+      "result": "Pass",
+      "note": "TX \"Lincoln\" → [\"Lincoln High School / 2200 Lincoln Blvd / Dallas, TX, 75215\"]"
+    },
+    "B4-SRCH-08": {
+      "result": "Pass",
+      "note": "after blur: school message \"Required field\" (valid false); Save disabled: initially true, rest of form filled true, after picking a school false"
+    },
+    "B4-SRCH-09": {
+      "result": "Pass",
+      "note": "card [\"Lincoln Elementary School\",\"12 School Rd\",\"Orlando, FL, 32801\"] \"Edit\"; shipping [\"12 School Rd\",\"Orlando\",\"FL\",\"32801\"]"
+    },
+    "B4-SRCH-10": {
+      "result": "Pass",
+      "note": "\"Search by coach name\" checked true; \"Alex\" → [\"Alex Morgan / Orlando Tennis Center / 649 W Livingston St, Orlando, FL, 32801\"]; card [\"Alex Morgan\",\"Orlando Tennis Center\",\"649 W Livingston St, Orlando, FL, 32801\"] \"Change\"; Search by visible false"
+    },
+    "B4-SRCH-11": {
+      "result": "Pass",
+      "note": "after Change: card null, search visible true value \"\"; Search by visible true"
+    },
+    "B4-SRCH-12": {
+      "result": "Pass",
+      "note": "status \"No matching results found. Please try your search again.\", items 0"
+    },
+    "B4-SRCH-13": {
+      "result": "Pass",
+      "note": "after \"Search by location\": name field visible false, location field visible true; results after 0.6 s: 0; after ~2 s: [\"Alex Morgan / Orlando Tennis Center / 2.1 miles away\",\"Morgan Smith / Austin Racquet Club / 4.7 miles away\",\"Riley Johnson / Denver Tennis Park / 6.2 miles away\"]; after scrolling the list to its end: +[\"Jordan Lee / Lake Nona Tennis Club / 11.4 miles away\",\"Casey Rivera / Tallahassee Tennis Academy / 38.9 miles away\"]"
+    },
+    "B4-SRCH-14": {
+      "result": "Pass",
+      "note": "(by location \"Orlando\", scrolled to load Jordan Lee) card [\"Jordan Lee\",\"Lake Nona Tennis Club\",\"11.4 miles away\"] \"Change\""
+    },
+    "B4-SRCH-15": {
+      "result": "Pass",
+      "note": "empty row before true:No linked facilities; \"Orlando\" → [\"USTA National Campus / 10000 USTA Blvd, Orlando FL, 32827\",\"Orlando Tennis Center / 649 W Livingston St, Orlando FL, 32801\"]; after pick: cards [{\"text\":\"USTA National Campus / 10000 USTA Blvd, Orlando FL, 32827\",\"rm\":\"Remove USTA National Campus\",\"bg\":\"rgb(164, 238, 144)\"}], empty row false:No linked facilities, search value \"\" (green = card bg rgb(164, 238, 144); visual not checked)"
+    },
+    "B4-SRCH-16": {
+      "result": "Pass",
+      "note": "Austin + USTA National Campus → 2 cards; picking USTA National Campus again → 2; Austin Racquet Club again → 2; hidden facilities [{\"id\":5503},{\"id\":5500}]"
+    },
+    "B4-SRCH-17": {
+      "result": "Pass",
+      "note": "cards 2 → remove → 1 (empty row false:No linked facilities) → remove → 0 (empty row true:No linked facilities)"
+    },
+    "B4-SRCH-18": {
+      "result": "Pass",
+      "note": "\"32301\" → [\"Tallahassee Tennis Academy / 1200 Tennis Way, Tallahassee FL, 32301\"]; \"qqqq\" → \"No results found. Try searching by zip code or add a new facility by clicking the link below.\""
+    },
+    "B4-SRCH-19": {
+      "result": "Pass",
+      "note": "card [{\"text\":\"Denver Tennis Park / 3300 E Bayaud Ave, Denver CO, 80209\",\"rm\":\"Remove Denver Tennis Park\",\"bg\":\"rgb(164, 238, 144)\"}]; \"qqqq\" → \"No results found. Try searching by zip code or add a new facility by clicking the link above.\" (green visual not checked)"
+    },
+    "B4-ADD-01": {
+      "result": "Pass",
+      "note": "on: state visible false, search visible false; section \"Add School Information\" rows [\"School Name\",\"Phone Number\",\"School Address (P.O Box Addresses will not be accepted)\",\"City\",\"State\",\"Zip/Postal Code\",\"School Type\",\"Save School and Continue\"] (School Type options [\"Kindergarten through 8th Grade\",\"Kindergarten through 12th Grade\",\"Elementary school\",\"Middle School\",\"High School\",\"College or University\",\"School District\"]); off: section null, search visible true, state visible true; buttons on [\"Save School and Continue\"], off [\"Save(dis)\"]"
+    },
+    "B4-ADD-02": {
+      "result": "Pass",
+      "note": "new school address: null (label \"School Address (P.O Box Addresses will not be accepted)\"); Shipping School Address: \"P.O. Boxes are not accepted for this field. Please provide a physical address.\""
+    },
+    "B4-ADD-03": {
+      "result": "Pass",
+      "note": "errors [\"newschool-name:Required field\",\"newschool-phone:Required field\",\"newschool-address-address1:Required field\",\"newschool-address-city:Required field\",\"newschool-address-state:Required field\",\"newschool-address-zipcode:Required field\",\"newschool-orgsubtypecode:Required field\"]; focus #newschool-name; section still open true; picked school null; modal undefined"
+    },
+    "B4-ADD-04": {
+      "result": "Pass",
+      "note": "name field after typing \"Riverside Academy\"; after Save: section null, switch on false; card [\"Riverside Academy\",\"5 River Rd\",\"Orlando, FL, 32801\"] \"Edit\"; shipping [\"5 River Rd\",\"Orlando\",\"FL\",\"32801\"]; modal undefined"
+    },
+    "B4-ADD-05": {
+      "result": "Pass",
+      "note": "pop-up \"Address Verification\" [\"Continue\",\"Cancel\"] cols [\"Use this address\",\"Use the address you entered\"]; school picked before answering false; after Continue: card [\"Oak Academy\",\"5 RIVER RD\",\"ORLANDO, FL, 32801-0001\"]; shipping [\"5 RIVER RD\",\"ORLANDO\",\"FL\",\"32801-0001\"]; section null; new-school values [\"\",\"\",\"\",\"\",\"\"]"
+    },
+    "B4-PROF-01": {
+      "result": "Pass",
+      "note": "after click: checked false, aria-disabled true; status [\"You are NOT currently listed in the public coach directory.\"]; green [{\"text\":\"Safe Play Approved\",\"links\":[],\"bg\":\"rgba(0, 0, 0, 0)\"},{\"text\":\"Over 18 years old\",\"links\":[],\"bg\":\"rgba(0, 0, 0, 0)\"}]; white [{\"text\":\"Link a facility to appear in search results. Link Facility\",\"links\":[\"Link Facility→#linkedfacilities\"],\"bg\":\"rgba(0, 0, 0, 0)\"}] (colours from computed bg; visual not checked)"
+    },
+    "B4-PROF-02": {
+      "result": "Pass",
+      "note": "before: green [\"Safe Play Approved\",\"Over 18 years old\"] white [\"Link a facility to appear in search results. Link Facility\"]; after linking: green [\"Safe Play Approved\",\"Over 18 years old\",\"Linked Facility\"] white [], locked false; after switch: checked true, status [\"You’re currently listed in the public coach directory. Please allow up to 15 minutes for your profile to appear after opting in.\"]"
+    },
+    "B4-PROF-03": {
+      "result": "Pass",
+      "note": "linked + on: checked true; after Remove: checked false, aria-disabled true, status [\"You are NOT currently listed in the public coach directory.\"]; click again → checked false"
+    },
+    "B4-PROF-04": {
+      "result": "Pass",
+      "note": "green [\"Over 18 years old\"]; white [{\"text\":\"Safe Play Not Started · Get Safe Play Approved\",\"links\":[\"Get Safe Play Approved→https://www.usta.com/en/home/safe-play/check-your-status.html\"],\"bg\":\"rgba(0, 0, 0, 0)\"},{\"text\":\"Link a facility to appear in search results. Link Facility\",\"links\":[\"Link Facility→#linkedfacilities\"],\"bg\":\"rgba(0, 0, 0, 0)\"}]; after linking + click: checked false, aria-disabled true, green [\"Over 18 years old\",\"Linked Facility\"]"
+    },
+    "B4-PROF-05": {
+      "result": "Pass",
+      "note": "typed: RSPA pills [\"Pending(rgb(255, 255, 255))\"]; cleared: [] (white = computed bg; visual not checked)"
+    },
+    "B4-PROF-06": {
+      "result": "Pass",
+      "note": "PTR note \"Baseline members are not eligible for equivalency. Upgrade to a Rally or above package in order to receive industry credit.(rgb(255, 46, 46))\"; RSPA note null; save bar {\"hidden\":false,\"vis\":true,\"btn\":\"Save\",\"done\":null}"
+    },
+    "B4-PROF-07": {
+      "result": "Pass",
+      "note": "[{\"id\":\"rspa-number\",\"val\":\"111222\",\"pills\":[\"Pending(rgb(255, 255, 255))\"],\"credit\":null},{\"id\":\"ptr-number\",\"val\":\"333444\",\"pills\":[\"Pending(rgb(255, 255, 255))\"],\"credit\":null}]"
+    },
+    "B4-PHOTO-01": {
+      "result": "Pass",
+      "note": "image http://localhost:3000/blocks/form/compon… border-radius 50%; buttons [\"Upload Photo\"]"
+    },
+    "B4-PHOTO-02": {
+      "result": "Pass",
+      "note": "pop-up \"Crop your photo\" [\"Cancel\",\"Save\"] box {\"x\":490,\"y\":283,\"w\":300,\"h\":300}; corner resize → {\"x\":490,\"y\":283,\"w\":282,\"h\":282}; drag → {\"x\":530,\"y\":301,\"w\":282,\"h\":282}; keys ← − + → {\"x\":516,\"y\":301,\"w\":282,\"h\":282}; after Save: pop-up false, photo data:image/jpeg;base64,/9j/4AAQSkZJRgABA… (circle radius 50%), buttons [\"Update Photo\",\"Remove Photo\"]"
+    },
+    "B4-PHOTO-03": {
+      "result": "Pass",
+      "note": "pop-up \"Crop your photo\" → Cancel: pop-up open false; photo before http://localhost:3000/blocks/form/compon… after http://localhost:3000/blocks/form/compon…; buttons [\"Upload Photo\"]"
+    },
+    "B4-PHOTO-04": {
+      "result": "Pass",
+      "note": "(uploaded first: [\"Update Photo\",\"Remove Photo\"]) after Remove Photo: photo http://localhost:3000/blocks/form/compon…, buttons [\"Upload Photo\"]"
+    },
+    "B4-PHOTO-05": {
+      "result": "Pass",
+      "note": "test.pdf: \"Sorry, please upload .png, .jpeg, or ,jpg file.\", crop pop-up none; test.gif: \"Sorry, please upload .png, .jpeg, or ,jpg file.\", crop pop-up none; fake.png: \"Sorry, please upload .png, .jpeg, or ,jpg file.\", crop pop-up none"
+    },
+    "B4-EDIT-01": {
+      "result": "Pass",
+      "note": "h1 \"Edit a School Team\"; card [\"Lincoln High School\",\"1000 Lincoln Ave\",\"Tallahassee, FL, 32301\"] \"Edit\"; shipping [\"1000 Lincoln Ave\",\"Tallahassee\",\"FL\",\"32301\"]; team {\"role\":\"High School Coach\",\"gender\":\"Female\",\"level\":\"Varsity\",\"season\":\"Spring\",\"n\":\"12\",\"nocut\":\"Yes\"}; Save disabled true"
+    },
+    "B4-EDIT-02": {
+      "result": "Pass",
+      "note": "14 → Save disabled false; 600 → \"Please enter a number from 1 to 500\" (Save disabled true); Save → url http://localhost:3000/content/en/home/account/myschools#tab=myschoolteams, attempted external navigation [], navs [\"http://localhost:3000/content/en/home/account/myschools#tab=myschoolteams\"], modal undefined; main text: \"My Schools\\nMy PE Classes\\nMy School Teams\\nSchool Partners\\nMy School Teams\\nNew School Team\\n\\nWe couldn't find any School Teams to display right now.\""
+    },
+    "B4-EDIT-03": {
+      "result": "Pass",
+      "note": "Save disabled before true; card [\"Lake Nona High School\",\"12500 Narcoossee Rd\",\"Orlando, FL, 32832\"]; shipping [\"12500 Narcoossee Rd\",\"Orlando\",\"FL\",\"32832\"]; Save disabled after false"
+    },
+    "B4-EDIT-04": {
+      "result": "Pass",
+      "note": "h1 \"Edit a PE Class\"; school card \"Lincoln Elementary School\"; email label \"School Admin Email Address\" = principal@example.org; numbers [\"participantCount=60\"]; ticked [\"schoolperole_schoolPeRole=Elementary School Teacher\",\"seasons_seasons=Fall\",\"seasons_seasons=Spring\",\"partnersearchby_partnerSearchBy=Search by coach name\",\"tcAccepted=I hereby acknowledge that I have read an\"]; partner card [\"Alex Morgan\",\"Orlando Tennis Center\",\"649 W Livingston St, Orlando, FL, 32801\"] \"Change\"; Save disabled true"
+    },
+    "B4-EDIT-05": {
+      "result": "Pass",
+      "note": "h1 \"Edit a PE Class\"; filled values {}; ticked [\"partnersearchby-1\"] (default choices); school card null; modal undefined"
+    },
+    "B4-EDIT-06": {
+      "result": "Pass",
+      "note": "error modal {\"title\":\"Oops! Something went wrong\",\"text\":\"Oops! Something went wrongAn error has occurred while retrieving your data.OK\",\"buttons\":[\"OK\"]}; filled values {}; card null"
+    },
+    "B4-EDIT-07": {
+      "result": "Pass",
+      "note": "main text: \"Edit a School Team Previewing as: Inactive membershipUSTA Coaching Package RequiredYou need an active membership to view the My Schools page and your School Teams.Join\"; links [\"Join\"]; form visible false; modal undefined"
+    },
+    "B4-LIVE-01": {
+      "result": "Pass",
+      "note": "[run on the 127.0.0.1:3000 simulation of the live host] (?as=lapsed kept in the URL, ignored) \"Previewing as\" note false; gate false; profile form \"My Coach Profile\" with 29 visible rows; header Join → [\"https://www.ustacoaching.com/en/home/account/dashboard.html\"] (USTA sign-in/dashboard); USTA/Google requests 0"
+    },
+    "B4-LIVE-02": {
+      "result": "Pass",
+      "note": "[run on the 127.0.0.1:3000 simulation of the live host] school \"Lincoln\": \"Please sign in to continue.\", 0 results; by location \"Orlando\": \"Please sign in to continue.\", 0 results; requests to services.ustacoaching.com / maps.googleapis.com: 0 []"
+    },
+    "B4-LIVE-03": {
+      "result": "Pass",
+      "note": "[run on the 127.0.0.1:3000 simulation of the live host] Upload Photo → \"Please sign in to continue.\" (under the buttons true), file dialogs opened 0; Team page Save School and Continue → pop-up {\"title\":\"Oops! Something went wrong\",\"sub\":\"Please sign in to continue.\",\"buttons\":[\"OK\"]}; USTA/Google requests 0"
+    },
+    "B4-LIVE-04": {
+      "result": "Pass",
+      "note": "[run on the 127.0.0.1:3000 simulation of the live host] Job Title (#jobtitle) typed; save bar {\"hidden\":false,\"vis\":true,\"btn\":\"Save\",\"done\":null}; Save → pop-up {\"title\":\"Oops! Something went wrong\",\"sub\":\"Please sign in to continue.\",\"buttons\":[\"OK\"]}; non-GET requests []; USTA/Google requests 0"
+    },
+    "B4-FIX-01": {
+      "result": "Pass",
+      "note": "First Name prefilled \"Sample(locked)\" (editable false); typed Address Line 1 \"123 Main St\" + City; closed with × (pop-ups []); reopened: \"Question 1 / 4\" personalstep, Address Line 1 \"\", City \"\", First Name Sample(locked), DOB year 1990(locked)"
+    },
+    "B4-FIX-02": {
+      "result": "Pass",
+      "note": "typed \"Test School\"; after off → on School Name = \"\""
+    },
+    "B4-FIX-03": {
+      "result": "Pass",
+      "note": "before: Baseline<Select Baseline> Rally<Select Rally> Pro<Select Pro> Pro Plus<Select Pro Plus>; quiz Question 1 / 4 → Question 2 / 4 → Question 3 / 4 → Question 4 / 4 → result \"Part-Time Professional Coach (< 30 hours)\"; after closing: Baseline<Select Baseline> Rally(lime)[Recommended]<Select Rally> Pro(lime)[Recommended]<Select Pro> Pro Plus<Select Pro Plus>"
+    },
+    "B4-FIX-04": {
+      "result": "Pass",
+      "note": "Pro card button \"Upgrade\" → wizard opens at \"Optional: Tell us about your tennis business\" counter \"Question 2 / 3\" Back true, Business Name \"Sample Coaching LLC\"; Next → http://localhost:3000/en/home/membership-benefits/gallagher-disclaimer-pro (package screen shown false)"
+    },
+    "B4-FIX-05": {
+      "result": "Pass",
+      "note": "after Next: \"Question 1 / 4\" personalstep; message [\"wizard-step-error|Please sign in to continue.|rgb(200, 16, 46)\"]; pop-ups []"
+    },
+    "B4-FIX-07": {
+      "result": "Pass",
+      "note": "section \"USTA Schools Program Terms and Conditions\": visible [\"LEGEND\",\"DIV\",\"DIV\"] (the T&C hint is screen-reader only), terms text on page false; tile click → pop-up \"USTA SCHOOLS PARTNER PROGRAM TERMS AND CONDITIONS\" (dark bg rgb(0, 0, 0), text box 9101px in 458px, overflow auto), \"ACCEPT\" disabled true, box ticked false; ACCEPT straight away → no effect (pop-up open true, ticked false); scrolled to end → ACCEPT disabled false; ACCEPT → pop-up closed true, ticked true (lime rgb(207, 255, 5), black tick seen on screenshot); tile again → pop-up true, ticked true; × → ticked true; tile + Escape → ticked true"
+    },
+    "B4-FIX-08": {
+      "result": "Pass",
+      "note": "\"Date of Birth\": dropdowns [\"Select Month\",\"Select Day\",\"Select Year\"], empty true, enabled true; months January…December (12); years 2026…1900; side by side at 1280 true [[185,818,133],[340,818,133],[495,818,133]], stacked at 375 true; Feb 2023 → 28 days; 15 Feb 2023 → \"You must be 13 years or older to create a USTA account.\" (2023-02-15); year 1990 → message null, date 1990-02-15"
+    },
+    "B4-FIX-09": {
+      "result": "Pass",
+      "note": "cards [\"Member Information (Read Only)\",\"Contact Information\",\"Profile Information (Private)\"]; filled [\"uaid=2001234567\",\"firstname=Sample\",\"lastname=Coach\",\"=November\",\"=27\",\"=1990\",\"email=sample.coach@example.com\",\"shippingaddress-addressline1=649 W Livingston St\",\"shippingaddress-city=Orlando\",\"shippingaddress-state=FL\",\"shippingaddress-zip=32801\",\"coachcontactemail=sample.coach@example.com\",\"mobilephone=325-888-3284\",\"businessinfo-businessname=Sample Coaching LLC\",\"businessinfo-addressline1=10000 USTA Blvd\",\"businessinfo-city=Orlando\",\"businessinfo-state=FL\",\"businessinfo-zip=32827\",\"businessinfo-businessphone=325-888-3284\"]; private answers [\"White (Not Hispanic or Latino)\",\"Woman\",\"Prefer not to answer\",\"No\",\"No\"] (gender shows \"Woman\", the case's \"Female\" is the code); Save bar visible false"
+    },
+    "B4-FIX-10": {
+      "result": "Pass",
+      "note": "Name \"Sample Coach\" (locked true); bio \"USTA certified coach working with junior…\"; Job Title \"Head Tennis Professional\"; years 2005 / 2012; ticked [\"tennisExperiences=Played high school tennis\",\"tennisExperiences=Played adult leagues / tournaments\",\"playerTypes=Adults\",\"playerTypes=Youth\",\"coachType=Full-time Professional Coach (30+ hours)\",\"spokenLanguages=Spanish\"]; linked facilities 0; directory switch on false; RSPA \"\" PTR \"\"; Save bar visible false"
+    },
+    "B4-FIX-11": {
+      "result": "Pass",
+      "note": "header \"Upgrade\" → wizard opens at \"Optional: Tell us about your tennis business\" (counter \"Question 2 / 3\", Back shown true); filled {\"businessinfo-businessname\":\"Sample Coaching LLC\",\"businessinfo-addressline1\":\"10000 USTA Blvd\",\"businessinfo-addressline2\":\"\",\"businessinfo-city\":\"Orlando\",\"businessinfo-state\":\"FL\",\"businessinfo-zip\":\"32827\",\"businessinfo-country-1\":\"US(locked)\",\"businessinfo-businessphone\":\"325-888-3284\"}; Back → \"Question 1 / 3\" personalstep a1 \"649 W Livingston St\" phone \"325-888-3284\""
+    },
+    "B4-FIX-12": {
+      "result": "Pass",
+      "note": "header \"Join\" → \"Question 1 / 4\" Personal Information; fields {\"firstname\":\"Sample(locked)\",\"lastname\":\"Coach(locked)\",\"dateofbirth\":\"1990-11-27(locked)\",\"dateofbirth-month\":\"11(locked)\",\"dateofbirth-day\":\"27(locked)\",\"dateofbirth-year\":\"1990(locked)\",\"shippingaddress-addressline1\":\"\",\"shippingaddress-addressline2\":\"\",\"shippingaddress-city\":\"\",\"shippingaddress-state\":\"\",\"shippingaddress-zip\":\"\",\"shippingaddress-country-1\":\"United States(locked)\",\"coachcontactemail\":\"sample.coach@example.com\",\"mobilephone\":\"\"}"
+    },
+    "B5-MS-01": {
+      "result": "Pass",
+      "note": "tabs My PE Classes*,My School Teams,School Partners; 2026-2029 Lincoln Elementary School Active ROLE ELEMENTARY SCHOOL TEACHER YOUR CLASS Fall Spring 60 in school USTA SECTION USTA FLORIDA Edit Remove | 2022-2025 Lincoln Middle School Expired ROLE MIDDLE SCHOOL TEACHER YOUR CLASS Winter 45 in school USTA SECTION USTA FLORIDA"
+    },
+    "B5-MS-02": {
+      "result": "Pass",
+      "note": "{\"expired\":[\"Lincoln Middle School\"],\"active\":[\"Lincoln Elementary School\"],\"all\":[\"Lincoln Elementary School\",\"Lincoln Middle School\"]}"
+    },
+    "B5-MS-03": {
+      "result": "Pass",
+      "note": "pop-up \"Are you sure you would like to remove your PE Class? Lincoln Elementary School Remove Now Cancel\"; after Cancel 2 cards; after Remove Now 1"
+    },
+    "B5-MS-04": {
+      "result": "Pass",
+      "note": "Edit → /en/home/account/myschools/edit/pe-class-registration#?id=5201; the edit page shows Lincoln Elementary School"
+    },
+    "B5-MS-05": {
+      "result": "Pass",
+      "note": "2026-2027 Lincoln High School Active ROLE HIGH SCHOOL COACH TEAM DETAILS Female Varsity Spring 12 Players USTA SECTION USTA FLORIDA 'NO-CUT' YES No-cut coaches allow students of all abilities to join their school teams and participate in practices. Interested players are not excluded because of their skill level. Edit Remove | 2024-2025 Lake Nona High School Expired ROLE HIGH SCHOOL COACH TEAM DETAILS Male Junior Varsity Fall 10 Players USTA SECTION USTA FLORIDA 'NO-CUT' NO No-cut coaches allow students of all abilities to join their school teams and participate in practices. Interested players are not excluded because of their skill level."
+    },
+    "B5-MS-06": {
+      "result": "Pass",
+      "note": "/en/home/account/myschools/add/team-registration → \"Add a School Team\""
+    },
+    "B5-MS-07": {
+      "result": "Pass",
+      "note": "school-partner #tab=schoolpartners,School Partners; school-coach ,My PE Classes"
+    },
+    "B5-MS-08": {
+      "result": "Pass",
+      "note": "selected My School Teams"
+    },
+    "B5-MS-09": {
+      "result": "Pass",
+      "note": "pop-up \"Are you sure you would like to partner with: Lincoln Elementary School YES Cancel\"; card now \"Accepted 2026-2028 Lincoln Elementary School ADDRESS 12 SCHO… Remove Partner\""
+    },
+    "B5-MS-10": {
+      "result": "Pass",
+      "note": "Decline → \"Declined 2026-2028 Lincoln Elementary Sc…\"; pop-up \"Are you sure you want to cancel your partnership with: Lincoln Middle School REMOVE NOW Cancel\"; → \"Invitation Cancelled 2025-2027 Lincoln M…\""
+    },
+    "B5-MS-11": {
+      "result": "Pass",
+      "note": "Invitation Pending 2026-2028 Lincoln Elementary School ADDRESS 12 SCHOOL RD CITY ORLANDO STATE FL ZIP 32801 NAME PAT TAYLOR EMAIL ADDRESS PAT.TAYLOR@EXAMPLE.ORG PHONE (407) 555-0134 Accept Decline; Pending filter → Lincoln Elementary School"
+    },
+    "B5-MS-12": {
+      "result": "Pass",
+      "note": "pitch + button /en/home/account/myschools/add/partner-registration; 2 Safe Play badges; cancel pop-up \"Are you sure you would like to cancel your invitation to: Jordan Lee YES Cancel\"; remove pop-up \"Are you sure you want to cancel your partnership with: Alex Morgan REMOVE NOW Cancel\""
+    },
+    "B5-MS-13": {
+      "result": "Pass",
+      "note": "tab School Partners; rock star + \"You currently have no invitations received\"; filter hidden"
+    },
+    "B5-MS-14": {
+      "result": "Pass",
+      "note": "3 tabs: package required + Renew; no lists; Renew opens the wizard"
+    },
+    "B5-MS-15": {
+      "result": "Pass",
+      "note": "3 tabs: package required + Join; no lists; Join opens the wizard"
+    },
+    "B5-MS-16": {
+      "result": "Pass",
+      "note": "We couldn't find any PE classes to display right now. | We couldn't find any School Teams to display right now."
+    },
+    "B5-MS-17": {
+      "result": "Pass",
+      "note": "We couldn't find any PE classes to display right now. | We couldn't find any School Teams to display right now.; New Class,New School Team; pitch shown"
+    },
+    "B5-MS-18": {
+      "result": "Pass",
+      "note": "Team Save → http://localhost:3000/content/en/home/account/myschools#tab=myschoolteams; PE \"School Saved!\" Continue → http://localhost:3000/en/home/account/myschools#tab=mypeclasses; Partner (school-coach) Save → http://localhost:3000/content/en/home/account/myschools#tab=schoolpartners"
+    },
+    "B5-MS-19": {
+      "result": "Pass",
+      "note": "live-host simulation (127.0.0.1): Please sign in to continue. | Please sign in to continue.; 0 USTA calls"
+    },
+    "B5-AUD-01": {
+      "result": "Pass",
+      "note": "Safe Play Approved closed true; Renew → \"Question 2 / 4\" providerstep \"Choose your provider type\"; selected [\"Part-Time Professional Coach (< 30 hours)\"]; Next aria-disabled false"
+    },
+    "B5-AUD-02": {
+      "result": "Pass",
+      "note": "personal Next → \"Question 2 / 4\"; GETs on opening 6; requests made by the step (recorded in the browser, answered by preview samples): [\"PUT /v1/profile/me/shipping-address\",\"PUT /v1/profile/me/pii\"]; shipping body {\"country\":\"US\",\"addressLine1\":\"123 main st\",\"addressLine2\":\"\",\"city\":\"orlando\",\"state\":\"FL\",\"zip\":\"32801\",\"latitude\":\"\",\"longitude\":\"\"}; pii body {\"firstName\":\"Sample\",\"lastName\":\"Coach\",\"dateOfBirth\":\"1990-11-27\",\"coachContactEmail\":\"john@example.com\",\"mobilePhone\":\"3255551234\"}; after × + Join → \"Question 2 / 4\" providerstep; npm run check:forms-api order [\"personalStep:/v1/profile/me/shipping-address\",\"personalStep:/v1/profile/me/pii\",\"providerStep:/v1/profile/me/coach-provider-types\",\"businessStep:/v1/profile/me/business-info\",\"referralStep:/v1/profile/me/referral\"]"
+    },
+    "B5-AUD-03": {
+      "result": "Pass",
+      "note": "pop-up \"Choose your provider type\" open true; ticked on opening [\"PE Teacher\",\"Team Coach\"]; Next {\"dis\":false,\"vis\":true}"
+    },
+    "B5-AUD-04": {
+      "result": "Pass",
+      "note": "local sheet /forms/join-wizard.json row \"join\" (Custom Type wizard): Error Map \"50002 = Account already exists. Please sign in.\"; on the page #join data-error-map \"50002 = Account already exists. Please sign in.\". The 50002 answer itself cannot be produced on preview (sample data); checked in the local sheet (on the customer host: the DA sheet after upload)"
+    },
+    "B5-AUD-05": {
+      "result": "Pass",
+      "note": "\"a@b\" → Question 1 / 4 \"Please enter a valid email address\"; \"a+b@x.com\" → Question 1 / 4 \"Please enter a valid email address\"; \"john@example.com\" → Question 2 / 4"
+    },
+    "B5-AUD-06": {
+      "result": "Pass",
+      "note": "after question 4: resultnone, title null, text \"Congrats! Based on your answers, we’ve matched you to your perfect mem\", buttons [\"Start Over\"]"
+    },
+    "B5-AUD-07": {
+      "result": "Pass",
+      "note": "ticked before × [\"CURRENT_COACH\",\"PROFESSIONAL_SELF_EMPLOYED\",\"PROFESSIONAL_SELF_EMPLOYED\"]; reopened \"Question 1 / 4\" with [\"CURRENT_COACH\"]; Next → \"Question 2 / 4\" ticked []"
+    },
+    "B5-AUD-08": {
+      "result": "Pass",
+      "note": "school-partner \"Question 1 / 6\", pro \"Question 1 / 7\"; \"Demographic information\" (Question 5 / 6) opens with [\"Woman\",\"White (Not Hispanic or Latino)\"], Next shown true"
+    },
+    "B5-AUD-09": {
+      "result": "Pass",
+      "note": "on \"Fast-Track Your USTA Coaching Education Journey\"; spaces only → note false; typed \"1\" (focus #ptr) → note true"
+    },
+    "B5-AUD-10": {
+      "result": "Pass",
+      "note": "card text \"My Coach Profile Previewing as: Suspended member (Safe Play) USTA COACHING PACKAGE REQUIRED You must be Safe Play approved to access the Edit Profile page. Star\"; links [{\"t\":\"Start\",\"aria\":\"Start Safe Play\",\"target\":\"_blank\",\"href\":\"https://www.usta.com/en/home/safe-play/check-your-status.html\"}]; click → new tab \"\" (the usta.com load itself was blocked in the test)"
+    },
+    "B5-AUD-11": {
+      "result": "Pass",
+      "note": "opened with filled fields []; after filling: shipping [\"1000 Lincoln Ave\",\"Tallahassee\",\"FL\",\"32301\"], Save {\"dis\":false,\"vis\":true,\"text\":\"Save\",\"cls\":\"button-wrapper field-save field-wrapper submit-wrapper save-when-changed\"}; Save → pop-up {\"title\":\"Oops! Something went wrong\",\"text\":\"Oops! Something went wrong Your changes were not saved. Please try again! OK\",\"buttons\":[\"OK\"]}; url unchanged true; success messages []"
+    },
+    "B5-AUD-12": {
+      "result": "Pass",
+      "note": "new PE save (pop-up \"School Saved!\"): POST /v1/school/me/programs/schools/pe isRenewed false; edit #?id=5201 save: PUT /v1/school/me/programs/schools/pe/5201 isRenewed false (requests recorded in the browser; preview samples answer them)"
+    },
+    "B5-AUD-13": {
+      "result": "Pass",
+      "note": "\"POST OFFICE BOX 12\" → P.O. Box message; \"apo ae 09012\" → P.O. Box message; \"P.O. Boxes 4\" → P.O. Box message; \"Box Elder Rd 5\" → accepted; \"1 Apollo Dr\" → accepted"
+    },
+    "B5-AUD-14": {
+      "result": "Pass",
+      "note": "Team: [\"Save(dis)\"] → on [\"Save School and Continue\"] → off [\"Save(dis)\"]; PE: [\"Save(dis)\"] → on [\"Save School and Continue\"] → off [\"Save(dis)\"]"
+    },
+    "B5-AUD-15": {
+      "result": "Pass",
+      "note": "no partner picked (true); Save {\"dis\":false,\"vis\":true,\"text\":\"Save\",\"cls\":\"button-wrapper field-save field-wrapper submit-wrapper save-when-changed success-modal\"}; → pop-up \"School Saved!\" \"SCHOOL SAVED!\\n\\nA USTA Coaching invitation was sent to your School Partner, if added.\\n\\nCont\""
+    },
+    "B5-AUD-16": {
+      "result": "Pass",
+      "note": "season options [\"Fall*\",\"Winter\",\"Spring\",\"Summer\"] (* = ticked); POST body seasons [{\"code\":\"FALL\",\"isSelected\":true}]"
+    },
+    "B5-AUD-17": {
+      "result": "Pass",
+      "note": "message \"Please enter a valid email address\"; aria-describedby [\"coachcontactemail-description-tip\",\"coachcontactemail-description\"] → [\"Used by benefit partners and for player messages. \",\"Please enter a valid email address\"]; bubble id coachcontactemail-description-bubble; duplicate ids on the page []"
+    },
+    "B5-AUD-18": {
+      "result": "Pass",
+      "note": "\"TAKE THE QUIZ\" href #quiz → quiz open true \"Question 1 / 4\" \"Coach or Not, What’s Your Current Tennis Vibe?\"; url http://localhost:3000/content/en/home/coachtennis?as=rally"
+    }
+  }
+}

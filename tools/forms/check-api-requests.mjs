@@ -79,6 +79,9 @@ const FORMS = [
   ['School Partner registration', 'drafts/meet/school-forms/partner-registration'],
   ['School Team (+ add a new school)', 'drafts/meet/school-forms/team-registration'],
   ['PE Class (+ add a new school)', 'drafts/meet/school-forms/pe-class-registration'],
+  // edit pages: prefilled from the preview sample record (`#?id=`), saved with PUT
+  ['Edit School Team (#?id=3101)', 'en/home/account/myschools/edit/team-registration?as=pro-plus#?id=3101'],
+  ['Edit PE Class (#?id=5201)', 'en/home/account/myschools/edit/pe-class-registration?as=pro-plus#?id=5201'],
 ];
 
 // runs in the page: fill every visible, editable field of `scope` with a valid sample value
@@ -117,7 +120,10 @@ async function fill(scopeSelector) {
       if (pick) { pick.click(); }
     });
     scope.querySelectorAll('.checkbox-wrapper:not(.checkbox-group-wrapper *) > input[type=checkbox]').forEach((el) => {
-      if (off(el) || el.checked || el.closest('.checkbox-group-wrapper')) return; el.click();
+      if (off(el) || el.checked || el.closest('.checkbox-group-wrapper')) return;
+      // terms boxes only tick through their pop-up (read + ACCEPT): accepted directly here
+      if (el.closest('fieldset.terms')) { el.checked = true; fire(el); return; }
+      el.click();
     });
     // eslint-disable-next-line no-await-in-loop
     await new Promise((r) => { setTimeout(r, 150); });
@@ -154,12 +160,35 @@ for (const [label, path] of FORMS) {
       if (step.last) break;
       // eslint-disable-next-line no-await-in-loop
       await page.click('.wizard-next', { force: true });
+      // Next saves the step first (per-step requests, sample answers on preview): wait until the
+      // wizard has really moved on
       // eslint-disable-next-line no-await-in-loop
-      await page.waitForTimeout(300);
+      await page.waitForFunction((name) => document.querySelector('.current-wizard-step')?.name !== name, step.name, { timeout: 8000 }).catch(() => {});
+      // eslint-disable-next-line no-await-in-loop
+      await page.waitForTimeout(200);
     }
   } else {
     // eslint-disable-next-line no-await-in-loop
     await page.evaluate(fill, 'main form');
+    // an existing school is picked (the generic fill ticks "Add a new school", which hides the search)
+    // eslint-disable-next-line no-await-in-loop
+    await page.evaluate(() => { const t = document.querySelector('input[name="addNewSchool"]'); if (t?.checked) t.click(); });
+    // eslint-disable-next-line no-await-in-loop
+    await page.waitForTimeout(300);
+    // search fields (school / partner / facility): type, then pick the first sample result
+    const searches = await page.$$eval('.form-search', (els) => els.filter((e) => !e.closest('[data-visible="false"]') && e.getClientRects().length).map((e) => e.dataset.search));
+    for (const kind of searches) {
+      const term = { school: 'linc', facility: 'orlando' }[kind] || 'tennis';
+      const input = `.form-search-${kind} input[role="combobox"]`;
+      // eslint-disable-next-line no-await-in-loop
+      if (kind === 'school') await page.selectOption('select[name="state"]', 'FL').catch(() => {});
+      // eslint-disable-next-line no-await-in-loop
+      await page.fill(input, term).catch(() => {});
+      // eslint-disable-next-line no-await-in-loop
+      const option = await page.waitForSelector(`.form-search-${kind} li[role="option"]`, { timeout: 5000 }).catch(() => null);
+      // eslint-disable-next-line no-await-in-loop
+      if (option) await option.click();
+    }
     // eslint-disable-next-line no-await-in-loop
     requests.push(...await page.evaluate(async () => {
       const { buildApiRequests } = await import('../../../../../../blocks/form/api-request.js');

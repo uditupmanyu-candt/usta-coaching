@@ -1,0 +1,502 @@
+/* My Schools lists (my-schools.js) — the source's v-my-schools (clientlib-vue.css, read
+   2026-12-04):
+   - header 32px above and below; the title USTA Sans 32 / 52px, white, centred (at most 540px
+     wide 1024–1279); "New …" (lime, a black + 15px in, 40px left padding) at the left and the
+     filter (white, radius 8, 42px tall, chevron 16px from the right, at most 150px) at the
+     right of the title from 1024. Phones: title, button, filter stacked 12px apart (button and
+     filter at most 240px wide). 768–1023: the title, then the button 16px under it with the
+     filter on its right;
+   - description 42px under the header, at most 940px, white 20 / 24px, centred;
+   - the list 66px under the header: 2 columns from 1024 (54px gap, 34px between rows), 1 below;
+   - card #141414, 1px #0373f3 line, radius 20, padding 24 22 20; year USTA Sans 24px; name
+     Graphik Semibold 24px; status pill 4px 18px, radius 24, 14px (active / pending lime,
+     expired / declined / cancelled white on #b5001e, accepted #09b5f7; partner pills 220px
+     centred); "LABEL • value" lines 18px apart (Graphik Semibold 14px, uppercase, a 4px blue
+     dot); chips 1px white, radius 24, 12px 16px, 16px; buttons 24px under the card text, 22px
+     apart (lime primary 16px 24px, 2px border, radius 12, 18px — 16px on phones; text buttons
+     underlined). */
+.my-schools.block {
+  margin: 32px 0;
+  color: #fff;
+}
+
+.my-schools .my-schools-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.my-schools .my-schools-title {
+  margin: 0 auto;
+  color: #fff;
+  font-family: var(--heading-font-family);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 52px;
+  text-align: center;
+  text-transform: none;
+}
+
+.my-schools .my-schools-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 16px 24px;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.my-schools .my-schools-primary {
+  border: 2px solid #000;
+  border-radius: 12px;
+  background-color: var(--usta-lime);
+  color: #000;
+  text-decoration: none;
+}
+
+.my-schools .my-schools-primary:hover {
+  background-color: #fff;
+  border-color: #fff;
+  color: #000;
+}
+
+.my-schools .my-schools-link {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  text-decoration: underline;
+}
+
+.my-schools .my-schools-link:hover {
+  text-decoration: none;
+}
+
+.my-schools .my-schools-button:focus-visible {
+  outline: 2px solid var(--usta-lime);
+  outline-offset: 2px;
+}
+
+.my-schools .my-schools-add {
+  width: 100%;
+  max-width: 240px;
+  padding-left: 40px;
+  background: var(--usta-lime) url("data:image/svg+xml,%3csvg%20width='18'%20height='18'%20viewBox='0%200%2018%2018'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M7.5%200H10.5V18H7.5V0Z'%20fill='black'/%3e%3cpath%20d='M18%207.5V10.5L0%2010.5L1.31134e-07%207.5L18%207.5Z'%20fill='black'/%3e%3c/svg%3e") no-repeat 15px center;
+}
+
+.my-schools .my-schools-add:hover {
+  background-color: #fff;
+}
+
+.my-schools .my-schools-filter {
+  width: 100%;
+  max-width: 240px;
+}
+
+.my-schools .my-schools-filter[hidden] {
+  display: none;
+}
+
+.my-schools .my-schools-filter select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 42px;
+  margin: 0;
+  padding: 0 40px 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff url("data:image/svg+xml,%3csvg%20width='17'%20height='11'%20viewBox='0%200%2017%2011'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M8.48542%206.36396L2.12146%201.29816e-06L0.000141329%202.12132L8.48542%2010.6066L16.9707%202.12132L14.8494%201.85452e-07L8.48542%206.36396Z'%20fill='black'/%3e%3c/svg%3e") no-repeat right 16px center;
+  color: #000;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  appearance: none;
+  cursor: pointer;
+}
+
+.my-schools .my-schools-filter select:focus-visible {
+  outline: 2px solid var(--usta-lime);
+  outline-offset: 2px;
+}
+
+.my-schools .my-schools-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.my-schools .my-schools-description {
+  max-width: 940px;
+  margin: 42px auto 0;
+  text-align: center;
+}
+
+.my-schools .my-schools-description p {
+  margin: 0;
+  color: #fff;
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.my-schools .my-schools-description :is(b, strong) {
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-weight: 400;
+}
+
+.my-schools .my-schools-list {
+  margin-top: 66px;
+}
+
+.my-schools .my-schools-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 34px 54px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-schools .my-schools-item {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.my-schools .my-schools-empty {
+  margin: 0;
+  color: #fff;
+  font-size: 20px;
+  line-height: 24px;
+  text-align: center;
+}
+
+.my-schools .my-schools-card {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 24px 22px 20px;
+  border: 1px solid #0373f3;
+  border-radius: 20px;
+  background-color: #141414;
+}
+
+.my-schools .my-schools-safe-play {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.my-schools .my-schools-safe-play img,
+.my-schools img.my-schools-safe-play {
+  display: block;
+  width: auto;
+  height: 40px;
+}
+
+.my-schools .my-schools-year {
+  color: #fff;
+  font-family: var(--heading-font-family);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.my-schools .my-schools-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.my-schools .my-schools-name {
+  margin: 0;
+  color: #fff;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+
+.my-schools .my-schools-status {
+  width: fit-content;
+  height: fit-content;
+  padding: 4px 18px;
+  border-radius: 24px;
+  background-color: var(--usta-lime);
+  color: #000;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-transform: capitalize;
+}
+
+.my-schools .my-schools-status:is([data-status="expired"], [data-status="DECLINED"], [data-status="CANCELED"]) {
+  background-color: #b5001e;
+  color: #fff;
+}
+
+.my-schools .my-schools-status[data-status="ACCEPTED"] {
+  background-color: #09b5f7;
+}
+
+.my-schools .my-schools-status-partner {
+  display: block;
+  box-sizing: border-box;
+  width: 220px;
+  max-width: 100%;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.my-schools .my-schools-property {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  color: #fff;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.my-schools .my-schools-property-separator {
+  flex: 0 0 auto;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: #0373f3;
+}
+
+.my-schools .my-schools-property :is(.my-schools-property-name, .my-schools-property-value) {
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.my-schools .my-schools-chip {
+  padding: 12px 16px;
+  border: 1px solid #fff;
+  border-radius: 24px;
+  font-size: 16px;
+}
+
+.my-schools .my-schools-property-described {
+  align-items: normal;
+}
+
+.my-schools .my-schools-property-described .my-schools-property-separator {
+  margin-top: 5px;
+}
+
+.my-schools .my-schools-property-description {
+  flex: auto;
+  font-size: 14px;
+  line-height: 1.1;
+  letter-spacing: normal;
+}
+
+.my-schools .my-schools-address {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 18px;
+}
+
+.my-schools .my-schools-address .my-schools-property {
+  margin-top: 0;
+}
+
+.my-schools .my-schools-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px;
+  margin-top: 24px;
+}
+
+.my-schools .my-schools-buttons-note {
+  max-width: 296px;
+  margin: 0;
+  color: #fff;
+  font-size: 14px;
+}
+
+/* the confirm pop-up (source v-modal, default theme): white, radius 20, at most 566px, the
+   question USTA Sans 20px and the name Graphik Semibold 18px centred, the buttons stacked 10px
+   apart 16px under them; backdrop rgb(66 66 66 / 90%) */
+.my-schools-modal {
+  box-sizing: border-box;
+  width: calc(100% - 2px);
+  min-width: 0;
+  max-width: 566px;
+  padding: 20px;
+  border: 1px solid #000;
+  border-radius: 20px;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 4px 4px rgb(0 0 0 / 25%);
+}
+
+.my-schools-modal::backdrop {
+  background: rgb(66 66 66 / 89.8%);
+}
+
+.my-schools-modal .my-schools-modal-title {
+  margin: 20px 0;
+  color: #000;
+  font-family: var(--heading-font-family);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: none;
+}
+
+.my-schools-modal .my-schools-modal-subtitle {
+  margin: 20px 0;
+  color: #000;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 18px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.my-schools-modal .my-schools-modal-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 16px;
+}
+
+.my-schools-modal .my-schools-modal-button {
+  min-width: 120px;
+  margin: 0;
+  padding: 16px 24px;
+  font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, sans-serif;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+  cursor: pointer;
+}
+
+.my-schools-modal .my-schools-modal-primary {
+  border: 2px solid #000;
+  border-radius: 12px;
+  background-color: var(--usta-lime);
+  color: #000;
+}
+
+.my-schools-modal .my-schools-modal-link {
+  border: 0;
+  background: transparent;
+  color: #000;
+  text-decoration: underline;
+}
+
+.my-schools-modal .my-schools-modal-button:focus-visible {
+  outline: 2px solid #0373f3;
+  outline-offset: 2px;
+}
+
+@media (width >= 768px) {
+  .my-schools .my-schools-bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 16px 12px;
+  }
+
+  .my-schools .my-schools-title {
+    grid-column: 1 / -1;
+  }
+
+  .my-schools .my-schools-add {
+    justify-self: start;
+    width: auto;
+    max-width: none;
+  }
+
+  .my-schools .my-schools-filter {
+    grid-column: 2;
+    justify-self: end;
+    width: auto;
+    max-width: 150px;
+  }
+
+  .my-schools .my-schools-heading {
+    flex-direction: row;
+  }
+
+  .my-schools .my-schools-safe-play {
+    position: absolute;
+    top: 22px;
+    right: 20px;
+    margin: 0;
+  }
+
+  .my-schools .my-schools-property-description {
+    flex: 1;
+  }
+
+  .my-schools .my-schools-button,
+  .my-schools-modal .my-schools-modal-button {
+    font-size: 18px;
+  }
+
+  .my-schools .my-schools-link,
+  .my-schools-modal .my-schools-modal-link {
+    font-size: 16px;
+  }
+}
+
+@media (width >= 1024px) {
+  .my-schools .my-schools-bar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    min-height: 52px;
+  }
+
+  .my-schools .my-schools-add,
+  .my-schools .my-schools-filter {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .my-schools .my-schools-add {
+    left: 0;
+  }
+
+  .my-schools .my-schools-filter {
+    right: 0;
+  }
+
+  .my-schools .my-schools-title {
+    max-width: 540px;
+  }
+
+  .my-schools .my-schools-item {
+    flex-basis: calc(50% - 27px);
+  }
+}
+
+@media (width >= 1280px) {
+  .my-schools .my-schools-title {
+    max-width: none;
+  }
+}

@@ -6,9 +6,15 @@
  * nested in one block), a tab can hold ANY blocks (Columns (promo) rows, default content…)
  * with no block nested inside another.
  *
- * Authoring — one row per tab:   label | anchor
+ * Authoring — one row per tab:   label | anchor [| coach provider types]
  * The anchor is the target section's Section Metadata `toc-anchor` (falls back to a slug of
- * the label; a section whose first heading matches the label's words is also bound).
+ * the label; a section whose first heading matches the label's words is also bound). Every
+ * section with that `toc-anchor` belongs to the tab (a tab can be several sections, e.g. a
+ * gate per member state plus the content, each with its own Section Metadata `Show When`).
+ *
+ * Optional third column (My Schools, source v-my-schools-tabs-switcher): comma-separated
+ * coach provider type codes (e.g. `PE_TEACHER`). With no `#tab=` in the URL, the first tab
+ * whose codes include one the coach selected (GET /v1/profile/me/coach-provider-types) opens.
  *
  * Deep links match the source: `#tab=<label without spaces/punctuation>` (e.g.
  * `#tab=recordedwebinars`) opens that tab on load (no scroll) or on a hash change (the strip
@@ -40,33 +46,40 @@ function entryFromHash(hash, entries) {
   return entries.find((entry) => entry.key === key || tabKey(entry.anchor) === key) || null;
 }
 
-export default function decorate(block) {
+export default async function decorate(block) {
   const entries = [...block.children].map((row) => {
-    const [labelCell, anchorCell] = row.children;
+    const [labelCell, anchorCell, typesCell] = row.children;
     const label = labelCell ? labelCell.textContent.trim() : '';
     if (!label) return null;
     const anchor = slugify(anchorCell && anchorCell.textContent) || slugify(label);
-    return { label, anchor, key: tabKey(label) };
+    const types = (typesCell ? typesCell.textContent : '').split(',').map((t) => t.trim()).filter(Boolean);
+    return {
+      label, anchor, key: tabKey(label), types,
+    };
   }).filter(Boolean);
   if (!entries.length) return;
 
-  // bind each entry to its target section: `data-toc-anchor` (Section Metadata `toc-anchor`)
-  // first, else the first unclaimed section whose leading heading contains the label's words
+  // bind each entry to its target sections: every section with its `data-toc-anchor` (Section
+  // Metadata `toc-anchor`), else the first unclaimed section whose leading heading contains the
+  // label's words
   const main = block.closest('main') || document;
   const sections = [...main.querySelectorAll(':scope > .section')];
   const own = block.closest('.section');
   const claimed = new Set();
   entries.forEach((entry) => {
-    let target = sections.find((s) => s !== own && slugify(s.dataset.tocAnchor) === entry.anchor);
-    if (!target) {
-      const tokens = entry.anchor.split('-').filter(Boolean);
-      target = sections.find((s) => {
-        if (s === own || claimed.has(s) || s.dataset.tocAnchor) return false;
-        const h = s.querySelector('h1, h2, h3, h4');
-        return !!h && tokens.every((t) => slugify(h.textContent).includes(t));
-      });
+    entry.sections = sections
+      .filter((s) => s !== own && slugify(s.dataset.tocAnchor) === entry.anchor);
+    if (entry.sections.length) return;
+    const tokens = entry.anchor.split('-').filter(Boolean);
+    const target = sections.find((s) => {
+      if (s === own || claimed.has(s) || s.dataset.tocAnchor) return false;
+      const h = s.querySelector('h1, h2, h3, h4');
+      return !!h && tokens.every((t) => slugify(h.textContent).includes(t));
+    });
+    if (target) {
+      entry.sections = [target];
+      claimed.add(target);
     }
-    if (target) { entry.section = target; claimed.add(target); }
   });
 
   const uid = `toc-${Math.random().toString(36).slice(2, 8)}`;
@@ -81,14 +94,14 @@ export default function decorate(block) {
     button.id = `${uid}-tab-${i}`;
     button.setAttribute('role', 'tab');
     button.textContent = entry.label;
-    if (entry.section) {
-      const panelId = entry.section.id || `${uid}-panel-${i}`;
-      entry.section.id = panelId;
-      entry.section.classList.add('toc-panel');
-      entry.section.setAttribute('role', 'tabpanel');
-      entry.section.setAttribute('aria-labelledby', button.id);
-      button.setAttribute('aria-controls', panelId);
-    }
+    const panelIds = entry.sections.map((section, n) => {
+      section.id = section.id || `${uid}-panel-${i}${n ? `-${n}` : ''}`;
+      section.classList.add('toc-panel');
+      section.setAttribute('role', 'tabpanel');
+      section.setAttribute('aria-labelledby', button.id);
+      return section.id;
+    });
+    if (panelIds.length) button.setAttribute('aria-controls', panelIds.join(' '));
     tablist.append(button);
     return button;
   });
@@ -98,7 +111,7 @@ export default function decorate(block) {
       const on = i === index;
       buttons[i].setAttribute('aria-selected', on);
       buttons[i].tabIndex = on ? 0 : -1;
-      if (entry.section) entry.section.hidden = !on;
+      entry.sections.forEach((section) => { section.hidden = !on; });
     });
     if (focus) buttons[index].focus({ preventScroll: true });
     if (updateHash) {
@@ -149,4 +162,30 @@ export default function decorate(block) {
   block.replaceChildren(tablist);
   const fromHash = entryFromHash(window.location.hash, entries);
   select(fromHash ? entries.indexOf(fromHash) : 0);
+  if (!fromHash && entries.some((entry) => entry.types.length)) {
+    // eslint-disable-next-line no-use-before-define
+    const index = await tabForCoach(entries);
+    // (unless the visitor picked a tab meanwhile)
+    if (index > 0 && !window.location.hash) select(index, { updateHash: true });
+  }
+}
+
+/**
+ * The first tab whose coach provider types include one the coach selected (source
+ * v-my-schools-tabs-switcher); -1 when none, signed out or the call fails.
+ */
+async function tabForCoach(entries) {
+  try {
+    const [{ default: ustaRequest }, { default: providerTypesSample }] = await Promise.all([
+      import('../form/usta-api.js'),
+      import('../my-schools/samples.js'),
+    ]);
+    const path = '/v1/profile/me/coach-provider-types';
+    const answer = await ustaRequest('GET', path, null, providerTypesSample);
+    const selected = (answer?.coachProviderTypes || [])
+      .filter((t) => t.isSelected).map((t) => t.code);
+    return entries.findIndex((entry) => entry.types.some((type) => selected.includes(type)));
+  } catch {
+    return -1;
+  }
 }

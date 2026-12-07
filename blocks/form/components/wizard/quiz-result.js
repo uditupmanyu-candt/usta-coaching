@@ -13,6 +13,7 @@
  * result for QA.
  */
 import { previewAllowed } from '../../../../scripts/user-context.js';
+import { broadcastCoachTypeUpdate } from '../../../../scripts/membership.js';
 
 /**
  * The recommended coach-type code for the signed-in visitor ('' = none).
@@ -34,7 +35,15 @@ export default async function resolveQuizResult(form) {
   const input = form?.querySelector('input[type="hidden"][name="quizResult"]');
   if (!input) return;
   const code = await getQuizResult();
-  if (input.value === code) return;
-  input.value = code;
-  input.dispatchEvent(new Event('change', { bubbles: true }));
+  // the package cards follow the recommended coach type (source `updateCoachType`)
+  broadcastCoachTypeUpdate(code);
+  const set = (value) => {
+    if (input.value === value) return;
+    input.value = value;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  set(code);
+  // a code with no result screen of its own gets the "no result" one: never a dead end (QO-10)
+  const wizard = input.closest('.wizard') || form;
+  if (code && !wizard.querySelector('.wizard-result:not([data-visible="false"])')) set('');
 }

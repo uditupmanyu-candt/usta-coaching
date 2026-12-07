@@ -21,11 +21,14 @@ let cssLoaded;
  * @param {HTMLElement} [options.host] cover this element instead of the page
  * @param {string} [options.variant] extra class, e.g. `form-modal-safeplay`
  * @param {boolean} [options.dismissible] false: only its buttons close it (no Escape / veil click)
+ * @param {(dialog: HTMLElement) => void} [options.onOpen] called once the pop-up is on the page
+ *   (e.g. to enable a button after the text was scrolled); an action with `disabled: true`
+ *   starts disabled
  * @returns {Promise<any>}
  */
 export default async function openFormModal({
   title, body = [], actions = [], cancelValue = null, closeButton = false, host = null, variant = '',
-  dismissible = true,
+  dismissible = true, onOpen = null,
 }) {
   if (!cssLoaded) cssLoaded = loadCSS(`${window.hlx?.codeBasePath || ''}/blocks/form/form-modal.css`);
   await cssLoaded;
@@ -72,6 +75,7 @@ export default async function openFormModal({
         if (action.newTab) { el.target = '_blank'; el.rel = 'noopener'; }
       } else {
         el.type = 'button';
+        if (action.disabled) el.disabled = true;
       }
       el.addEventListener('click', () => close(typeof action.value === 'function' ? action.value(dialog) : action.value));
       row.append(el);
@@ -97,9 +101,11 @@ export default async function openFormModal({
     }
 
     (host || document.body).append(overlay);
+    onOpen?.(dialog);
     dialog.scrollIntoView?.({ block: 'center' });
-    const target = dialog.querySelector('input:checked') || row.querySelector('.form-modal-primary')
-      || dialog.querySelector('a[href], button');
+    const target = dialog.querySelector('input:checked')
+      || row.querySelector('.form-modal-primary:not(:disabled)')
+      || dialog.querySelector('[data-autofocus]') || dialog.querySelector('a[href], button:not(:disabled)');
     target?.focus({ preventScroll: true });
   });
 }

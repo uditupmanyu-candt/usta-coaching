@@ -71,10 +71,11 @@ const PLAYERS = [
 // INTERESTED_COACH — the coach wording only for CURRENT_COACH
 // Q2's answers come in three titled groups on the source (v-quiz__group / v-onboarding__group);
 // one question for the API: every group sends as COACH_ROLE (API Name), at least one tick overall
+// group Names = the source's group codes (key-values map; sent as `group_code`, QO-9)
 const ROLE_GROUPS = [
-  ['COACH_ROLE_SCHOOL', 'School Coach Stars', ['SCHOOL_COACH_PE', 'SCHOOL_COACH_TEAM', 'SCHOOL_COACH_AFTERSCHOOL', 'COLLEGE_COACH']],
-  ['COACH_ROLE_COMMUNITY', 'Parents and Volunteer Heroes', ['COMMUNITY_COACH_VOLUNTEER', 'PARENT_GUARDIAN_COACH', 'COMMUNITY_COACH_FRIENDS', 'JUNIOR_TEAM_TENNIS_CAPTAIN']],
-  ['COACH_ROLE_PRO', 'Professional Coaches', ['PROFESSIONAL_SELF_EMPLOYED', 'PROFESSIONAL_CLUB_EMPLOYED', 'TENNIS_ENTHUSIAST_PART_TIME']],
+  ['SCHOOL_COACH_STARS', 'School Coach Stars', ['SCHOOL_COACH_PE', 'SCHOOL_COACH_TEAM', 'SCHOOL_COACH_AFTERSCHOOL', 'COLLEGE_COACH']],
+  ['PARENT_VOLUNTEER_HEROES', 'Parents and Volunteer Heroes', ['COMMUNITY_COACH_VOLUNTEER', 'PARENT_GUARDIAN_COACH', 'COMMUNITY_COACH_FRIENDS', 'JUNIOR_TEAM_TENNIS_CAPTAIN']],
+  ['PROFESSIONAL_COACHES', 'Professional Coaches', ['PROFESSIONAL_SELF_EMPLOYED', 'PROFESSIONAL_CLUB_EMPLOYED', 'TENNIS_ENTHUSIAST_PART_TIME']],
 ];
 const roleGroups = (step, alternative) => ROLE_GROUPS.map(([Name, Label, codes]) => ({
   Name,
@@ -260,7 +261,8 @@ const address = (prefix, step, required) => {
       Name: `${prefix}.addressLine1`, Type: 'text', Label: 'Address Line 1', Fieldset: step, 'Column Span': '6', Autocomplete: `${ac} address-line1`, ...req,
     },
     {
-      Name: `${prefix}.addressLine2`, Type: 'text', Label: 'Address Line 2', Fieldset: step, 'Column Span': '6', Autocomplete: `${ac} address-line2`,
+      // sent as "" when emptied (source: the whole address), so clearing it clears it at USTA
+      Name: `${prefix}.addressLine2`, Type: 'text', Label: 'Address Line 2', Fieldset: step, 'Column Span': '6', Autocomplete: `${ac} address-line2`, 'API Type': 'string',
     },
     {
       Name: `${prefix}.city`, Type: 'text', Label: 'City', Fieldset: step, ...span('2'), Autocomplete: `${ac} address-level2`, ...req,
@@ -368,10 +370,12 @@ const joinWizard = [
     'Back Label': 'Back',
     'Next Label': 'Next',
     'Step Error Message': '* Please complete required fields to continue',
+    // source v-wizard error-map (WP-18)
+    'Error Map': '50002 = Account already exists. Please sign in.',
   },
   // Step 1 — personal information (name / date of birth come read-only from the USTA account)
   {
-    Name: 'personalStep', Type: 'fieldset', Label: 'Personal Information', Fieldset: 'join',
+    Name: 'personalStep', Type: 'fieldset', Label: 'Personal Information', Fieldset: 'join', Style: 'wizard-skip-complete',
   },
   REQUIRED_INFO('personalRequired', 'personalStep'),
   {
@@ -382,7 +386,7 @@ const joinWizard = [
     Name: 'lastName', Type: 'text', Label: 'Last Name', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '3', Style: NAME_STYLE, Autocomplete: 'family-name', ...NAME_RULE("^[a-zA-Z\\-' .]+$"),
   },
   {
-    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '6', Style: 'lock-if-filled', Autocomplete: 'bday', 'Required Error Message': 'Required field',
+    Name: 'dateOfBirth', Type: 'date', Label: 'Date of Birth', Mandatory: 'true', Fieldset: 'personalStep', 'Column Span': '6', Style: 'lock-if-filled date-selects', Autocomplete: 'bday', 'Required Error Message': 'Required field',
   },
   {
     Name: 'shippingNote',
@@ -394,8 +398,9 @@ const joinWizard = [
   addressCheck('personalStep', 'Shipping Address Verification'),
   ...address('shippingAddress', 'personalStep', true),
   // filled by the address check (a matched address), sent with the shipping address (source)
-  { Name: 'shippingAddress.latitude', Type: 'hidden', Fieldset: 'personalStep' },
-  { Name: 'shippingAddress.longitude', Type: 'hidden', Fieldset: 'personalStep' },
+  // sent even when empty, like line 2 (source: the whole address object)
+  { Name: 'shippingAddress.latitude', Type: 'hidden', Fieldset: 'personalStep', 'API Type': 'string' },
+  { Name: 'shippingAddress.longitude', Type: 'hidden', Fieldset: 'personalStep', 'API Type': 'string' },
   {
     Name: 'coachContactEmail',
     Type: 'email',
@@ -404,9 +409,11 @@ const joinWizard = [
     Fieldset: 'personalStep',
     'Column Span': '3',
     Autocomplete: 'email',
+    Style: 'field-tooltip', // the source's (i) next to the label (Join wizard :email-tooltip)
     'Required Error Message': 'Required field',
+    // source wizard email regex /^[\w-.]+@[\dA-Za-z-]+\.[\d.A-Za-z]+$/ (WP-9)
+    Pattern: '^[\\w.\\-]+@[\\dA-Za-z\\-]+\\.[\\d.A-Za-z]+$',
     'Pattern Error Message': 'Please enter a valid email address',
-    // the source shows this as an (i) tooltip next to the label (Join wizard :email-tooltip)
     Description: 'This email address will be used for communication for the public coach profile and can be updated in your settings any time.',
   },
   {
@@ -423,7 +430,9 @@ const joinWizard = [
     Label: 'Choose your provider type',
     Mandatory: 'true',
     Fieldset: 'providerStep',
-    Style: 'wizard-choices',
+    // source v-wizard-provider-type: cards (title · SELECT · circle), 3 per row
+    Style: 'wizard-choices wizard-provider-cards',
+    Labels: 'select = Select',
     ...opts(COACH_TYPES),
   },
   // Step 3 — school provider type (only for provider type SCHOOL_COACH; several allowed)
@@ -439,10 +448,13 @@ const joinWizard = [
   {
     Name: 'coachProviderTypes',
     Type: 'checkbox-group',
+    // source wizard provider-type payload: every option with isSelected (FG-25 exception)
+    'API Type': 'all-options',
     Label: 'Choose your school provider type',
     Mandatory: 'true',
     Fieldset: 'schoolProviderStep',
-    Style: 'wizard-choices',
+    Style: 'wizard-choices wizard-provider-cards',
+    Labels: 'select = Select',
     ...opts(SCHOOL_TYPES),
   },
   // Step 4 — business information (optional)
@@ -465,6 +477,7 @@ const joinWizard = [
   {
     Name: 'referralStep',
     Type: 'fieldset',
+    Style: 'wizard-skip-complete', // source WP-17: skipped when a referral is already saved
     Label: 'How did you hear about us?',
     Description: 'Please select one',
     Fieldset: 'join',
@@ -545,10 +558,11 @@ const onboarding = [
     'Step Error Message': '* Please select an option to continue',
   },
   // segment rows: school partner (Phase 2: GET /profile/me/school-partner/info), package
-  ...userRows('userIsSchoolPartner', 'userPackage'),
+  ...userRows('userIsSchoolPartner', 'userPackageCode'),
   // questions (only the unanswered ones open on the source)
   {
     Name: 'obStatusStep', Type: 'fieldset', Label: 'Coach or Not, What’s Your Current Tennis Vibe?', Fieldset: 'onboarding',
+    Style: 'wizard-skip-start', // answered on an earlier visit: opens at the first unanswered question (source)
   },
   REQUIRED_INFO('obStatusRequired', 'obStatusStep'),
   {
@@ -565,6 +579,7 @@ const onboarding = [
     Type: 'fieldset',
     Label: 'Tennis hat time. What role do you rock?',
     Fieldset: 'onboarding',
+    Style: 'wizard-skip-start', // answered on an earlier visit: opens at the first unanswered question (source)
     Description: OB_ROLE_DESC,
     'Visible Expression': IS_COACH,
   },
@@ -575,6 +590,7 @@ const onboarding = [
     Type: 'fieldset',
     Label: 'Tennis hat time. What role you are interested in rocking?',
     Fieldset: 'onboarding',
+    Style: 'wizard-skip-start', // answered on an earlier visit: opens at the first unanswered question (source)
     Description: OB_ROLE_DESC,
     Visible: 'false',
     'Visible Expression': IS_NEW,
@@ -586,6 +602,7 @@ const onboarding = [
     Type: 'fieldset',
     Label: 'How Much Court Time Are You Putting In?',
     Fieldset: 'onboarding',
+    Style: 'wizard-skip-start', // answered on an earlier visit: opens at the first unanswered question (source)
     Description: 'Whether you’re living on the court or helping out part-time, every hour counts.',
     'Visible Expression': IS_COACH,
   },
@@ -604,6 +621,7 @@ const onboarding = [
     Type: 'fieldset',
     Label: 'How Much Court Time do you want to put in?',
     Fieldset: 'onboarding',
+    Style: 'wizard-skip-start', // answered on an earlier visit: opens at the first unanswered question (source)
     Description: 'Whether you’re living on the court or helping out part-time, every hour counts.',
     Visible: 'false',
     'Visible Expression': IS_NEW,
@@ -623,6 +641,7 @@ const onboarding = [
     Type: 'fieldset',
     Label: 'Who’s On Your Tennis Dream Team?',
     Fieldset: 'onboarding',
+    Style: 'wizard-skip-start', // answered on an earlier visit: opens at the first unanswered question (source)
     Description: 'Who are the players you currently work with - or want to coach someday? (Pick all that apply!)',
   },
   REQUIRED_INFO('obPlayerRequired', 'obPlayerStep'),
@@ -648,7 +667,7 @@ const onboarding = [
     Name: 'genderIdentity',
     Type: 'select',
     Label: 'Gender Identity',
-    Placeholder: 'Select',
+    Placeholder: 'Select one', // source onboarding placeholder
     Description: 'Which of the following best describes your Gender Identity?',
     Mandatory: 'true',
     'Required Error Message': 'Please select an option',
@@ -661,7 +680,7 @@ const onboarding = [
     Name: 'ethnicity',
     Type: 'select',
     Label: 'Race & Ethnicity',
-    Placeholder: 'Select',
+    Placeholder: 'Select one',
     Description: 'Which of the following best describes your racial or ethnic heritage?',
     Mandatory: 'true',
     'Required Error Message': 'Please select an option',
@@ -693,7 +712,7 @@ const onboarding = [
     Description: 'Please enter your RSPA member number.',
     Fieldset: 'fastTrackStep',
     'Column Span': '6',
-    Style: 'wizard-described',
+    Style: 'wizard-described live-rules', // the Baseline note follows the typing (QO-16)
   },
   {
     Name: 'ptr',
@@ -702,7 +721,7 @@ const onboarding = [
     Description: 'Please enter your PTR member number.',
     Fieldset: 'fastTrackStep',
     'Column Span': '6',
-    Style: 'wizard-described',
+    Style: 'wizard-described live-rules', // the Baseline note follows the typing (QO-16)
   },
   {
     Name: 'fastTrackNote', Type: 'plain-text', Value: APPROVAL_NOTE, Fieldset: 'fastTrackStep', Style: 'wizard-note',
@@ -715,7 +734,8 @@ const onboarding = [
     Fieldset: 'fastTrackStep',
     Style: 'wizard-error',
     Visible: 'false',
-    'Visible Expression': 'and(userPackage = "BASELINE", or(rspa <> "", ptr <> ""))',
+    // source hasBaselineMembershipOnly: the package code whatever the status; live while typing
+    'Visible Expression': 'and(userPackageCode = "BASELINE", or(rspa <> "", ptr <> ""))',
   },
   // School Partner pitch — on the source only for coaches who are not school partners yet;
   // its two buttons leave the wizard (registration / dashboard; account pages not migrated yet)
@@ -724,8 +744,9 @@ const onboarding = [
     Type: 'fieldset',
     Label: 'Work with school-age kids? Here’s a way to grow your program',
     Fieldset: 'onboarding',
-    // the source ends here for non-partners (no Back / Next) and drops it for partners
-    Style: 'wizard-result',
+    // the source ends here for non-partners (no Back / Next) and drops it for partners; it counts
+    // in "Question n / N" (source stepsNumber = questions + 3 for non-partners, QO-14)
+    Style: 'wizard-result wizard-counted',
     'Visible Expression': 'not(userIsSchoolPartner = true())',
     Description: 'As a School Partner, you can bring tennis into local classrooms — then welcome those same students into your after-school programs, camps, or community events. It’s a simple way to keep kids in the game while growing your business.',
   },
@@ -735,7 +756,8 @@ const onboarding = [
     richText: 'true',
     Fieldset: 'schoolPartnerStep',
     Style: 'wizard-links',
-    Value: `<a href="${SOURCE}/en/home/account/myschools/add/partner-registration.html">Get Started</a> <a href="${SOURCE}/en/home/account/dashboard.html">Not for me right now</a>`,
+    // (the dashboard is not migrated yet)
+    Value: `<a href="/en/home/account/myschools/add/partner-registration">Get Started</a> <a href="${SOURCE}/en/home/account/dashboard.html">Not for me right now</a>`,
   },
   // closing screen (not counted)
   {
@@ -755,23 +777,38 @@ const onboarding = [
     richText: 'true',
     Fieldset: 'resultStep',
     Style: 'wizard-links',
-    Value: `<a href="${SOURCE}/en/home/account/edit-profile.html">Finish profile</a>`,
+    Value: '<a href="/en/home/account/edit-profile">Finish profile</a>',
   },
 ];
 
 // USTA API (stage OpenAPI): each answered question is saved on Next
 await writeSheet('quiz-sample', apiMap(quiz, {
+  // source fetchQuestions: the saved answers are ticked on opening (QO-11)
+  loads: ['GET /v1/profile/coach/quiz/me | display | questions=true'],
   requests: ['statusStep', 'roleStep', 'roleStepNew', 'courtStep', 'courtStepNew', 'playerStep'].map((step) => ({ value: 'PUT /v1/profile/coach/quiz/question/me | body=question', in: step })),
 }));
 await writeSheet('join-wizard-sample', apiMap(joinWizard, {
+  // source WP-4: loaded on opening; a complete personal step and a saved referral are skipped
+  // the lightweight profile wins; pii only fills what it left empty; the email field is the
+  // contact email, else the account email (source WP-4, WP-8)
+  loads: [
+    'GET /v1/profile/lightweight | display | fallback=coachContactEmail:email',
+    'GET /v1/profile/me/pii | fill-empty',
+    'GET /v1/profile/me/shipping-address | into=shippingAddress',
+    'GET /v1/profile/me/business-info | into=businessInfo',
+    'GET /v1/profile/me/referral | into=referral',
+    // the saved school provider types (source WP-15): only those, not the coach type
+    'GET /v1/profile/me/coach-provider-types | pick=coachProviderTypes',
+  ],
   requests: [
-    { value: 'PUT /v1/profile/me/shipping-address | body=shippingAddress', in: 'personalStep' },
+    // source: the shipping-address and referral PUT failures are ignored (WP-13, WP-18)
+    { value: 'PUT /v1/profile/me/shipping-address | body=shippingAddress | optional', in: 'personalStep' },
     { value: 'PUT /v1/profile/me/pii | body=-shippingAddress', in: 'personalStep' },
     // source saveProviderType: not for School Coach (the school step saves it with its sub-types)
     { value: 'PUT /v1/profile/me/coach-provider-types', in: 'providerStep', when: 'coachType <> "SCHOOL_COACH"' },
     { value: 'PUT /v1/profile/me/coach-provider-types | with=coachType', in: 'schoolProviderStep' },
     { value: 'PUT /v1/profile/me/business-info | body=businessInfo', in: 'businessStep' },
-    { value: 'PUT /v1/profile/me/referral | body=referral', in: 'referralStep' },
+    { value: 'PUT /v1/profile/me/referral | body=referral | optional', in: 'referralStep' },
   ],
   noSend: ['shippingAddress.country', 'businessInfo.country'],
   constants: [
@@ -782,8 +819,13 @@ await writeSheet('join-wizard-sample', apiMap(joinWizard, {
 await writeSheet('onboarding-sample', apiMap(onboarding, {
   requests: [
     ...['obStatusStep', 'obRoleStep', 'obRoleStepNew', 'obCourtStep', 'obCourtStepNew', 'obPlayerStep'].map((step) => ({ value: 'PUT /v1/profile/coach/quiz/question/me | body=question', in: step })),
-    { value: 'PUT /v1/profile/me/onboarding/demographics', in: 'demographicsStep' },
-    { value: 'PUT /v1/profile/coach/onboarding/me/certification', in: 'fastTrackStep' },
+    // source: a failed demographics / certification save is only logged; the step moves on (QO-15)
+    { value: 'PUT /v1/profile/me/onboarding/demographics | optional', in: 'demographicsStep' },
+    { value: 'PUT /v1/profile/coach/onboarding/me/certification | optional', in: 'fastTrackStep' },
+  ],
+  // source: the saved answers, demographics and RSPA / PTR numbers are shown on opening (QO-14)
+  loads: [
+    'GET /v1/profile/me/onboarding | display | questions=quizAnswers | fallback=genderIdentity:demographics.genderIdentity,ethnicity:demographics.ethnicity,rspa:certifications.rspa.number,ptr:certifications.ptr.number',
   ],
   // the source sends { rspa: "", ptr: "" } when left empty
   types: { rspa: 'string', ptr: 'string' },

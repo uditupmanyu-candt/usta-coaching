@@ -1066,6 +1066,10 @@ main .accordion-wrapper:has(> .accordion:is(.timeline, .pathway)) + .accordion-w
     max-height: calc(150.72px - 20px); /* source: 150.72px box incl. its 20px top pad */
   }
 
+  .accordion.pathway .accordion-timeline-course.is-desc-expanded .accordion-timeline-desc-clamp {
+    max-height: none;
+  }
+
   /* course eyebrow + title scale: 12/18 -> 16/28 */
   :is(.accordion.timeline, .accordion.pathway) .accordion-timeline-eyebrow {
     font-size: 16px;

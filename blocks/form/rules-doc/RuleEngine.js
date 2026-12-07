@@ -125,6 +125,34 @@ function setHiddenControlsDisabled(wrapper, hidden) {
   });
 }
 
+/**
+ * Project fix (2026-12-04, source FG-20 `v-form-conditional-block`): a block that a rule HIDES
+ * after it was shown loses its values (text emptied, choices unticked), so they don't come back
+ * when it is shown again and can't be sent. Only a shown → hidden change clears (the first
+ * evaluation on load and blocks that start hidden keep their values / defaults); wizard steps
+ * (twin questions share answers), hidden rows (API rows, search ids, user values) and
+ * read-only fields are left alone.
+ * @param {HTMLElement} wrapper
+ */
+function clearHiddenBlock(wrapper) {
+  if (wrapper.matches('.wizard-step')) return;
+  const controls = wrapper.matches('input, select, textarea')
+    ? [wrapper] : [...wrapper.querySelectorAll('input, select, textarea')];
+  controls.forEach((control) => {
+    if (control.type === 'hidden' || control.readOnly || control.dataset.userContext
+      || control.closest('.wizard-step') !== wrapper.closest('.wizard-step')) return;
+    let changed = false;
+    if (control.type === 'checkbox' || control.type === 'radio') {
+      changed = control.checked;
+      control.checked = false;
+    } else if (control.type !== 'file' && control.value !== '') {
+      changed = true;
+      control.value = '';
+    }
+    if (changed) control.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+
 function registerFunctions(functions) {
   const functionsMap = {};
   Object.entries(functions).forEach(([name, funcDef]) => {
@@ -217,7 +245,9 @@ export default class RuleEngine {
     if (!isFieldset(element)) {
       wrapper = element.closest('.field-wrapper');
     }
+    const wasShown = wrapper.dataset.visible === 'true';
     wrapper.dataset.visible = value;
+    if (value === false && wasShown) clearHiddenBlock(wrapper);
     setHiddenControlsDisabled(wrapper, value === false);
   }
 
@@ -226,7 +256,10 @@ export default class RuleEngine {
     if (field.type === 'checkbox') {
       this.data[fieldName] = field.checked ? coerceValue(field.value) : undefined;
     } else {
-      this.data[fieldName] = coerceValue(field.value);
+      // a typed value counts as the visitor sees it: spaces only = empty (source trims)
+      const value = typeof field.value === 'string' && field.matches?.('input[type="text"], input:not([type]), textarea')
+        ? field.value.trim() : field.value;
+      this.data[fieldName] = coerceValue(value);
     }
   }
 
@@ -287,7 +320,7 @@ export default class RuleEngine {
     // fields hidden from the start (sheet `Visible: false`) are off until a rule shows them
     this.formTag.querySelectorAll('[data-visible="false"]')
       .forEach((wrapper) => setHiddenControlsDisabled(wrapper, true));
-    this.formTag.addEventListener('change', (e) => {
+    const onChange = (e) => {
       const field = e.target;
       const valid = e.target.checkValidity();
       if (valid) {
@@ -316,6 +349,12 @@ export default class RuleEngine {
         rules = [...rules, ...this.groupAndNameRules(field)];
         this.applyRules([...new Set(rules)]);
       }
+    };
+    this.formTag.addEventListener('change', onChange);
+    // a field with Style `live-rules`: its rules run while typing too (source: the onboarding
+    // Baseline credit note shows as the number is typed, QO-16)
+    this.formTag.addEventListener('input', (e) => {
+      if (e.isTrusted && e.target.closest?.('.live-rules')) onChange(e);
     });
 
     // this.formTag.addEventListener('item:add', (e) => {

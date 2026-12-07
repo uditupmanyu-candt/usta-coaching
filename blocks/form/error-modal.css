@@ -7,7 +7,7 @@
    18/21.6, white, centred, 20px margins (not collapsing); CTA row 16px above, the lime OK button
    (min 120 wide, 16px 24px padding, 2px black border, radius 12, Graphik Semibold 16 → 18px @768,
    −0.03em) centred. */
-.form .form-error-modal {
+:is(.form, .my-schools) .form-error-modal {
   box-sizing: border-box;
   width: calc(100% - 2px);
   max-width: 489px;
@@ -20,11 +20,11 @@
   box-shadow: 0 4px 4px rgb(0 0 0 / 25%);
 }
 
-.form .form-error-modal::backdrop {
+:is(.form, .my-schools) .form-error-modal::backdrop {
   background: rgb(66 66 66 / 89.8%);
 }
 
-.form .form-error-modal-header {
+:is(.form, .my-schools) .form-error-modal-header {
   position: relative;
   display: flex;
   align-items: center;
@@ -34,13 +34,13 @@
   box-shadow: 0 4px 4px rgb(0 0 0 / 25%);
 }
 
-.form .form-error-modal-logo img {
+:is(.form, .my-schools) .form-error-modal-logo img {
   display: block;
   width: 186px;
   height: 16px;
 }
 
-.form .form-error-modal-close {
+:is(.form, .my-schools) .form-error-modal-close {
   position: absolute;
   top: 8px;
   right: 12px;
@@ -55,13 +55,13 @@
   cursor: pointer;
 }
 
-.form .form-error-modal-content {
+:is(.form, .my-schools) .form-error-modal-content {
   display: flex;
   flex-direction: column;
   padding: 20px;
 }
 
-.form .form-error-modal-title {
+:is(.form, .my-schools) .form-error-modal-title {
   margin: 20px 0;
   font-family: var(--heading-font-family);
   font-size: 20px;
@@ -72,7 +72,7 @@
   color: #fff;
 }
 
-.form .form-error-modal-subtitle {
+:is(.form, .my-schools) .form-error-modal-subtitle {
   margin: 20px 0;
   font-family: "Graphik Semibold", "Graphik Semibold Fallback", tahoma, arial, sans-serif;
   font-size: 18px;
@@ -82,14 +82,14 @@
   color: #fff;
 }
 
-.form .form-error-modal-cta {
+:is(.form, .my-schools) .form-error-modal-cta {
   display: flex;
   justify-content: center;
   gap: 10px;
   padding-top: 16px;
 }
 
-.form .form-error-modal-ok {
+:is(.form, .my-schools) .form-error-modal-ok {
   width: auto; /* the form's `main .form button` is full width */
   min-width: 120px;
   margin: 0;
@@ -106,12 +106,12 @@
   cursor: pointer;
 }
 
-.form .form-error-modal-close:focus-visible,
-.form .form-error-modal-ok:focus-visible {
+:is(.form, .my-schools) .form-error-modal-close:focus-visible,
+:is(.form, .my-schools) .form-error-modal-ok:focus-visible {
   outline: 2px solid var(--usta-lime);
   outline-offset: 2px;
 }
 
 @media (width >= 768px) {
-  .form .form-error-modal-ok { font-size: 18px; }
+  :is(.form, .my-schools) .form-error-modal-ok { font-size: 18px; }
 }

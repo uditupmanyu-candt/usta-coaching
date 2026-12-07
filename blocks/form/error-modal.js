@@ -4,7 +4,8 @@
  * can't be saved (on the source: any Submit while signed out).
  *
  * Copy comes from the locale's placeholders sheet (keys `Error Modal Title`, `Error Modal
- * Subtitle`, `Error Modal Button`, `Error Modal Close`); the source's copy is the fallback.
+ * Subtitle`, `Error Modal Button`, `Error Modal Close`, `Error Modal Load` — the line for a failed
+ * GET); the source's copy is the fallback.
  * The header bar repeats the page header's logo. A native <dialog> (showModal): focus moves
  * into it, Escape closes it, focus returns to the Submit button.
  */
@@ -15,11 +16,25 @@ const FALLBACK = {
   errorModalSubtitle: 'Your changes were not saved. Please try again!',
   errorModalButton: 'OK',
   errorModalClose: 'Close',
+  // source i18n `error_while_retrieving_data` (showErrorModalOnGet: a failed GET)
+  errorModalLoad: 'An error has occurred while retrieving your data.',
 };
 
 const CLOSE_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 
 let counter = 0;
+
+/** the source's "not saved" line (placeholders `Error Modal Subtitle`), e.g. for a wizard step */
+export async function saveErrorText() {
+  const placeholders = await fetchPlaceholders();
+  return placeholders.errorModalSubtitle || FALLBACK.errorModalSubtitle;
+}
+
+/** the source's "could not load" line (placeholders `Error Modal Load`), for a failed GET */
+export async function loadErrorText() {
+  const placeholders = await fetchPlaceholders();
+  return placeholders.errorModalLoad || FALLBACK.errorModalLoad;
+}
 
 async function buildModal(block) {
   const placeholders = await fetchPlaceholders();
@@ -82,6 +97,14 @@ async function buildModal(block) {
  * @param {string} [message] the server error's mapped text (plain text), else the default
  */
 export default async function openErrorModal(form, message = '') {
+  // called while the form is still being set up (an edit page's record that can't be loaded):
+  // wait until the form is on the page, then open
+  if (!form.isConnected) {
+    await new Promise((resolve) => {
+      const wait = () => (form.isConnected ? resolve() : requestAnimationFrame(wait));
+      wait();
+    });
+  }
   const block = form.closest('.form') || form.parentElement;
   let dialog = block.querySelector(':scope > dialog.form-error-modal');
   if (!dialog) dialog = await buildModal(block);

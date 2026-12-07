@@ -270,8 +270,10 @@ export default class DocBasedFormToAF {
 
         if (field?.fieldType === 'submit') {
           const submitValue = field.value;
-          // a page to go to, or `#<wizard>`: open that pop-up next (scripts/wizard-links.js)
-          if (submitValue.startsWith('https') || /^#[\w-]+$/.test(submitValue)) {
+          // a page to go to (an https URL or a site path, e.g. `/en/home/account/myschools#tab=…`),
+          // or `#<wizard>`: open that pop-up next (scripts/wizard-links.js)
+          const isPage = /^(https:\/\/|\/(?!\/))\S*$/.test(submitValue);
+          if (isPage || /^#[\w-]+$/.test(submitValue)) {
             formDef.redirectUrl = submitValue;
           } else if (submitValue) {
             formDef.thankYouMsg = submitValue;

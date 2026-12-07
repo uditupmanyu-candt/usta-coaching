@@ -376,7 +376,8 @@ function inputDecorator(field, element) {
     if (field.default !== undefined) {
       input.setAttribute('value', field.default);
     }
-    if (input.type === 'email') {
+    // the sheet's own Pattern wins (e.g. the source's stricter wizard email regex, WP-9)
+    if (input.type === 'email' && !field.pattern) {
       input.pattern = emailPattern;
     }
     setConstraintsMessage(element, field.constraintMessages);
@@ -387,6 +388,17 @@ function inputDecorator(field, element) {
     decorateTransforms(input, element);
     decorateRequiredTrim(input, element);
     decorateMinAge(input, field);
+    // sheet column `Search` (+ `No Results Message`, `Change Label`, `Item Lines`): a search
+    // field (components/search/search.js, wired in setupForm)
+    // sheet column `Labels` (`key = text` per line): a component's wording (photo, pro numbers)
+    if (field.Labels) element.dataset.labels = field.Labels;
+    if (field.Search) {
+      element.dataset.search = String(field.Search).trim();
+      ['No Results Message:noResults', 'Change Label:changeLabel', 'Item Lines:itemLines'].forEach((pair) => {
+        const [column, key] = pair.split(':');
+        if (field[column]) element.dataset[key] = field[column];
+      });
+    }
   }
 }
 
@@ -778,8 +790,37 @@ async function setupForm(formDef, { pathname, block, editMode = false } = {}) {
     await applyUserContext(form, ruleEngine);
     lockFilledFields(form);
     // Settings: Month / Day / Year boxes, (i) help bubbles, usta.com link rows (account-ui.js)
-    if (form.querySelector('.account-date-split, .field-tooltip, .account-link-row')) {
+    // Edit Profile: directory switch locked until eligible, eligibility chips, RSPA / PTR status
+    if (form.querySelector('.account-date-split, .field-tooltip, .account-link-row, .account-directory-toggle, .pro-number')) {
       (await import('./account-ui.js')).default(form);
+    }
+    // editable dates as Month / Day / Year dropdowns (Style `date-selects`, source v-form-date)
+    if (form.querySelector('.field-wrapper.date-selects')) {
+      loadCSS(`${window.hlx?.codeBasePath || ''}/blocks/form/components/date-selects/date-selects.css`);
+      (await import('./components/date-selects/date-selects.js')).default(form);
+    }
+    // Edit Profile photo (Style `account-photo-upload`): saved on its own, apart from Save
+    if (form.querySelector('.account-photo-upload')) {
+      loadCSS(`${window.hlx?.codeBasePath || ''}/blocks/form/components/photo-upload/photo-upload.css`);
+      (await import('./components/photo-upload/photo-upload.js')).default(form);
+    }
+    // school / School Partner / facility searches (sheet column `Search`)
+    if (form.querySelector('.field-wrapper[data-search]')) {
+      loadCSS(`${window.hlx?.codeBasePath || ''}/blocks/form/components/search/search.css`);
+      (await import('./components/search/search.js')).default(form);
+    }
+    // edit pages: the record named by `#?id=` (sheet row `api.load`), before Save takes its
+    // "unchanged" snapshot — api-load.js
+    if (form.querySelector('input[name="api.load"]')) {
+      if (await (await import('./api-load.js')).default(form)) lockFilledFields(form);
+      // a wizard on the page saved profile data (e.g. the Join wizard's personal step): reload
+      // this form's record so it shows the saved values (source: the wizard refreshes the account
+      // forms after a save, WP-13)
+      document.addEventListener('wizard:saved', async (e) => {
+        // the account forms only (sticky Save: Settings, Edit Profile), as on the source
+        if (!form.stickySave || e.target === form || form.contains(e.target)) return;
+        if (await (await import('./api-load.js')).default(form)) form.stickySave?.clean();
+      });
     }
     // package cards by visitor: Current / Upgrade / Expired / Recommended (Join wizard)
     if (form.querySelector('.wizard-tier')) {

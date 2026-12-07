@@ -286,6 +286,8 @@ export function attachAddressChecks(form) {
       if (!await checkAddresses(scope, null)) return;
     }
     passed = true;
-    form.requestSubmit(e.submitter);
+    // later, not now: a submit started while this submit event is still being handled is
+    // ignored by the browser (Save then did nothing when no pop-up was needed)
+    setTimeout(() => form.requestSubmit(e.submitter?.isConnected ? e.submitter : undefined));
   }, true);
 }

@@ -1,0 +1,270 @@
+{
+  "tested": "2026-12-04",
+  "where": "local preview http://localhost:3000/content (latest code + sheets)",
+  "results": {
+    "BASE-WIZ-01": {
+      "result": "Pass",
+      "note": "Counter \"Question 1 / 4\", 4 dots, title \"Personal Information\", \"* Required Information\", darkened backdrop rgba(0,0,0,0.5), × top right, no Back, Next shown. (The wizard now opens a moment later while the prefill loads.)"
+    },
+    "BASE-WIZ-02": {
+      "result": "Pass",
+      "note": "Re-run as rewritten (outdated-fixes.json): name/DOB/email prefilled; Next → \"Required field\" under Address Line 1, City, State, Zip Code, Phone only; \"* Please complete required fields to continue\"; stays on \"Question 1 / 4\"; focus Address Line 1."
+    },
+    "BASE-WIZ-03": {
+      "result": "Pass",
+      "note": "Re-run as rewritten: Zip \"1234\" → \"Please enter a valid ZIP Code\", Email \"abc\" → \"Please enter a valid email address\", Phone \"12345\" → \"Please enter a valid phone number\"."
+    },
+    "BASE-WIZ-04": {
+      "result": "Pass",
+      "note": "no-membership (name/DOB/email prefilled; filled address + phone): Enter in Phone → \"Question 2 / 4\" \"Choose your provider type\", 6 cards, no submit/navigation; Back → \"Question 1 / 4\" with all values kept."
+    },
+    "BASE-WIZ-05": {
+      "result": "Pass",
+      "note": "Business step \"Optional: Tell us about your tennis business\": no \"* Required Information\", no error line; Next → \"Question 4 / 4\" \"How did you hear about us?\", \"Please select one\", 19 tiles."
+    },
+    "BASE-WIZ-06": {
+      "result": "Pass",
+      "note": "Re-run after the reset fix (no-membership): × closes, page scrolls again (scrollY 800); reopen at \"Question 1 / 4\"; Date of Birth dropdowns show November / 27 / 1990, locked (disabled), hidden dateOfBirth = 1990-11-27; prefilled names stay, typed address/phone are emptied; Escape closes; Tab stays inside (30 tabs); refill + Next → \"Question 2 / 4\" with no errors."
+    },
+    "BASE-WIZ-07": {
+      "result": "Pass",
+      "note": "Quiz pop-up \"Question 1 / 4\", \"Coach or Not, What’s Your Current Tennis Vibe?\", 3 answers, no Back."
+    },
+    "BASE-PROF-01": {
+      "result": "Pass",
+      "note": "Pro opens prefilled (Part-time coach → optional \"School Partner\" group shown). School Coach → \"School Coach Sub-Types\" PE Teacher, Team Coach, School Partner, required; unticking all → \"Please select at least one option\" (Save bar hides while invalid). Full-time → only \"School Partner\", optional."
+    },
+    "B1-ADDR-01": {
+      "result": "Pass",
+      "note": "no-membership (names/DOB/email prefilled, address typed): \"Shipping Address Verification\" / \"We found similar address. Please verify your address below.\"; \"Use this address\" (123 MAIN ST / ORLANDO, FL 32801-0001, selected) and \"Use the address you entered\"; Accept → \"Question 2 / 4\"; Back shows 123 MAIN ST, ORLANDO, 32801-0001."
+    },
+    "B1-ADDR-02": {
+      "result": "Pass",
+      "note": "Re-run as rewritten (no-membership): \"Shipping Address Verification\"; \"Use the address you entered\" + Accept → \"Question 2 / 4\"; after Back fields 123 main st / orlando / 32801 unchanged."
+    },
+    "B1-ADDR-03": {
+      "result": "Pass",
+      "note": "Re-run as rewritten (no-membership): Cancel closes the pop-up, stays on \"Question 1 / 4\", fields unchanged."
+    },
+    "B1-ADDR-04": {
+      "result": "Pass",
+      "note": "under-18 (names/DOB 2011-05-01 prefilled + locked, address typed): \"Shipping Address Verification\" / \"No address found. Would you like to continue with this address.\", no choices, Accept/Cancel; Accept → \"Question 2 / 4\" \"Choose your provider type\"; typed address kept."
+    },
+    "B1-ADDR-05": {
+      "result": "Pass",
+      "note": "After accepting: Back + Next unchanged → no pop-up, \"Question 2 / 4\"; Back, City changed → pop-up \"Shipping Address Verification\" again."
+    },
+    "B1-ADDR-06": {
+      "result": "Pass",
+      "note": "Business step: \"Business Address Verification\" with 10 OAK AVE / TAMPA, FL 33601-0001 (suggested) and 10 oak ave / tampa, FL 33601 (entered); Accept / Cancel."
+    },
+    "B1-ADDR-07": {
+      "result": "Pass",
+      "note": "Re-run as rewritten (outdated-fixes.json wording): fields prefilled; changed mailing + business address → Save → \"Shipping Address Verification\" (\"We found a similar address. Please verify your address below.\", Continue / Cancel) → Continue → \"Business Address Verification\" → Continue → \"Updates Saved\"."
+    },
+    "B1-ADDR-08": {
+      "result": "Pass",
+      "note": "rally (prefilled; required fields filled/changed so the Save bar shows) Save → \"Shipping Address Verification\" \"No address found. Would you like to continue with this address?\" → Cancel: pop-up closes, no \"Updates Saved\", Save bar still there."
+    },
+    "B1-ADDR-09": {
+      "result": "Pass",
+      "note": "Re-run as rewritten (no-membership, names/DOB/email prefilled): address, phone, Terms box → \"Bring tennis to your school\" enabled → \"Shipping Address Verification\" (Use this address / Use the address you entered, Continue / Cancel) → Cancel closes, stays on the form."
+    },
+    "B1-ADDR-10": {
+      "result": "Pass",
+      "note": "Add a new school → filled → Save School and Continue → \"Address Verification\" \"No address found. Would you like to continue with this address?\" (Continue / Cancel) → Continue: toggle off, school search = \"Test Academy\"."
+    },
+    "B1-MOD-01": {
+      "result": "Pass",
+      "note": "Address pop-up: 8 Tabs stay inside (Accept, Cancel, choice); Escape closes it, stays on \"Question 1 / 4\"."
+    },
+    "B1-GATE-01": {
+      "result": "Pass",
+      "note": "\"Previewing as: Signed in, no membership\"; card \"USTA Coaching Package Required\" \"You need an active membership to view the My Schools page and your School Teams.\" + Join; no fields, no Save."
+    },
+    "B1-GATE-02": {
+      "result": "Pass",
+      "note": "Safe Play Approved pop-up first; card \"USTA Coaching Package Required\" with \"Renew\"; no form."
+    },
+    "B1-GATE-03": {
+      "result": "Pass",
+      "note": "Form: \"Your School\", \"Shipping Address\", \"Team Details\" (+ role, no-cut), Save disabled."
+    },
+    "B1-GATE-04": {
+      "result": "Pass",
+      "note": "Card \"USTA Coaching Package Required\" \"You need an active membership to view the My Schools page and your PE Classes.\" + Join; no form."
+    },
+    "B1-GATE-05": {
+      "result": "Pass",
+      "note": "Re-run as rewritten: Your School, Shipping Address, Class Details, Find a School Partner (Required), \"USTA Schools Program Terms and Conditions\" with the \"I hereby acknowledge…\" tile, no terms text on the page; Save disabled."
+    },
+    "B1-GATE-06": {
+      "result": "Pass",
+      "note": "Baseline: card \"Safe Play Required\" \"In order to be a registered school partner you have to be Safe Play approved.\" + 4 numbered steps (step text links USTA.com) + \"Get started with Safe Play\"; no fields."
+    },
+    "B1-GATE-07": {
+      "result": "Pass",
+      "note": "Suspended: same \"Safe Play Required\" card (not the package card); no fields."
+    },
+    "B1-GATE-08": {
+      "result": "Pass",
+      "note": "Card \"USTA Coaching Package Required\" \"You need an active membership package in order to be a USTA School Partner. Click the Join button below in order to get started.\" + Join."
+    },
+    "B1-GATE-09": {
+      "result": "Pass",
+      "note": "Package card with \"Renew\"; no form."
+    },
+    "B1-GATE-10": {
+      "result": "Pass",
+      "note": "\"School Partner Registration\": First Name \"Sample\", Last Name \"Coach\", Preferred Contact Email Address \"sample.coach@example.com\", all read-only; \"Organization Name (optional)\"; Facility Search; \"USTA Schools Program Terms and Conditions\" with the \"I hereby acknowledge…\" tile (terms now in a pop-up); Save disabled."
+    },
+    "B1-SPR-01": {
+      "result": "Pass",
+      "note": "no-membership (name/DOB/email prefilled): Rally Select → \"Safe Play Approval Required\", bold \"In order to purchase a USTA Coaching Rally, Pro, or Pro Plus membership, you must first be Safe Play approved.\", 4 steps, \"Get started with Safe Play\" → usta.com check-your-status, target _blank; after × still on /en/home (no disclaimer)."
+    },
+    "B1-SPR-02": {
+      "result": "Pass",
+      "note": "Pro Select: wizard closed behind the Safe Play pop-up; after × the page shows, wizard closed."
+    },
+    "B1-SPR-03": {
+      "result": "Pass",
+      "note": "Baseline Select: no pop-up → /en/home/membership-benefits/gallagher-disclaimer-baseline."
+    },
+    "B1-SPR-04": {
+      "result": "Pass",
+      "note": "(closed the on-load \"Safe Play Approved\" first) Pro Select → /en/home/membership-benefits/gallagher-disclaimer-pro, no Safe Play pop-up."
+    },
+    "B1-SPA-01": {
+      "result": "Pass",
+      "note": "One \"Safe Play Approved\" pop-up: \"Congratulations on your Safe Play approval\", \"You can now proceed to purchase a USTA Coaching package.\", Join, no ×; outside click closes; not back after reload."
+    },
+    "B1-SPA-02": {
+      "result": "Pass",
+      "note": "No Safe Play Approved pop-up on Settings, Edit Profile, Add a School Team (Pro)."
+    },
+    "B1-SPA-03": {
+      "result": "Pass",
+      "note": "No pop-up; only \"USTA Coaching Package Required\" \"You must have an active USTA Coaching package to access the Edit Profile page.\" + Join."
+    },
+    "B2-FLD-01": {
+      "result": "Pass",
+      "note": "Re-run as rewritten (no-membership): 3 → 32 → 325 → 325-8 → … → 325-888-3284 while typing."
+    },
+    "B2-FLD-02": {
+      "result": "Pass",
+      "note": "Re-run as rewritten: prefilled \"32801\" deleted; \"123456789\" → \"12345-6789\"; letters ignored; 10 chars max."
+    },
+    "B2-FLD-03": {
+      "result": "Pass",
+      "note": "Re-run as rewritten (schools-journey ?as=off): spaces in First Name → \"Required field\", value emptied."
+    },
+    "B2-FLD-04": {
+      "result": "Pass",
+      "note": "Re-run as rewritten (schools-journey ?as=off): \"  mary-jo  \" → \"Mary-Jo\", \"o'neil\" → \"O'Neil\"."
+    },
+    "B2-FLD-05": {
+      "result": "Pass",
+      "note": "Re-run as rewritten (schools-journey ?as=off): January / 1 / 2016 → \"You must be 13 years or older to create a USTA account.\", button disabled; year 2000 → message gone, button enabled."
+    },
+    "B2-FLD-06": {
+      "result": "Pass",
+      "note": "Typed 60 chars → 50 kept (maxlength); counter top right \"50 / 50\" (updates a moment after fast typing)."
+    },
+    "B2-JOIN-01": {
+      "result": "Pass",
+      "note": "Re-run as rewritten (under-18): DOB May / 1 / 2011 locked; end \"Age eligible packages\" \"Heads up! Based on your age, Baseline is the only package available for you.\"; only Baseline (lime rgb(207,255,5), \"Recommended\") + \"Back to benefits\"."
+    },
+    "B2-JOIN-02": {
+      "result": "Pass",
+      "note": "Re-run as rewritten (no-membership): \"Choose your package\" Baseline, Rally, Pro [Recommended], Pro Plus + \"Take Quiz\"; no \"Back to benefits\"."
+    },
+    "B2-JOIN-03": {
+      "result": "Pass",
+      "note": "Re-run as rewritten (under-18): DOB shows May / 1 / 2011, locked; end \"Age eligible packages\" with Baseline only."
+    },
+    "B2-JOIN-04": {
+      "result": "Pass",
+      "note": "approved-no-membership (name/DOB prefilled): School Coach → \"Question 2 / 5\"; Next → \"Question 3 / 5\" \"Choose your school provider type\" PE Teacher / Team Coach / School Partner with descriptions; Next with none ticked stays (Next disabled, \"Please fill in this field.\"); tick PE → enabled; other type → \"Question 2 / 4\"."
+    },
+    "B2-JOIN-05": {
+      "result": "Pass",
+      "note": "Re-run as rewritten: header \"Upgrade\"; opens on \"Optional: Tell us about your tennis business\" (no counter, no Back); Next → \"Choose your package\"."
+    },
+    "B2-JOIN-06": {
+      "result": "Pass",
+      "note": "Business step, only State FL → no pop-up, moves to \"Question 4 / 4\" \"How did you hear about us?\"."
+    },
+    "B2-QUIZ-01": {
+      "result": "Pass",
+      "note": "No Next and \"* Please select an option to continue\" before answering; Next after."
+    },
+    "B2-QUIZ-02": {
+      "result": "Pass",
+      "note": "\"What coaching role do you rock?\" groups School Coach Stars / Parents and Volunteer Heroes / Professional Coaches; one tick shows Next."
+    },
+    "B2-QUIZ-03": {
+      "result": "Pass",
+      "note": "Q2 \"What coaching role are you interested in rocking?\"; Q3 \"How Much Court Time do you want to put in?\"."
+    },
+    "B2-QUIZ-04": {
+      "result": "Pass",
+      "note": "Q2 \"…interested in rocking?\" with \"I am interested in running tennis during PE.\" already ticked."
+    },
+    "B2-QUIZ-05": {
+      "result": "Pass",
+      "note": "Result \"Part-Time Professional Coach (< 30 hours)\", Congrats text, Discover My Pathway + Start Over, no counter/Back; Start Over → Q1 answers kept; Discover → /en/home/results/pt-pro-coach."
+    },
+    "B2-QUIZ-06": {
+      "result": "Pass",
+      "note": "Result: Congrats text, no title, only \"Start Over\"."
+    },
+    "B2-ONB-01": {
+      "result": "Pass",
+      "note": "Opens by itself; \"Question 1 / 6\"; Next only after an answer; the 6 titles as listed."
+    },
+    "B2-ONB-02": {
+      "result": "Pass",
+      "note": "Demographic information: Next hidden with none / only Gender Identity, shown with both."
+    },
+    "B2-ONB-03": {
+      "result": "Pass",
+      "note": "RSPA 12345 → red \"Baseline members are not eligible for Industry Credit. Upgrade to a Rally or above package in order to receive industry credit.\"; Next still goes on (School Partner pitch)."
+    },
+    "B2-ONB-04": {
+      "result": "Pass",
+      "note": "PTR number: no Baseline notice; \"Apply\" link and \"* Note - your approval can take up to 48 hours…\" shown."
+    },
+    "B2-ONB-05": {
+      "result": "Pass",
+      "note": "\"Work with school-age kids? Here’s a way to grow your program\" with Get Started / Not for me right now; no counter, Back or Next."
+    },
+    "B2-ONB-06": {
+      "result": "Pass",
+      "note": "\"Thanks for sharing – you’re off to a great start\" with \"Finish profile\"; no pitch."
+    },
+    "B2-SAVE-01": {
+      "result": "Pass",
+      "note": "Re-run as rewritten: opens prefilled, no Save bar; changing Address Line 1 shows it; Save → \"Updates Saved\" ~3 s; value kept."
+    },
+    "B2-SAVE-02": {
+      "result": "Pass",
+      "note": "Re-run as rewritten: prefilled \"Head Tennis Professional\" replaced by \"Head Pro\"; bar appears; Save → \"Updates saved\" ~3 s; value \"Head Pro\" kept."
+    },
+    "B2-SAVE-03": {
+      "result": "Pass",
+      "note": "Save disabled at first; still disabled after school / address; enabled once Team Details filled; no invalid fields left."
+    },
+    "B2-PERS-01": {
+      "result": "Pass",
+      "note": "\"Previewing as: Pro member, cancelled (active until it ends)\" above the form."
+    },
+    "B2-PERS-02": {
+      "result": "Pass",
+      "note": "Edit Profile without ?as= keeps \"Previewing as: Cancelled membership\" + \"USTA Coaching Package Required\" with Join."
+    },
+    "B2-PERS-03": {
+      "result": "Pass",
+      "note": "No \"Previewing as\" note; profile form shown (47 visible fields); no sample prefill for signed out — only the static sheet default Full Name \"Sample Coach\" (tools/forms/account-samples.mjs:345); no gate."
+    }
+  }
+}
