@@ -125,7 +125,9 @@ let placeholdersPromise;
 export function fetchPlaceholders() {
   if (!placeholdersPromise) {
     const prefix = localePrefix();
-    const candidates = [`/content${prefix}/placeholders.json`, `${prefix}/placeholders.json`];
+    // the /content/… path exists only on the local preview (pages served under /content/)
+    const local = window.location.pathname.startsWith('/content/');
+    const candidates = [...(local ? [`/content${prefix}/placeholders.json`] : []), `${prefix}/placeholders.json`];
     placeholdersPromise = (async () => {
       // eslint-disable-next-line no-restricted-syntax
       for (const path of candidates) {
