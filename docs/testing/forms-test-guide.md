@@ -25,7 +25,7 @@ All the account, membership and school forms rebuilt on the new site, tested for
 
 ## 2. How to test
 
-1. **Where:** `https://complex-formsv2--coaching-dev--usta-digital.aem.page`. This preview holds every batch. Every
+1. **Where:** `https://complex-formsv3--coaching-dev--usta-digital.aem.page`. This preview holds every batch, including My Schools (5A) and the audit corrections. Every
    link in the spreadsheet already points there.
 2. **Who you are:** each link ends with `?as=<test user>`, e.g. `?as=rally`. A dashed **"Previewing as …"** note at the
    top of the form confirms it.
@@ -81,9 +81,7 @@ Nothing you do is saved at USTA, and no real account is used: USTA's answers are
 
 | Value | Meaning |
 |---|---|
-| **Now** | Testable today (161 cases) |
-| After the next code push | 4 cases: need the latest code on the branch |
-| After the next code push + DA upload | 56 cases: need the code on the branch and the updated sheets / pages in DA (My Schools, the audit corrections) |
+| **Now** | Testable today on the complex-formsv3 preview (221 cases; the code, sheets and pages were published there on 2026-12-07) |
 | After merge to main | Live-site cases (5), once the work is on the published site |
 
 ## 4. What is not part of this test
@@ -104,17 +102,17 @@ Nothing you do is saved at USTA, and no real account is used: USTA's answers are
 
 | Form | Link |
 |---|---|
-| Home (package cards, Join, Take Quiz) | https://complex-formsv2--coaching-dev--usta-digital.aem.page/en/home?as=pro-plus |
-| Settings | https://complex-formsv2--coaching-dev--usta-digital.aem.page/en/home/account?as=pro-plus |
-| Edit Profile | https://complex-formsv2--coaching-dev--usta-digital.aem.page/en/home/account/edit-profile?as=pro-plus |
-| Schools journey | https://complex-formsv2--coaching-dev--usta-digital.aem.page/en/home/account/schools-journey?as=pro-plus |
-| Add a School Team | https://complex-formsv2--coaching-dev--usta-digital.aem.page/en/home/account/myschools/add/team-registration?as=pro-plus |
-| Add a PE Class | https://complex-formsv2--coaching-dev--usta-digital.aem.page/en/home/account/myschools/add/pe-class-registration?as=pro-plus |
-| School Partner registration | https://complex-formsv2--coaching-dev--usta-digital.aem.page/en/home/account/myschools/add/partner-registration?as=pro-plus |
-| Edit a School Team | https://complex-formsv2--coaching-dev--usta-digital.aem.page/en/home/account/myschools/edit/team-registration?as=pro-plus#?id=3101 |
-| Edit a PE Class | https://complex-formsv2--coaching-dev--usta-digital.aem.page/en/home/account/myschools/edit/pe-class-registration?as=pro-plus#?id=5201 |
-| My Schools (PE teacher + team coach) | https://complex-formsv2--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=school-coach |
-| Onboarding (sample page) | https://complex-formsv2--coaching-dev--usta-digital.aem.page/drafts/meet/wizard/onboarding?as=pro |
+| Home (package cards, Join, Take Quiz) | https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home?as=pro-plus |
+| Settings | https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account?as=pro-plus |
+| Edit Profile | https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/edit-profile?as=pro-plus |
+| Schools journey | https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/schools-journey?as=pro-plus |
+| Add a School Team | https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools/add/team-registration?as=pro-plus |
+| Add a PE Class | https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools/add/pe-class-registration?as=pro-plus |
+| School Partner registration | https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools/add/partner-registration?as=pro-plus |
+| Edit a School Team | https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools/edit/team-registration?as=pro-plus#?id=3101 |
+| Edit a PE Class | https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools/edit/pe-class-registration?as=pro-plus#?id=5201 |
+| My Schools (PE teacher + team coach) | https://complex-formsv3--coaching-dev--usta-digital.aem.page/en/home/account/myschools?as=school-coach |
+| Onboarding (sample page) | https://complex-formsv3--coaching-dev--usta-digital.aem.page/drafts/meet/wizard/onboarding?as=pro |
 
 ## 6. Reporting a problem
 

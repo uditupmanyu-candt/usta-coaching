@@ -10109,3 +10109,17 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
       sheets, school-provider-type, schools-journey);
     - pages `/en/home/coachtennis`, `/en/home/account/myschools`.
     - Code push by the user.
+- 2026-12-07 (DA rollout of Batch 5A + the audit, user-approved):
+  - **Sheets:** 11 changed sheets + their drafts copies uploaded to DA (read back: identical); the user previewed and
+    published them; all 13 sheets on main aem.page / aem.live match the workspace.
+  - **Pages:** the user published `/en/home/account/myschools` and `/en/home/coachtennis` through the app's
+    Preview/Publish dialog, which rewrote their `#` links in the DA copy (`#join` / `#quiz` → `/`, `#?id={id}` dropped).
+    Fixed in the DA source (only those 9 links; DA's own image URLs kept), uploaded through the DA source API (read back
+    identical), previewed + published via admin.hlx.page. Local copies = the uploaded `<main>` (images now on
+    content.da.live; a re-import with the importer would write `/media-da` paths again).
+  - **Verified on complex-formsv3 aem.page / aem.live:**
+    - Join / Renew on the gates open the Join wizard;
+    - Edit opens `…#?id=5201` with the record loaded;
+    - TAKE THE QUIZ opens the quiz;
+    - tabs, lists, images and signed-out "Please sign in" are correct.
+  - **Rule:** pages with `#` links go to DA through the source API, never the app dialog.

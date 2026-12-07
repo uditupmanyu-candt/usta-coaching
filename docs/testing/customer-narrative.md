@@ -149,8 +149,7 @@ Open questions for USTA:
    expected result.
 3. **Record the outcome.** Choose Pass / Fail / Blocked in "Result" and add a comment (and a screenshot) for anything
    that differs.
-4. **Testable now:** 161 of the 226 cases. 60 need the latest code on the branch (4 of them) plus the updated sheets
-   and the My Schools page in Document Authoring (56); the other 5 are live-site checks and run after the branch is
-   merged to the published site.
+4. **Testable now:** 221 of the 226 cases, on the complex-formsv3 preview. The other 5 are live-site checks and run
+   after the branch is merged to the published site.
 
 The guide `forms-test-guide.md` has the test users, sample data and tips.
