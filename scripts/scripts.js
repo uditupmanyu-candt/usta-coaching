@@ -373,20 +373,29 @@ function decorateIntroStatement(main) {
 
 /**
  * Restores image tooltips (`title`). The delivery pipeline renders an authored
- * image title as `data-title`, so the browser shows no tooltip. If the title is
- * the same as the alt text, it drops the title altogether. On the source site,
- * every news-article body image has a title tooltip (usually the alt text);
- * only the hero above the H1 has none.
- * So: any `data-title` becomes `title`, and news-article body images without a
- * title get the alt text as their title. Decorative images (alt="") get none.
+ * image title as `data-title`, so the browser shows no tooltip, and it drops a
+ * title that is the same as the alt text altogether.
+ * So: any `data-title` becomes `title`. A title equal to the alt cannot be
+ * authored as such, so it is written as the word `alt` instead: an image titled
+ * `alt` gets its alt text as the tooltip (per image, for pages that mix images
+ * with and without tooltips). The page metadata `Image Titles: alt` does the
+ * same for every image after the page's H1 (all images if there is none) that
+ * has no title of its own. Otherwise no tooltip is invented. Decorative images
+ * (alt="") never get one.
  * @param {Element} main The main element
  */
 function decorateImageTitles(main) {
   main.querySelectorAll('img[data-title]').forEach((img) => {
-    if (!img.title) img.title = img.dataset.title;
+    const title = img.dataset.title.trim();
+    if (!img.title && title) img.title = title;
     img.removeAttribute('data-title');
   });
-  if (!document.body.classList.contains('news-article')) return;
+  // `alt` → the alt text (the local preview serves authored titles as-is, without data-title)
+  main.querySelectorAll('img[title]').forEach((img) => {
+    if (img.title.trim().toLowerCase() !== 'alt') return;
+    if (img.alt.trim()) img.title = img.alt.trim(); else img.removeAttribute('title');
+  });
+  if (toClassName(getMetadata('image-titles')) !== 'alt') return;
   const h1 = main.querySelector('h1');
   main.querySelectorAll('img[alt]:not([title])').forEach((img) => {
     const alt = img.alt.trim();

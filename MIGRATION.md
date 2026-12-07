@@ -10128,3 +10128,54 @@ package cards on home / Benefits). Source rules: `migration-work/source-logic/wi
   standing decisions; open items: 5B Dashboard next, the signed-in header decision, USTA questions, a repo test runner).
   README §17.1 now lists every user value and test user; §19.2 / §19.2a / §19.10 / §19.11 updated for the 2026-12-07
   rollout (all of 5A + the audit published on complex-formsv3; workbook: 226 cases, 221 testable there).
+- 2026-12-07 (image tooltips — `title` — on every page):
+  - **Bug:** QA found 4 article images whose hover tooltip differs from the source (alison-ojeda-winning-women-coaches).
+  - **Root cause (3 layers):**
+    - Edge Delivery drops an image title equal to its alt (helix-html-pipeline `create-pictures.js`:
+      `data-title: title === alt ? undefined : title`).
+    - The importer (helix-importer preprocess) also strips a title equal to the alt BEFORE `transform` runs.
+    - So a "tooltip = alt" can never be authored per image. The earlier code guess (every news-article image after
+      the H1 gets its alt as title) was wrong on 21 articles whose source images have NO tooltip (49 invented ones).
+  - **Fix (code, `scripts/scripts.js` `decorateImageTitles`):**
+    - `data-title` → `title` (trimmed);
+    - page metadata **`Image Titles: alt`** → images after the first H1 (all if there is none) without a title of their
+      own get their alt as tooltip;
+    - without that metadata, no tooltip is invented.
+  - **Fix (importers):** new `tools/importer/utils/image-titles.js`:
+    - `markSourceTitles` in `onLoad` keeps every live title in `data-source-title` (stripped again by `clearSourceTitles`);
+    - `imageTitlesMode(root)` emits `Image Titles: alt` only when EVERY content image after the H1 has a tooltip
+      and at least one equals its alt;
+    - `copyImageTitle` keeps the title on images the landing importer rebuilds (`imageEl`, `imgOf`), which lost
+      distinct titles (about "Executive Board photo", coachtennis ×2, education-center logo).
+    - Wired into `import-news-article-v1.js` and `import-landing-page-v1.js` (both re-bundled).
+  - **Known limit:** pages that MIX untitled and alt-titled images get no metadata (an invented tooltip is worse than a
+    missing one): about (2 images), coachtennis (3), how-usta-coaching-benefits-college-tennis-coaches (2),
+    women-coaches-french-open-immersion-experience. `import-home.js` not changed (home: 1 alt-titled image).
+  - **Sweep:** source vs develop for all 155 URLs in `tools/importer/urls-*.txt` (es pages not on EDS).
+    - 18 articles + maintenance-page need `Image Titles: alt`;
+    - 4 pages need distinct per-image titles (about, coachtennis, cardio-tennis…, education-center-locations).
+  - **DA (user-approved "patch tooltips only", coaching-dev):** 22 pages read from DA, patched with ONLY the
+    `Image Titles: alt` metadata row (18 articles + maintenance-page) or the missing per-image titles (about,
+    coachtennis, education-center-locations), written to `content/` and uploaded; read back 22/22 identical; previewed
+    (not published). cardio-tennis… already had its distinct title in DA. Pre-patch DA copies: kept outside the repo.
+  - **Verified:** source vs develop aem.page with the new scripts.js, 83 en pages: 280 images match; 0 invented
+    tooltips; 9 alt-equal tooltips still missing on the mixed pages above + home (`/`) + courses (mobile duplicate
+    image without a title makes it "mixed"). The code is not pushed yet: until it is, aem.page/aem.live still run
+    the old code, so ship code and content together.
+- 2026-12-07 (image tooltips, part 2 — the mixed pages):
+  - **Per-image marker:** an image titled with the word **`alt`** shows its alt text as the tooltip (`decorateImageTitles`;
+    the title differs from the alt, so Edge Delivery keeps it as `data-title="alt"`; verified on aem.page). Use it
+    where `Image Titles: alt` (page-wide) would add tooltips the source does not have.
+  - **Importers:** `markAltTitles(root, mode)` (utils/image-titles.js) titles `alt` every image whose source tooltip
+    equals its alt and that the page metadata does not cover. Wired into news-article, landing-page and
+    **`import-home.js`** (now also `onLoad` → `markSourceTitles`, `clearSourceTitles`); all three re-bundled.
+  - **DA (user-approved upload + preview, coaching-dev):** 6 pages patched in place with ONLY the markers:
+    - `/` (1), about (1), coachtennis (3), courses (1, the desktop pathway graphic);
+    - how-usta-coaching-benefits-college-tennis-coaches (1), women-coaches-french-open-immersion-experience (2).
+    - Read back 6/6 identical; previewed (not published).
+  - **Home gotcha:** on EDS `/` redirects to **`/en/home`** (the real home page). `import-home.js` writes `index`, so the
+    marker went to both DA `index` and `en/home` (1 image each; read back identical; previewed).
+  - **Verified:** source vs develop aem.page with the new scripts.js, 83 en pages + `/en/home`:
+    - every compared image matches the source (289); 0 missing, 0 invented tooltips;
+    - the only page not checked is janet-pinkett…, which is not on EDS (404).
+    - The code is still not pushed: ship it together with this content.
